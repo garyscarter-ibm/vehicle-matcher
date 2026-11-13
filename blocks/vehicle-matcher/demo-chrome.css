@@ -539,6 +539,12 @@
 }
 /* "Begin your journey": one short paragraph, then a single pill 44px below it. */
 .rr-view-journey .rr-opening-copy { margin-bottom: 44px; }
+/* "Make it your own" (the end screen): its own headline, two lines of copy, one pill. */
+.rr-view-results .rr-opening-copy { margin-bottom: 44px; }
+.rr-results-title { margin-bottom: 20px; }
+/* The shared headline fades out while the results view shows its own. */
+.rr-opening-title { transition: opacity 0.25s ease, max-height 0.45s ease, margin 0.45s ease; max-height: 120px; }
+.rr-opening-title.is-away { opacity: 0; max-height: 0; margin-bottom: 0; overflow: hidden; }
 
 /* ================= RRMC question panel (Figma "Location", 1440 wide) ================= */
 
@@ -846,6 +852,40 @@
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-budget-drawer .vm-range-card .vm-budget-range { color: #0a0441; }
 /* On the price screen the card sits inside the rolling drawer, which must not clip its corners. */
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-budget-drawer-inner { padding-inline: 2px; }
+
+/*
+ * The end screen's middle: the three car rows on #f7f7f7, then the bonnet photo band, then the white
+ * "Not happy with your matches?" panel. The matcher's own white padding is dropped for this screen.
+ */
+.vm-rrmc .demo-tool:has(.vm-results:not(.vm-results-skeleton)) { padding: 0; background: #f7f7f7; }
+.vm-rrmc .demo-tool:has(.vm-results) > .vehicle-matcher.vm { padding: 0; max-width: none; }
+.vm-rrmc .demo-tool:has(.vm-results) .vm-stage { display: block; }
+.vm-rrmc .demo-tool .vm-results { padding: 0; }
+.vm-rrmc .demo-tool .vm-results .vm-refine-tools,
+.vm-rrmc .demo-tool .vm-results .vm-working-label { display: none; }
+.vm-rrmc .demo-tool .vm-rrmc-band {
+  position: relative;
+  aspect-ratio: 1440 / 810;
+  overflow: hidden;
+  background: #1d2a44;
+}
+/* The photo blurs 2px, as in the frame; the extra inset keeps the blur's soft edge out of view. */
+.vm-rrmc .demo-tool .vm-rrmc-band::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  background: url('../../assets/rrmc-opening/Q9.jpg') center / cover no-repeat;
+  filter: blur(2px);
+}
+/* The frame's 76px strip eases the grey above into the photo (76 / 1440 of the window wide). */
+.vm-rrmc .demo-tool .vm-rrmc-band::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5.28vw;
+  background: linear-gradient(#f7f7f7, rgba(247, 247, 247, 0));
+}
+.vm-rrmc .demo-tool .vm-results .vm-disclaimer { display: none; }
 
 /* Back left, Next right, 160 x 42 outlined pills; the dots sit between them. */
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-nav {

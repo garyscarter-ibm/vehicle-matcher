@@ -2382,128 +2382,126 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
   letter-spacing: 0;
 }
 
-/* RRMC questionnaire results wear the podium tiles: a lone lead card is the wide gold,
-   a tie's first card the portrait gold, its others silver/bronze, compact tiles the tail. */
+/* RRMC results, as the Figma end screen (1440 wide; every size below is that frame's px as a share
+   of the window, so the rows scale together). Three rows on grey: a 3:2 photo flush to one window
+   edge and a text block on the other side, alternating. No card chrome. */
 .vm.vm-rrmc .vm-results { container-type: inline-size; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card:first-of-type {
-  background: #281432;
-  color: #ffffff;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card:first-of-type * {
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.2);
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card:first-of-type > .vm-card-media {
-  width: 300px;
-  height: auto;
-  max-height: unset;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) :is(.vm-grid > .vm-card:not(:first-of-type), .vm-rrmc-podium-slot > .vm-card) {
-  background: #ffffff;
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-group { margin: 0; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid { display: block; margin: 0; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   box-shadow: none;
+  overflow: visible;
+  color: #292929;
 }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card { flex-direction: column; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid-tied {
-  grid-template-columns: repeat(2, 300px);
-  gap: 60px;
-  justify-content: center;
-  align-items: start;
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row > .vm-card-media {
+  display: block;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  aspect-ratio: 3 / 2;
+  background: #e5e5e5;
 }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) :is(.vm-grid > .vm-card:not(:first-of-type), .vm-rrmc-podium-slot > .vm-card) .vm-card-name {
-  font-size: 32px;
-  letter-spacing: 0.05em;
+/* Photos: 901, 626 and 706 wide, rows 130, 198 and 178 apart, the last 83 clear of the band. */
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(1) { margin-top: 9.03cqw; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(1) > .vm-card-media { width: 62.57cqw; margin-left: auto; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(2) { margin-top: 13.75cqw; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(2) > .vm-card-media { width: 43.47cqw; margin-right: auto; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(3) { margin-top: 12.36cqw; margin-bottom: 5.76cqw; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(3) > .vm-card-media { width: 49.03cqw; margin-left: auto; }
+/* Text: a 334-wide box, 108 in from the left (rows 1 and 3) or 124 in from the right (row 2),
+   starting 275, 139 and 153 below the photo's top. */
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row > .vm-card-body {
+  position: absolute;
+  width: 23.19cqw;
+  min-width: 220px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: none;
+  overflow: visible;
+  column-count: auto;
+  column-width: auto;
 }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid .vm-rrmc-why { margin: 24px 0 0; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid .vm-rrmc-presented {
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(1) > .vm-card-body { left: 7.50cqw; top: 19.10cqw; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(2) > .vm-card-body { right: 8.61cqw; top: 9.65cqw; align-items: flex-end; text-align: right; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(3) > .vm-card-body { left: 7.50cqw; top: 10.62cqw; }
+
+/* The text, line by line from the frame's 334 x 187 box (tops 0, 28, 82, 108, 139 and 173; heights
+   16, 49, 14, 21, 19 and 14). Tracking is the frame's px over its size: 0.06em, 0.08em, 0.02em. */
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row :is(.vm-podium-rank, .vm-card-name, .vm-rrmc-mileage, .vm-rrmc-view-options, .vm-rrmc-why, .vm-rrmc-presented) {
+  color: #292929;
+  font-weight: 300;
+  text-transform: none;
+}
+/* No leading rule beside the eyebrow ("Your top pick" / "Another option"), as in the frame. */
+.vm.vm-rrmc .vm-podium-rank::before { display: none; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-podium-rank {
+  gap: 0;
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-card-head { width: 100%; margin: 12px 0 0; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-card-name {
+  margin: 0;
+  font-size: 36px;
+  letter-spacing: 0.08em;
+  line-height: 49px;
+  text-transform: uppercase;
+  white-space: normal;
+}
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-rrmc-mileage {
+  margin: 5px 0 0;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  line-height: 14px;
+}
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-rrmc-view-options {
+  margin: 12px 0 0;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  line-height: 21px;
+}
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-rrmc-why {
+  margin: 10px 0 0;
+  font-size: 16px;
+  letter-spacing: 0.02em;
+  line-height: 19px;
+}
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-rrmc-presented {
+  margin: 15px 0 0;
   font-size: 12px;
   letter-spacing: 0.02em;
-  margin: 0;
+  line-height: 14px;
 }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid .vm-rrmc-presented-location,
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) :is(.vm-grid > .vm-card:not(:first-of-type), .vm-rrmc-podium-slot > .vm-card) .vm-rrmc-why,
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-tail-grid .vm-rrmc-presented-location {
-  text-decoration: underline !important;
-}
-/* Gold, as the Figma desktop frame: 868x602, a 487x365 photo with two 233-wide frames beside it, then
-   name and mileage on the left with "Why this one?" and "Presented by" down the right (insets 59/57/68/55). */
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid:not(.vm-grid-tied) > .vm-card {
-  display: grid;
-  grid-template-columns: minmax(0, 487fr) minmax(0, 233fr);
-  column-gap: 32px;
-  align-content: start;
-  width: 100%;
-  max-width: 868px;
-  height: auto;
-  min-height: 602px;
-  padding: 68px 57px 55px 59px;
-  overflow: visible;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid:not(.vm-grid-tied) > .vm-card > .vm-card-media {
-  grid-column: 1;
-  grid-row: 1 / span 2;
-  align-self: stretch;
-  width: auto;
-  min-width: 0;
-  margin: 0;
-  aspect-ratio: auto;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-rrmc-extra {
-  position: relative;
-  min-width: 0;
-  overflow: hidden;
-  background: var(--vm-surface-dark);
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-rrmc-extra.is-a { grid-column: 2; grid-row: 1; aspect-ratio: 233 / 156; margin-bottom: 34px; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-rrmc-extra.is-b { grid-column: 2; grid-row: 2; aspect-ratio: 233 / 175; }
-/* Fewer frames than the design: one runs the full height, none lets the cover take the whole width. */
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card.vm-rrmc-frames-1 > .vm-rrmc-extra.is-a { grid-row: 1 / span 2; aspect-ratio: 233 / 365; margin: 0; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid:not(.vm-grid-tied) > .vm-card.vm-rrmc-frames-0 > .vm-card-media { grid-column: 1 / -1; align-self: start; aspect-ratio: 752 / 365; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid:not(.vm-grid-tied) > .vm-card .vm-card-name {
-  font-size: 36px;
-  line-height: 1.36;
-  letter-spacing: 0.05em;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid:not(.vm-grid-tied) > .vm-card > .vm-card-body {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  flex: none;
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: start;
-  column-gap: 24px;
-  column-count: auto !important;
-  column-width: auto !important;
-  margin-top: 17px;
-  padding: 0;
-  overflow: visible;
-  position: static;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid:not(.vm-grid-tied) > .vm-card > .vm-card-body > * { grid-column: 1 / -1; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid:not(.vm-grid-tied) > .vm-card > .vm-card-body > .vm-card-head { grid-row: 1; }
-/* Mileage and View Options on the left; Why and Presented by on the right, level with them. */
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) :is(.vm-grid:not(.vm-grid-tied) > .vm-card, .vm-rrmc-podium-slot > .vm-card) > .vm-card-body > :is(.vm-rrmc-mileage, .vm-rrmc-view-options) { grid-column: 1; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) :is(.vm-grid:not(.vm-grid-tied) > .vm-card, .vm-rrmc-podium-slot > .vm-card) > .vm-card-body > .vm-rrmc-mileage { grid-row: 2; margin-top: 6px; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) :is(.vm-grid:not(.vm-grid-tied) > .vm-card, .vm-rrmc-podium-slot > .vm-card) > .vm-card-body > .vm-rrmc-view-options { grid-row: 3; margin: 0; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) :is(.vm-grid:not(.vm-grid-tied) > .vm-card, .vm-rrmc-podium-slot > .vm-card) > .vm-card-body > .vm-rrmc-why { grid-column: 2; grid-row: 2; justify-self: end; position: static; margin: 0; font-size: 16px; letter-spacing: 0.02em; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) :is(.vm-grid:not(.vm-grid-tied) > .vm-card, .vm-rrmc-podium-slot > .vm-card) > .vm-card-body > .vm-rrmc-presented { grid-column: 2; grid-row: 3; justify-self: end; position: static; margin: 0; font-size: 12px; text-align: right; }
-/* "Not this one" is the podium's ✕ chip in the tile's top-right corner (questionnaire.js
-   lifts it out of the body); cards stop clipping so its reasons menu can drop below. */
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) :is(.vm-grid, .vm-rrmc-podium-slot) > .vm-card {
-  position: relative;
-  overflow: visible;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) :is(.vm-grid, .vm-rrmc-podium-slot) > .vm-card > .vm-reject {
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-rrmc-presented-location { color: #292929; text-decoration: underline !important; }
+/* "Not this one" keeps its corner chip on the photo; its menu drops below. */
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row > .vm-reject {
   position: absolute;
   top: var(--vm-space-2);
   right: var(--vm-space-2);
   margin: 0;
   z-index: 2;
 }
-/* Dark ink on the chip and menu, even inside the purple gold card's white-text rule. */
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) :is(.vm-grid, .vm-rrmc-podium-slot) > .vm-card > .vm-reject * { color: var(--vm-ink); }
-/* The shared button's column layout and full width give way to the chip's own. */
+/* Row 2's photo is on the left, so its chip sits at that photo's top-right corner, not the window's. */
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(2) > .vm-reject {
+  right: auto;
+  left: calc(43.47cqw - var(--vm-space-2));
+  transform: translateX(-100%);
+}
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject {
   position: static;
   width: auto;
@@ -2524,204 +2522,27 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
   width: 260px;
   margin: 0;
 }
-/* Podium: gold on the left (868), silver and bronze (455 wide) stacked down the right, 60px between. */
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid.vm-rrmc-podium {
-  margin-bottom: 0;
-  grid-template-columns: minmax(0, 868px) 455px;
-  column-gap: 60px;
-  row-gap: 0;
-  justify-content: start;
-  align-items: start;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-side {
-  display: flex;
-  flex-direction: column;
-  gap: 42px;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium > .vm-card { grid-column: 1; grid-row: 1; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium > .vm-rrmc-podium-side { grid-column: 2; grid-row: 1; }
-/* The next best sit in a full-width band under the podium (questionnaire.js bleeds it to the window). */
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-more {
-  --vm-rrmc-band-inset: clamp(24px, 4.7vw, 71px);
-  margin: 114px 0 0;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-more[hidden] { display: none; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-more > .vm-rrmc-q-tail-head {
-  margin: 0 0 18px;
-  padding-inline: var(--vm-rrmc-band-inset);
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-podium-rank.is-gold {
-  --vm-podium-rule: var(--vm-space-6);
-  font-size: var(--vm-text-label);
-  color: var(--vm-accent-spot);
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-podium-rank.is-silver { --vm-podium-rule: var(--vm-space-4); }
-/* RRMC rank eyebrows carry no leading rule, in podium or the questionnaire. */
-.vm.vm-rrmc .vm-podium-rank::before { display: none; }
-
-/* Every rank eyebrow in the results: 12px caps. Gold's sits at the tile's 59/43 corner, white on the purple. */
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-podium-rank {
-  margin: 0 0 6px;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  line-height: 16px;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium > .vm-card > .vm-podium-rank {
-  position: absolute;
-  left: 59px;
-  top: 43px;
-  z-index: 3;
-  margin: 0;
-  color: #ffffff;
-}
-/* Portrait gold (narrow screens): the eyebrow takes the top-left corner and the photo drops below it. */
-@container (max-width: 659px) {
-  
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium > .vm-card > .vm-podium-rank {
-    top: 24px;
-    left: 24px;
-    transform: none;
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject * { color: var(--vm-ink); }
+/* Narrow windows: the photo runs the full width with its text beneath, centred. */
+@container (max-width: 760px) {
+  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(n) { margin: 56px 0 0; }
+  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(3) { margin-bottom: 56px; }
+  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(n) > .vm-card-media {
+    width: 100%;
+    margin: 0;
   }
-  
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid.vm-rrmc-podium:not(.vm-grid-tied) > .vm-card > .vm-card-media {
-    margin-top: calc(36px + 1.2 * var(--vm-text-label));
-  }
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-slot > .vm-card { width: 100%; }
-/* Silver and bronze, the 455-wide tiles: eyebrow, two 194x109 frames, then name and mileage on the left
-   with Why and Presented by on the right. The slot's padding is the frame's 25px inset. */
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-side > .vm-rrmc-podium-slot {
-  flex: none;
-  width: 100%;
-  padding: 12px 26px 29px 25px;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-slot > .vm-card {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 16px;
-  align-content: start;
-  width: 100%;
-  border: 0;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-slot > .vm-card > .vm-card-media {
-  grid-column: 1;
-  grid-row: 1;
-  width: auto;
-  margin: 0;
-  aspect-ratio: 16 / 9;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-slot > .vm-card.vm-rrmc-frames-0 > .vm-card-media { grid-column: 1 / -1; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-slot > .vm-card > .vm-rrmc-extra.is-a { grid-column: 2; grid-row: 1; aspect-ratio: 16 / 9; margin: 0; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-slot > .vm-card > .vm-card-name,
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-slot .vm-card-name { line-height: 1.125; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-slot > .vm-card > .vm-card-body {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: start;
-  column-gap: 16px;
-  padding: 25px 0 0;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-slot > .vm-card > .vm-card-body > * { grid-column: 1 / -1; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-slot > .vm-card > .vm-card-body > .vm-card-head { grid-row: 1; }
-/* Under 1383px (868 gold + 455 side + the 60px between) there is no room for a side column:
-   gold spans the top, silver and bronze sit side by side beneath. */
-@container (max-width: 1382px) {
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid.vm-rrmc-podium {
-    grid-template-columns: minmax(0, 868px);
-    justify-content: center;
-  }
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium > .vm-rrmc-podium-side {
-    grid-column: 1;
-    grid-row: 2;
-    margin-top: 40px;
-    flex-direction: row;
-    justify-content: center;
-    gap: 60px;
-  }
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-side > .vm-rrmc-podium-slot { flex: 0 1 455px; }
-}
-/* Same 659px breakpoint as the podium: tiles stack, and the wide gold turns portrait with no side frames. */
-@container (max-width: 659px) {
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid-tied { grid-template-columns: 300px; }
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid:not(.vm-grid-tied) { justify-items: center; }
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid:not(.vm-grid-tied) > .vm-card {
-    display: flex;
-    flex-direction: column;
-    width: 360px;
-    max-width: 100%;
-    min-height: 0;
-    padding: 0;
-  }
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-rrmc-extra { display: none; }
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid:not(.vm-grid-tied) > .vm-card > .vm-card-media {
-    flex: none;
+  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(n) > .vm-card-body {
+    position: static;
     width: auto;
-    align-self: stretch;
-    margin: 24px 24px 0;
-    aspect-ratio: 16 / 9;
-  }
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid:not(.vm-grid-tied) > .vm-card > .vm-card-body {
-    margin-top: 0;
-    padding: var(--vm-space-6);
-  }
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid:not(.vm-grid-tied) > .vm-card .vm-card-name { font-size: 28px; line-height: 1.2; }
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid:not(.vm-grid-tied) > .vm-card .vm-rrmc-why { margin-top: 24px; }
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-side {
-    flex-direction: column;
     align-items: center;
-    gap: 40px;
-  }
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-side > .vm-rrmc-podium-slot { flex: none; width: 300px; max-width: 100%; padding-inline: 0; }
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-slot > .vm-card { display: flex; flex-direction: column; }
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-podium-slot > .vm-card > .vm-card-body { display: flex !important; flex-direction: column; padding: var(--vm-space-4) 0 0; }
-}
-/* Tail tiles, as the Figma band: a 207x116 photo, the name, Why this one?, then Presented by. */
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-tail-grid {
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  column-gap: 26px;
-  row-gap: 0;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-tail-grid > .vm-card {
-  flex-direction: column;
-  box-shadow: none;
-  border: none;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-tail-grid .vm-card-name {
-  font-size: 16px;
-  line-height: 1.2;
-  letter-spacing: 0.08em;
-}
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-tail-grid .vm-card-body { padding: 6px 0 0; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-tail-grid :is(.vm-rrmc-mileage, .vm-rrmc-view-options) { display: none; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-tail-grid .vm-rrmc-why { display: block; margin: 26px 0 0; font-size: 16px; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-tail-grid .vm-rrmc-presented {
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  margin: 10px 0 0;
-}
-@media (min-width: 1080px) {
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-tail-grid {
-    min-height: 275px;
-    padding: 39px var(--vm-rrmc-band-inset, 71px) 28px;
-    background: #281432;
-    border-radius: 0;
-  }
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-tail-grid > * { background: transparent; }
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-tail-grid > *,
-  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-tail-grid > * * {
-    color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.2);
+    padding: 24px 24px 0;
+    text-align: center;
   }
 }
-/* Nothing past "Presented by", as on the podium; white tiles also drop kit. */
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) :is(.vm-grid, .vm-tail-grid) :is(
-  .vm-specs, .vm-blurb, .vm-distance, .vm-avail, .vm-why-label, .vm-reasons, .vm-usedmeta, .vm-pick, .vm-card-link
-),
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) :is(.vm-grid > .vm-card:not(:first-of-type), .vm-rrmc-podium-slot > .vm-card) .vm-kit {
-  display: none;
-}
+/* Nothing past "Presented by"; the rows drop specs, blurb, distance and the rest. */
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid :is(
+  .vm-specs, .vm-blurb, .vm-distance, .vm-avail, .vm-why-label, .vm-reasons, .vm-usedmeta, .vm-pick, .vm-card-link, .vm-kit, .vm-score
+) { display: none; }
 
 /* RRMC "Why this one?": the tile's line is a bare button that opens the purple panel. */
 .vm.vm-rrmc .vm-rrmc-why-btn {

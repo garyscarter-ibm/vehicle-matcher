@@ -195,6 +195,13 @@ main {
                   <a class="rr-pill" href="#" onclick="return false">Contact a dealership</a>
                 </div>
               </div>
+              <div class="rr-view rr-view-results" data-view="results" inert>
+                <h2 class="rr-opening-title rr-results-title">Make it your own</h2>
+                <p class="rr-opening-copy">All Provenance vehicles are eligible for upgrading by our team of dedicated engineers.<br class="rr-br"> Explore your options for customisation as a part of our Provenance programme.</p>
+                <div class="rr-pills">
+                  <a class="rr-pill" href="#" onclick="return false">Explore bespoke</a>
+                </div>
+              </div>
               <div class="rr-view rr-view-journey" data-view="journey" inert>
                 <p class="rr-opening-copy">Allow us to walk you through a few simple questions. We’ll score your results and select your<br class="rr-br"> perfect match from our collection.</p>
                 <div class="rr-pills">
@@ -620,6 +627,8 @@ main {
         const opening = root.querySelector('.rr-opening');
         const introView = root.querySelector('.rr-view[data-view="intro"]');
         const journeyView = root.querySelector('.rr-view[data-view="journey"]');
+        const resultsView = root.querySelector('.rr-view[data-view="results"]');
+        const headline = root.querySelector('#rr-opening-title');
         const benefits = root.querySelector('.rr-benefits-wrap');
         const views = root.querySelector('.rr-views');
         // One backing layer per question step; the current one fades in over the previous for 0.5s.
@@ -691,6 +700,7 @@ main {
           introView.inert = true;
           journeyView.inert = false;
           journeyView.classList.add('is-current');
+          benefits.classList.add('is-collapsed');
           reveal(false);
         }
         // The panel is exactly as tall as the view on show, so it can shrink to the second banner's height.
@@ -702,19 +712,33 @@ main {
         fitViews();
         const fitWatch = new ResizeObserver(fitViews);
         views.querySelectorAll('.rr-view').forEach((v) => fitWatch.observe(v));
-        root.querySelector('.rr-pill-primary').addEventListener('click', (e) => {
-          e.preventDefault();
-          // Banner and benefits image move together: the bottom edge rises while ProvB1 folds away.
+        // Show one view in the white panel; the panel's height morphs to fit it.
+        const showView = (next, { focus = true } = {}) => {
           views.classList.add('is-morphing');
-          benefits.classList.add('is-collapsed');
-          introView.classList.remove('is-current');
-          introView.inert = true;
-          journeyView.inert = false;
-          journeyView.classList.add('is-current');
+          views.querySelectorAll('.rr-view').forEach((v) => {
+            const on = v === next;
+            v.classList.toggle('is-current', on);
+            v.inert = !on;
+          });
+          // "Make it your own" brings its own headline; the other views share the opening one.
+          headline.classList.toggle('is-away', next === resultsView);
           fitViews();
           setTimeout(() => views.classList.remove('is-morphing'), 500);
-          journeyView.querySelector('.rr-pill').focus({ preventScroll: true });
+          if (focus) next.querySelector('.rr-pill')?.focus({ preventScroll: true });
+        };
+        root.querySelector('.rr-pill-primary').addEventListener('click', (e) => {
+          e.preventDefault();
+          // The bottom edge rises while ProvB1 folds away.
+          benefits.classList.add('is-collapsed');
+          showView(journeyView);
         });
+        // When results appear the panel reads "Make it your own"; back on a question, the journey view.
+        const watchResults = () => {
+          const onResults = !!tool.querySelector('.vm-results:not(.vm-results-skeleton)');
+          if (onResults === resultsView.classList.contains('is-current')) return;
+          showView(onResults ? resultsView : journeyView, { focus: false });
+        };
+        new MutationObserver(watchResults).observe(tool, { childList: true, subtree: true });
         journeyView.querySelector('.rr-pill').addEventListener('click', (e) => {
           e.preventDefault();
           e.currentTarget.classList.add('is-active');

@@ -51,11 +51,12 @@ const RRMC_COPY = {
   driveHeading: 'Further afield',
   disclaimer: 'An unofficial tool, not affiliated with or endorsed by Rolls-Royce Motor Cars. '
     + 'Prices and specifications are indicative, and the retailer will confirm every detail.',
-  // No scores or points: RRMC never shows a match score, so the working can't quote one.
-  working: ({ total, eligible }, budgeted) => `We've considered all ${total} options in the Provenance collection. `
-    + `${eligible === 1 ? 'One was' : `${eligible} were`} ${budgeted ? 'within your price range and ' : ''}suited to your needs.`,
-  workingClear: ' Nothing else in the collection came close.',
-  // Starts on a new line (the note sets white-space: pre-line).
+  notHappyTitle: 'Not happy with your matches?',
+  // The end panel's note; the second line starts on a new line (the note sets white-space: pre-line).
+  working: ({ total }) => `The options presented to you have been configured by our matchmaker, and all ${total} vehicles in `
+    + 'our Provenance collections have been weighed up against your criteria.\n'
+    + "If you'd like another go, or want to change some answers, you can do so below.",
+  // Starts on a new line.
   workingWeak: '\nNone of them are exactly as you described, but displayed above are your closest matches.',
   searchedWider: ({ model, miles, where }) => 'We looked further afield. '
     + `The ${model} at ${where} suits you more closely, and it is ${miles}.`,
@@ -144,12 +145,6 @@ const CLUSTER_PTS = 3;
 /** Cars beyond a group's lead, shown as compact tiles under the same heading.
  *  A backstop, not the main control: RELEVANT_PTS below usually cuts first. */
 const TAIL_SHOWN = 6;
-// RRMC results (Figma "Desktop"): gold sits 64px from the window's left edge, 110px under the bar.
-const GOLD_LEFT_PX = 64;
-const GOLD_DROP_PX = 110;
-// Gold to the silver/bronze column, and the least that gap may shrink to in a narrower window.
-const GOLD_GAP_PX = 60;
-const GOLD_GAP_MIN_PX = 32;
 
 /*
  * How far behind the best car on the page a car may be and still be worth
@@ -432,7 +427,10 @@ function renderRefine(
   const working = el('aside', 'vm-working');
   working.hidden = true;
 
-  host.append(notice, briefBlock, refineBlock, hereGroup, awayGroup, working);
+  // RRMC: a full-width photo band between the rows and the "Not happy" panel (the frame's bonnet).
+  const band = ctx.brand === 'rrmc' ? el('div', 'vm-rrmc-band') : null;
+  if (band) band.setAttribute('aria-hidden', 'true');
+  host.append(notice, briefBlock, refineBlock, hereGroup, awayGroup, ...(band ? [band] : []), working);
 
   /*
    * Survivors of everything the buyer has said, drawn from the WHOLE pool so a
@@ -957,30 +955,26 @@ function renderRefine(
       }
       return card;
     };
-    // RRMC lays the leading group out as a podium: gold on the left, silver and bronze down the
-    // right, each under the podium's rank eyebrow (same words as podium.js's RRMC `ranks`).
+    // RRMC lays the best three out as rows on grey, photo and text alternating: the top pick first,
+    // then two more options. The eyebrow ("Your top pick" / "Another option") heads the text.
     const rank = (text, tier) => el('p', `vm-podium-rank is-${tier}`, text);
     const podium = (into, rest, list) => {
       const top = list.slice(0, 3);
       into.classList.remove('vm-grid-tied');
       into.classList.add('vm-rrmc-podium');
-      // Gold's eyebrow sits inside its tile, above the photo (CSS places it); silver/bronze's sit above theirs.
-      const gold = full(top[0], true, true, false, 2);
-      gold.append(rank('Your Top Pick', 'gold'));
-      into.append(gold);
-      if (top.length > 1) {
-        const side = el('div', 'vm-rrmc-podium-side');
-        top.slice(1).forEach((m, i) => {
-          const slot = el('div', 'vm-rrmc-podium-slot');
-          slot.append(rank('Another Option', i === 0 ? 'silver' : 'bronze'), full(m, false, 'line', true, 1));
-          side.append(slot);
-        });
-        into.append(side);
-      }
-      // The next best after bronze: no relevance cut, which RRMC's narrow answers often leave empty.
-      list.slice(top.length, top.length + TAIL_SHOWN).forEach((m) => rest.append(tile(m)));
-      hereMore.append(...(tailHead ? [tailHead] : []), rest);
-      hereMore.hidden = !rest.children.length;
+      top.forEach((m, i) => {
+        // No extra frames: the row is one big photo beside its text.
+        const card = full(m, i === 0, 'line', false, 0);
+        card.classList.add('vm-rrmc-row');
+        card.querySelector(':scope > .vm-card-body').prepend(
+          rank(i === 0 ? 'Your Top Pick' : 'Another Option', i === 0 ? 'gold' : (i === 1 ? 'silver' : 'bronze')),
+        );
+        into.append(card);
+      });
+      // The rest of the ranked list is left out: the page ends on three cars, as the frame does.
+      rest.replaceChildren();
+      hereMore.replaceChildren();
+      hereMore.hidden = true;
       into.after(hereMore);
     };
     const tile = (m) => matchCard(m, { compact: true, brand: ctx.brand });
@@ -1028,7 +1022,7 @@ function renderRefine(
     working.replaceChildren();
     working.hidden = !searched || !alive.length;
     if (searched && alive.length) {
-      working.append(el('p', 'vm-working-label', copy.workingLabel));
+      if (ctx.brand !== 'rrmc') working.append(el('p', 'vm-working-label', copy.workingLabel));
       /*
        * The margin is measured over the RETAILER's own cars, matching what the
        * headline is scoped to. Measured over everything it never fired: nearby
@@ -1047,11 +1041,11 @@ function renderRefine(
        * this is the arithmetic behind it, checkable against the badges.
        */
       if (ctx.brand === 'rrmc') {
-        // Said without numbers, and "came close" only past the relevance bar, where it is true.
-        const tail = state === 'weak' ? RRMC_COPY.workingWeak
-          : (margin != null && margin >= RELEVANT_PTS ? RRMC_COPY.workingClear : '');
-        const budgeted = ctx.answers.budgetGate === 'yes';
-        working.append(el('p', 'vm-working-text', RRMC_COPY.working(searched, budgeted) + tail));
+        // The end panel: a heading over the note, plus the weak-match line when nothing fits well.
+        working.append(
+          el('h2', 'vm-working-title', RRMC_COPY.notHappyTitle),
+          el('p', 'vm-working-text', RRMC_COPY.working(searched) + (state === 'weak' ? RRMC_COPY.workingWeak : '')),
+        );
       } else {
         const closing = state === 'weak'
           ? copy.workingWeak({ top: shown[0].score })
@@ -1758,68 +1752,6 @@ function renderQuestion(root, ctx, index) {
   schedulePreviewRefresh(ctx);
 }
 
-/** RRMC results: place gold GOLD_DROP_PX under the progress bar and GOLD_LEFT_PX from the left edge,
- *  and run the tile band edge to edge. Re-measured on resize, redraws and the entrance animation. */
-function placeRrmcGold(root, screen) {
-  if (typeof ResizeObserver === 'undefined') return;
-  let frame = 0;
-  const fit = () => {
-    frame = 0;
-    if (!screen.isConnected) {
-      resize.disconnect();
-      redraws.disconnect();
-      window.removeEventListener('resize', schedule);
-      return;
-    }
-    const bar = root.previousElementSibling?.querySelector?.(':scope > .vm-progress');
-    if (bar) {
-      screen.style.marginTop = '0px';
-      // Gold itself when there is one (refine chips above it included in the drop), else the first content.
-      const first = screen.querySelector('.vm-grid.vm-rrmc-podium > .vm-card')
-        || [...screen.children].find((n) => n.getClientRects().length);
-      if (first) {
-        const drop = bar.getBoundingClientRect().bottom + GOLD_DROP_PX - first.getBoundingClientRect().top;
-        // Never pulled up under the bar (refine chips above gold leave it lower instead).
-        screen.style.marginTop = `${Math.max(0, Math.round(drop))}px`;
-      }
-    }
-    const page = document.documentElement.clientWidth;
-    const more = screen.querySelector('.vm-rrmc-podium-more');
-    if (more) {
-      Object.assign(more.style, { marginLeft: '', width: '' });
-      if (getComputedStyle(more).display !== 'none') {
-        Object.assign(more.style, { marginLeft: `${-Math.round(more.getBoundingClientRect().left)}px`, width: `${page}px` });
-      }
-    }
-    const grid = screen.querySelector('.vm-grid.vm-rrmc-podium');
-    if (!grid) return;
-    Object.assign(grid.style, { marginLeft: '', columnGap: '' });
-    const gold = grid.querySelector(':scope > .vm-card');
-    const side = grid.querySelector(':scope > .vm-rrmc-podium-side');
-    // Only the side-by-side podium: stacked (narrow) layouts keep their own centring.
-    if (!gold || !side || getComputedStyle(grid).gridTemplateColumns.split(' ').length !== 2) return;
-    // Left margin and gap shrink together when the window is under the design's 1512px.
-    const k = Math.min(1, (page - gold.offsetWidth - side.offsetWidth) / (2 * GOLD_LEFT_PX + GOLD_GAP_PX));
-    const gap = Math.round(GOLD_GAP_PX * k);
-    if (gap < GOLD_GAP_MIN_PX) return;
-    Object.assign(grid.style, {
-      marginLeft: `${Math.round(GOLD_LEFT_PX * k - grid.getBoundingClientRect().left)}px`,
-      columnGap: `${gap}px`,
-    });
-  };
-  const schedule = () => { if (!frame) frame = requestAnimationFrame(fit); };
-  const resize = new ResizeObserver(schedule);
-  resize.observe(screen);
-  resize.observe(document.documentElement);
-  // A refine redraw rebuilds the podium inside the same screen.
-  const redraws = new MutationObserver(schedule);
-  redraws.observe(screen, { childList: true, subtree: true });
-  window.addEventListener('resize', schedule, { passive: true });
-  // vm-in slides the screen up 8px as it enters; measure again once it has settled.
-  screen.addEventListener('animationend', schedule);
-  schedule();
-}
-
 /** Full-screen status message (loading / error), optionally with a retry button. */
 function renderStatus(root, { kicker, title, message, retryLabel, onRetry }) {
   root.replaceChildren();
@@ -2202,7 +2134,7 @@ async function renderResults(root, ctx, answers) {
     }
     setTimeout(() => { share.textContent = shareLabel; }, 2000);
   });
-  const tweak = el('button', `vm-btn ${rrmc ? 'vm-btn-primary' : 'vm-btn-ghost'}`, rrmc ? RRMC_COPY.tweak : 'Tweak my answers');
+  const tweak = el('button', 'vm-btn vm-btn-ghost', rrmc ? RRMC_COPY.tweak : 'Tweak my answers');
   tweak.type = 'button';
   tweak.addEventListener('click', () => ctx.showQuestion(visibleQuestions(flowQuestions(ctx), ctx.answers).length - 1));
   const retake = el('button', 'vm-btn vm-btn-ghost', rrmc ? RRMC_COPY.retake : 'Start over');
@@ -2218,7 +2150,8 @@ async function renderResults(root, ctx, answers) {
     window.history.replaceState(null, '', window.location.pathname);
     ctx.showIntro();
   });
-  actions.append(share, tweak, retake);
+  // RRMC's end panel has the two pills only; the share link stays for the other brands.
+  actions.append(...(rrmc ? [] : [share]), tweak, retake);
   screen.append(actions);
 
   // Authorable: right for a public demo, wrong on a retailer's own site (see
@@ -2231,7 +2164,6 @@ async function renderResults(root, ctx, answers) {
   if (disclaimer) screen.append(el('p', 'vm-disclaimer', disclaimer));
 
   root.append(screen);
-  if (rrmc) placeRrmcGold(root, screen);
 
   /*
    * What to do with the national search, whenever it lands.

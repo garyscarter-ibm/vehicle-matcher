@@ -519,7 +519,7 @@ export function matchCard(match, {
   if (brandKey === 'rrmc') {
     const fuel = FUEL_SPEC[car.fuel] || car.fuel || '';
     const mileageText = rrmcMileageText(car);
-    const line = [mileageText, fuel].filter(Boolean).join(' – ');
+    const line = [mileageText, fuel].filter(Boolean).join(' - ');
     if (line) body.append(el('p', 'vm-rrmc-mileage', line));
     const location = rrmcLocation(car.retailerName);
     // Both lines open the shared purple panel.
