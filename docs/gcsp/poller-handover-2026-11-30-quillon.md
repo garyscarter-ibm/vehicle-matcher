@@ -44,7 +44,10 @@ OneDrive ban, still applies.
   refuses an Epic; SCAF story or reject).
 - **Java triage done** (Sniffles, d31eb28d7). Claimed for bug-fixers at 17:10: DEV-2026-11-22-vesper-003 (FUCQ-517,
   Grub), DEV-2026-11-22-vesper-017 (FUCQ-541, Spike), DEV-2026-11-16-025 (FUCQ-508, Stanley Tiger; prove the timeout
-  first). Review each diff and rerun its Java test classes through `test_stack.py java-test` before merging.
+  first). Results: FUCQ-508 merged 5dbcffadd and FUCQ-517 merged 027b0c1ba, both closed and In Review. FUCQ-541
+  escalated (needs a refusal-receipt table or a TransactionRunner contract change; a design decision, then a
+  story-lead), back in the inbox. FUCQ-517 rerun: one of six java-test runs errored 10/18 with its log lost; watch the
+  next Java batch for a boot-guard error.
   Ready but not claimed: FUCQ-540 (dog, 5, route: story-lead) and FUCQ-497 (dog, 3; prerequisite: Gary's 19 Nov
   comment left item 3, the return location label, as his decision). For a collaborator: close FUCQ-518 and 519
   (fixed by 084c8e531) after a green Java batch; close FUCQ-543 as a duplicate of FUCQ-509; close FUCQ-498 as
