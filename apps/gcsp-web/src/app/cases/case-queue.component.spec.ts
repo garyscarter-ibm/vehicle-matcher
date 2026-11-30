@@ -140,6 +140,23 @@ describe('actual Greg route, native controls and case focus', () => {
     client.readOptions.mockResolvedValueOnce(ok(options(record({ status: 'closed', remedy: { type: 'manual-decision', decision: 'Closed by agreement' } })))); await open();
     expect(text()).toContain('No further status changes'); expect(text()).toContain('Recorded remedy'); expect(text()).toContain('Closed by agreement'); expect(root().querySelector('form')).toBeNull(); expect(client.prepareUpdate).not.toHaveBeenCalled();
   });
+  it('hides next action and due time fields for a resolved or closed status and restores them otherwise', async () => {
+    await open(); const has = (key: string) => root().querySelector(`[id="${page.control(key)}"]`) !== null;
+    expect(has('nextAction')).toBe(true); expect(has('dueAt')).toBe(true);
+    field('status', 'closed'); harness.detectChanges(); expect(has('nextAction')).toBe(false); expect(has('dueAt')).toBe(false); expect(has('reason')).toBe(true);
+    field('reason', 'Agreed with employee'); button('Review case update').click(); harness.detectChanges();
+    const review = root().querySelector('.case-confirmation')!.textContent!;
+    expect(page.view().review?.input.status).toBe('closed'); expect(review).toContain('Confirm case update');
+    expect(review).not.toContain('Next action'); expect(review).not.toContain('Due (UTC)'); expect(client.prepareUpdate.mock.calls[0][0]).not.toHaveProperty('dueAt');
+    button('Cancel').click(); harness.detectChanges(); field('status', 'in-progress'); harness.detectChanges();
+    expect(has('nextAction')).toBe(true); expect(has('dueAt')).toBe(true);
+  });
+  it('leaves the queue Due cell empty for a closed case and filled for an open one', async () => {
+    client.readQueue.mockResolvedValue(queue([record({ caseId: 'closed-1', status: 'closed', employeeName: 'Closed', nextAction: 'Old step', dueAt: at }), record({ caseId: 'open-1', employeeName: 'Open' })]));
+    await enter();
+    const due = (name: string) => root().querySelector(`tbody tr:has(button[aria-label="Open case for ${name}"]) td[data-label="Due (UTC)"]`)!.textContent!.trim();
+    expect(due('Open')).toContain('2026-11-15'); expect(due('Closed')).toBe('');
+  });
   it('offers authentication recovery only for a retryable authentication failure', async () => {
     await open(); client.readQueue.mockResolvedValueOnce(unavailable()); await page.perform('refresh'); await settle();
     expect(text()).not.toContain('Retry sign-in connection');
