@@ -1,0 +1,45 @@
+# Poller hand-over: usget-quillon, 30 November 2026
+
+Russell asked for the dev poller with the session focused on defects. Poller name `quillon` (`usget-quillon`); a
+successor may reuse it (`poller start quillon` prints `RESUMED`). Every rule in `AGENTS.md`, including the absolute
+OneDrive ban, still applies.
+
+## Done
+
+- Kit tools refreshed (dev_mail 1.21.0, jira_sync 1.10.0), `6e0875b4b`. Gateway check PASS.
+- **FUCQ-600 fixed, merged at 5acdf1245, closed** (DEV-2026-11-30-quillon-001, cleanup complete). The static build's
+  separation guard missed symlinked macOS temp paths. Reviewer pass. Jira is In Review, waiting for a collaborator.
+- **Node batch** at b1053da51 recorded red: the known FUCQ-555 37, plus a Node 26 load error (environment), plus
+  FUCQ-600 (now fixed) and FUCQ-601 (`/api/nearby` 300 s timeout in the suite, passes alone).
+- FUCQ-600 and FUCQ-601 filed under the defects procedure; FUCQ-601 is held (origin unresolved, label `origin-unknown`).
+- SCAF-91 filed for two jira_sync.py 1.10.0 faults: (1) Jira omits empty `attachment`/`issuelinks`, so pull and the
+  parenting audit refuse forever; (2) `bug_origin()` says "conflicting originating Stories" whenever a Bug links two or
+  more Stories, even when the description names one of them. The audit is unrun until SCAF-91 is fixed.
+- Workaround for (1), used three times this session: a JQL `attachments IS EMPTY` witness whose `updated` matches
+  exactly, then set `attachment: []` in the saved file before `pull`.
+
+## In flight at hand-over
+
+- **Web batch** (lease held by quillon, worktree `.claude/worktrees/batch-web-20261130-1509`). The first run used Node
+  26 and was red (135 failures in 33 files), but the app pins Node 24.22.3 (`apps/gcsp-web/package.json` engines). On
+  Node 24 the three specs that failed alone pass (oidc-auth 29/29, presenter-actions 2/2, presenter.client 51/51). A
+  full Node 24 rerun was running, with output in `.claude/test-runs/quillon-batch-web-20261130/node24-output.txt` and
+  `node24-exit.txt`. If its line isn't in `_dev/batches.md`, record it from that log, then `batch release --suite web`,
+  `node unlink` the app and `drop-branch --id batch-web-20261130-1509`. Always run the web suite with
+  `PATH=/opt/homebrew/opt/node@24/bin:$PATH`.
+- **Three triage agents** on the 23 held Bugs (they commit triage lines to the cards and append Jira description
+  headings; no code). Java set (FUCQ-517, 518, 519, 540, 541, 543, 497, 498, 508); UI set (FUCQ-349, 329, 344, 377,
+  400, 494, 404, 402); infra set (FUCQ-266, 379, 393, 395, 590, 591). Read the cards' `triage:` lines and git log for
+  their results. Cards whose Bug links two or more Stories revert on every pull until SCAF-91 is fixed.
+
+## Next
+
+1. Read `dev_mail.py queue` after the triage commits; claim the ready Bugs (bug-fixer per Bug, capacity check first).
+2. **FUCQ-524** (DEV-2026-11-22-vesper-007) is a real, unfixed preview-formatting Bug. Its card says "capture only, no
+   repair claim" and `design_impact: yes`; check whether a repair is authorised before claiming it.
+3. FUCQ-390 (DEV-2026-11-16-051) and FUCQ-522 (DEV-2026-11-22-vesper-008) are already fixed on base (fix commits
+   10fec0636/b97700010 and f06505772, regression tests present). Closing them was put to Russell and not yet answered.
+   FUCQ-403 and FUCQ-391 need the current Angular screens checked before any close.
+4. The web-e2e batch is overdue but needs 3.5 GiB: overnight (00:00–07:30) or CI only.
+5. Jira push: the queue holds about 129 older operations for other issues; Gary's poller found many stale
+   (DL-20261126-ISHBEL-01). Only FUCQ-600's were applied and marked.
