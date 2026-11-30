@@ -9,7 +9,7 @@
   <gcsp-screen-intro title="Your preferences" lede="Choose what you enjoy and what your next car needs to do." />
   <p class="gcsp-note gcsp-brief-draft">{{ store.fullDirty() ? 'Unsaved draft' : 'Your saved preferences' }} · Version {{ store.briefVersion() }}</p>
   <details class="known-facts gcsp-brief-known"><summary>Your scheme and starting answers</summary><gcsp-fact-list presentation="source" [rows]="knownFacts()" /><p class="gcsp-note">These facts are read-only. Starting answers are confirmed when saved.</p>
-    <div class="gcsp-brief-checks">@if (store.preview(); as result) { @if (result.status === 'ok') { @for (decision of result.value.decisions; track decision.orderUuid) { @if (schemeChecks(decision).length) { <h3>{{ decisionName(decision) }}</h3><ul class="gcsp-note">@for (check of schemeChecks(decision); track $index) { <li>{{ reason(check, 'reasons') }}</li> }</ul> } } } }</div>
+    <div class="gcsp-brief-checks">@if (store.preview(); as result) { @if (result.status === 'ok') { @for (decision of offered(result.value); track decision.orderUuid) { @if (schemeChecks(decision).length) { <h3>{{ decisionName(decision) }}</h3><ul class="gcsp-note">@for (check of schemeChecks(decision); track $index) { <li>{{ reason(check, 'reasons') }}</li> }</ul> } } } }</div>
   </details>
   <div class="brief-layout gcsp-brief-layout"><form class="brief-form gcsp-brief-form" (submit)="$event.preventDefault(); store.saveFull()">
     <gcsp-error-summary [errors]="errors()" />
@@ -66,9 +66,9 @@
   </form><section class="preview gcsp-brief-preview"><h2>Cars that suit your preferences</h2>
     <div [attr.aria-busy]="store.previewLoading()"><p class="gcsp-brief-preview-status" role="status">@if (store.previewLoading()) { Updating cars... } @else if (store.preview(); as result) { @if (result.status === 'ok') { {{ previewSummary(result.value) }} } @else { Preview unavailable. Your edits are kept. } } @else { Preview not calculated. }</p>
       @if (store.preview()?.status === 'unavailable' && !store.previewLoading()) { <button gcspButton presentation="source" variant="ghost" type="button" [disabled]="store.locked() || store.queueBusy() || store.fullBusy() || store.previewLoading()" (click)="store.requestPreview()">Retry preview</button> }
-      <div class="gcsp-brief-cards">@if (store.preview(); as result) { @if (result.status === 'ok') { @for (decision of result.value.decisions; track decision.orderUuid) {
+      <div class="gcsp-brief-cards">@if (store.preview(); as result) { @if (result.status === 'ok') { @for (decision of offered(result.value); track decision.orderUuid) {
         <gcsp-brief-preview-card [view]="previewCard(decision, result.value)" />
-      } @empty { <p>No stock is available for this preview.</p> } } } </div>
+      } @empty { <p>{{ result.value.decisions.length ? 'No eligible cars for your scheme right now.' : 'No stock is available for this preview.' }}</p> } } } </div>
     </div></section></div>
   }
 } @else { <gcsp-status-screen title="Your preferences" [level]="2" [busy]="store.loading()" [message]="store.loading() ? 'Loading your preferences.' : store.message() || 'Your preferences are unavailable.'">@if (!store.loading()) { <button gcspButton presentation="source" type="button" (click)="store.load()">Try again</button> }</gcsp-status-screen> }

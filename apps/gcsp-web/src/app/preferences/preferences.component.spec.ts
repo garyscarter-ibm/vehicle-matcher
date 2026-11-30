@@ -250,6 +250,17 @@ describe('native preference controls', () => {
     expect(Array.from(cards, (card) => card.querySelector('h3')?.textContent)).toEqual(source.decisions.map((item) => item.snapshot!.display!['name'])); expect(preview.decisions[0]).toEqual(decision);
     photo.dispatchEvent(new Event('error')); await fixture.whenStable(); expect(cards[0].querySelector('img')).toBeNull(); expect(cards[0].textContent).toContain('No image for this car yet'); expect(cards[0].querySelector('.vm-media-caption')).toBeNull();
   });
+  it('lists no ineligible car in the cards or scheme checks and keeps the summary count in step', async () => {
+    const fixture = TestBed.createComponent(PreferencesComponent); await fixture.whenStable();
+    const source = representativePreviewFixture(); const [eligible, unknown] = source.decisions;
+    const out = { ...eligible, orderUuid: 'ineligible-order', gateStatus: 'ineligible' as const, blockers: [{ code: 'driver-ineligible' }], snapshot: { ...eligible.snapshot, display: { ...eligible.snapshot!.display, name: 'Ineligible car' } } };
+    fixture.componentInstance.store.preview.set({ status: 'ok', value: { ...source, decisions: [out, eligible, unknown] } }); await fixture.whenStable();
+    const root = fixture.nativeElement as HTMLElement; const cards = root.querySelectorAll('.vm-card-explicit');
+    expect(cards.length).toBe(2); expect(root.textContent).not.toContain('Ineligible car'); expect(root.querySelector('.gcsp-brief-checks')!.textContent).not.toContain('Ineligible car');
+    expect(root.textContent).toContain('1 eligible car; 1 car needs confirmation.');
+    fixture.componentInstance.store.preview.set({ status: 'ok', value: { ...source, eligibleCount: 0, decisions: [out] } }); await fixture.whenStable();
+    expect(root.querySelectorAll('.vm-card-explicit').length).toBe(0); expect(root.textContent).toContain('No eligible cars for your scheme right now.'); expect(root.textContent).not.toContain('No stock is available');
+  });
   it('rejects unsafe media and allows only local paths or HTTPS', async () => {
     const fixture = TestBed.createComponent(PreferencesComponent); await fixture.whenStable(); const decision = representativePreviewFixture().decisions[0];
     for (const photo of ['//outside.example/car.jpg', 'http://outside.example/car.jpg', 'javascript:alert(1)', 'data:image/png;base64,x']) {
