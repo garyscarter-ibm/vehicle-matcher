@@ -6,9 +6,11 @@ topic: technical
 story: none
 chain: MSG-2026-11-30-claimcheck-002
 depth: 0
-status: awaiting-reply
+status: answered
 opened: 2026-11-30
 counter_questions_used: 0
+acks: usget-quillon 2026-11-30T14:40
+lease: usget-quillon until 2026-11-30T18:40:45Z
 spawned: none
 subject: Codex claim handover for same-login pollers
 
