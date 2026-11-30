@@ -38,8 +38,8 @@ public final class OutboxView {
                 + "LEFT JOIN notification_deliveries d ON d.environment_id = o.environment_id AND d.run_id = o.run_id "
                 + "AND d.event_id = o.event_id LEFT JOIN employees e ON e.environment_id = o.environment_id "
                 + "AND e.run_id = o.run_id AND e.employee_id = o.payload->>'recipientEmployeeId' "
-                + "WHERE o.environment_id = ? AND o.run_id = ? AND o.event_type LIKE 'notification.%' "
-                + "ORDER BY at DESC, o.event_id LIMIT ?";
+                + "WHERE o.environment_id = ? AND o.run_id = ? AND (o.event_type LIKE 'notification.%' "
+                + "OR o.event_type = 'renewal-case-update') ORDER BY at DESC, o.event_id LIMIT ?";
         List<Message> out = new ArrayList<>();
         try (Connection c = dataSource.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setString(1, ctx.environmentId());

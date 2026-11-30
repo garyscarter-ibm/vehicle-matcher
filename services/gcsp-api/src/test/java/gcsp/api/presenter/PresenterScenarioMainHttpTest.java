@@ -141,7 +141,7 @@ class PresenterScenarioMainHttpTest {
                 + "AND o.order_uuid = h.order_uuid"));
         assertEquals(1, count(run, "SELECT count(*) FROM notification_deliveries d JOIN outbox_events e USING "
                 + "(environment_id, run_id, event_id) WHERE d.run_id = ? AND d.state = 'sent' AND d.transport = 'captured' "
-                + "AND e.payload->>'recipientEmployeeId' = 'employee-paula'"));
+                + "AND e.payload->>'recipientEmployeeId' = 'employee-paula' AND e.event_type LIKE 'notification.%'"));
         get(presenter, "/outbox").then().statusCode(200).body("value.runId", equalTo(run))
                 .body("value.messages.find { it.recipient.employeeId == 'employee-paula' }.transport", equalTo("captured"));
         long revision = count(run, "SELECT revision FROM runs WHERE run_id = ?");

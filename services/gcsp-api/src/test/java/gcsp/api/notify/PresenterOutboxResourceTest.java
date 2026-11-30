@@ -100,6 +100,29 @@ class PresenterOutboxResourceTest {
     }
 
     @Test
+    void presenterSeesACaseMessageAsARenewalCaseUpdate() throws Exception {
+        requireDatabase();
+        RunContext run = NotifySeed.run(persistence);
+        String employeeId = NotifySeed.uniqueId("E-C");
+        NotifySeed.employee(dataSource.get(), run, employeeId, "Case Example");
+        String eventId = NotifySeed.caseUpdate(persistence, NotifySeed.uniqueId("case"), employeeId);
+        NotifySeed.delivered(dataSource.get(), run, eventId, new OfferMessage(
+                new OfferMessage.Recipient(employeeId, "Case Example"), "Your renewal case has been updated",
+                "Hello Case Example,", "<p>Hello Case Example,</p>", null, null));
+
+        JsonNode row = find(given().header("Authorization", AUTH).get(PATH).then().statusCode(200).extract().asString(),
+                eventId);
+        assertNotNull(row, "the case message is listed");
+        assertEquals("renewal-case-update", row.path("messageKind").asText());
+        assertEquals("sent", row.path("state").asText());
+        assertEquals(employeeId, row.path("recipient").path("employeeId").asText());
+        assertEquals("Your renewal case has been updated", row.path("subject").asText());
+        assertEquals("Hello Case Example,", row.path("textBody").asText());
+        assertEquals("<p>Hello Case Example,</p>", row.path("htmlBody").asText());
+        assertNull(row.path("offerLink").textValue(), "a case message has no offer link");
+    }
+
+    @Test
     void drainReadsPolicyRulesAndRetriesWhileOfferFactsAreUnbound() throws SQLException {
         requireDatabase();
         RunContext run = NotifySeed.run(persistence);

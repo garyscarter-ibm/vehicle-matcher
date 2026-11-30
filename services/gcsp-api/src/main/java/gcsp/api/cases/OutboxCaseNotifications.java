@@ -17,6 +17,7 @@ public class OutboxCaseNotifications implements CaseNotificationPort {
         ObjectNode payload = CaseJson.obj();
         payload.set("caseUpdate", caseUpdate);
         payload.put("recipientId", caseUpdate.path("employeeId").asText());
+        payload.put("recipientEmployeeId", caseUpdate.path("employeeId").asText());
         payload.put("messageKind", "renewal-case-update").put("messageVersion", "1");
         tx.emit("case:" + caseId + ":update:" + version, "renewal-case-update", payload);
     }

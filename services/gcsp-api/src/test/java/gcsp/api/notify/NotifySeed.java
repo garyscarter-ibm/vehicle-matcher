@@ -46,6 +46,22 @@ final class NotifySeed {
         return "notification:offer:" + offerId + ":v1";
     }
 
+    /** A case update intent emitted by the real case port, so its outbox row commits with a changed row. */
+    static String caseUpdate(Persistence persistence, String caseId, String employeeId) {
+        RunContext run = run(persistence);
+        com.fasterxml.jackson.databind.node.ObjectNode update = CaseMessagesTest.update().put("caseId", caseId)
+                .put("runId", run.runId()).put("employeeId", employeeId);
+        Outcome outcome = persistence.runner().execute(run,
+                new Command("notify.seed", "seed-" + caseId, JSON.createObjectNode()), tx -> {
+                    tx.write("INSERT INTO stock_cars (environment_id, run_id, order_uuid, configuration_id, state) "
+                            + "VALUES (?, ?, ?, 'cfg', 'available')", run.environmentId(), run.runId(), "car-" + caseId);
+                    new gcsp.api.cases.OutboxCaseNotifications().caseUpdated(tx, update);
+                    return WorkResult.ok(JSON.createObjectNode());
+                });
+        assertInstanceOf(Outcome.Committed.class, outcome);
+        return "case:" + caseId + ":update:2";
+    }
+
     static void employee(AgroalDataSource ds, RunContext run, String employeeId, String name) throws SQLException {
         update(ds, "INSERT INTO employees (environment_id, run_id, employee_id, attributes) "
                 + "VALUES (?, ?, ?, ?::jsonb) ON CONFLICT DO NOTHING",
