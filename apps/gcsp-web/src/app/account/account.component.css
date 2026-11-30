@@ -7,7 +7,7 @@ h2:not(.gcsp-vehicle-title) { font-size: var(--gcsp-font-size-subheading); }
 h3 { font-size: var(--gcsp-font-size-regular); }
 .current-car { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr); background: var(--gcsp-surface); border: 1px solid var(--gcsp-divider); }
 .car-media { display: grid; place-items: center; min-height: 320px; background: var(--gcsp-surface-muted); }
-.car-media img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; }
+.car-media img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .image-placeholder { padding: var(--gcsp-space-6); color: var(--gcsp-text-muted); text-align: center; }
 .car-copy { padding: var(--gcsp-space-6); min-width: 0; }
 .car-copy .gcsp-note { margin-bottom: var(--gcsp-space-2); }
