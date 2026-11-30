@@ -252,6 +252,12 @@ test('artifact: output ownership and source/compiler identity are explicit', asy
   await assert.rejects(assembleGcspStatic({ ...fixture, output }), /new or empty directory/u);
   assert.equal(await readFile(join(output, 'preserved'), 'utf8'), 'keep');
   await assert.rejects(assembleGcspStatic({ ...fixture, output: fixture.browser }), /separate from/u);
+  const link = join(fixture.root, 'link-to-browser'); await symlink(fixture.browser, link);
+  const rootLink = join(fixture.root, 'link-to-root'); await symlink(fixture.root, rootLink);
+  for (const out of [join(fixture.browser, 'new'), join(link, 'new'), fixture.root, rootLink, join(rootLink, 'browser')]) {
+    await assert.rejects(assembleGcspStatic({ ...fixture, output: out }), /separate from/u, out);
+  }
+  await assert.rejects(assembleGcspStatic({ ...fixture, output: link }), /separate from/u);
   await assert.rejects(assembleGcspStatic({ ...fixture, output: join(fixture.root, 'new'), revision: '' }), /source revision/u);
   await assert.rejects(assembleGcspStatic({ ...fixture, output: join(fixture.root, 'new'), compilerTools: undefined }), /toolchain versions/u);
 });

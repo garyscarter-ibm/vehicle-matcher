@@ -50,14 +50,15 @@ export async function assembleGcspStatic({ browser, output, config, environment 
   const valid = validateRuntimeConfig(config, { environment });
   browser = await realpath(browser); appRoot = await realpath(appRoot); output = path.resolve(output);
   const compiler = await compilerRecord(appRoot, compilerTools);
-  let parent = path.dirname(output);
+  let real = output; const tail = [];
   while (true) {
-    try { parent = await realpath(parent); break; } catch (error) {
-      if (error.code !== 'ENOENT' || parent === path.dirname(parent)) throw error;
-      parent = path.dirname(parent);
+    try { real = await realpath(real); break; } catch (error) {
+      if (error.code !== 'ENOENT' || real === path.dirname(real)) throw error;
+      tail.unshift(path.basename(real)); real = path.dirname(real);
     }
   }
-  if (output === browser || browser.startsWith(`${output}${path.sep}`) || parent === browser || parent.startsWith(`${browser}${path.sep}`)) {
+  real = path.join(real, ...tail);
+  if (real === browser || real.startsWith(`${browser}${path.sep}`) || browser.startsWith(`${real}${path.sep}`)) {
     throw new Error('Output must be separate from the compiled browser input');
   }
   try {
