@@ -14031,6 +14031,48 @@
         }
       ],
       "note": "Built on dev/DEV-2026-11-22-vesper-016 f4557fc19; story test set green after one test narrowing; batch run pending."
+    },
+    {
+      "id": "FUCQ-524",
+      "title": "Preserve generated email formatting in Angular captured previews",
+      "type": "Bug",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-524",
+      "branch": "dev/DEV-2026-11-22-vesper-007",
+      "component_ids": [
+        "notifications"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Mugsy",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-11-30T18:50:00Z",
+          "expires_at": "2026-11-30T21:00:00Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "active"
+        }
+      ],
+      "observed_at": "2026-11-30T18:47:38Z",
+      "slices": [
+        {
+          "id": "preview-fidelity",
+          "status": "not-started",
+          "title": "Sandboxed preview keeps producer typography, spacing and offer action"
+        },
+        {
+          "id": "security-review",
+          "status": "not-started",
+          "title": "Independent security review of the preview trust decision"
+        },
+        {
+          "id": "integration",
+          "status": "not-started",
+          "title": "Story test set and registered desktop/narrow browser check on the final commit"
+        }
+      ]
     }
   ]
 }

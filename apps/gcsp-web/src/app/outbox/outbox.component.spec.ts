@@ -150,12 +150,13 @@ describe('presenter captured email inspection', () => {
     expect(text()).toContain('No further attempts will be made.'); expect(text()).toContain('for a reason that is not listed.');
     expect(text()).not.toContain('unrecognised-provider-code'); expect(text()).toContain('Time not available');
   });
-  it('isolates sanitized HTML inside an empty sandbox and treats plain text as text', async () => {
+  it('isolates the email HTML inside an empty sandbox and treats plain text as text', async () => {
     read.mockResolvedValueOnce(ok([message({ htmlBody: '<p>Body</p><script>window.attack=true</script><img src="x" onerror="attack()">',
       textBody: '<img src=x onerror=attack()>', subject: '<img src=x onerror=attack()>' })])); await render();
     const frame = root().querySelector('iframe')!;
     expect(frame.getAttribute('sandbox')).toBe(''); expect(frame.getAttribute('referrerpolicy')).toBe('no-referrer');
-    expect(frame.srcdoc).toContain('<p>Body</p>'); expect(frame.srcdoc).not.toContain('<script'); expect(frame.srcdoc).not.toContain('onerror');
+    expect(frame.srcdoc).toContain('<p>Body</p>'); expect(frame.srcdoc).toContain("default-src 'none'");
+    expect((window as { attack?: boolean }).attack).toBeUndefined(); expect(root().querySelector('[onerror]')).toBeNull();
     expect(root().querySelector('script')).toBeNull(); expect(root().querySelector('.gcsp-mail-text img')).toBeNull();
     expect(root().querySelector('.gcsp-mail-text')?.textContent).toBe('<img src=x onerror=attack()>');
   });

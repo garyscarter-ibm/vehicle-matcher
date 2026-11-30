@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ButtonDirective } from './button.directive';
 import { OutboxMessage } from '../outbox/outbox.client';
 
@@ -60,9 +61,20 @@ export class MailPresentation {
 }
 export const mailPresentation = new MailPresentation();
 
+// A second, browser-enforced fence inside the empty sandbox: no scripts, fetches, frames, forms or base changes.
+const PREVIEW_POLICY = "default-src 'none'; img-src * data:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'";
+export function previewDocument(html: string): string {
+  return `<!doctype html><meta http-equiv="Content-Security-Policy" content="${PREVIEW_POLICY}">${html}`;
+}
+
 @Component({ selector: 'gcsp-mail-detail', imports: [ButtonDirective], host: { style: 'display: contents' }, templateUrl: './mail-detail.component.html' })
 export class MailDetailComponent extends MailPresentation {
   readonly message = input.required<OutboxMessage>();
   readonly showHeading = input(true);
-  readonly emailDocument = computed(() => this.message().htmlBody || null);
+  private readonly sanitizer = inject(DomSanitizer);
+  // Trusted only as this sandbox="" iframe's srcdoc, which contains it; sanitizing stripped its styling (FUCQ-524).
+  readonly emailDocument = computed<SafeHtml | null>(() => {
+    const html = this.message().htmlBody;
+    return html ? this.sanitizer.bypassSecurityTrustHtml(previewDocument(html)) : null;
+  });
 }
