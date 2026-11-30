@@ -262,6 +262,60 @@ class CaseUpdateTest {
     }
 
     @Test
+    void resolvingAndClosingNeedNoNextActionOrDueTime() throws Exception {
+        JsonNode c = move(f, open(f), "in-progress");
+        ObjectNode resolve = update(f, c, "resolved");
+        resolve.set("remedy", manual("Agreed with Paula"));
+        JsonNode resolved = ok(f.service.update(f.greg, resolve)).get("case");
+        assertNullDue(resolved, resolved.get("history").get(resolved.get("history").size() - 1));
+        assertNullRows(resolved.get("caseId").asText());
+        JsonNode p = CaseJson.M.readTree(textOf("SELECT payload::text FROM outbox_events WHERE event_id LIKE '%:update:3'"));
+        assertTrue(p.get("caseUpdate").get("nextAction").isNull() && p.get("caseUpdate").get("dueAt").isNull());
+        JsonNode closed = ok(f.service.update(f.greg, update(f, resolved, "closed"))).get("case");
+        assertNullDue(closed, closed.get("history").get(closed.get("history").size() - 1));
+        assertNullRows(closed.get("caseId").asText());
+        assertTrue(ok(f.service.readOwn(f.paula, java.util.Optional.empty())).get("cases").get(0).get("dueAt").isNull());
+    }
+
+    private static void assertNullDue(JsonNode c, JsonNode h) {
+        assertTrue(c.get("nextAction").isNull() && c.get("dueAt").isNull());
+        assertTrue(h.get("nextAction").isNull() && h.get("dueAt").isNull());
+    }
+
+    private void assertNullRows(String caseId) throws SQLException {
+        assertEquals(1, f.count("SELECT count(*) FROM renewal_cases WHERE case_id = ? AND next_action IS NULL AND due_at IS NULL", caseId));
+        assertEquals(1, f.count("SELECT count(*) FROM renewal_case_history WHERE case_id = ? AND next_action IS NULL AND due_at IS NULL "
+                + "AND seq = (SELECT max(seq) FROM renewal_case_history WHERE case_id = ?)", caseId, caseId));
+    }
+
+    @Test
+    void closingWithANextActionOrDueTimeIsRefusedAndOtherStatusesStillNeedBoth() throws SQLException {
+        JsonNode c = move(f, open(f), "in-progress");
+        List<Long> before = f.snapshot();
+        CaseResult.Refusal r = refused(f.service.update(f.greg, update(f, c, "closed").put("nextAction", "Call Paula.")),
+                400, "invalid-case-command");
+        assertEquals("nextAction", r.extra().get("reasons").get(0).get("field").asText());
+        r = refused(f.service.update(f.greg, update(f, c, "closed").put("dueAt", "2026-11-06T12:00:00.000Z")), 400, "invalid-case-command");
+        assertEquals("dueAt", r.extra().get("reasons").get(0).get("field").asText());
+        r = refused(f.service.update(f.greg, update(f, c, "closed").put("nextAction", "x").put("dueAt", "2026-11-06T12:00:00.000Z")),
+                400, "invalid-case-command");
+        assertEquals("nextAction", r.extra().get("reasons").get(0).get("field").asText());
+        refused(f.service.update(f.greg, withRemedy(withoutKey(update(f, c, "remedy-proposed"), "nextAction"))), 400, "invalid-case-command");
+        refused(f.service.update(f.greg, withRemedy(withoutKey(update(f, c, "remedy-proposed"), "dueAt"))), 400, "invalid-case-command");
+        refused(f.service.update(f.greg, withoutKey(update(f, c, "in-progress"), "nextAction")), 400, "invalid-case-command");
+        refused(f.service.update(f.greg, withoutKey(update(f, c, "in-progress"), "dueAt")), 400, "invalid-case-command");
+        ObjectNode atClock = update(f, c, "in-progress").put("dueAt", "2026-11-05T09:00:00.000Z");
+        assertEquals("Choose a future due time.", refused(f.service.update(f.greg, atClock), 400, "invalid-case-command")
+                .extra().get("reasons").get(0).get("reason").asText());
+        assertEquals(before, f.snapshot());
+    }
+
+    private static ObjectNode withoutKey(ObjectNode u, String key) {
+        u.remove(key);
+        return u;
+    }
+
+    @Test
     void historyIsImmutable() throws SQLException {
         open(f);
         assertThrows(SQLException.class, () -> f.update("UPDATE renewal_case_history SET reason = 'edited'"));

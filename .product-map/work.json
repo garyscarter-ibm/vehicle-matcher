@@ -14031,6 +14031,55 @@
         }
       ],
       "note": "Built on dev/DEV-2026-11-22-vesper-016 f4557fc19; story test set green after one test narrowing; batch run pending."
+    },
+    {
+      "id": "FUCQ-266",
+      "title": "Closing a renewal case still requires a next action and a future due date",
+      "type": "Bug",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-266",
+      "branch": "dev/DEV-2026-11-10-GC-026",
+      "component_ids": [
+        "renewal-help"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Miss Prissy",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-11-30T18:56:03Z",
+          "expires_at": "2026-11-30T22:56:03Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "active"
+        }
+      ],
+      "note": "Story-lead started; ruling 30 Nov 2026: resolved/closed cases have no next action or due time.",
+      "observed_at": "2026-11-30T19:00:49Z",
+      "slices": [
+        {
+          "id": "java-update",
+          "status": "in-progress",
+          "title": "Java update accepts resolve/close without next action or due time (nullable columns)",
+          "observed_at": "2026-11-30T19:00:49Z"
+        },
+        {
+          "id": "web-form-display",
+          "status": "not-started",
+          "title": "Angular form stops asking, queue/detail/history show nothing for resolved and closed"
+        },
+        {
+          "id": "browser-close",
+          "status": "not-started",
+          "title": "Scripted browser test: Greg closes a case from the queue"
+        },
+        {
+          "id": "integration",
+          "status": "not-started",
+          "title": "Story test set, full Java suite for the migration, browser check on final commit"
+        }
+      ]
     }
   ]
 }
