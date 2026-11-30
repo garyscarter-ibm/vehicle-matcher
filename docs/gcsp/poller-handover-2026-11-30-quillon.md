@@ -28,6 +28,11 @@ OneDrive ban, still applies.
   vitest config came from FUCQ-439's commit 9572feacd). `origin-unknown` removed; parents already matched.
 - **Claimed and briefed** to bug-fixers: DEV-2026-11-30-quillon-002 (FUCQ-601, Emmet) and -003 (FUCQ-602, Barnyard
   Dawg), in their own worktrees. Review each diff and rerun its covering tests before merging.
+- **UI triage done** (Cool Cat, 4f3b3dca7). Claimed for bug-fixers: DEV-2026-11-10-GC-010 (FUCQ-329, Hugh),
+  DEV-2026-11-10-GC-025 (FUCQ-344, Dibble), DEV-2026-11-16-012 (FUCQ-494, Speedy Gonzales; reproduce in Angular first).
+  FUCQ-377 (dog, story-lead) waits on a scope ruling (names follow the FUCQ-279 rule, request wording stays?).
+  FUCQ-349, 400, 404 and 402 are not real at HEAD (retired by the Angular migration, or already repaired): closing
+  them is a collaborator's decision, put to Russell.
 - **Three triage agents** on the 23 held Bugs (they commit triage lines to the cards and append Jira description
   headings; no code). Java set (FUCQ-517, 518, 519, 540, 541, 543, 497, 498, 508); UI set (FUCQ-349, 329, 344, 377,
   400, 494, 404, 402); infra set (FUCQ-266, 379, 393, 395, 590, 591). Read the cards' `triage:` lines and git log for
