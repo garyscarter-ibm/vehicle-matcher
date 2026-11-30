@@ -55,7 +55,8 @@ const INERT_LOCATION = {
  */
 export async function startTestServer(deps = {}) {
   const server = buildServer({ ...INERT_LOCATION, ...deps });
-  server.listen(0);
+  // Loopback only: a wildcard bind can share a port a local agent holds on 127.0.0.1, and fetch then hits it.
+  server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const { port } = server.address();
   const base = `http://127.0.0.1:${port}`;
