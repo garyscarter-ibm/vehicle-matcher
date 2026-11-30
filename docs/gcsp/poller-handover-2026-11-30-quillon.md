@@ -73,7 +73,8 @@ OneDrive ban, still applies.
   Mugsy). Review each diff and rerun its tests before merging.
   **Link swaps approved but not done:** the Atlassian tools here can create links but not delete them, and the
   browser pane is not signed in. FUCQ-266 still links FUCQ-170 (wanted FUCQ-112), FUCQ-395 still links FUCQ-81
-  (wanted FUCQ-71). FUCQ-377 waits: Russell asked what the FUCQ-279 naming rule is.
+  (wanted FUCQ-71). FUCQ-541 merged 7d4fb2e99 (new table renewal_case_refusals, migration V541_1; poller rerun
+  135/136 plus the running-database test 3/3), closed, In Review; the next Java batch must include it. FUCQ-377 waits: Russell asked what the FUCQ-279 naming rule is.
 
 ## Next
 
