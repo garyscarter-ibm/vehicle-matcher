@@ -14055,17 +14055,21 @@
           "status": "active"
         }
       ],
-      "observed_at": "2026-11-30T19:12:36Z",
+      "observed_at": "2026-11-30T20:09:49Z",
       "slices": [
         {
           "id": "return-location",
-          "status": "not-started",
-          "title": "Stored Return Location read into the return plan, null with no existing vehicle"
+          "status": "complete",
+          "title": "Stored Return Location read into the return plan, null with no existing vehicle",
+          "observed_at": "2026-11-30T20:09:49Z",
+          "evidence": "Lead review of 185dc2cc9+e273d8461: V497_1 one return_locations row, PlanView/ReturnPlans read it pre-plan and snapshot at request; returns.** 108/0, ReturnHttpTest 8/0 OIDC on PG17, ReturnJourneyHttpTest 1/0 after expectation fix"
         },
         {
           "id": "story-validation",
-          "status": "not-started",
-          "title": "Story test set on the final commit and browser check recorded for web-e2e"
+          "status": "blocked",
+          "title": "Story test set on the final commit and browser check recorded for web-e2e",
+          "observed_at": "2026-11-30T20:09:49Z",
+          "evidence": "Story set 187 run (186 pass, 1 expected caller expectation fixed in e273d8461 and rerun 1/0); browser Return place check in orders-parity e2e awaits the overnight web-e2e batch"
         }
       ]
     }
