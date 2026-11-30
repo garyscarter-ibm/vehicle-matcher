@@ -152,6 +152,13 @@ class CaseRiskTickTest {
         assertEquals(0, r.get("opened").asInt());
         assertEquals(1, r.get("unsupported").asInt());
         assertEquals(0, cases());
+        assertEquals(1, f.count("SELECT count(*) FROM renewal_case_refusals WHERE consumer_id = 'renewal-case-trigger' "
+                + "AND event_type = 'renewal-case-unsupported-renewal' AND code = 'renewal-not-supported' AND reason = ? "
+                + "AND employee_id = 'emp-paula' AND renewal_id = 'renewal:old-paula' AND order_uuid = 'order-1' "
+                + "AND lifecycle_event_type = 'approval-declined' AND source_id = 'outbox:evt-1'", RenewalRiskTriggers.UNSUPPORTED_REASON));
+        assertFalse(tick(CaseFixture.NOW).has("unsupported"));
+        assertFalse(tick(CaseFixture.NOW.plusSeconds(7200)).has("unsupported"));
+        assertEquals(1, f.count("SELECT count(*) FROM renewal_case_refusals"));
         event("appointment-no-show", payload("emp-paula", PAULA_RENEWAL, "slot-paula", CaseFixture.NOW.plusSeconds(3600)));
         assertEquals(0, tick(CaseFixture.NOW).get("opened").asInt());
         assertEquals(1, tick(CaseFixture.NOW.plusSeconds(7200)).get("opened").asInt());

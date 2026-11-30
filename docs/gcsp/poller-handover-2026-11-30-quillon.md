@@ -62,6 +62,22 @@ OneDrive ban, still applies.
   400, 494, 404, 402); infra set (FUCQ-266, 379, 393, 395, 590, 591). Read the cards' `triage:` lines and git log for
   their results. Cards whose Bug links two or more Stories revert on every pull until SCAF-91 is fixed.
 
+- **18:20 to 18:40, Russell's rulings applied.** FUCQ-540 merged c3fd959fe (113/113 covering Java tests rerun by
+  the poller), closed and In Review. Closed on Russell's yes (f47e2fa2e, Jira Done or Rejected with comments):
+  FUCQ-349, 400, 402, 404, 379, 393, 390, 522, 391 (Done), 543 and 498 (Rejected). FUCQ-518 and 519 wait for a green
+  Java batch, then close. FUCQ-329 wording approved (comment). FUCQ-590: SCAF-92 filed, Bug left open.
+  Rulings written into Jira and the cards (db1617906), then claimed for story-leads: FUCQ-541 (refusal-receipt table,
+  DEV-2026-11-22-vesper-017, Pinky), FUCQ-266 (closed cases show no next action or due time, DEV-2026-11-10-GC-026,
+  Miss Prissy), FUCQ-497 (one stored Return Location object per order, BCA Blackbushe, DEV-2026-11-16-016, Buzz
+  Lightyear), FUCQ-524 (repair the preview with the empty sandbox kept and a reviewer pass, DEV-2026-11-22-vesper-007,
+  Mugsy). Review each diff and rerun its tests before merging.
+  **Link swaps approved but not done:** the Atlassian tools here can create links but not delete them, and the
+  browser pane is not signed in. FUCQ-266 still links FUCQ-170 (wanted FUCQ-112), FUCQ-395 still links FUCQ-81
+  (wanted FUCQ-71). FUCQ-541 merged 7d4fb2e99 (new table renewal_case_refusals, migration V541_1; poller rerun
+  135/136 plus the running-database test 3/3), closed, In Review; the next Java batch must include it. FUCQ-524 merged d175fa4f0 (preview HTML trusted only inside the sandbox=""
+  iframe with a no-script CSP; reviewer approved with changes, applied; poller rerun kit+outbox 409/409, check:boundaries
+  pass); stays In Progress until the overnight web-e2e runs case f524. FUCQ-377 waits: Russell asked what the FUCQ-279 naming rule is.
+
 ## Next
 
 1. Read `dev_mail.py queue` after the triage commits; claim the ready Bugs (bug-fixer per Bug, capacity check first).

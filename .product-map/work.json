@@ -14033,6 +14033,96 @@
       "note": "Built on dev/DEV-2026-11-22-vesper-016 f4557fc19; story test set green after one test narrowing; batch run pending."
     },
     {
+      "id": "FUCQ-541",
+      "title": "Java renewal cases count another renewal's lifecycle event as unsupported but store nothing",
+      "type": "Bug",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-541",
+      "branch": "dev/DEV-2026-11-22-vesper-017",
+      "component_ids": [
+        "renewal-help",
+        "transaction-store"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Pinky",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-11-30T18:42:00Z",
+          "expires_at": "2026-11-30T18:50:51Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "stopped: built c0872616c, Result written; no active worker"
+        }
+      ],
+      "slices": [
+        {
+          "id": "refusal-receipt",
+          "status": "complete",
+          "title": "Refusal-receipt table and once-only unsupported tick branch",
+          "observed_at": "2026-11-30T18:50:51Z",
+          "evidence": "Lead review of c0872616c vs Node e44ed08a9 unsupported-renewal receipt; CaseRiskTickTest 9/0 (one row with Node code/reason, two later ticks store and count nothing); CaseCompositionJourneyHttpTest 13/0 under OIDC on native PG17 (f541-lead1)"
+        },
+        {
+          "id": "integration",
+          "status": "complete",
+          "title": "Story test set on the final commit",
+          "observed_at": "2026-11-30T18:50:51Z",
+          "evidence": "Story test set on c0872616c: gcsp.api.cases.** 79/0 (f541-lead1); startup/wiring + persistence.** 103/0 (f541-lead2, --running); full suite deferred to java batch (V541_1 migration is its named reason)"
+        }
+      ],
+      "observed_at": "2026-11-30T18:50:51Z"
+    },
+    {
+      "id": "FUCQ-524",
+      "title": "Preserve generated email formatting in Angular captured previews",
+      "type": "Bug",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-524",
+      "branch": "dev/DEV-2026-11-22-vesper-007",
+      "component_ids": [
+        "notifications"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Mugsy",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-11-30T18:50:00Z",
+          "expires_at": "2026-11-30T20:30:00Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "stopped: waiting at 10e3d0610, Result written; no active worker"
+        }
+      ],
+      "observed_at": "2026-11-30T19:34:55Z",
+      "slices": [
+        {
+          "id": "preview-fidelity",
+          "status": "in-progress",
+          "title": "Sandboxed preview keeps producer typography, spacing and offer action",
+          "observed_at": "2026-11-30T19:34:55Z",
+          "evidence": "code reviewed and specs pass at 10e3d0610; screen acceptance waits on f524 browser case"
+        },
+        {
+          "id": "security-review",
+          "status": "complete",
+          "title": "Independent security review of the preview trust decision",
+          "observed_at": "2026-11-30T19:34:54Z",
+          "evidence": "reviewer Wile E. Coyote approve with changes; all changes applied at 10e3d0610; check:boundaries 9/9, kit/outbox/presenter/pages specs 427/427"
+        },
+        {
+          "id": "integration",
+          "status": "blocked",
+          "title": "Story test set and registered desktop/narrow browser check on the final commit",
+          "observed_at": "2026-11-30T19:34:55Z",
+          "evidence": "f524 web-e2e case refused by daytime heavy cap (exit 75); pending overnight web-e2e batch"
+        }
+      ]
+    },
+    {
       "id": "FUCQ-266",
       "title": "Closing a renewal case still requires a next action and a future due date",
       "type": "Bug",

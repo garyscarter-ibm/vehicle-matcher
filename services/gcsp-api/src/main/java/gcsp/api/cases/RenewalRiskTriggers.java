@@ -22,6 +22,8 @@ import java.util.Set;
 final class RenewalRiskTriggers {
 
     static final String DEADLINE_REASON = "The renewal deadline is close and no selection has been acknowledged.";
+    static final String UNSUPPORTED_REASON = "This lifecycle exception is for another renewal of this employee. "
+            + "Renewal cases cover only the current renewal, so the scheme team must review it.";
     private static final String ORDERING = "ordering.";
 
     /** An outbox event of a configured type; type has the ordering prefix removed. */
@@ -84,8 +86,8 @@ final class RenewalRiskTriggers {
         return out;
     }
 
-    /** The deadline and lifecycle triggers of one employee's current renewal, and the count of unsupported events. */
-    record Found(List<ObjectNode> triggers, int unsupported) {}
+    /** The deadline and lifecycle triggers of one employee's current renewal, and the refusals for events of another renewal. */
+    record Found(List<ObjectNode> triggers, List<ObjectNode> unsupported) {}
 
     static Found find(CasePolicy rule, String employeeId, CaseAccountPort.Lookup renewal, Instant now, List<Event> events,
             Map<String, Slot> slots) {
@@ -101,7 +103,7 @@ final class RenewalRiskTriggers {
                         .put("reason", DEADLINE_REASON));
             }
         }
-        int unsupported = 0;
+        List<ObjectNode> unsupported = new ArrayList<>();
         if (rule.lifecycleEnabled()) {
             for (Event e : events) {
                 if (!rule.lifecycleEventTypes().contains(e.type()) || !valid(e, employeeId, now)) continue;
@@ -114,7 +116,9 @@ final class RenewalRiskTriggers {
                     t.put("reason", copy != null ? copy.reason() : "A configured lifecycle exception needs scheme-team review.");
                     triggers.add(t);
                 } else if (eventRenewal != null && ownSlotOf(e, employeeId, eventRenewal, slots)) {
-                    unsupported++;
+                    unsupported.add(CaseJson.obj().put("employeeId", employeeId).put("renewalId", eventRenewal)
+                            .put("orderUuid", e.payload().get("orderUuid").textValue()).put("eventType", e.type())
+                            .put("sourceId", "outbox:" + e.eventId()));
                 }
             }
         }

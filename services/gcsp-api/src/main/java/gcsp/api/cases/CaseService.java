@@ -337,7 +337,7 @@ public final class CaseService {
 
     /**
      * Opens or extends cases for deadlines and lifecycle exceptions at the run clock's now. Bounded work: three reads
-     * per tick (employees, events, slots), two account reads per employee, one command per trigger.
+     * per tick (employees, events, slots), two account reads per employee, one command per trigger and one per unsupported event.
      */
     public CaseResult tick(RunContext scope, Instant now, String policyVersion) {
         Optional<CasePolicy> rules = policyVersion == null ? Optional.empty() : CasePolicy.load(policy, policyVersion);
@@ -362,7 +362,6 @@ public final class CaseService {
             if (!renewal.ok()) return Refusal.unavailable();
             if (!text(renewal.renewalId(), 128)) continue;
             RenewalRiskTriggers.Found found = RenewalRiskTriggers.find(rule, employeeId, renewal, at, events, slots);
-            unsupported += found.unsupported();
             LocalDate end = date(renewal.contractEndDate());
             for (ObjectNode trigger : found.triggers()) {
                 ArrayNode key = CaseJson.arr().add(employeeId).add(renewal.renewalId()).add(trigger.get("sourceId").textValue());
@@ -375,10 +374,34 @@ public final class CaseService {
                     return Refusal.unavailable();
                 }
             }
+            for (ObjectNode refusal : found.unsupported()) {
+                Outcome outcome = recordUnsupported(clock, refusal, at, policyVersion);
+                if (outcome instanceof Outcome.Committed c) {
+                    if (c.changed() && !c.replayed()) unsupported++;
+                } else if (!(outcome instanceof Outcome.Conflict k && "command-input-changed".equals(k.code()))) {
+                    return Refusal.unavailable();
+                }
+            }
         }
         ObjectNode out = CaseJson.obj().put("opened", opened);
         if (unsupported > 0) out.put("unsupported", unsupported);
         return new CaseResult.Ok(out);
+    }
+
+    /** Stores the keyed refusal for an event of another renewal; a stored receipt makes later ticks a replay. */
+    private Outcome recordUnsupported(RunContext clock, ObjectNode refusal, Instant at, String policyVersion) {
+        String employeeId = refusal.get("employeeId").textValue();
+        String otherRenewal = refusal.get("renewalId").textValue();
+        String key = Canonical.digest(CaseJson.arr().add(employeeId).add(otherRenewal).add(refusal.get("sourceId").textValue()));
+        return runner.execute(clock, new Command("case.unsupported", "case.unsupported:" + key, refusal), tx -> {
+            tx.write("INSERT INTO renewal_case_refusals (environment_id, run_id, consumer_id, refusal_id, event_type, code, reason, "
+                    + "employee_id, renewal_id, order_uuid, lifecycle_event_type, source_id, policy_version, created_at) "
+                    + "VALUES (?, ?, 'renewal-case-trigger', ?, 'renewal-case-unsupported-renewal', 'renewal-not-supported', ?, ?, ?, "
+                    + "?, ?, ?, ?, ?) ON CONFLICT DO NOTHING", tx.context().environmentId(), tx.context().runId(), key,
+                    RenewalRiskTriggers.UNSUPPORTED_REASON, employeeId, otherRenewal, refusal.get("orderUuid").textValue(),
+                    refusal.get("eventType").textValue(), refusal.get("sourceId").textValue(), policyVersion, at);
+            return WorkResult.ok(CaseJson.obj().put("refusalId", key));
+        });
     }
 
     // ---- remedies ----

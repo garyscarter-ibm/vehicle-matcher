@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthPort, SessionState } from '../auth/auth.port';
 import { OutboxClient, OutboxMessage, OutboxResult } from './outbox.client';
 import { OutboxComponent } from './outbox.component';
+import { previewDocument } from '../kit/mail-preview';
 
 const session = (runId = 'run-1', subject = 'presenter-1'): SessionState => ({ status: 'ready', context: {
   subject, roles: ['presenter'], environmentId: 'dev', runId, policyVersion: 'policy-1', capabilities: [],
@@ -150,12 +151,12 @@ describe('presenter captured email inspection', () => {
     expect(text()).toContain('No further attempts will be made.'); expect(text()).toContain('for a reason that is not listed.');
     expect(text()).not.toContain('unrecognised-provider-code'); expect(text()).toContain('Time not available');
   });
-  it('isolates sanitized HTML inside an empty sandbox and treats plain text as text', async () => {
+  it('isolates the email HTML inside an empty sandbox and treats plain text as text', async () => {
     read.mockResolvedValueOnce(ok([message({ htmlBody: '<p>Body</p><script>window.attack=true</script><img src="x" onerror="attack()">',
       textBody: '<img src=x onerror=attack()>', subject: '<img src=x onerror=attack()>' })])); await render();
     const frame = root().querySelector('iframe')!;
     expect(frame.getAttribute('sandbox')).toBe(''); expect(frame.getAttribute('referrerpolicy')).toBe('no-referrer');
-    expect(frame.srcdoc).toContain('<p>Body</p>'); expect(frame.srcdoc).not.toContain('<script'); expect(frame.srcdoc).not.toContain('onerror');
+    expect(frame.srcdoc).toContain('<p>Body</p>'); expect(frame.srcdoc.startsWith(previewDocument(''))).toBe(true);
     expect(root().querySelector('script')).toBeNull(); expect(root().querySelector('.gcsp-mail-text img')).toBeNull();
     expect(root().querySelector('.gcsp-mail-text')?.textContent).toBe('<img src=x onerror=attack()>');
   });

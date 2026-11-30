@@ -203,3 +203,5 @@ pins, one explicit submit after an acknowledgement loss, and outcome stages/Prin
 car, choices, details and deadlines through the read-only frozen Node host, saving review/summary 1280 pairs and
 relevant 375px states. The original human screenshot-pair criterion remains unchecked until a collaborator records
 a verdict. F520 retains exact selected-car HTTP identity/photo coverage and F553 retains its claim/recovery coverage.
+
+Select FUCQ-524 with `npm --prefix apps/gcsp-web run test:e2e -- --case f524`. One real Main composition releases an offer, then opens the actual captured offer email on the presenter Captured emails screen at 1280 and 375. It reads computed styles inside the sandboxed preview frame (Arial, 26px heading, 24px padding, the filled "View offer" button) and checks the empty `sandbox`, `no-referrer` policy and the CSP-prefixed `srcdoc`. It then swaps in a hostile document through the frame's `srcdoc`, since the producer escapes its inputs, and asserts that no script, link, form, refresh or base reaches a routed hostile host, opens a page or changes the URL. Screenshots are evidence only.

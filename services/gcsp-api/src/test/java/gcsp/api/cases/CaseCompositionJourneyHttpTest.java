@@ -438,4 +438,36 @@ class CaseCompositionJourneyHttpTest {
                 + "AND d.transport = 'captured' AND d.message->'recipient'->>'employeeId' = 'employee-paula' "
                 + "AND o.payload->'caseUpdate'->>'caseId' = ?", paulaCase));
     }
+
+    // ---- FUCQ-541: an event for another renewal of the employee's slot is refused once, durably ----
+    @Test
+    @Order(13)
+    void aLifecycleEventForAnotherRenewalStoresOneRefusalAndNoCaseAndLaterTicksStayQuiet() throws Exception {
+        String other = "renewal:other-paula";
+        String event = id("evt");
+        String payload = "{\"employeeId\":\"employee-paula\",\"renewalId\":\"" + other + "\",\"entitlementSlotId\":\"slot-other\","
+                + "\"orderUuid\":\"order-other\",\"occurredAt\":\"" + clockNow().minusSeconds(60) + "\"}";
+        exec("INSERT INTO entitlement_slots (environment_id, run_id, slot_id, employee_id, capacity, attributes) "
+                + "SELECT environment_id, run_id, 'slot-other', 'employee-paula', 1, ?::jsonb FROM runs WHERE status = 'active'",
+                "{\"renewalId\":\"" + other + "\"}");
+        exec("INSERT INTO command_receipts (environment_id, run_id, actor_id, command_id, command_type, input_digest, result, "
+                + "run_revision) SELECT environment_id, run_id, 'test', ?, 'test', ?, '{}'::jsonb, 1 FROM runs WHERE status = 'active'",
+                event, "0".repeat(64));
+        exec("INSERT INTO outbox_events (environment_id, run_id, event_id, actor_id, command_id, event_type, payload, run_revision) "
+                + "SELECT environment_id, run_id, ?, 'test', ?, 'approval-declined', ?::jsonb, 1 FROM runs WHERE status = 'active'",
+                event, event, payload);
+        assertEquals(1, tick().get("unsupported").asInt());
+        assertFalse(tick().has("unsupported"));
+        assertEquals(1, count("SELECT count(*) FROM renewal_case_refusals WHERE code = 'renewal-not-supported' AND reason = ? "
+                + "AND employee_id = 'employee-paula' AND renewal_id = ? AND order_uuid = 'order-other' AND source_id = ?",
+                RenewalRiskTriggers.UNSUPPORTED_REASON, other, "outbox:" + event));
+        assertEquals(0, count("SELECT count(*) FROM renewal_cases WHERE renewal_id = ?", other));
+    }
+
+    private void exec(String sql, Object... parameters) throws Exception {
+        try (Connection c = dataSource.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            for (int i = 0; i < parameters.length; i++) ps.setObject(i + 1, parameters[i]);
+            ps.executeUpdate();
+        }
+    }
 }
