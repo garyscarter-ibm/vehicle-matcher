@@ -1,6 +1,8 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ButtonDirective } from './button.directive';
 import { OutboxMessage } from '../outbox/outbox.client';
+import { previewDocument } from './mail-preview';
 
 const ERROR_COPY: Readonly<Record<string, string>> = {
   'mail-configuration-invalid': 'The sender configuration needs attention.',
@@ -64,5 +66,10 @@ export const mailPresentation = new MailPresentation();
 export class MailDetailComponent extends MailPresentation {
   readonly message = input.required<OutboxMessage>();
   readonly showHeading = input(true);
-  readonly emailDocument = computed(() => this.message().htmlBody || null);
+  private readonly sanitizer = inject(DomSanitizer);
+  // Trusted only as this sandbox="" iframe's srcdoc, which contains it; sanitizing stripped its styling (FUCQ-524).
+  protected readonly emailDocument = computed<SafeHtml | null>(() => {
+    const html = this.message().htmlBody;
+    return html ? this.sanitizer.bypassSecurityTrustHtml(previewDocument(html)) : null;
+  });
 }

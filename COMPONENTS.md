@@ -1028,8 +1028,9 @@ and source cell wrappers stay in the table. Existing callers keep the default sa
 the presenter matrix uses the outlet for source row sublines and per-pair inspection buttons.
 
 `MailDetailComponent` / `gcsp-mail-detail` ports source `messageDetail` for outbox and presenter
-inspection. Required `message: OutboxMessage`, optional `showHeading` (true). Ordinary Angular
-sanitized `srcdoc`, empty iframe sandbox, no-referrer policy, safe offer links, plain text,
+inspection. Required `message: OutboxMessage`, optional `showHeading` (true). The email HTML is
+trusted only as the empty-sandbox iframe's `srcdoc`, so its inline styling survives (FUCQ-524),
+and `previewDocument` prefixes a script-free CSP; no-referrer policy, safe offer links, plain text,
 status and delivery-attempt disclosures remain. It sends nothing. `mailPresentation` shares the
 existing outbox's status, error, recipient, date and safe-link copy; the original outbox retains
 its private read/refresh/filter lifecycle. Presenter drawer sets `showHeading=false` because the

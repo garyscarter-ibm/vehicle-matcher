@@ -14073,6 +14073,54 @@
         }
       ],
       "observed_at": "2026-11-30T18:50:51Z"
+    },
+    {
+      "id": "FUCQ-524",
+      "title": "Preserve generated email formatting in Angular captured previews",
+      "type": "Bug",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-524",
+      "branch": "dev/DEV-2026-11-22-vesper-007",
+      "component_ids": [
+        "notifications"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Mugsy",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-11-30T18:50:00Z",
+          "expires_at": "2026-11-30T20:30:00Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "stopped: waiting at 10e3d0610, Result written; no active worker"
+        }
+      ],
+      "observed_at": "2026-11-30T19:34:55Z",
+      "slices": [
+        {
+          "id": "preview-fidelity",
+          "status": "in-progress",
+          "title": "Sandboxed preview keeps producer typography, spacing and offer action",
+          "observed_at": "2026-11-30T19:34:55Z",
+          "evidence": "code reviewed and specs pass at 10e3d0610; screen acceptance waits on f524 browser case"
+        },
+        {
+          "id": "security-review",
+          "status": "complete",
+          "title": "Independent security review of the preview trust decision",
+          "observed_at": "2026-11-30T19:34:54Z",
+          "evidence": "reviewer Wile E. Coyote approve with changes; all changes applied at 10e3d0610; check:boundaries 9/9, kit/outbox/presenter/pages specs 427/427"
+        },
+        {
+          "id": "integration",
+          "status": "blocked",
+          "title": "Story test set and registered desktop/narrow browser check on the final commit",
+          "observed_at": "2026-11-30T19:34:55Z",
+          "evidence": "f524 web-e2e case refused by daytime heavy cap (exit 75); pending overnight web-e2e batch"
+        }
+      ]
     }
   ]
 }

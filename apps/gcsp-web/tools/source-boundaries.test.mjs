@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { resolve } from 'node:path';
-import { checkSource } from './source-boundaries.mjs';
+import { PREVIEW_TRUST, checkSource } from './source-boundaries.mjs';
 
 const root = resolve('/fixture/gcsp-web');
 const frozen = resolve(root, 'src/styles/node-gcsp.css');
@@ -26,3 +26,23 @@ test('ordinary Angular sources retain all existing boundaries', () => {
   assert.throws(() => checkSource(path, "const only = 1; eval('x')", root), /dynamic execution/);
   assert.throws(() => checkSource(path, '@Component({template: `<img onerror="go()">`})', root), /inline event attribute/);
 });
+test('only the sandboxed mail preview may trust HTML, and only through previewDocument (FUCQ-524)', () => {
+  const preview = resolve(root, PREVIEW_TRUST.file);
+  assert.doesNotThrow(() => checkSource(preview, `return html ? ${PREVIEW_TRUST.call} : null;`, root));
+  for (const source of ['this.sanitizer.bypassSecurityTrustHtml(html)', 'this.sanitizer.bypassSecurityTrustUrl(previewDocument(html))',
+    `${PREVIEW_TRUST.call}; node.innerHTML = html`, `${PREVIEW_TRUST.call}; sanitizer.bypassSecurityTrustScript(x)`]) {
+    assert.throws(() => checkSource(preview, source, root), /unsafe rendering/, source);
+  }
+  for (const path of ['src/app/outbox/outbox.component.ts', 'src/app/kit/mail-detail.component.spec.ts', 'src/app/kit/other/mail-detail.component.ts']) {
+    assert.throws(() => checkSource(resolve(root, path), PREVIEW_TRUST.call, root), /unsafe rendering/, path);
+  }
+});
+test('every srcdoc element keeps an empty sandbox (FUCQ-524)', () => {
+  const path = resolve(root, 'src/app/kit/x.component.html');
+  assert.doesNotThrow(() => checkSource(path, '<iframe class="f" sandbox="" referrerpolicy="no-referrer" [srcdoc]="doc"></iframe>', root));
+  for (const tag of ['<iframe [srcdoc]="doc"></iframe>', '<iframe sandbox="allow-scripts" [srcdoc]="doc">', '<iframe [attr.sandbox]="s" srcdoc="x">',
+    '<iframe data-sandbox="" [srcdoc]="doc">', '<frame sandbox="allow-same-origin" [srcdoc]="doc">']) {
+    assert.throws(() => checkSource(path, tag, root), /srcdoc without empty sandbox/, tag);
+  }
+});
+
