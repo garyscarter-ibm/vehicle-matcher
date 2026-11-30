@@ -3,7 +3,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
+import { JSDOM, VirtualConsole } from 'jsdom';
 const BANNED = /\b(?:demos?|demonstrations?|synthetic|fictional|made[- ]up|examples?|samples?|not real|invented|pretend(?:ed)?)\b|\.invalid\b|@example\.|example\.com/gi;
 // FUCQ-373: car images carry no representative-image disclaimer either.
 const DISCLAIMER = /\brepresentative\b|\bimage disclaimer\b|\bimage,? not (?:this|your)\b|\bnot (?:this|your) exact car\b/gi;
@@ -15,7 +15,9 @@ const seed = JSON.parse(readFileSync(new URL('../gcsp/policy/seed-v1.json', impo
 const assumption = (key) => seed.assumptions.find((row) => row.key === key).value;
 const principals = assumption('identity.demo.principals');
 
-const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://painted.test/', pretendToBeVisual: true });
+const jsdomErrors = []; // Any uncaught page error fails the run; nothing is swallowed.
+const virtualConsole = new VirtualConsole(); virtualConsole.on('jsdomError', (error) => jsdomErrors.push(error));
+const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://painted.test/', pretendToBeVisual: true, virtualConsole });
 const { window } = dom;
 for (const name of ['window', 'document', 'HTMLElement', 'Node', 'CustomEvent', 'customElements', 'DOMException', 'location']) {
   Object.defineProperty(globalThis, name, { value: window[name], configurable: true, writable: true });
@@ -120,7 +122,12 @@ const comparisonFixtures = await import('../../blocks/gcsp/greg/comparison/fixtu
 const { outcomeToState } = await import('../../blocks/gcsp/greg/comparison/http-adapter.js');
 const openAll = (root) => root.querySelectorAll('details').forEach((node) => { node.open = true; });
 const stored = JSON.parse(readFileSync(new URL('./fixtures/gcsp-comparison-process-result.json', import.meta.url), 'utf8')).storedResult;
-const click = (root, label) => [...root.querySelectorAll('button')].find((node) => node.textContent === label || node.textContent.startsWith(label))?.click();
+// Only a shown, enabled button is pressed, as a user could; hidden or disabled ones fail the test.
+const click = (root, label) => {
+  const node = [...root.querySelectorAll('button')].find((b) => b.textContent === label || b.textContent.startsWith(label));
+  assert.ok(node && !node.closest('[hidden]') && !node.disabled, `${label} is not reachable`); node.click();
+};
+const until = async (done, what) => { for (let i = 0; i < 100 && !done(); i += 1) await tick(10); assert.ok(done(), what); };
 
 test('the order plan paints no demo or synthetic wording in any plan state', async () => {
   for (const name of planFixtures.FIXTURE_NAMES) {
@@ -155,17 +162,42 @@ test('the presenter strip paints no demo or synthetic wording, with its principa
   const controls = createPresenterControlsService({ clock: f.clock, identity: f.identity, scenarios });
   const presenter = f.presenter.value.context;
   const ok = (value) => ({ status: 'ok', value });
-  const adapter = { readControls: () => controls.readState(presenter), readScenarios: () => controls.readCatalogue(presenter),
+  const adapter = { readControls: () => controls.readState(presenter), readScenarios: () => scenarios.readCatalogue(presenter),
     readContext: async () => ok({ principalId: 'demo-presenter', name: 'Presenter', roles: ['presenter'] }),
     tick: (input) => controls.tick(presenter, input), reset: async () => ({ status: 'unavailable' }), switchPrincipal: async () => ({ status: 'unavailable' }) };
-  const states = { 'real services': adapter, 'stale run': { ...adapter, readControls: async () => ({ status: 'stale-run' }) },
-    'controls unavailable': { ...adapter, readControls: async () => ({ status: 'unavailable' }) },
-    'tick refused': { ...adapter, tick: async () => ({ status: 'forbidden' }) } };
-  for (const [name, state] of Object.entries(states)) {
-    const root = host(); const control = mountPresenterControls(root, { adapter: state, commandId: () => 'strip-command' }); await settle(); await tick(50);
-    control.root.open = true; check(`presenter strip:${name}`, root, /Tick/);
-    click(root, 'Tick'); await settle(); await tick(50); check(`presenter strip:${name}, after Tick`, root); control.destroy(); root.remove();
+  const catalogue = await scenarios.readCatalogue(presenter); assert.equal(catalogue.status, 'ok');
+  const mount = (use) => { const root = host(); return { root, control: mountPresenterControls(root, { adapter: use, commandId: () => 'strip-command' }) }; };
+  const ready = async (root) => { const note = () => root.querySelector('.gcsp-presenter-controls .gcsp-note[role=status]').textContent;
+    await until(() => note() === 'Presenter controls ready', 'the strip never reported ready'); await settle(); };
+  const shown = (root) => { assert.equal(root.querySelector('.gcsp-presenter-controls').closest('[hidden]'), null, 'the strip is hidden'); };
+
+  // Real services: the visible strip lists the real scenario catalogue and the seed principals, then Tick runs.
+  { const { root, control } = mount(adapter); await ready(root); control.root.open = true; shown(root);
+    const picked = (label) => [...root.querySelectorAll(`fieldset:has(legend) [data-value]`)].filter((n) => n.closest('fieldset').querySelector('legend').textContent === label);
+    assert.deepEqual(picked('Scenario').map((n) => n.dataset.value), catalogue.value.scenarios.map((row) => row.scenarioId), 'the real catalogue is not mounted');
+    assert.ok(picked('Acting principal').length >= principals.length, 'the seed principals are not mounted');
+    check('presenter strip:real services', root, /Tick/);
+    for (const row of catalogue.value.scenarios) assert.ok(root.textContent.includes(row.name), `${row.name} is not painted`);
+    click(root, 'Tick'); await settle(); await tick(50); shown(root); check('presenter strip:real services, after Tick', root); control.destroy(); root.remove(); }
+
+  // Refused Tick: a forbidden reply after a successful load paints its message.
+  { const { root, control } = mount({ ...adapter, tick: async () => ({ status: 'forbidden' }) }); await ready(root); control.root.open = true; shown(root);
+    click(root, 'Tick'); await until(() => /Action not completed/.test(root.textContent), 'the refusal is not painted'); check('presenter strip:tick refused', root, /Not permitted/); control.destroy(); root.remove(); }
+
+  // Stale run and unavailable controls start from a successful visible load; a visible Refresh then meets the failure.
+  for (const [name, reply, expected] of [['stale run', { status: 'stale-run' }, /Reload/], ['controls unavailable', { status: 'unavailable' }, /Readback unavailable/]]) {
+    let fail = false; const { root, control } = mount({ ...adapter, readControls: async () => (fail ? reply : adapter.readControls()) });
+    await ready(root); control.root.open = true; shown(root); fail = true; click(root, 'Refresh readback');
+    await until(() => expected.test(root.textContent), `${name} did not paint its message`); shown(root); check(`presenter strip:${name}`, root, expected); control.destroy(); root.remove();
   }
+
+  // Controls that are unavailable from the start stay hidden and are never activated.
+  for (const [name, reply] of [['stale run', { status: 'stale-run' }], ['controls unavailable', { status: 'unavailable' }]]) {
+    const { root, control } = mount({ ...adapter, readControls: async () => reply }); await settle(); await tick(50);
+    assert.equal(control.root.hidden, true, `${name} from the start must stay hidden`); assert.deepEqual(painted(root), [{ where: 'text', text: '' }], `${name} paints nothing`);
+    covered.push(`presenter strip:${name}, hidden from the start`); control.destroy(); root.remove();
+  }
+  assert.deepEqual(jsdomErrors.map(String), [], 'unexpected JSDOM errors');
 });
 
 test('the captured email list paints no demo or synthetic wording, including the open message', async () => {
@@ -241,4 +273,4 @@ test('the matcher exempts only complete emails at the approved gcsp-demo.com dom
   }
 });
 
-test('coverage summary', () => { console.log(`painted-copy views checked: ${covered.length}; assertions: ${assertions}`); assert.ok(covered.length > 0); });
+test('coverage summary', () => { assert.deepEqual(jsdomErrors.map(String), [], 'unexpected JSDOM errors'); console.log(`painted-copy views checked: ${covered.length}; assertions: ${assertions}`); assert.ok(covered.length > 0); });
