@@ -43,6 +43,11 @@ OneDrive ban, still applies.
   story-lead, 5 points); close FUCQ-379 and FUCQ-393 as fixed in code?; FUCQ-590 can't name a Story origin (dev_mail
   refuses an Epic; SCAF story or reject).
 - **Java triage** (Sniffles) was still running at this point.
+- **16:15 pass:** no ready Bug is unclaimed. FUCQ-391 (DEV-2026-11-16-050): the Angular shell's Retry calls
+  `auth.retry()` and shell.component.spec covers it, so it looks fixed by the migration (close is a collaborator's
+  call). FUCQ-403 (DEV-2026-11-16-040): Angular CSS now uses `object-fit: cover` everywhere except
+  `apps/gcsp-web/src/app/orders/orders.component.css` (`.order-media img`, contain), so a small remnant may be real.
+  Both cards still fail check-story for a missing `ui:` line; add it in Jira (top of the description) before claiming.
 - **Three triage agents** on the 23 held Bugs (they commit triage lines to the cards and append Jira description
   headings; no code). Java set (FUCQ-517, 518, 519, 540, 541, 543, 497, 498, 508); UI set (FUCQ-349, 329, 344, 377,
   400, 494, 404, 402); infra set (FUCQ-266, 379, 393, 395, 590, 591). Read the cards' `triage:` lines and git log for
