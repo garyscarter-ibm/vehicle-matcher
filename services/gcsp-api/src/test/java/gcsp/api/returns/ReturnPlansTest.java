@@ -27,6 +27,8 @@ class ReturnPlansTest {
 
     static final long DELAY = 1800;
 
+    private static final String BCA = "BCA, Blackbushe Airport, Auction Centre, Blackwater, Eversley, Camberley GU17 9LG";
+
     @TempDir Path dir;
     PlansHarness h;
 
@@ -74,8 +76,9 @@ class ReturnPlansTest {
         assertEquals("contract-1", plan.path("currentCar").path("contractId").asText());
         assertEquals(12000, plan.path("returnMileage").path("value").asInt());
         assertEquals("selection", plan.path("returnMileage").path("source").asText());
-        assertEquals("loc-1", plan.path("location").path("locationId").asText());
-        assertEquals("collection-location", plan.path("location").path("kind").asText());
+        assertEquals("bca-blackbushe", plan.path("location").path("locationId").asText());
+        assertEquals("return-location", plan.path("location").path("kind").asText());
+        assertEquals(BCA, plan.path("location").path("label").asText());
         assertTrue(plan.path("fictional").asBoolean());
         assertFalse(plan.path("handover").path("booked").asBoolean());
         assertEquals("not-requested", plan.path("handover").path("state").asText());
@@ -100,6 +103,7 @@ class ReturnPlansTest {
         assertTrue(none.path("appointment").isNull());
         assertTrue(none.path("currentCar").isNull());
         assertTrue(none.path("returnMileage").isNull());
+        assertTrue(none.has("location") && none.path("location").isNull());
         assertEquals(0, none.path("choices").size());
         assertEquals(0, none.path("offeredSlots").size());
         assertEquals("test-policy-v1", none.path("policyVersion").asText());
@@ -112,6 +116,19 @@ class ReturnPlansTest {
         assertEquals("return-plan-source-invalid", bad.code());
         assertFalse(bad.retryable());
         assertEquals(0, h.f.count("SELECT count(*) FROM return_plans"));
+    }
+
+    @Test
+    void aBuddyReplacementOrderShowsTheStoredLocationAndExactlyOneIsStored() throws Exception {
+        h.source.put(new ReturnSource("order-buddy", EMP, true, "contract-1", "slot-ent-1", "slot-ent-1", null, true, 18000L, "km",
+                "selection-op-3", ReturnsFixture.T0, "cfg-3"));
+        h.handover.put("order-buddy", new HandoverReading.Found("not-requested", null, null));
+        JsonNode loc = ok(h.plans.read(h.ctx(), PlansHarness.PAULA, "order-buddy")).path("location");
+        assertEquals("bca-blackbushe", loc.path("locationId").asText());
+        assertEquals("return-location", loc.path("kind").asText());
+        assertEquals(BCA, loc.path("label").asText());
+        assertEquals(1, h.f.count("SELECT count(*) FROM return_locations"));
+        assertEquals(1, h.f.count("SELECT count(*) FROM return_locations WHERE label = '" + BCA + "'"));
     }
 
     // Port of: return states: requested is never scheduled, then a separate appointment is scheduled.
@@ -137,7 +154,8 @@ class ReturnPlansTest {
         assertEquals("requested", requested.path("history").get(0).path("appointmentState").asText());
         assertEquals("2026-11-05T09:00:00.000Z", requested.path("history").get(0).path("at").asText());
         assertTrue(requested.path("history").get(0).path("providerReference").asText().startsWith("SYN-APT-"));
-        assertEquals("loc-1", requested.path("location").path("locationId").asText());
+        assertEquals("bca-blackbushe", requested.path("location").path("locationId").asText());
+        assertEquals(BCA, requested.path("location").path("label").asText());
         assertEquals("handover-retailer", requested.path("location").path("rule").asText());
         assertEquals(2, requested.path("version").asInt(), "intent at 1, settled by CAS to 2");
         assertCarUntouched();

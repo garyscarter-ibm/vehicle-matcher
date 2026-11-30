@@ -368,6 +368,8 @@ test('FUCQ-556: real Orders tracker, tasks, handover keyboard booking and missed
     const final = await snapshot(suite, employee, orderUuid, 'return-planned');
     assert.equal(final.returnPlan.state, 'return-scheduled'); assert.equal(final.returnPlan.scheduled, true);
     await openOrders(suite, employee); await screenshots(suite, employee, 'angular-return-planned', [1280]);
+    assert.match(await employee.locator('.orders-screen').innerText(), /Return place/);
+    assert.match(await employee.locator('.orders-screen').innerText(), /BCA, Blackbushe Airport, Auction Centre, Blackwater, Eversley, Camberley GU17 9LG/);
     const due = new Date(Date.parse(final.returnPlan.slot.end) + returnOutcomeSeconds * 1000).toISOString();
     await tick(suite, presenter, due);
     await command(suite, presenter, '/presenter/returns/progress', { commandId: randomUUID() });

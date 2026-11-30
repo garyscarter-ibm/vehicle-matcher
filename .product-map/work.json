@@ -14176,6 +14176,48 @@
           "observed_at": "2026-11-30T20:08:08Z"
         }
       ]
+    },
+    {
+      "id": "FUCQ-497",
+      "title": "Java old-car return plan shows no return place: one stored Return Location per order with an existing vehicle",
+      "type": "Bug",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-497",
+      "branch": "dev/DEV-2026-11-16-016",
+      "component_ids": [
+        "post-selection"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Buzz Lightyear",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-11-30T19:12:35Z",
+          "expires_at": "2026-11-30T20:10:21Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "stopped: waiting at 06312b60f, Result written; no active worker"
+        }
+      ],
+      "observed_at": "2026-11-30T20:10:21Z",
+      "slices": [
+        {
+          "id": "return-location",
+          "status": "complete",
+          "title": "Stored Return Location read into the return plan, null with no existing vehicle",
+          "observed_at": "2026-11-30T20:09:49Z",
+          "evidence": "Lead review of 185dc2cc9+e273d8461: V497_1 one return_locations row, PlanView/ReturnPlans read it pre-plan and snapshot at request; returns.** 108/0, ReturnHttpTest 8/0 OIDC on PG17, ReturnJourneyHttpTest 1/0 after expectation fix"
+        },
+        {
+          "id": "story-validation",
+          "status": "blocked",
+          "title": "Story test set on the final commit and browser check recorded for web-e2e",
+          "observed_at": "2026-11-30T20:09:49Z",
+          "evidence": "Story set 187 run (186 pass, 1 expected caller expectation fixed in e273d8461 and rerun 1/0); browser Return place check in orders-parity e2e awaits the overnight web-e2e batch"
+        }
+      ],
+      "note": "Built on dev/DEV-2026-11-16-016 e273d8461; story test set green; web-e2e browser check and batch pending."
     }
   ]
 }

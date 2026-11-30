@@ -166,7 +166,10 @@ class ReturnJourneyHttpTest {
         assertEquals("same-visit", plan.get("choice").asText());
         assertEquals(j.handoverSlot, plan.get("requestedSlot").get("slotId").asText());
         assertTrue(plan.get("slot").isNull(), plan.get("slot").toString());
-        assertEquals("demo-collection-centre", plan.get("location").get("locationId").asText());
+        // FUCQ-497 ruling: the stored Return Location, not the new car's collection location.
+        assertEquals("bca-blackbushe", plan.get("location").get("locationId").asText());
+        assertEquals("BCA, Blackbushe Airport, Auction Centre, Blackwater, Eversley, Camberley GU17 9LG",
+                plan.get("location").get("label").asText());
         assertEquals("current:employee-paula", plan.get("oldContractId").asText());
         assertEquals("current:employee-paula", plan.get("currentCar").get("contractId").asText());
         assertEquals(operationId, plan.get("source").get("reference").asText());
