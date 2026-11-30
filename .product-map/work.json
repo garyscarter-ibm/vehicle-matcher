@@ -14121,6 +14121,61 @@
           "evidence": "f524 web-e2e case refused by daytime heavy cap (exit 75); pending overnight web-e2e batch"
         }
       ]
+    },
+    {
+      "id": "FUCQ-266",
+      "title": "Closing a renewal case still requires a next action and a future due date",
+      "type": "Bug",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-266",
+      "branch": "dev/DEV-2026-11-10-GC-026",
+      "component_ids": [
+        "renewal-help"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Miss Prissy",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-11-30T18:56:03Z",
+          "expires_at": "2026-11-30T20:08:14Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "stopped: waiting on overnight f266 browser check; Result written"
+        }
+      ],
+      "note": "Java and Angular slices built and reviewed on dev/DEV-2026-11-10-GC-026; f266 browser check pending overnight; batch run pending.",
+      "observed_at": "2026-11-30T20:08:14Z",
+      "slices": [
+        {
+          "id": "java-update",
+          "status": "complete",
+          "title": "Java update accepts resolve/close without next action or due time (nullable columns)",
+          "observed_at": "2026-11-30T20:08:08Z",
+          "evidence": "Lead diff review; 6313ee1ab CaseUpdate/CaseHttp/CaseMessages/CaseCompositionJourney 43/0 rerun; full module 2400 run, 1 known base failure (planning), at 3afc38ecc"
+        },
+        {
+          "id": "web-form-display",
+          "status": "complete",
+          "title": "Angular form stops asking, queue/detail/history show nothing for resolved and closed",
+          "observed_at": "2026-11-30T20:08:08Z",
+          "evidence": "Lead diff review; a07884d60 npm test cases+help 208/208 rerun by lead"
+        },
+        {
+          "id": "browser-close",
+          "status": "blocked",
+          "title": "Scripted browser test: Greg closes a case from the queue",
+          "observed_at": "2026-11-30T20:08:08Z",
+          "evidence": "f266 written cd749eb98, not run: web-e2e needs 3.5 GiB, over the daytime cap; runs overnight"
+        },
+        {
+          "id": "integration",
+          "status": "in-progress",
+          "title": "Story test set, full Java suite for the migration, browser check on final commit",
+          "observed_at": "2026-11-30T20:08:08Z"
+        }
+      ]
     }
   ]
 }

@@ -23,6 +23,8 @@ the brief. Supply the frozen reference below. Account parser states are labelled
 UI states and actual envelopes. Image framing/dimensions remain distinct; the separate hosted asset probe is
 availability evidence. The pair awaits human review; this local run does not prove a hosted sign-in journey.
 
+Select FUCQ-266 with `npm --prefix apps/gcsp-web run test:e2e -- --case f266`. It opens Paula's case, closes it as Greg at 1280 and 375, and checks no Next action or Due appears in the form, review, queue, detail, history or Paula's help page.
+
 Select FUCQ-561 presenter coverage with `npm --prefix apps/gcsp-web run test:e2e -- --case f561`.
 Select FUCQ-559 planning and Production coverage with `npm --prefix apps/gcsp-web run test:e2e -- --case f559`.
 It uses two sequential owned compositions: the retained Main inputs for real Greg requests and separate

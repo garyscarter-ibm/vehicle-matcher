@@ -7,8 +7,9 @@ import { FactListComponent } from '../kit/fact-list.component';
 import { LabelledFieldComponent } from '../kit/labelled-field.component';
 import { ScreenIntroComponent } from '../kit/screen-intro.component';
 import { StatusScreenComponent } from '../kit/status-screen.component';
-import { carOptionNames, caseGateLabel, caseNotice, caseTime, preferenceLabel, preferenceText, sortCases } from './case.projection';
+import { carOptionNames, caseGateLabel, caseNotice, caseTime, isTerminal, preferenceLabel, preferenceText, sortCases } from './case.projection';
 import { CaseQueueStore, QueueDraft } from './case-queue.store';
+import type { CaseStatus } from './case.types';
 
 let serial = 0;
 @Component({
@@ -37,10 +38,12 @@ export class CaseQueueComponent implements OnDestroy {
     return sortCases(displayed.map(row => row.source), this.order()).map(source => byId.get(source.caseId)!).map(row => ({ id: row.caseId, label: row.employee || row.reference,
     cells: { employee: `${row.employee} · ${row.reference}`, deadline: row.source.renewalDeadline || 'Needs confirmation',
       trigger: row.facts.find(f => f.label === 'Opened from')?.value || 'Not supplied', reason: row.source.reason,
-      status: row.status, owner: row.owner, due: caseTime(row.source.dueAt, 'scheme-team') } }));
+      status: row.status, owner: row.owner, due: isTerminal(row.source.status) ? '' : caseTime(row.source.dueAt, 'scheme-team') } }));
   });
   readonly errors = computed(() => Object.entries(this.view().errors).map(([field, message]) => ({ controlId: this.control(field), message })));
-  readonly textFields = [{ key: 'reason' as const, label: 'Reason for this update' }, { key: 'nextAction' as const, label: 'Next action' }];
+  readonly terminal = computed(() => isTerminal(this.view().draft.status as CaseStatus));
+  readonly textFields = computed(() => [{ key: 'reason' as const, label: 'Reason for this update' },
+    ...(this.terminal() ? [] : [{ key: 'nextAction' as const, label: 'Next action' }])]);
   readonly needsConfirmation = computed(() => {
     const cars = this.view().options?.options.alternativeCars.needsConfirmation || [];
     return carOptionNames(cars).map((name, i) => `${name}: ${cars[i].unknowns?.map(caseGateLabel).join(', ') || 'suitability needs confirmation'}`);
@@ -52,7 +55,8 @@ export class CaseQueueComponent implements OnDestroy {
     return [{ label: 'Case reference', value: this.view().detail?.reference || input.caseId },
       { label: 'Employee', value: this.view().detail?.employee || 'See selected case' },
       { label: 'Status', value: this.store.statusLabel(input.status) }, { label: 'Reason', value: input.reason },
-      { label: 'Next action', value: input.nextAction }, { label: 'Due (UTC)', value: this.time(input.dueAt) },
+      ...(input.nextAction === undefined || input.dueAt === undefined ? []
+        : [{ label: 'Next action', value: input.nextAction }, { label: 'Due (UTC)', value: this.time(input.dueAt) }]),
       { label: 'Remedy', value: remedy?.type === 'manual-decision' ? `Manual decision: ${remedy.decision}`
         : remedy?.type === 'contract-extension' ? `Contract extension until ${remedy.until}`
         : remedy?.type === 'later-release' ? `Later release: ${this.time(remedy.releaseAt)}; source: ${remedy.source}`

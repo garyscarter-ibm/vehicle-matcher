@@ -1,7 +1,7 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AuthPort, SessionState } from '../auth/auth.port';
 import { CaseClient, CaseClientResult, CaseCommandRemedy, UpdateCaseCommand } from './case.client';
-import { carOptionNames, caseStatusLabel, caseTime, preferenceLabel, projectCase } from './case.projection';
+import { carOptionNames, caseStatusLabel, caseTime, isTerminal, preferenceLabel, projectCase } from './case.projection';
 import { CaseDisplay, CaseOptions, CasePreferenceOption, CaseScope, CaseStatus } from './case.types';
 
 type Session = Extract<SessionState, { status: 'ready' }>;
@@ -114,9 +114,10 @@ export class CaseQueueStore {
     const d = s.draft; const errors: Partial<Record<keyof QueueDraft, string>> = {};
     if (!s.options.nextStatuses.includes(d.status as CaseStatus)) errors.status = 'Choose a status supplied by the server.';
     if (!d.reason.trim() || d.reason.length > 2000) errors.reason = 'Describe why this case is changing in 1 to 2,000 characters.';
-    if (!d.nextAction.trim() || d.nextAction.length > 2000) errors.nextAction = 'Record the next action in 1 to 2,000 characters.';
+    const terminal = isTerminal(d.status as CaseStatus);
+    if (!terminal && (!d.nextAction.trim() || d.nextAction.length > 2000)) errors.nextAction = 'Record the next action in 1 to 2,000 characters.';
     const date = /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?$/.test(d.dueAt) ? new Date(d.dueAt + 'Z') : null;
-    if (!date || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, d.dueAt.length) !== d.dueAt || date.getTime() <= Date.parse(s.options.asOf)) errors.dueAt = 'Supply a future UTC due date and time.';
+    if (!terminal && (!date || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, d.dueAt.length) !== d.dueAt || date.getTime() <= Date.parse(s.options.asOf))) errors.dueAt = 'Supply a future UTC due date and time.';
     const choice = this.choices().find(v => v.key === d.remedyKey);
     let remedy: CaseCommandRemedy | undefined;
     if (d.remedyKey && !choice) errors.remedyKey = 'Choose a remedy supplied by the server.';
@@ -140,8 +141,8 @@ export class CaseQueueStore {
     if (Object.keys(errors).length) { this.snapshot.update(v => ({ ...v, errors })); return false; }
     try {
       const command = this.client.prepareUpdate({ commandId: `case-update-${crypto.randomUUID()}`, caseId: s.options.case.caseId,
-        expectedVersion: s.options.case.version, status: d.status as CaseStatus, reason: d.reason.trim(), nextAction: d.nextAction.trim(),
-        dueAt: date!.toISOString(), ...(remedy ? { remedy } : {}) });
+        expectedVersion: s.options.case.version, status: d.status as CaseStatus, reason: d.reason.trim(),
+        ...(terminal ? {} : { nextAction: d.nextAction.trim(), dueAt: date!.toISOString() }), ...(remedy ? { remedy } : {}) });
       if ('state' in command) { this.failure(command, 'detail'); return false; }
       this.snapshot.update(v => ({ ...v, review: command, errors: {}, message: 'Review the case update before confirming.' })); return true;
     } catch { this.snapshot.update(v => ({ ...v, message: 'The update could not be prepared. Refresh case options before reviewing again.', review: null })); return false; }
@@ -179,7 +180,7 @@ export class CaseQueueStore {
     if (result.state !== 'ready') { this.failure(result, 'detail'); return true; }
     const o = result.value;
     if (o.case.caseId !== caseId || !projectCase(o.case, scope.resource)) { this.failure({ state: 'scope-mismatch', value: null }, 'detail'); return true; }
-    this.snapshot.update(s => ({ ...s, options: o, detailPhase: 'ready', draft: { ...emptyDraft(), nextAction: o.case.nextAction, dueAt: o.case.dueAt?.slice(0, 19) ?? '' },
+    this.snapshot.update(s => ({ ...s, options: o, detailPhase: 'ready', draft: { ...emptyDraft(), nextAction: o.case.nextAction ?? '', dueAt: o.case.dueAt?.slice(0, 19) ?? '' },
       reconciled: preserve, message: s.recorded ? 'The case update was recorded. Showing current case options.' : preserve ? unknown : 'Current case options loaded.' }));
     return true;
   }

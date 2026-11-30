@@ -176,9 +176,10 @@ class CaseCompositionJourneyHttpTest {
     }
 
     private String update(String commandId, long expected, String status, String remedyJson) {
+        boolean ended = status.equals("resolved") || status.equals("closed");
         return "{\"commandId\":\"" + commandId + "\",\"caseId\":\"" + paulaCase + "\",\"expectedVersion\":" + expected
-                + ",\"status\":\"" + status + "\",\"reason\":\"Scheme team reviewed the renewal.\","
-                + "\"nextAction\":\"Review options with Paula.\",\"dueAt\":\"2030-01-01T00:00:00.000Z\""
+                + ",\"status\":\"" + status + "\",\"reason\":\"Scheme team reviewed the renewal.\""
+                + (ended ? "" : ",\"nextAction\":\"Review options with Paula.\",\"dueAt\":\"2030-01-01T00:00:00.000Z\"")
                 + (remedyJson == null ? "" : ",\"remedy\":" + remedyJson) + "}";
     }
 
@@ -405,7 +406,7 @@ class CaseCompositionJourneyHttpTest {
         JsonNode again = body(post(greg, UPDATE, close), 200);
         assertTrue(again.get("replayed").asBoolean());
         assertEquals(first.get("value"), again.get("value"));
-        post(greg, UPDATE, close.replace("Review options with Paula.", "Something else.")).then().statusCode(409)
+        post(greg, UPDATE, close.replace("Scheme team reviewed the renewal.", "Something else.")).then().statusCode(409)
                 .body("code", org.hamcrest.Matchers.equalTo("command-input-changed"));
         assertEquals(version + 1, ownCase(paula, paulaCase).get("version").asLong());
         assertEquals(rows + 1, outboxRows(paulaCase));

@@ -65,6 +65,21 @@ class CaseMessagesTest {
     }
 
     @Test
+    void aClosedCaseRendersWithNoNextActionOrDueLines() {
+        ObjectNode u = update().put("status", "closed");
+        u.putNull("nextAction");
+        u.putNull("dueAt");
+        CaseMessages.Rendered r = CaseMessages.render(u, "employee-paula", "Paula Example");
+        assertEquals("Hello Paula Example,\n\nYour renewal case has been updated\n\nStatus: closed. "
+                + "Owner: Greg <Ops> & Co.\n\nPaula's - help request\n\n" + TAIL, r.textBody());
+        assertEquals(HEAD + "<p>Hello Paula Example,</p><p>Status: closed. Owner: Greg &lt;Ops&gt; &amp; Co.</p>"
+                + "<p>Paula&#39;s - help request</p><p>" + TAIL + "</p></main></body></html>", r.htmlBody());
+        u.remove("nextAction");
+        u.remove("dueAt");
+        assertEquals(r.textBody(), CaseMessages.render(u, "employee-paula", "Paula Example").textBody());
+    }
+
+    @Test
     void refusesUnavailableOrMismatchedFacts() {
         refuses(null, "employee-paula");
         refuses(update(), null);

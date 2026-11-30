@@ -212,6 +212,25 @@ describe('CaseClient actual Java routes, immutable intent and private request li
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it.each(['resolved', 'closed'] as const)('sends a %s update with neither next action nor due time and refuses one carrying either', async (status) => {
+    state.set({ status: 'ready', context: context('greg') });
+    const { nextAction: _n, dueAt: _d, ...bare } = update({ status });
+    const command = updateCommand(bare);
+    fetcher.mockResolvedValueOnce(ok({ case: row({ status, version: 2 }) }));
+    expect((await client.updateCase(command)).state).toBe('ready');
+    const body = JSON.parse(String(fetcher.mock.calls[0][1]?.body)); expect(body).not.toHaveProperty('nextAction'); expect(body).not.toHaveProperty('dueAt');
+    for (const extra of [{ nextAction: 'Call' }, { dueAt: at }, { nextAction: 'Call', dueAt: at }]) {
+      expect(client.prepareUpdate({ ...bare, ...extra })).toMatchObject({ problem: 'invalid-command', writeOutcome: 'not-sent' });
+    }
+  });
+  it('still requires next action and due time for a non-terminal update', () => {
+    state.set({ status: 'ready', context: context('greg') });
+    const { nextAction: _n, dueAt: _d, ...bare } = update();
+    for (const input of [bare, { ...bare, nextAction: 'Call' }, { ...bare, dueAt: at }]) {
+      expect(client.prepareUpdate(input)).toMatchObject({ problem: 'invalid-command' });
+    }
+  });
+
   it.each([
     [400, 'invalid', 'invalid-case-command'], [401, 'unauthenticated', 'authentication-required'],
     [403, 'forbidden', 'not-resource-owner'], [404, 'not-found', 'not-found'],

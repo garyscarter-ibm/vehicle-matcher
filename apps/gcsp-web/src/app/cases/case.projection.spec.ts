@@ -171,6 +171,25 @@ describe('Java case/help source contracts and frozen display projection', () => 
     expect(projectCase(evidence, employee)).not.toHaveProperty('canConfirm');
   });
 
+  it('accepts null next action and shows nothing for next action or due on a resolved or closed case, even with old stored values', () => {
+    const open = { ...row().history[0], status: 'open' as const };
+    for (const status of ['resolved', 'closed'] as const) {
+      for (const stored of [{ nextAction: null, dueAt: null }, { nextAction: 'Old step', dueAt: at }]) {
+        const value = row({ status, ...stored, history: [open, { ...open, status, ...stored }] });
+        expect(parseCaseDetail(ok({ case: value }), greg, value.caseId).state).toBe('ready');
+        for (const scope of [greg, employee]) {
+          const display = projectCase(value, scope)!; const labels = (f: readonly { label: string }[]) => f.map((x) => x.label);
+          expect(labels(display.facts).filter((l) => /^(Next action|Due)/.test(l))).toEqual([]);
+          expect(JSON.stringify(display.facts)).not.toContain('Old step');
+          expect(labels(display.history[0])).toEqual(expect.arrayContaining(['Next action', scope === greg ? 'Due (UTC)' : 'Due']));
+          expect(labels(display.history[1]).filter((l) => /^(Next action|Due)/.test(l))).toEqual([]);
+        }
+      }
+    }
+    expect(projectCase(row(), greg)!.facts.map((x) => x.label)).toEqual(expect.arrayContaining(['Next action', 'Due (UTC)']));
+    expect(parseCaseList(list([row({ status: 'open', nextAction: null })]), greg).state).toBe('ready');
+  });
+
   it('matches frozen deadline/status ordering with deterministic case-id ties and no mutation', () => {
     const rows = [row({ caseId: 'z', status: 'closed', renewalDeadline: '2026-01-01' }), row({ caseId: 'b', status: 'in-progress' }),
       row({ caseId: 'a', status: 'in-progress' }), row({ caseId: 'd', status: 'open', renewalDeadline: null }),

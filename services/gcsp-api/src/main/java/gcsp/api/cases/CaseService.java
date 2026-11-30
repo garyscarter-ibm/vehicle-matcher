@@ -269,19 +269,28 @@ public final class CaseService {
 
     /** The scheme team moves a case on: status, reason, next action, due date and (when needed) a remedy. */
     public CaseResult update(GregScope scope, JsonNode input) {
+        String target = input != null && input.path("status").isTextual() ? input.get("status").textValue() : "";
+        boolean terminal = target.equals("resolved") || target.equals("closed");
         if (!only(input, "commandId", "caseId", "expectedVersion", "status", "reason", "nextAction", "dueAt", "remedy")
                 || !text(input.get("commandId"), 128) || !text(input.get("caseId"), 128)
                 || !CaseJson.integer(input.get("expectedVersion")) || input.get("expectedVersion").doubleValue() < 1
-                || !text(input.get("reason"), 2000) || !text(input.get("nextAction"), 2000) || instant(input.get("dueAt")) == null) {
-            return Refusal.invalid("update", "Supply the current version, status, reason, next action and due date.");
+                || !text(input.get("reason"), 2000)
+                || !terminal && (!text(input.get("nextAction"), 2000) || instant(input.get("dueAt")) == null)) {
+            return Refusal.invalid("update", "Supply the current version, status and reason, and a next action and due date unless resolving or closing.");
+        }
+        if (terminal) {
+            for (String field : List.of("nextAction", "dueAt")) {
+                if (input.hasNonNull(field)) return Refusal.invalid(field, "A resolved or closed case has no next action or due time.");
+            }
         }
         Optional<CasePolicy> rules = CasePolicy.load(policy, scope.policyVersion());
         if (rules.isEmpty()) return Refusal.unavailable();
         Optional<Instant> clockNow = now(scope.environmentId(), scope.runId());
         if (clockNow.isEmpty()) return Refusal.unavailable();
         Instant now = clockNow.get();
-        Instant dueAt = instant(input.get("dueAt"));
-        if (!dueAt.isAfter(now)) return Refusal.invalid("dueAt", "Choose a future due time.");
+        Instant dueAt = terminal ? null : instant(input.get("dueAt"));
+        if (!terminal && !dueAt.isAfter(now)) return Refusal.invalid("dueAt", "Choose a future due time.");
+        String nextAction = terminal ? null : input.get("nextAction").textValue();
         String caseId = input.get("caseId").textValue();
         long expected = input.get("expectedVersion").longValue();
         Row existing;
@@ -318,8 +327,8 @@ public final class CaseService {
                 remedy = checkRemedy(tx.connection(), scope, c, renewal, rule, now, submitted, status.equals("resolved"));
             }
             CaseStore.appendHistory(tx, c.caseId(), new History(now, scope.principalId(), rule.ownerRole(), status,
-                    input.get("reason").textValue(), null, input.get("nextAction").textValue(), dueAt, remedy));
-            CaseStore.casUpdate(tx, c.caseId(), c.version(), status, input.get("nextAction").textValue(), dueAt, remedy, now);
+                    input.get("reason").textValue(), null, nextAction, dueAt, remedy));
+            CaseStore.casUpdate(tx, c.caseId(), c.version(), status, nextAction, dueAt, remedy, now);
             return finish(tx, c.caseId());
         });
     }
@@ -636,7 +645,8 @@ public final class CaseService {
         n.putObject("owner").put("role", r.ownerRole()).put("name", r.ownerName());
         n.put("status", r.status()).put("reason", r.reason());
         n.set("trigger", r.trigger());
-        n.put("nextAction", r.nextAction()).put("dueAt", iso(r.dueAt())).put("openedAt", iso(r.openedAt()));
+        putDue(n, r.nextAction(), r.dueAt());
+        n.put("openedAt", iso(r.openedAt()));
         n.put("lastUpdatedAt", iso(r.lastUpdatedAt()));
         if (r.renewalDeadline() == null) n.putNull("renewalDeadline");
         else n.put("renewalDeadline", r.renewalDeadline().toString());
@@ -647,7 +657,7 @@ public final class CaseService {
             e.put("at", iso(h.at())).put("actorId", h.actorId()).put("actorRole", h.actorRole());
             e.put("status", h.status()).put("reason", h.reason());
             if (h.trigger() != null) e.set("trigger", h.trigger());
-            e.put("nextAction", h.nextAction()).put("dueAt", iso(h.dueAt()));
+            putDue(e, h.nextAction(), h.dueAt());
             if (h.remedy() == null) e.putNull("remedy");
             else e.set("remedy", h.remedy());
         }
@@ -655,6 +665,14 @@ public final class CaseService {
         else n.set("remedy", r.remedy());
         n.put("fictional", true).put("version", r.version());
         return n;
+    }
+
+    /** A resolved or closed case has no next action or due time: both are JSON null. */
+    private static void putDue(ObjectNode n, String nextAction, Instant dueAt) {
+        if (nextAction == null) n.putNull("nextAction");
+        else n.put("nextAction", nextAction);
+        if (dueAt == null) n.putNull("dueAt");
+        else n.put("dueAt", iso(dueAt));
     }
 
     private static ObjectNode withName(ObjectNode c, String name) {
@@ -668,7 +686,8 @@ public final class CaseService {
         n.put("caseId", r.caseId()).put("runId", runId).put("employeeId", r.employeeId()).put("renewalId", r.renewalId());
         n.put("caseVersion", r.version()).put("status", r.status());
         n.putObject("owner").put("role", r.ownerRole()).put("name", r.ownerName());
-        n.put("nextAction", r.nextAction()).put("dueAt", iso(r.dueAt())).put("reason", last.reason());
+        putDue(n, r.nextAction(), r.dueAt());
+        n.put("reason", last.reason());
         n.put("occurredAt", iso(last.at()));
         if (r.remedy() == null) n.putNull("remedy");
         else n.set("remedy", r.remedy());

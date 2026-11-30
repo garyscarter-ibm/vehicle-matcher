@@ -17,13 +17,13 @@ export interface CasePreferenceOption extends CaseRemedy {
 }
 export interface CaseHistory {
   readonly at: string | null; readonly actorId: string; readonly actorRole: string; readonly status: CaseStatus;
-  readonly reason: string; readonly nextAction: string; readonly dueAt: string | null;
+  readonly reason: string; readonly nextAction: string | null; readonly dueAt: string | null;
   readonly trigger?: CaseTrigger; readonly remedy: CaseRemedy | null;
 }
 export interface CaseRecord {
   readonly caseId: string; readonly runId: string; readonly employeeId: string; readonly renewalId: string;
   readonly owner: CaseOwner; readonly status: CaseStatus; readonly reason: string; readonly trigger: CaseTrigger | null;
-  readonly nextAction: string; readonly dueAt: string | null; readonly openedAt: string | null;
+  readonly nextAction: string | null; readonly dueAt: string | null; readonly openedAt: string | null;
   readonly lastUpdatedAt: string | null; readonly renewalDeadline: string | null; readonly renewalDeadlineState: string;
   readonly policyVersion: string; readonly history: readonly CaseHistory[]; readonly remedy: CaseRemedy | null;
   readonly fictional: boolean; readonly version: number; readonly employeeName?: string;

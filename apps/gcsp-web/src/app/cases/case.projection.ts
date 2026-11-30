@@ -45,14 +45,14 @@ function remedy(v: unknown): v is CaseRemedy {
 }
 function history(v: unknown): v is CaseHistory {
   return object(v) && nullable(v['at'], instant) && text(v['actorId']) && text(v['actorRole']) && status(v['status'])
-    && typeof v['reason'] === 'string' && typeof v['nextAction'] === 'string' && nullable(v['dueAt'], instant)
+    && typeof v['reason'] === 'string' && nullable(v['nextAction'], (a) => typeof a === 'string') && nullable(v['dueAt'], instant)
     && (v['trigger'] === undefined || trigger(v['trigger'])) && nullable(v['remedy'], remedy);
 }
 function record(v: unknown): v is CaseRecord {
   return object(v) && text(v['caseId']) && v['caseId'].length <= 128 && text(v['runId']) && text(v['employeeId'])
     && text(v['renewalId']) && object(v['owner']) && text(v['owner']['role'])
     && nullable(v['owner']['name'], (name) => typeof name === 'string') && status(v['status'])
-    && typeof v['reason'] === 'string' && nullable(v['trigger'], trigger) && typeof v['nextAction'] === 'string'
+    && typeof v['reason'] === 'string' && nullable(v['trigger'], trigger) && nullable(v['nextAction'], (a) => typeof a === 'string')
     && ['dueAt', 'openedAt', 'lastUpdatedAt'].every((key) => nullable(v[key], instant))
     && nullable(v['renewalDeadline'], calendar) && typeof v['renewalDeadlineState'] === 'string' && text(v['policyVersion'])
     && Array.isArray(v['history']) && v['history'].every(history) && nullable(v['remedy'], remedy)
@@ -170,6 +170,8 @@ function triggerLabel(value: CaseRecord['trigger']): string {
   return known.get(value.type) ?? (text(value['eventType']) ? known.get(value['eventType']) ?? words(value['eventType']) : words(value.type));
 }
 const facts = (rows: readonly (readonly [string, unknown])[]): readonly CaseFact[] => rows.map(([label, value]) => ({ label, value: shownCaseText(value) }));
+/** A resolved or closed case carries no next action or due time; decide by status, not by stored values. */
+export const isTerminal = (value: CaseStatus): boolean => value === 'resolved' || value === 'closed';
 export function projectCase(row: CaseRecord, scope: CaseScope): CaseDisplay | null {
   if (!inScope(row, scope)) return null;
   const audience = scope.audience; const at = (label: string): string => audience === 'employee' ? label : `${label} (UTC)`;
@@ -193,12 +195,14 @@ export function projectCase(row: CaseRecord, scope: CaseScope): CaseDisplay | nu
     employee: audience === 'scheme-team' ? text(row.employeeName) ? row.employeeName : row.employeeId : null, owner,
     facts: facts([['Case reference', caseReference(row.caseId)], ['Owner', owner], ...(owner.toLowerCase() === role.toLowerCase() ? [] : [['Owner role', role] as const]),
       ['Reason', row.reason], ['Latest update', row.history.at(-1)?.reason ?? row.reason], ['Opened from', triggerLabel(row.trigger)],
-      ['Next action', row.nextAction], [at('Due'), caseTime(row.dueAt, audience)], ['Renewal deadline (calendar date)', row.renewalDeadline ?? 'Needs confirmation']]),
+      ...(isTerminal(row.status) ? [] : [['Next action', row.nextAction], [at('Due'), caseTime(row.dueAt, audience)]] as const),
+      ['Renewal deadline (calendar date)', row.renewalDeadline ?? 'Needs confirmation']]),
     remedy: r ? { title: ['resolved', 'closed'].includes(row.status) ? 'Recorded remedy' : 'Proposed remedy', facts: remedyFacts } : null,
     history: row.history.map((h) => facts([[at('Time'), caseTime(h.at, audience)], ['Actor', h.actorRole === 'system' ? 'Automatic check'
       : audience === 'scheme-team' ? h.actorId : h.actorId === row.employeeId || h.actorRole === 'employee' ? 'You'
         : h.actorRole === 'scheme-team' ? owner : caseRoleLabel(h.actorRole)], ['Role', caseRoleLabel(h.actorRole)],
-      ['Status', caseStatusLabel(h.status)], ['Reason', h.reason], ['Next action', h.nextAction], [at('Due'), caseTime(h.dueAt, audience)]])), source: row };
+      ['Status', caseStatusLabel(h.status)], ['Reason', h.reason],
+      ...(isTerminal(h.status) ? [] : [['Next action', h.nextAction], [at('Due'), caseTime(h.dueAt, audience)]] as const)])), source: row };
 }
 
 /** Frozen queue order: calendar deadline, active first; status order is display order only. */
