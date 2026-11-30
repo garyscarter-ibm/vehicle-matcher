@@ -45,7 +45,8 @@ public final class NotificationDispatcher {
     private static final String DUE_SQL = "SELECT o.event_id, o.payload::text, d.state, coalesce(d.attempts, 0), "
             + "coalesce(d.version, 0) FROM outbox_events o LEFT JOIN notification_deliveries d "
             + "ON d.environment_id = o.environment_id AND d.run_id = o.run_id AND d.event_id = o.event_id "
-            + "WHERE o.environment_id = ? AND o.run_id = ? AND o.state = 'pending' AND o.event_type LIKE 'notification.%' "
+            + "WHERE o.environment_id = ? AND o.run_id = ? AND o.state = 'pending' "
+            + "AND (o.event_type LIKE 'notification.%' OR o.event_type = 'renewal-case-update') "
             + "AND (d.event_id IS NULL OR (d.state = 'retrying' AND d.next_attempt_at <= ?) "
             + "OR (d.state = 'sending' AND d.attempted_at <= ?)) ORDER BY o.created_at, o.event_id LIMIT " + BATCH;
 
@@ -83,6 +84,10 @@ public final class NotificationDispatcher {
             JsonNode message) {}
 
     private record Prepared(String recipient, String name, OfferFacts.Offer offer) {}
+
+    private record CasePrepared(String recipient, String name, JsonNode update) {}
+
+    private record Rendered(OfferMessage message, ObjectNode json) {}
 
     private record Failure(String code, boolean retryable) {}
 
@@ -173,17 +178,17 @@ public final class NotificationDispatcher {
         } else if (current.message() != null) {
             message = OfferMessage.fromJson(current.message());
         } else {
-            OfferMessage rendered = renderFor((Prepared) prepared, cand, now);
+            Rendered rendered = renderFor(prepared, cand, now);
             if (rendered == null) {
                 failure = new Failure("message-invalid", false);
             } else {
-                message = rendered;
+                message = rendered.message();
                 long expected = version;
                 Outcome saved = runner.execute(ctx, command("notify.prepare", "prepare", cand.eventId(), attemptNo, null),
                         tx -> {
                             tx.cas("UPDATE notification_deliveries SET message = ?, version = version + 1, updated_at = ? "
                                     + "WHERE environment_id = ? AND run_id = ? AND event_id = ? AND version = ? "
-                                    + "AND state = 'sending' AND attempts = ?", rendered.toJson(), now,
+                                    + "AND state = 'sending' AND attempts = ?", rendered.json(), now,
                                     ctx.environmentId(), ctx.runId(), cand.eventId(), expected, attemptNo);
                             return WorkResult.ok(JSON.createObjectNode().put("version", expected + 1));
                         });
@@ -243,6 +248,10 @@ public final class NotificationDispatcher {
     /** Validates the intent against current facts: Prepared inputs to render, or a Failure to record. */
     private Object prepare(RunContext ctx, Candidate cand, Instant now) {
         JsonNode p = cand.payload();
+        if ("renewal-case-update".equals(p.path("messageKind").asText())
+                && "1".equals(p.path("messageVersion").asText())) {
+            return prepareCase(ctx, cand);
+        }
         if (!"offer".equals(p.path("messageKind").asText()) || !"1".equals(p.path("messageVersion").asText())) {
             return new Failure("message-version-unsupported", false);
         }
@@ -273,10 +282,33 @@ public final class NotificationDispatcher {
         return new Prepared(recipient, name.orElse(null), offer);
     }
 
-    private OfferMessage renderFor(Prepared p, Candidate cand, Instant now) {
+    /** A case update needs only its employee: a CasePrepared to render, or a Failure to record. */
+    private Object prepareCase(RunContext ctx, Candidate cand) {
+        String recipient = cand.payload().path("recipientEmployeeId").asText(null);
+        Optional<String> name;
         try {
-            return OfferMessages.render(p.recipient(), p.name(), p.offer(), cand.payload().path("offerLink").asText(null),
-                    now, base);
+            name = recipient == null ? null : employeeName(ctx, recipient);
+        } catch (SQLException e) {
+            return new Failure(MailFailureCodes.TRANSPORT_UNAVAILABLE, true);
+        }
+        if (name == null) return new Failure("fictional-recipient-required", false);
+        JsonNode update = cand.payload().path("caseUpdate");
+        if (!ctx.runId().equals(update.path("runId").asText(null)) || !recipient.equals(update.path("employeeId").asText(null))) {
+            return new Failure("recipient-mismatch", false);
+        }
+        return new CasePrepared(recipient, name.orElse(null), update);
+    }
+
+    private Rendered renderFor(Object prepared, Candidate cand, Instant now) {
+        try {
+            if (prepared instanceof CasePrepared c) {
+                CaseMessages.Rendered r = CaseMessages.render(c.update(), c.recipient(), c.name());
+                return new Rendered(r.toOfferMessage(), r.toJson());
+            }
+            Prepared p = (Prepared) prepared;
+            OfferMessage m = OfferMessages.render(p.recipient(), p.name(), p.offer(),
+                    cand.payload().path("offerLink").asText(null), now, base);
+            return new Rendered(m, m.toJson());
         } catch (RuntimeException e) {
             return null;
         }

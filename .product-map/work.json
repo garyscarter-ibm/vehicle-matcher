@@ -13981,6 +13981,56 @@
       "unsliced": false,
       "engineering_observed_at": "2026-11-26T12:08:56Z",
       "assignee": "Russell Gowers"
+    },
+    {
+      "id": "FUCQ-540",
+      "title": "Java notifications dispatch only offer emails, so queued renewal case updates are never delivered",
+      "type": "Bug",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-540",
+      "branch": "dev/DEV-2026-11-22-vesper-016",
+      "component_ids": [
+        "notifications",
+        "renewal-help"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Sally Carrera",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-11-30T18:08:02Z",
+          "expires_at": "2026-11-30T18:20:35Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "stopped: built f4557fc19, Result written; no active worker"
+        }
+      ],
+      "observed_at": "2026-11-30T18:20:35Z",
+      "slices": [
+        {
+          "id": "case-dispatch",
+          "status": "complete",
+          "title": "Case message kind through dispatcher, renderer and outbox view",
+          "observed_at": "2026-11-30T18:20:35Z",
+          "evidence": "Lead review of f4557fc19 diff vs Node e44ed08a9 renderCaseMessage/dispatch; CaseMessagesTest 4 (Node golden byte-exact), CaseDeliveryTest 10, PresenterOutboxResourceTest 7 pass; notify 96/0 in story set"
+        },
+        {
+          "id": "case-journey",
+          "status": "complete",
+          "title": "Started-app case journey shows the captured case message in presenter outbox",
+          "observed_at": "2026-11-30T18:20:35Z",
+          "evidence": "CaseCompositionJourneyHttpTest 12/0 under OIDC on native PG17 (shared stack run f540-lead1): tick captures each Paula case version, presenter outbox lists it sent/captured to employee-paula"
+        },
+        {
+          "id": "integration",
+          "status": "complete",
+          "title": "Story test set on the final commit",
+          "observed_at": "2026-11-30T18:20:35Z",
+          "evidence": "Story test set f540-lead1 239 run, 1 fail (PresenterScenarioMainHttpTest count widened by case row, test narrowed to offers), rerun f540-lead2 5/0; full suite deferred to batch"
+        }
+      ],
+      "note": "Built on dev/DEV-2026-11-22-vesper-016 f4557fc19; story test set green after one test narrowing; batch run pending."
     }
   ]
 }

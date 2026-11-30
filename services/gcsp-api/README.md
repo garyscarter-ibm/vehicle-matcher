@@ -123,6 +123,8 @@ that state committed. The dispatcher drains pending rows every `GCSP_NOTIFY_DRAI
 `pending` (no delivery row yet), `sending`, `retrying`, `sent` or `failed`, each by a version-checked update.
 Its rules come from `notify.delivery.v1` through `PolicyService` (`PolicyDeliveryRules`). Offer facts come from
 `PostgresOfferFacts` (FUCQ-465); an offer with no record fails as `message-facts-unavailable`. Unset `GCSP_MAIL_TRANSPORT` keeps mail captured.
+Case updates (`renewal-case-update` v1, FUCQ-540) render with `CaseMessages` as Node's `renderCaseMessage` to the case's employee:
+no employee row fails `fictional-recipient-required`, another run or employee `recipient-mismatch`. Brevo delivery of case mail is FUCQ-536.
 With `brevo`, one `pending_operations` row per notification holds the recipient and idempotency key across attempts, so a
 retry never changes either. Brevo's idempotency window is 30 minutes of wall time; later attempts fail `provider-window-expired`.
 The dispatcher's "now" (offer expiry, retry backoff) is the run clock via `OfferClock`, as offers are stamped; Brevo's window stays wall time.

@@ -410,4 +410,31 @@ class CaseCompositionJourneyHttpTest {
         assertEquals(version + 1, ownCase(paula, paulaCase).get("version").asLong());
         assertEquals(rows + 1, outboxRows(paulaCase));
     }
+
+    // ---- FUCQ-540: the outbox-dispatch tick captures every case update for its owning employee ----
+    @Test
+    @Order(12)
+    void theTickCapturesEachCaseUpdateAndThePresenterOutboxListsIt() throws Exception {
+        tick();
+        long rows = outboxRows(paulaCase);
+        assertTrue(rows > 0);
+        JsonNode messages = body(get(presenter, API + "/presenter/outbox"), 200).get("value").get("messages");
+        int listed = 0;
+        for (JsonNode m : messages) {
+            if (!m.get("jobId").asText().startsWith("case:" + paulaCase + ":update:")) continue;
+            listed++;
+            assertEquals("renewal-case-update", m.get("messageKind").asText());
+            assertEquals("sent", m.get("state").asText(), m.toString());
+            assertEquals("captured", m.get("transport").asText());
+            assertEquals("employee-paula", m.get("recipient").get("employeeId").asText());
+            assertEquals("Your renewal case has been updated", m.get("subject").asText());
+            assertTrue(m.get("textBody").asText().startsWith("Hello Paula Mason,\n\n"), m.toString());
+            assertTrue(m.get("offerLink").isNull());
+        }
+        assertEquals(rows, listed);
+        assertEquals(rows, count("SELECT count(*) FROM notification_deliveries d JOIN outbox_events o USING "
+                + "(environment_id, run_id, event_id) WHERE o.event_type = 'renewal-case-update' AND d.state = 'sent' "
+                + "AND d.transport = 'captured' AND d.message->'recipient'->>'employeeId' = 'employee-paula' "
+                + "AND o.payload->'caseUpdate'->>'caseId' = ?", paulaCase));
+    }
 }
