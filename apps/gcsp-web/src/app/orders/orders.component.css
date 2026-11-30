@@ -3,7 +3,7 @@
 .orders-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--gcsp-space-4); flex-wrap: wrap; }
 .order-summary { display: grid; grid-template-columns: minmax(240px, 1fr) 1fr; gap: var(--gcsp-space-5); background: var(--gcsp-surface); border: 1px solid var(--gcsp-divider); }
 .order-media { display: grid; place-items: center; aspect-ratio: 16 / 9; background: var(--gcsp-surface-muted); min-width: 0; }
-.order-media img { width: 100%; height: 100%; object-fit: contain; }
+.order-media img { width: 100%; height: 100%; object-fit: cover; }
 .order-media p { padding: var(--gcsp-space-5); }
 .order-summary-copy { display: grid; align-content: center; gap: var(--gcsp-space-4); padding: var(--gcsp-space-5); min-width: 0; }
 h2, h3, p { margin: 0; }
