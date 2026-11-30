@@ -132,7 +132,8 @@ export async function startModeServer(poolsByBrand) {
   const server = buildServer({
     fetchRetailerStock, fetchNearbyStock, enrichColours, fetchDealerDirectory, geocodePostcode,
   });
-  server.listen(0);
+  // Loopback only, as in helpers.js: a wildcard port can collide with a silent 127.0.0.1 listener.
+  server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const { port } = server.address();
   return {
