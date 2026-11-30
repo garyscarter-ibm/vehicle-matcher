@@ -3,6 +3,7 @@ package gcsp.api.allocation;
 import gcsp.api.JwksServerResource;
 import gcsp.api.clock.ClockReading;
 import gcsp.api.clock.RunClockHolder;
+import gcsp.api.persistence.PersistenceDevCompositionProfile;
 import gcsp.api.persistence.RunContext;
 import gcsp.api.policy.PolicyClock;
 import io.quarkus.test.junit.QuarkusTestProfile;
@@ -39,7 +40,8 @@ public final class BuddyJourneyProfiles {
         c.put("gcsp.environment.run-id", BuddyJourneySeed.RUN);
         c.put("gcsp.environment.policy-version", BuddyJourneySeed.POLICY);
         c.put("gcsp.environment-id", BuddyJourneySeed.ENV);
-        c.put("gcsp.database.expected-name", "gcsp_test_dev");
+        String dbUrl = System.getenv("GCSP_TEST_DATABASE_URL");
+        if (dbUrl != null && !dbUrl.isBlank()) c.put("gcsp.database.expected-name", PersistenceDevCompositionProfile.databaseName(dbUrl));
         c.put("gcsp.reset-allowed", "true");
         c.put("gcsp.account.provider", "repository");
         c.put("gcsp.buddy.provider", buddy);

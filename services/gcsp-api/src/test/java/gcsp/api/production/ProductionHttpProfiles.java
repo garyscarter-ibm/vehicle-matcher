@@ -1,6 +1,7 @@
 package gcsp.api.production;
 
 import gcsp.api.JwksServerResource;
+import gcsp.api.persistence.PersistenceDevCompositionProfile;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -43,7 +44,7 @@ public final class ProductionHttpProfiles {
             m.put("quarkus.datasource.jdbc.additional-jdbc-properties.currentSchema", "gcsp_app");
             m.put("quarkus.flyway.schemas", "gcsp_app");
             m.put("gcsp.environment-id", "test-app-env");
-            m.put("gcsp.database.expected-name", "gcsp_test_dev");
+            m.put("gcsp.database.expected-name", PersistenceDevCompositionProfile.databaseName(URL));
         } else {
             m.put("quarkus.datasource.active", "false");
             m.put("quarkus.flyway.active", "false");

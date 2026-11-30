@@ -1,5 +1,6 @@
 package gcsp.api.evidence;
 
+import gcsp.api.persistence.PersistenceDevCompositionProfile;
 import java.util.Map;
 
 /** The lookup provider with persistence on in its own schema, and an employee in the claimed environment's run-1. */
@@ -22,7 +23,7 @@ public class EvidenceHttpStockProfile extends EvidenceHttpProfile {
             m.put("quarkus.flyway.schemas", SCHEMA);
             m.put("quarkus.flyway.default-schema", SCHEMA);
             m.put("gcsp.environment-id", ENV);
-            m.put("gcsp.database.expected-name", "gcsp_test_dev");
+            m.put("gcsp.database.expected-name", PersistenceDevCompositionProfile.databaseName(URL));
         }
         return m;
     }

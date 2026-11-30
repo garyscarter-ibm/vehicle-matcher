@@ -1,6 +1,7 @@
 package gcsp.api.presenter;
 
 import gcsp.api.JwksServerResource;
+import gcsp.api.persistence.PersistenceDevCompositionProfile;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -59,7 +60,7 @@ public final class PresenterClockProfiles {
             c.put("quarkus.flyway.schemas", schema);
             c.put("quarkus.flyway.default-schema", schema);
             c.put("gcsp.environment-id", ENV);
-            c.put("gcsp.database.expected-name", "gcsp_test_dev");
+            c.put("gcsp.database.expected-name", PersistenceDevCompositionProfile.databaseName(URL));
         }
         return c;
     }

@@ -1,5 +1,6 @@
 package gcsp.api.recommendation;
 
+import gcsp.api.persistence.PersistenceDevCompositionProfile;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -70,7 +71,7 @@ final class RecommendationHttpProfiles {
         m.put("quarkus.flyway.schemas", SCHEMA);
         m.put("quarkus.flyway.default-schema", SCHEMA);
         m.put("gcsp.environment-id", ENV);
-        m.put("gcsp.database.expected-name", "gcsp_test_dev");
+        m.put("gcsp.database.expected-name", PersistenceDevCompositionProfile.databaseName(URL));
         return m;
     }
 

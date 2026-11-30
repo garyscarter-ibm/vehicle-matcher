@@ -1,5 +1,6 @@
 package gcsp.api.supply;
 
+import gcsp.api.persistence.PersistenceDevCompositionProfile;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -21,7 +22,7 @@ public class SupplyHttpProfile implements QuarkusTestProfile {
             m.put("quarkus.datasource.jdbc.additional-jdbc-properties.currentSchema", "gcsp_app");
             m.put("quarkus.flyway.schemas", "gcsp_app");
             m.put("gcsp.environment-id", "test-app-env");
-            m.put("gcsp.database.expected-name", "gcsp_test_dev");
+            m.put("gcsp.database.expected-name", PersistenceDevCompositionProfile.databaseName(URL));
         }
         m.put("gcsp.identity.provider", "fixed-test");
         m.put("gcsp.identity.fixed-test.token", TOKEN);

@@ -1,5 +1,6 @@
 package gcsp.api.offers;
 
+import gcsp.api.persistence.PersistenceDevCompositionProfile;
 import gcsp.api.remote.RemoteOperationServer;
 import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
 import java.util.HashMap;
@@ -33,7 +34,7 @@ public class OidcRemoteOfferResource implements QuarkusTestResourceLifecycleMana
             c.put("quarkus.flyway.schemas", fixture.pg.schema);
             c.put("quarkus.flyway.default-schema", fixture.pg.schema);
             c.put("gcsp.environment-id", OffersPg.ENV);
-            c.put("gcsp.database.expected-name", "gcsp_test_dev");
+            c.put("gcsp.database.expected-name", PersistenceDevCompositionProfile.databaseName(url));
             c.put("gcsp.reset-allowed", "true");
             c.put("gcsp.buddy.execute-url", remote.baseUrl() + "/execute");
             c.put("gcsp.buddy.reconcile-url", remote.baseUrl() + "/reconcile");
