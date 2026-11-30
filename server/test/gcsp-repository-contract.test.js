@@ -24,7 +24,7 @@ async function setup(repository, context = ctx()) {
     ['entitlement_slots', { entitlementSlotId: 'slot-b', employeeId: 'employee-b', capacity: 1 }],
     ['stock', { orderUuid: 'car-a', orderNumber: '0000001', configurationId: 'same-config', state: 'available' }],
     ['stock', { orderUuid: 'car-b', orderNumber: '0000002', configurationId: 'same-config', state: 'available' }],
-    ['quotes', { quoteId: 'quote-a', orderUuid: 'car-a', employeeId: 'employee-a', policyVersion: 'policy-1' }],
+    ['quotes', { quoteId: 'quote-a', orderUuid: 'car-a', employeeId: 'employee-a', policyVersion: 'policy-1', draftVersion: 1 }],
     ['quotes', { quoteId: 'quote-b', orderUuid: 'car-b', employeeId: 'employee-b', policyVersion: 'policy-1' }],
     ['quotes', { quoteId: 'quote-ba', orderUuid: 'car-a', employeeId: 'employee-b', policyVersion: 'policy-1' }],
     ['quotes', { quoteId: 'quote-ab', orderUuid: 'car-b', employeeId: 'employee-a', policyVersion: 'policy-1' }],
@@ -207,6 +207,9 @@ export function repositoryContract(provider, factory) {
     }));
     await t.test('F71 selection intent, ownership and history roll back, replay and survive pending/acknowledged reopen', async (orderT) => withRepository(async (repository, reopen, processRead) => {
       assert.equal((await repository.transaction(ctx(), command(), (tx) => tx.conditionalClaim(claimInput()))).status, 'ok');
+      // The shared process-read helper also reads the manual draft receipt for the quote's draftVersion.
+      assert.equal((await repository.transaction(ctx(), command(), (tx) => tx.recordReceipt({ consumerId: 'manual:draft:employee-a',
+        eventId: '1', inputDigest: 'f71-draft-v1', outcome: ok({ draftVersion: 1, employeeId: 'employee-a' }) }))).status, 'ok');
       const refs = [ref('holds', { holdId: 'hold-a' }), ref('claims', { claimId: 'claim-a' }),
         ref('stock', { orderUuid: 'car-a' }), ref('entitlement_slots', { entitlementSlotId: 'slot-a' })];
       const before = await Promise.all(refs.map(async (key) => (await repository.read(ctx(), key)).value));
@@ -218,7 +221,7 @@ export function repositoryContract(provider, factory) {
         terms: { termsVersion: 'repository-contract-fixture', fictional: true }, driver: { driverId: 'fixture-driver' } };
       const write = async (tx, abort) => {
         const stored = await tx.insert('pending_operations', { runId: 'run-a', operationId, operationType: 'selection-order',
-          idempotencyKey: operationId, inputDigest: inputDigest(selection), state: 'pending', lastKnownState: 'unknown',
+          idempotencyKey: operationId, inputDigest: inputDigest(selection), holdId: 'hold-a', state: 'pending', lastKnownState: 'unknown',
           attempts: 1, payload: { context: ctx(), orderUuid: 'car-a', selection } });
         if (stored.status !== 'ok') return stored;
         const received = await tx.recordReceipt({ consumerId, eventId: `${operationId}:received`, inputDigest: inputDigest(selection),
