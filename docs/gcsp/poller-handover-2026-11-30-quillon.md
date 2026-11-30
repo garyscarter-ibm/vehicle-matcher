@@ -23,6 +23,11 @@ OneDrive ban, still applies.
 - **Web batch recorded** (`abd0052c3`): red at 428eef5d8. On Node 24.22.3 (the pinned engine) one full run timed
   out 104 tests in 30 files; the same 30 files pass in chunks of five (124/124). Filed FUCQ-602. Always run the web suite
   with `PATH=/opt/homebrew/opt/node@24/bin:$PATH`; Node 26 also breaks oidc-auth. Lease released, worktree dropped.
+- **FUCQ-601 and FUCQ-602 linked to originating Stories** (Russell asked that no Bug stay origin-unknown): FUCQ-601
+  relates to FUCQ-23 (its test came from FUCQ-23's commit 2177a53f4), FUCQ-602 to FUCQ-439 (its single-process
+  vitest config came from FUCQ-439's commit 9572feacd). `origin-unknown` removed; parents already matched.
+- **Claimed and briefed** to bug-fixers: DEV-2026-11-30-quillon-002 (FUCQ-601, Emmet) and -003 (FUCQ-602, Barnyard
+  Dawg), in their own worktrees. Review each diff and rerun its covering tests before merging.
 - **Three triage agents** on the 23 held Bugs (they commit triage lines to the cards and append Jira description
   headings; no code). Java set (FUCQ-517, 518, 519, 540, 541, 543, 497, 498, 508); UI set (FUCQ-349, 329, 344, 377,
   400, 494, 404, 402); infra set (FUCQ-266, 379, 393, 395, 590, 591). Read the cards' `triage:` lines and git log for
