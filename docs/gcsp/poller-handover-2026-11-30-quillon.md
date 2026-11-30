@@ -42,7 +42,13 @@ OneDrive ban, still applies.
   (170 to 112) and FUCQ-395 (81 to 71); FUCQ-266 needs a ruling on next action and due time for closed cases (then
   story-lead, 5 points); close FUCQ-379 and FUCQ-393 as fixed in code?; FUCQ-590 can't name a Story origin (dev_mail
   refuses an Epic; SCAF story or reject).
-- **Java triage** (Sniffles) was still running at this point.
+- **Java triage done** (Sniffles, d31eb28d7). Claimed for bug-fixers at 17:10: DEV-2026-11-22-vesper-003 (FUCQ-517,
+  Grub), DEV-2026-11-22-vesper-017 (FUCQ-541, Spike), DEV-2026-11-16-025 (FUCQ-508, Stanley Tiger; prove the timeout
+  first). Review each diff and rerun its Java test classes through `test_stack.py java-test` before merging.
+  Ready but not claimed: FUCQ-540 (dog, 5, route: story-lead) and FUCQ-497 (dog, 3; prerequisite: Gary's 19 Nov
+  comment left item 3, the return location label, as his decision). For a collaborator: close FUCQ-518 and 519
+  (fixed by 084c8e531) after a green Java batch; close FUCQ-543 as a duplicate of FUCQ-509; close FUCQ-498 as
+  superseded.
 - **16:15 pass:** no ready Bug is unclaimed. FUCQ-391 (DEV-2026-11-16-050): the Angular shell's Retry calls
   `auth.retry()` and shell.component.spec covers it, so it looks fixed by the migration (close is a collaborator's
   call). FUCQ-403 (DEV-2026-11-16-040): Angular CSS now uses `object-fit: cover` everywhere except
