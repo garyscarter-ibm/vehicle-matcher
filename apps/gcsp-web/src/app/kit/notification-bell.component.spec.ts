@@ -12,7 +12,7 @@ async function mount(model = current) {
   return { fixture, root, trigger: root.querySelector<HTMLButtonElement>('.gcsp-bell-btn')!, panel: root.querySelector<HTMLElement>('.gcsp-bell-panel')! };
 }
 describe('native notification bell', () => {
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); });
   it('preserves source classes, accessible disclosure, action and decorative thumbnail without clearing count', async () => {
     const { fixture, root, trigger, panel } = await mount();
     expect(trigger.getAttribute('aria-label')).toBe('Notifications, 1 car offer waiting'); expect(trigger.getAttribute('aria-expanded')).toBe('false');

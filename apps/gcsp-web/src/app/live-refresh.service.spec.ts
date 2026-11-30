@@ -15,7 +15,7 @@ describe('shared native live refresh lifecycle', () => {
     TestBed.configureTestingModule({ providers: [{ provide: DOCUMENT, useValue: host }] });
     service = TestBed.inject(LiveRefreshService);
   });
-  afterEach(() => { TestBed.resetTestingModule(); vi.useRealTimers(); vi.restoreAllMocks(); });
+  afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
   it('starts no resource or initial read before or during registration, then shares one 30-second timer', async () => {
     const start = vi.spyOn(window, 'setInterval'); const first = vi.fn(); const second = vi.fn();
