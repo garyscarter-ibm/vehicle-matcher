@@ -14033,6 +14033,48 @@
       "note": "Built on dev/DEV-2026-11-22-vesper-016 f4557fc19; story test set green after one test narrowing; batch run pending."
     },
     {
+      "id": "FUCQ-541",
+      "title": "Java renewal cases count another renewal's lifecycle event as unsupported but store nothing",
+      "type": "Bug",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-541",
+      "branch": "dev/DEV-2026-11-22-vesper-017",
+      "component_ids": [
+        "renewal-help",
+        "transaction-store"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Pinky",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-11-30T18:42:00Z",
+          "expires_at": "2026-11-30T18:50:51Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "stopped: built c0872616c, Result written; no active worker"
+        }
+      ],
+      "slices": [
+        {
+          "id": "refusal-receipt",
+          "status": "complete",
+          "title": "Refusal-receipt table and once-only unsupported tick branch",
+          "observed_at": "2026-11-30T18:50:51Z",
+          "evidence": "Lead review of c0872616c vs Node e44ed08a9 unsupported-renewal receipt; CaseRiskTickTest 9/0 (one row with Node code/reason, two later ticks store and count nothing); CaseCompositionJourneyHttpTest 13/0 under OIDC on native PG17 (f541-lead1)"
+        },
+        {
+          "id": "integration",
+          "status": "complete",
+          "title": "Story test set on the final commit",
+          "observed_at": "2026-11-30T18:50:51Z",
+          "evidence": "Story test set on c0872616c: gcsp.api.cases.** 79/0 (f541-lead1); startup/wiring + persistence.** 103/0 (f541-lead2, --running); full suite deferred to java batch (V541_1 migration is its named reason)"
+        }
+      ],
+      "observed_at": "2026-11-30T18:50:51Z"
+    },
+    {
       "id": "FUCQ-524",
       "title": "Preserve generated email formatting in Angular captured previews",
       "type": "Bug",
