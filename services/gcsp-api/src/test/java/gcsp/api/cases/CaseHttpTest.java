@@ -89,8 +89,10 @@ class CaseHttpTest {
     private static String updateBody(String commandId, int expectedVersion, String status, ObjectNode remedy) {
         ObjectNode n = CaseJson.obj().put("commandId", commandId).put("caseId", caseId)
                 .put("expectedVersion", expectedVersion).put("status", status)
-                .put("reason", "Scheme team reviewed the renewal.").put("nextAction", "Review options with Paula.")
-                .put("dueAt", "2030-01-01T00:00:00.000Z");
+                .put("reason", "Scheme team reviewed the renewal.");
+        if (!status.equals("resolved") && !status.equals("closed")) {
+            n.put("nextAction", "Review options with Paula.").put("dueAt", "2030-01-01T00:00:00.000Z");
+        }
         if (remedy != null) n.set("remedy", remedy);
         return n.toString();
     }
@@ -202,10 +204,12 @@ class CaseHttpTest {
 
         greg().contentType(ContentType.JSON)
                 .body(updateBody(id("resolved"), inProgressVersion, "resolved", CaseHarness.manual("Agreed with Paula")))
-                .post(UPDATE).then().statusCode(200).body("value.case.status", equalTo("resolved"));
+                .post(UPDATE).then().statusCode(200).body("value.case.status", equalTo("resolved"))
+                .body("value.case.nextAction", nullValue()).body("value.case.dueAt", nullValue());
 
         employeeA().get(CASES + "?caseId=" + caseId).then().statusCode(200)
                 .body("value.case.status", equalTo("resolved"))
+                .body("value.case.nextAction", nullValue()).body("value.case.dueAt", nullValue())
                 .body("value.case.remedy.type", equalTo("manual-decision"))
                 .body("value.case.remedy.decision", equalTo("Agreed with Paula"));
     }

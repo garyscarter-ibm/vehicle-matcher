@@ -54,13 +54,6 @@ export class OutboxComponent implements OnDestroy {
     const s = this.auth.state(); return s.status === 'ready' && s.context.roles.includes('presenter')
       && (this.view() === 'ready' || this.view() === 'unavailable' && this.retryable());
   });
-  readonly emailDocument = computed(() => {
-    const html = this.selected()?.htmlBody;
-    if (!html) return null;
-    // Angular sanitizes this ordinary string at the sole iframe.srcdoc binding. The empty
-    // sandbox independently denies scripts, origin access, forms, popups and top navigation.
-    return html;
-  });
   readonly failureTitle = computed(() => ({
     'authentication-required': 'Sign in to open captured emails', forbidden: 'You cannot open the outbox',
     'stale-run': 'The scenario has restarted', 'account-changed': 'Your session has changed',

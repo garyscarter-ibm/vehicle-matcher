@@ -176,9 +176,10 @@ class CaseCompositionJourneyHttpTest {
     }
 
     private String update(String commandId, long expected, String status, String remedyJson) {
+        boolean ended = status.equals("resolved") || status.equals("closed");
         return "{\"commandId\":\"" + commandId + "\",\"caseId\":\"" + paulaCase + "\",\"expectedVersion\":" + expected
-                + ",\"status\":\"" + status + "\",\"reason\":\"Scheme team reviewed the renewal.\","
-                + "\"nextAction\":\"Review options with Paula.\",\"dueAt\":\"2030-01-01T00:00:00.000Z\""
+                + ",\"status\":\"" + status + "\",\"reason\":\"Scheme team reviewed the renewal.\""
+                + (ended ? "" : ",\"nextAction\":\"Review options with Paula.\",\"dueAt\":\"2030-01-01T00:00:00.000Z\"")
                 + (remedyJson == null ? "" : ",\"remedy\":" + remedyJson) + "}";
     }
 
@@ -405,7 +406,7 @@ class CaseCompositionJourneyHttpTest {
         JsonNode again = body(post(greg, UPDATE, close), 200);
         assertTrue(again.get("replayed").asBoolean());
         assertEquals(first.get("value"), again.get("value"));
-        post(greg, UPDATE, close.replace("Review options with Paula.", "Something else.")).then().statusCode(409)
+        post(greg, UPDATE, close.replace("Scheme team reviewed the renewal.", "Something else.")).then().statusCode(409)
                 .body("code", org.hamcrest.Matchers.equalTo("command-input-changed"));
         assertEquals(version + 1, ownCase(paula, paulaCase).get("version").asLong());
         assertEquals(rows + 1, outboxRows(paulaCase));
@@ -436,5 +437,37 @@ class CaseCompositionJourneyHttpTest {
                 + "(environment_id, run_id, event_id) WHERE o.event_type = 'renewal-case-update' AND d.state = 'sent' "
                 + "AND d.transport = 'captured' AND d.message->'recipient'->>'employeeId' = 'employee-paula' "
                 + "AND o.payload->'caseUpdate'->>'caseId' = ?", paulaCase));
+    }
+
+    // ---- FUCQ-541: an event for another renewal of the employee's slot is refused once, durably ----
+    @Test
+    @Order(13)
+    void aLifecycleEventForAnotherRenewalStoresOneRefusalAndNoCaseAndLaterTicksStayQuiet() throws Exception {
+        String other = "renewal:other-paula";
+        String event = id("evt");
+        String payload = "{\"employeeId\":\"employee-paula\",\"renewalId\":\"" + other + "\",\"entitlementSlotId\":\"slot-other\","
+                + "\"orderUuid\":\"order-other\",\"occurredAt\":\"" + clockNow().minusSeconds(60) + "\"}";
+        exec("INSERT INTO entitlement_slots (environment_id, run_id, slot_id, employee_id, capacity, attributes) "
+                + "SELECT environment_id, run_id, 'slot-other', 'employee-paula', 1, ?::jsonb FROM runs WHERE status = 'active'",
+                "{\"renewalId\":\"" + other + "\"}");
+        exec("INSERT INTO command_receipts (environment_id, run_id, actor_id, command_id, command_type, input_digest, result, "
+                + "run_revision) SELECT environment_id, run_id, 'test', ?, 'test', ?, '{}'::jsonb, 1 FROM runs WHERE status = 'active'",
+                event, "0".repeat(64));
+        exec("INSERT INTO outbox_events (environment_id, run_id, event_id, actor_id, command_id, event_type, payload, run_revision) "
+                + "SELECT environment_id, run_id, ?, 'test', ?, 'approval-declined', ?::jsonb, 1 FROM runs WHERE status = 'active'",
+                event, event, payload);
+        assertEquals(1, tick().get("unsupported").asInt());
+        assertFalse(tick().has("unsupported"));
+        assertEquals(1, count("SELECT count(*) FROM renewal_case_refusals WHERE code = 'renewal-not-supported' AND reason = ? "
+                + "AND employee_id = 'employee-paula' AND renewal_id = ? AND order_uuid = 'order-other' AND source_id = ?",
+                RenewalRiskTriggers.UNSUPPORTED_REASON, other, "outbox:" + event));
+        assertEquals(0, count("SELECT count(*) FROM renewal_cases WHERE renewal_id = ?", other));
+    }
+
+    private void exec(String sql, Object... parameters) throws Exception {
+        try (Connection c = dataSource.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+            for (int i = 0; i < parameters.length; i++) ps.setObject(i + 1, parameters[i]);
+            ps.executeUpdate();
+        }
     }
 }

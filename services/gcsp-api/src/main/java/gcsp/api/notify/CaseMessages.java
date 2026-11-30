@@ -42,19 +42,24 @@ public final class CaseMessages {
 
     /** Unsafe or missing facts throw IllegalArgumentException. */
     public static Rendered render(JsonNode update, String employeeId, String employeeName) {
+        String state = update == null ? "" : text(update, "status");
+        boolean ended = state.equals("resolved") || state.equals("closed");
         if (update == null || !update.isObject() || employeeId == null
                 || !employeeId.equals(text(update, "employeeId")) || text(update, "caseId").isEmpty()
-                || text(update.path("owner"), "role").isEmpty() || !validInstant(text(update, "dueAt"))
-                || !validInstant(text(update, "occurredAt")) || copy(text(update, "nextAction")).isEmpty()) {
+                || text(update.path("owner"), "role").isEmpty() || !validInstant(text(update, "occurredAt"))
+                || !ended && (!validInstant(text(update, "dueAt")) || copy(text(update, "nextAction")).isEmpty())) {
             throw new IllegalArgumentException("Case message facts unavailable");
         }
         String fullName = copy(employeeName);
         String name = fullName.isEmpty() ? "Scheme employee" : fullName;
-        List<String> content = List.of("Hello " + name + ",", SUBJECT,
+        List<String> content = new java.util.ArrayList<>(List.of("Hello " + name + ",", SUBJECT,
                 "Status: " + copy(text(update, "status")) + ". Owner: " + copy(text(update.path("owner"), "name")) + ".",
-                copy(text(update, "reason")), "Next action: " + copy(text(update, "nextAction")),
-                "Due: " + text(update, "dueAt"),
-                "This case gives no automatic allocation priority. Review your employee account for the current case status.");
+                copy(text(update, "reason"))));
+        if (!ended) {
+            content.add("Next action: " + copy(text(update, "nextAction")));
+            content.add("Due: " + text(update, "dueAt"));
+        }
+        content.add("This case gives no automatic allocation priority. Review your employee account for the current case status.");
         StringBuilder html = new StringBuilder("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
                 + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + SUBJECT
                 + "</title></head><body><main><h1>" + SUBJECT + "</h1>");

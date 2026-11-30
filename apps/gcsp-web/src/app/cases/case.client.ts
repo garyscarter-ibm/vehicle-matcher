@@ -20,8 +20,8 @@ export interface ConfirmPreferenceCommand { readonly kind: 'confirm-preference';
 export interface ConfirmedPreference { readonly briefVersion: number }
 export interface UpdateCaseInput {
   readonly commandId: string; readonly caseId: string; readonly expectedVersion: number;
-  readonly status: CaseStatus; readonly reason: string; readonly nextAction: string;
-  readonly dueAt: string; readonly remedy?: CaseCommandRemedy;
+  readonly status: CaseStatus; readonly reason: string; readonly nextAction?: string;
+  readonly dueAt?: string; readonly remedy?: CaseCommandRemedy;
 }
 // Prepare after review; submit only on an explicit confirmation/retry. Reusing the
 // same object sends identical bytes. A new intent requires a new caller commandId.
@@ -81,7 +81,9 @@ function validUpdate(v: unknown): v is UpdateCaseInput {
   return object(v) && only(v, ['commandId', 'caseId', 'expectedVersion', 'status', 'reason', 'nextAction', 'dueAt', 'remedy'])
     && identifier(v['commandId']) && identifier(v['caseId']) && Number.isSafeInteger(v['expectedVersion']) && (v['expectedVersion'] as number) > 0
     && ['open', 'in-progress', 'remedy-proposed', 'resolved', 'closed'].includes(v['status'] as string)
-    && text(v['reason'], 2000) && text(v['nextAction'], 2000) && instant(v['dueAt'])
+    && text(v['reason'], 2000)
+    && (v['status'] === 'resolved' || v['status'] === 'closed' ? v['nextAction'] === undefined && v['dueAt'] === undefined
+      : text(v['nextAction'], 2000) && instant(v['dueAt']))
     && (v['remedy'] === undefined || validRemedy(v['remedy']));
 }
 function matchesHttp(http: number, status: string): boolean {
@@ -134,7 +136,8 @@ export class CaseClient {
     if ('state' in captured) return captured;
     if (!validUpdate(input)) return failed('invalid-command', { writeOutcome: 'not-sent' });
     const snapshot: UpdateCaseInput = Object.freeze({ commandId: input.commandId, caseId: input.caseId, expectedVersion: input.expectedVersion,
-      status: input.status, reason: input.reason, nextAction: input.nextAction, dueAt: input.dueAt,
+      status: input.status, reason: input.reason,
+      ...(input.nextAction === undefined ? {} : { nextAction: input.nextAction }), ...(input.dueAt === undefined ? {} : { dueAt: input.dueAt }),
       ...(input.remedy === undefined ? {} : { remedy: Object.freeze({ ...input.remedy }) }) });
     const command: UpdateCaseCommand = Object.freeze({ kind: 'update-case', input: snapshot });
     this.intents.set(command, { captured, body: JSON.stringify(snapshot) });

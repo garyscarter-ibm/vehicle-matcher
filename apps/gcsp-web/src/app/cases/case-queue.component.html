@@ -1,5 +1,6 @@
 <gcsp-screen-intro title="Renewal cases" lede="Review owned renewal cases and the actions currently permitted by the scheme." />
 <gcsp-greg-navigation page="cases" [panels]="{ cases: casePanel }" />
+<ng-template #cell let-value="value">{{ value }}</ng-template>
 <ng-template #casePanel>
 <section class="case-queue" [attr.aria-busy]="view().pending || view().phase === 'loading' || view().detailPhase === 'loading' ? 'true' : null">
   <p class="case-status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" data-case-status>{{ view().message }}</p>
@@ -25,7 +26,7 @@
           <option value="status">Status, then deadline</option>
         </select>
       </gcsp-labelled-field>
-      <gcsp-data-table caption="Renewal case queue" [rowAction]="rowAction" [stack]="true" emptyText="No cases to show." [columns]="columns" [rows]="rows()" [disabled]="view().pending || view().uncertain" (opened)="open($event)" />
+      <gcsp-data-table caption="Renewal case queue" [rowAction]="rowAction" [stack]="true" emptyText="No cases to show." [columns]="columns" [rows]="rows()" [cellTemplate]="cell" [disabled]="view().pending || view().uncertain" (opened)="open($event)" />
     }
     @if (view().selected) {
       <section class="case-detail" [attr.data-case-id]="view().selected">
@@ -61,14 +62,16 @@
                     <option value="">Choose a permitted status</option>@for (status of options.nextStatuses; track status) { <option [value]="status">{{ store.statusLabel(status) }}</option> }
                   </select>
                 </gcsp-labelled-field>
-                @for (field of textFields; track field.key) {
+                @for (field of textFields(); track field.key) {
                   <gcsp-labelled-field [controlId]="control(field.key)" [label]="field.label" [error]="view().errors[field.key] || ''">
                     <textarea [id]="control(field.key)" rows="3" maxlength="2000" [value]="view().draft[field.key]" [attr.aria-describedby]="described(field.key)" [attr.aria-invalid]="view().errors[field.key] ? 'true' : null" (input)="edit(field.key, $event)"></textarea>
                   </gcsp-labelled-field>
                 }
-                <gcsp-labelled-field [controlId]="control('dueAt')" label="Due date and time (UTC)" [error]="view().errors.dueAt || ''">
-                  <input [id]="control('dueAt')" type="datetime-local" step="1" [value]="view().draft.dueAt" [attr.aria-describedby]="described('dueAt')" [attr.aria-invalid]="view().errors.dueAt ? 'true' : null" (input)="edit('dueAt', $event)" />
-                </gcsp-labelled-field>
+                @if (!terminal()) {
+                  <gcsp-labelled-field [controlId]="control('dueAt')" label="Due date and time (UTC)" [error]="view().errors.dueAt || ''">
+                    <input [id]="control('dueAt')" type="datetime-local" step="1" [value]="view().draft.dueAt" [attr.aria-describedby]="described('dueAt')" [attr.aria-invalid]="view().errors.dueAt ? 'true' : null" (input)="edit('dueAt', $event)" />
+                  </gcsp-labelled-field>
+                }
                 <gcsp-labelled-field [controlId]="control('remedyKey')" label="Remedy" [error]="view().errors.remedyKey || ''">
                   <select [id]="control('remedyKey')" [value]="view().draft.remedyKey" [attr.aria-describedby]="described('remedyKey')" [attr.aria-invalid]="view().errors.remedyKey ? 'true' : null" (change)="edit('remedyKey', $event)">
                     <option value="">Keep the current recorded remedy</option>@for (choice of store.choices(); track choice.key) { <option [value]="choice.key">{{ choice.label }}</option> }
@@ -106,7 +109,7 @@
           <section class="case-step case-confirmation"><h3 tabindex="-1" data-case-review>{{ view().uncertain ? 'Update outcome unknown' : 'Confirm case update' }}</h3>
             <gcsp-fact-list [rows]="reviewFacts()" />
             @if (!view().uncertain) {
-              <p>This records the reviewed status, reason, next action, due time and remedy for this case.</p>
+              <p>This records the reviewed status, reason{{ view().review?.input?.nextAction === undefined ? '' : ', next action, due time' }} and remedy for this case.</p>
               <div class="gcsp-actions"><button gcspButton type="button" [disabled]="!view().canConfirm" (click)="perform('confirm')">Confirm case update</button>
                 <button gcspButton variant="ghost" type="button" [disabled]="view().pending" (click)="cancelReview()">Cancel</button></div>
             } @else { <p>Checking current cases does not prove whether this update was recorded. Retry only if you intend to send the same reviewed update.</p>

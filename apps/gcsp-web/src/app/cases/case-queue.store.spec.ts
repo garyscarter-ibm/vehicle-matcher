@@ -158,9 +158,25 @@ describe('Greg queue authority, review and readback', () => {
   });
   it('validates status, reason, action and UTC date against server time before preparing', async () => {
     await select(); expect(store.review()).toBe(false); expect(Object.keys(store.view().errors)).toEqual(['status', 'reason']);
-    draft(); store.edit('status', 'resolved'); store.edit('reason', 'x'.repeat(2001)); store.edit('nextAction', ''); store.edit('dueAt', '2026-02-30T12:00');
+    draft(); store.edit('status', 'remedy-proposed'); store.edit('reason', 'x'.repeat(2001)); store.edit('nextAction', ''); store.edit('dueAt', '2026-02-30T12:00');
     expect(store.review()).toBe(false); expect(store.view().errors).toMatchObject({ status: expect.any(String), reason: expect.any(String), nextAction: expect.any(String), dueAt: expect.any(String), remedyKey: expect.any(String) });
     draft(); store.edit('dueAt', '2026-11-14T12:00'); expect(store.review()).toBe(false); expect(client.prepareUpdate).not.toHaveBeenCalled();
+  });
+  it.each(['closed', 'resolved'] as const)('prepares a %s update with no next action or due time and does not validate them', async (status) => {
+    await ready(); client.readOptions.mockResolvedValueOnce(ok({ ...options(), nextStatuses: ['in-progress', status] })); await store.open(row().caseId);
+    store.edit('status', status); store.edit('reason', 'Done'); store.edit('nextAction', ''); store.edit('dueAt', '');
+    if (status === 'resolved') store.edit('remedyKey', 'manual'), store.edit('decision', 'Agreed');
+    expect(store.review()).toBe(true); expect(store.view().errors).toEqual({});
+    const input = store.view().review!.input; expect(input.status).toBe(status); expect('nextAction' in input).toBe(false); expect('dueAt' in input).toBe(false);
+  });
+  it('keeps the next action and due time rules for an in-progress review', async () => {
+    await select(); store.edit('status', 'in-progress'); store.edit('reason', 'Working'); store.edit('nextAction', ''); store.edit('dueAt', '');
+    expect(store.review()).toBe(false); expect(client.prepareUpdate).not.toHaveBeenCalled();
+    expect(store.view().errors).toEqual({ nextAction: 'Record the next action in 1 to 2,000 characters.', dueAt: 'Supply a future UTC due date and time.' });
+  });
+  it('prefills the draft from a terminal case holding no next action', async () => {
+    await ready(); client.readOptions.mockResolvedValueOnce(ok(options(row({ status: 'closed', nextAction: null, dueAt: null })))); await store.open(row().caseId);
+    expect(store.view().draft).toMatchObject({ nextAction: '', dueAt: '' });
   });
   it('requires manual text and future extension, and preserves the exact later release source', async () => {
     await select(); draft(); store.edit('remedyKey', 'manual'); expect(store.review()).toBe(false); store.edit('decision', 'Agreed by scheme team');
