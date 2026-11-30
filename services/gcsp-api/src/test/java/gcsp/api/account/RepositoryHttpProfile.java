@@ -1,5 +1,6 @@
 package gcsp.api.account;
 
+import gcsp.api.persistence.PersistenceDevCompositionProfile;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -25,7 +26,7 @@ public class RepositoryHttpProfile extends AccountHttpProfile {
             c.put("quarkus.datasource.jdbc.additional-jdbc-properties.currentSchema", "gcsp_app");
             c.put("quarkus.flyway.schemas", "gcsp_app");
             c.put("gcsp.environment-id", ENV);
-            c.put("gcsp.database.expected-name", "gcsp_test_dev");
+            c.put("gcsp.database.expected-name", PersistenceDevCompositionProfile.databaseName(URL));
             c.put("gcsp.environment.id", ENV);
             c.put("gcsp.environment.run-id", RUN);
         }

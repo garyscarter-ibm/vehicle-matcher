@@ -285,7 +285,7 @@ The old `~/Library/Caches/gcsp-test-stack` cluster is not used: `test_stack.py g
   one; `pg gc` drops orphans. Leave the cluster running between runs; `pg down --if-idle` stops it when nothing is held.
 - **Focused Java tests:** `python3 -B _tools/test_stack.py java-test --worktree <wt> --run <id> [--running] --
   -Dtest='gcsp.api.<package>.**'` takes the heavy slot, then creates and drops `gcsp_test_dev` (and
-  `gcsp_test_running`), the names the `*HttpTest` profiles pin, and caps Maven at 512m
+  `gcsp_test_running`), fixed names kept for older runs (the profiles now take the name from the URL), and caps Maven at 512m
   and the test JVM at 1g (`--heap` to raise it). Don't cap metaspace: 384m and 1g caps fail.
 - **Node:** `python3 -B _tools/test_stack.py node link --app <wt>/apps/gcsp-web` links one install per lockfile in
   place of `npm ci`; `node unlink` before removing the worktree.

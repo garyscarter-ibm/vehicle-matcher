@@ -1,6 +1,7 @@
 package gcsp.api.cases;
 
 import gcsp.api.JwksServerResource;
+import gcsp.api.persistence.PersistenceDevCompositionProfile;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -62,7 +63,7 @@ public final class CaseCompositionProfile implements QuarkusTestProfile {
             c.put("quarkus.flyway.schemas", SCHEMA);
             c.put("quarkus.flyway.default-schema", SCHEMA);
             c.put("gcsp.environment-id", "case-journey-env");
-            c.put("gcsp.database.expected-name", "gcsp_test_dev");
+            c.put("gcsp.database.expected-name", PersistenceDevCompositionProfile.databaseName(URL));
         }
         return c;
     }

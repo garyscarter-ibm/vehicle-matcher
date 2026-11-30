@@ -1,6 +1,7 @@
 package gcsp.api.brief;
 
 import gcsp.api.JwksServerResource;
+import gcsp.api.persistence.PersistenceDevCompositionProfile;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import java.util.HashMap;
 import java.util.List;
@@ -56,7 +57,7 @@ public final class BriefJourneyProfiles {
             c.put("quarkus.flyway.schemas", SCHEMA);
             c.put("quarkus.flyway.default-schema", SCHEMA);
             c.put("gcsp.environment-id", ENV);
-            c.put("gcsp.database.expected-name", "gcsp_test_dev");
+            c.put("gcsp.database.expected-name", PersistenceDevCompositionProfile.databaseName(URL));
         }
         return c;
     }

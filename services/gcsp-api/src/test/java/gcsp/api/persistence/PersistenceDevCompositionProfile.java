@@ -73,7 +73,7 @@ public class PersistenceDevCompositionProfile implements QuarkusTestProfile {
     }
 
     /** The database named in the JDBC URL's path, so the guard accepts whichever test database is configured. */
-    static String databaseName(String url) {
+    public static String databaseName(String url) {
         String path = url.substring(url.indexOf("//") + 2);
         path = path.substring(path.indexOf('/') + 1);
         int q = path.indexOf('?');

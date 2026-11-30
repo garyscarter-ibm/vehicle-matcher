@@ -1,5 +1,6 @@
 package gcsp.api.identity.demo;
 
+import gcsp.api.persistence.PersistenceDevCompositionProfile;
 import io.quarkus.test.common.QuarkusTestResourceLifecycleManager;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import java.io.IOException;
@@ -60,7 +61,7 @@ public class DemoIssuerProfile implements QuarkusTestProfile {
             c.put("quarkus.flyway.schemas", SCHEMA);
             c.put("quarkus.flyway.default-schema", SCHEMA);
             c.put("gcsp.environment-id", "demo-idp-env");
-            c.put("gcsp.database.expected-name", "gcsp_test_dev");
+            c.put("gcsp.database.expected-name", PersistenceDevCompositionProfile.databaseName(URL));
         }
         return c;
     }

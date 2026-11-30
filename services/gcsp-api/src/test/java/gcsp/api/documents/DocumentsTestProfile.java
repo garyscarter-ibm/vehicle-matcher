@@ -1,5 +1,6 @@
 package gcsp.api.documents;
 
+import gcsp.api.persistence.PersistenceDevCompositionProfile;
 import io.quarkus.test.junit.QuarkusTestProfile;
 import java.util.HashMap;
 import java.util.List;
@@ -41,7 +42,7 @@ public class DocumentsTestProfile implements QuarkusTestProfile {
             c.put("quarkus.datasource.jdbc.additional-jdbc-properties.currentSchema", "gcsp_app");
             c.put("quarkus.flyway.schemas", "gcsp_app");
             c.put("gcsp.environment-id", ENVIRONMENT);
-            c.put("gcsp.database.expected-name", "gcsp_test_dev");
+            c.put("gcsp.database.expected-name", PersistenceDevCompositionProfile.databaseName(URL));
         }
         return c;
     }
