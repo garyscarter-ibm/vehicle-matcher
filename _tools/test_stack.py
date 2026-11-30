@@ -34,7 +34,7 @@ import uuid
 from types import SimpleNamespace
 
 
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 
 HERE = Path(os.path.abspath(os.path.dirname(__file__)))
 _resource_spec = importlib.util.spec_from_file_location("agent_test_stack_resources", HERE / "test_resources.py")
@@ -306,13 +306,27 @@ def ancestors(pid=None):
 
 
 def owner_for_pid(pid):
-    """Return a validated process identity for a PID."""
+    """Return a validated, locale- and timezone-independent process identity for a PID (test_resources.owner_of)."""
     if isinstance(pid, bool) or not isinstance(pid, int) or pid <= 0:
         raise StackError("owner PID must be a positive integer")
-    start = R.process_identity(pid)
-    if not start:
+    identity = R.owner_of(pid)
+    if not identity.get("start_utc"):
         raise StackError("owner PID %d is not a live process" % pid)
-    return {"pid": pid, "start": start}
+    return identity
+
+
+def _owner_identity(owner):
+    """A copy of a recorded owner with a PID and a start identity (`start_utc`, or a legacy `start`), else None."""
+    if (not isinstance(owner, dict) or isinstance(owner.get("pid"), bool) or
+            not isinstance(owner.get("pid"), int) or owner["pid"] <= 0):
+        return None
+    start, stable = owner.get("start", ""), owner.get("start_utc")
+    if not isinstance(start, str) or not (start or isinstance(stable, str) and stable):
+        return None
+    identity = {"pid": owner["pid"], "start": start}
+    if isinstance(stable, str) and stable:
+        identity["start_utc"] = stable
+    return identity
 
 
 def _is_harness(comm):
@@ -404,7 +418,7 @@ class Registry:
 
     def _claim(self, name, snapshot, force=False, stale=False, claim_dead=False):
         token = uuid.uuid4().hex
-        worker = R.owner()
+        worker = R.owner_of(os.getpid())
         with file_lock(self.lock_path, machine=self.machine):
             records = self._load_unlocked()
             current = records.get(name)
@@ -509,13 +523,10 @@ class Registry:
         if not isinstance(project, str) or not isinstance(run, str):
             raise StackError("registry project and run must be strings")
         if owner is None:
-            owner = R.owner()
-        if (not isinstance(owner, dict) or isinstance(owner.get("pid"), bool) or
-                not isinstance(owner.get("pid"), int) or owner["pid"] <= 0 or
-                not isinstance(owner.get("start"), str) or
-                not owner["start"]):
+            owner = R.owner_of(os.getpid())
+        owner = _owner_identity(owner)
+        if owner is None:
             raise StackError("registry owner must contain a PID and process start identity")
-        owner = {"pid": owner["pid"], "start": owner["start"]}
         if meta is None:
             meta = {}
         if not isinstance(meta, dict):
@@ -535,7 +546,7 @@ class Registry:
                   "owner": copy.deepcopy(owner), "created": created, "expires": created + ttl,
                   "meta": copy.deepcopy(meta), "reclaim_required": not record_only, "revision": 1}
         if create is not None:
-            record["create_claim"] = {"token": uuid.uuid4().hex, "owner": R.owner(), "revision": record["revision"]}
+            record["create_claim"] = {"token": uuid.uuid4().hex, "owner": R.owner_of(os.getpid()), "revision": record["revision"]}
         with file_lock(self.lock_path, machine=self.machine):
             records = self._load_unlocked()
             if name in records:
@@ -846,7 +857,7 @@ class Cache:
                 with file_lock(self.stage_lock, machine=self.ctx.machine):
                     stage.mkdir()
                     stage_owned = True
-                    R.atomic_json(stage / ".owner.json", {"kind": kind, "key": key, "owner": R.owner()})
+                    R.atomic_json(stage / ".owner.json", {"kind": kind, "key": key, "owner": R.owner_of(os.getpid())})
                 builder(stage)
                 self._directory(stage)
                 meta = dict(fingerprints, kind=kind, key=key, created=time.time(), size=self._bytes(stage, outputs=True))
@@ -988,9 +999,7 @@ class Cache:
                                 if not isinstance(owner, dict) or owner.get("kind") != kind:
                                     raise StackError("malformed stage owner")
                                 _cache_component(owner.get("key"))
-                                identity = owner.get("owner", {})
-                                if (not isinstance(identity, dict) or not isinstance(identity.get("pid"), int) or
-                                        not isinstance(identity.get("start"), str) or not identity["start"]):
+                                if _owner_identity(owner.get("owner")) is None:
                                     raise StackError("malformed stage creator")
                             stages.append({"kind": kind, "path": str(path), "owner": owner,
                                            "identity": [info.st_dev, info.st_ino], "bytes": self._bytes(path)})
@@ -1211,12 +1220,11 @@ class Slots:
         if not ram_value.is_integer():
             raise StackError("heavy RAM must be a whole number of bytes")
         if owner is None:
-            owner = R.owner()
-        if (not isinstance(owner, dict) or isinstance(owner.get("pid"), bool) or
-                not isinstance(owner.get("pid"), int) or owner["pid"] <= 0 or
-                not isinstance(owner.get("start"), str) or not owner["start"]):
+            owner = R.owner_of(os.getpid())
+        owner = _owner_identity(owner)
+        if owner is None:
             raise StackError("heavy owner must contain a PID and process start identity")
-        lease = {"owner": {"pid": owner["pid"], "start": owner["start"]}, "label": label,
+        lease = {"owner": owner, "label": label,
                  "since": time.time(), "project": project, "ram": int(ram_value)}
 
         def take(leases):
@@ -1250,7 +1258,7 @@ def wait_for_slot(slots, budget, token, label, ram, wait_min, volume, out=sys.st
     deadline = clock() + wait_min * 60
     next_status = float("-inf")
     while True:
-        if slots.try_acquire(token, label, owner=R.owner(), project=project, ram=int(ram * GIB)):
+        if slots.try_acquire(token, label, owner=R.owner_of(os.getpid()), project=project, ram=int(ram * GIB)):
             if budget is None:
                 return
             try:
@@ -1300,12 +1308,13 @@ def _inside_night_window(machine, now=None):
 
 
 def _live_ancestor(owner, caller_pid=None):
-    if not isinstance(owner, dict):
+    """Strict: the owner is this caller's ancestor and its recorded start identity matches the live process."""
+    identity = _owner_identity(owner)
+    if identity is None or identity["pid"] not in ancestors(caller_pid) or not R.process_alive(identity):
         return False
-    pid, start = owner.get("pid"), owner.get("start")
-    return (not isinstance(pid, bool) and isinstance(pid, int) and pid in ancestors(caller_pid) and
-            isinstance(start, str) and bool(start) and R.process_alive(owner) and
-            R.process_identity(pid) == start)
+    if "start_utc" in identity:
+        return R.stable_identity(identity["pid"]) == identity["start_utc"]
+    return R.process_identity(identity["pid"]) == identity["start"]
 
 
 def _valid_parent_reservation(token, budget):

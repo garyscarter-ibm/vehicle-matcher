@@ -5,7 +5,7 @@ the project's own settings say what "the tests" are.
 
 Usage (from anywhere; the project root is the parent of this file's folder unless --root is given)
   test_stamp.py --affected [BASE]  T1. The tests affected by what changed in BASE...HEAD plus uncommitted changes, for
-                                   languages that have an affected-test plug-in (python and maven; see "Language
+                                   languages that have an affected-test plug-in (python, maven and node; see "Language
                                    plug-ins"). Prints its choice, then runs it. For any other language, or when the
                                    plug-in fails or cannot tell, it says so and runs the full suite instead.
                                    BASE defaults to the record's `base_branch`, else main, else master.
@@ -29,7 +29,7 @@ Usage (from anywhere; the project root is the parent of this file's folder unles
 Settings: the "tests" block of <project>/.claude/scaffolding.json
   {"tests": {"command": "python3 -B -m unittest discover -s tests",   # run once for --full (through the shell)
              "cwd": ".",                                              # where it runs, relative to the project root
-             "language": "python",                                    # picks the affected-test plug-in: python, maven;
+             "language": "python",                                    # picks the affected-test plug-in: python, maven, node;
                                                                       # free text else (no plug-in)
              "t0_paths": ["docs/", "*.md", "backlog/"],               # docs-only paths: they run nothing, and a
                                                                       # change to them keeps a stamp
@@ -59,18 +59,19 @@ Running
   language is python, no --command is given and the command mentions unittest. Timings and resource headroom plan
   chunks; --jobs is an upper bound and low headroom serialises work. Other commands are indivisible supervised units.
 
-Language plug-ins (tests.language picks one; the kit's are affected/python.py and affected/maven.py next to this file)
+Language plug-ins (tests.language picks one; the kit's are affected/python.py, affected/maven.py and affected/node.py next to this file)
   A plug-in is a module with these module-level functions (affected/python.py is the reference; all paths are
   relative to `cwd`, the folder the tests run in, unless noted):
     applies(st, command_overridden) -> bool        optional; whether the plug-in drives this run. Default: true unless
                                                    --command was given. python: "unittest" in the command and no
-                                                   --command. maven: "mvn" in the command and no --command. When it is
+                                                   --command. maven: "mvn" in the command and no --command. node: "npm",
+                                                   "pnpm" or "yarn" in the command and no --command. When it is
                                                    false the plug-in is not used: the configured command runs as is.
     settings(raw) -> cfg                           `raw` is the "tests.<language>" block (None when absent); returns the
                                                    plug-in's settings with defaults applied. ValueError(message) means
                                                    the project's settings are wrong: reported as an error (exit 2).
     discover_modules(cwd, cfg) -> [id]             sorted ids of the units of test selection: python test modules,
-                                                   maven modules (folder relative to cwd).
+                                                   maven modules and node workspace packages (folders relative to cwd).
     select_affected(cwd, cwd_rel, cfg, changed, is_t0, modules) -> (kind, ids, notes)
                                                    `changed` are project-root-relative git paths, is_t0(path) says
                                                    whether a path is docs-only. kind is

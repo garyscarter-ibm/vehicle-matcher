@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-VERSION = "1.8.0"      # first, so the update check finds it within its first lines, ahead of the long docstring
+VERSION = "1.10.0"      # first, so the update check finds it within its first lines, ahead of the long docstring
 __doc__ = """jira_sync.py -- the story sync between a Jira-backed project's Jira issues and its dev inbox. Vendored into a
 project's `_tools/` by project-scaffolding, beside scaffold_git.py and dev_mail.py, which it loads by path (sys.path is
 never touched): `inbox.git_tool` in .claude/scaffolding.json names the first (default _tools/scaffold_git.py).
@@ -94,6 +94,10 @@ Subcommands (exit 0 done, 2 refused, 3 git or tool failure)
                                unknown: no agent label. Each token is cut at 64 characters. The label list is the op's
                                identity. Not built: a `team.members.<login>.agents` map naming an Atlassian service account
                                per harness.
+                             {"op": "issue_fields", "key", "fields": {<Jira field id>: <value>, ...}}   (SCAF-74)
+                               what the project's issue_fields extensions give, for every story with a key (done ones too):
+                               the poller sets `fields` on the issue with editJiraIssue exactly as given. Its identity is the
+                               whole map, so a changed value is sent again. Without an extension there is no such op.
                              {"op": "link", "key", "branch": "dev/<id>", "pr": <url or null>}
                                from a `pr:` or `branch:` line (Result block first), else the branch while it exists.
                            What was already pushed is in the state file (`pushed`: an op hash per key and op), so a stable
@@ -146,12 +150,12 @@ State: <shared checkout>/.claude/jira-sync.json, per machine, kept out of git (s
   of the current workflow status and removed only after the date operation is acknowledged.
 
 Fields: Jira owns a story's title, kind, design_impact, requested, epic, priority, priority_reason, size, depends_on,
-preconditions, security, goal, acceptance, files_or_areas, decided, out_of_scope and validate; git owns the
+preconditions, security, adoption, goal, acceptance, files_or_areas, decided, out_of_scope and validate; git owns the
 claim (story_points, claimed_by, status). Bugs also carry work_item_type, related_story, story_link_basis,
 reproduction_steps, expected_behaviour, actual_behaviour, optional environment and evidence metadata. Native configured
 Story links are independent from the Epic parent and blocking links. Missing or conflicting origin is unresolved.
 The description is read by markdown headings: Goal, Acceptance criteria (or
-Acceptance), Files or areas, Decided, Out of scope, Validate, and optional Security. Any other line of a story (suggested_approach, say) is
+Acceptance), Files or areas, Decided, Out of scope, Validate, and optional Security and Adoption. Any other line of a story (suggested_approach, say) is
 left as it is. Text before the first heading is the
 goal when there is no Goal heading. A field with no heading is left out, so dev_mail.py check-story names it.
 Labels: kind:<code|data|ui|docs> (default code), design-impact, size:<XS|S|M|L|XL> (default M). The kind: and size: labels
@@ -169,12 +173,23 @@ its account).
   story_field_defs(root) -> [{"name", "after" (a field to follow; default size), "owned" (default False)}]
   story_fields(root, issue, ctx) -> {field: "value" | ["lines", ...]} (written as `field: value`) for the issue (a copy of parse_issue's dict); ctx
       has rec, key_to_story, sections (what `sections` gave), is_bug, kinds, sizes, defaults, label_value (a read-only mapping).
+  Tracker side (SCAF-74; each on_error="skip", None of them runs when no extension is enabled):
+  pull_fields(root) -> [Jira field ids] the poller also fetches (jql's `fields` for the main and bug-reconcile queries, not the audit).
+  pull_jql(root, base) -> "a JQL clause" ANDed in as `(clause)` before ORDER BY on the main and bug-reconcile queries (base is the core
+      query; one line, no ORDER BY, balanced parentheses and quotes; "" or None changes nothing): it can only narrow the query.
+  issue_to_story(root, issue, story) -> {field: value | [lines]} for a field the same plugin declared with story_field_defs; issue is a
+      copy of parse_issue's dict (raw_fields: the issue's raw Jira fields), story a read-only {field: (lines,)} of every core block. A
+      core, git-owned or undeclared field is refused with a warning, and a field story_fields already answered keeps that answer.
+  issue_fields(root, story) -> {Jira field id: JSON value} for push (the `issue_fields` op below); story is a read-only {id, key, where,
+      text, fields}. None or {} means no op. An id the kit owns (FIELDS, assignee, project, resolution, the record's points_field and
+      start_date_field; compared without case) is dropped with a warning, and the first plugin's value for an id wins.
 A declared field named like a core field (or a git-owned line such as story_points) is refused with a warning. `owned: true`
 makes the field Jira-owned: rewritten, and removed when Jira lacks it, on every pull, and reported as changed on a claimed
 story; otherwise the field is written when the story is first imported and left alone after. kind and size are the one
 exception to "no core names": a plugin may return a valid value for them (the kit's labels plugin always does; the first
 valid answer wins). The kit's opt-in plugin `ui` (extensions.jira_sync: ["ui"]) imports an explicit `ui:` line of the
-description as the Jira-owned component plan. A tracker hook point (search, transition, comment) is planned, not built.
+description as the Jira-owned component plan. The tracker hooks below (SCAF-74) cover fetch fields, the pull
+query, the issue-to-story mapping and extra issue fields on push.
 
 Stdlib only; Python 3.9.
 """
@@ -202,12 +217,12 @@ RASTER_MIMES = frozenset(("image/png", "image/jpeg", "image/gif", "image/webp", 
 # Fields in the order a story file carries them; the ones after `jira` that Jira owns are OWNED.
 ORDER = ["id", "jira", "title", "work_item_type", "related_story", "story_link_basis",
          "reproduction_steps", "expected_behaviour", "actual_behaviour", "environment", "evidence", "kind",
-         "design_impact", "security", "requested", "epic", "priority", "priority_reason", "size",
+         "design_impact", "security", "adoption", "requested", "epic", "priority", "priority_reason", "size",
          "depends_on", "preconditions", "goal", "acceptance", "files_or_areas", "decided", "out_of_scope", "validate"]
 OWNED = set(ORDER[2:])
-OPTIONAL_SECTION_FIELDS = ["security"]
+OPTIONAL_SECTION_FIELDS = ["security", "adoption"]
 SECTION_FIELDS = ["goal", "acceptance", "files_or_areas", "decided", "out_of_scope", "validate"]
-SECTION_WORDS = {"security": "Security", "goal": "Goal", "acceptance": "Acceptance criteria", "files_or_areas": "Files or areas",
+SECTION_WORDS = {"security": "Security", "adoption": "Adoption", "goal": "Goal", "acceptance": "Acceptance criteria", "files_or_areas": "Files or areas",
                  "decided": "Decided", "out_of_scope": "Out of scope", "validate": "Validate"}
 HEADINGS = {"goal": "goal", "acceptance criteria": "acceptance", "acceptance": "acceptance",
             "files or areas": "files_or_areas", "files and areas": "files_or_areas", "files": "files_or_areas",
@@ -396,6 +411,26 @@ def supported_screenshot(filename, mime):
             mime.casefold() in RASTER_MIMES and not any(ord(c) < 32 for c in filename + mime))
 
 
+def raw_fields_of(f):
+    """A deep copy of an issue's `fields`, with each entry of the MCP's `customFields` ({id: value}, or a list of {id|key,
+    value}) also under its own id, unless that id is already a field; anything else in `customFields` is skipped."""
+    out = copy.deepcopy(f)
+    custom = out.get("customFields")
+    pairs = []
+    if isinstance(custom, dict):
+        pairs = list(custom.items())
+    elif isinstance(custom, list):
+        for item in custom:
+            if isinstance(item, dict) and "value" in item:
+                ident = item.get("id", item.get("key"))
+                if isinstance(ident, str):
+                    pairs.append((ident, item["value"]))
+    for ident, value in pairs:
+        if isinstance(ident, str) and ident and ident not in out:
+            out[ident] = value
+    return out
+
+
 def parse_issue(raw):
     """The parts of an issue the sync reads, as a flat dict. Raises ValueError for something that is not an issue."""
     if not isinstance(raw, dict) or not isinstance(raw.get("key"), str) or not KEY_RE.match(raw["key"]):
@@ -438,7 +473,7 @@ def parse_issue(raw):
             meta["size"] = item["size"]
         attachments.append(meta)
     attachments.sort(key=lambda a: (int(a["attachment_id"]), a["filename"]))
-    return {"key": raw["key"], "summary": f.get("summary") or "",
+    return {"key": raw["key"], "raw_fields": raw_fields_of(f), "summary": f.get("summary") or "",
             "issue_type": _name(f.get("issuetype")),
             "subtask": bool(isinstance(f.get("issuetype"), dict) and f["issuetype"].get("subtask")),
             "relationships": relationships, "attachments": attachments,
@@ -691,11 +726,76 @@ def _check_fields(answer):
     return None
 
 
+FIELD_ID_RE = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
+ORDER_BY = " ORDER BY updated ASC"
+
+
+def _check_pull_fields(answer):
+    if not isinstance(answer, (list, tuple)) or not all(isinstance(f, str) and FIELD_ID_RE.match(f) for f in answer):
+        return "not a list of Jira field ids (letters, digits and underscores, such as customfield_10042)"
+    return None
+
+
+def _check_pull_jql(answer):
+    if answer is None:
+        return None
+    if not isinstance(answer, str):
+        return "not a string"
+    if "\n" in answer or "\r" in answer:
+        return "more than one line"
+    if re.search(r"order\s+by", answer, re.I):
+        return "it has an ORDER BY (the kit owns the ordering)"
+    depth, quoted, escaped = 0, "", False     # quoted: the open quote character (JQL takes "..." and '...')
+    for c in answer:
+        if escaped:                            # a backslash escapes the next character, inside quotes or out
+            escaped = False
+        elif c == "\\":
+            escaped = True
+        elif quoted:
+            quoted = "" if c == quoted else quoted
+        elif c in "\"'":
+            quoted = c
+        elif c in "()":
+            depth += 1 if c == "(" else -1
+            if depth < 0:
+                return "unbalanced parentheses"
+    if quoted or depth:
+        return "unbalanced parentheses or quotes"
+    return None
+
+
+def _check_issue_fields(answer):
+    if answer is None:
+        return None
+    if not isinstance(answer, dict):
+        return "not a dict of Jira field id to value"
+    for k, v in answer.items():
+        if not isinstance(k, str) or not FIELD_ID_RE.match(k):
+            return "%r is not a Jira field id (letters, digits and underscores, such as customfield_10042)" % (k,)
+        try:
+            json.dumps(v, sort_keys=True)
+        except (TypeError, ValueError):
+            return "the value for %s cannot be written as JSON" % k
+    return None
+
+
 def _hooks(ke):
     return (ke.HookPoint("jira_sync", "story_field_defs", ("root",), _check_defs, "skip",
                          "the story fields the plugin adds: [{name, after, owned}]"),
             ke.HookPoint("jira_sync", "story_fields", ("root", "issue", "ctx"), _check_fields, "skip",
-                         "{field: value or [lines]} for one issue"))
+                         "{field: value or [lines]} for one issue"),
+            ke.HookPoint("jira_sync", "pull_fields", ("root",), _check_pull_fields, "skip",
+                         "extra Jira field ids the poller fetches: [id, ...]"),
+            ke.HookPoint("jira_sync", "pull_jql", ("root", "base"), _check_pull_jql, "skip",
+                         "a JQL clause ANDed into the pull query, or an empty answer for none"),
+            ke.HookPoint("jira_sync", "issue_to_story", ("root", "issue", "story"), _check_fields, "skip",
+                         "{field: value or [lines]} from the whole issue and the core story blocks"),
+            ke.HookPoint("jira_sync", "issue_fields", ("root", "story"), _check_issue_fields, "skip",
+                         "{Jira field id: value} to write on the story's issue, or an empty answer for none"))
+
+
+def _hook(ke, name):
+    return next(h for h in _hooks(ke) if h.name == name)
 
 
 KIT_DECLARES = {"ui": "ui"}     # git-owned names a kit plugin (name -> field) may still declare: the kit's ui plugin, opt-in
@@ -744,6 +844,21 @@ def owned_for(fields):
     return OWNED | {d["name"] for d in fields if d["owned"]}
 
 
+def _lines_of(value):
+    return [l for l in (value if isinstance(value, (list, tuple)) else [value]) if l.strip()]
+
+
+def _take_field(ke, root, plugin, field, value, mine, got):
+    """Put a plugin's answer for one field into `got` ({field: file lines}) when the plugin declared the field (`mine`), it
+    gave a value and `got` has no answer for it yet; a field it did not declare (or a core one) is ignored with one warning."""
+    lines = _lines_of(value)
+    if field in mine and lines and field not in got:
+        got[field] = block(field, lines)
+    elif field not in mine:
+        ke.warn_once(root, "extension jira_sync/%s: field %s ignored: it did not declare it (or it is a core "
+                           "field)" % (plugin, field), ke.default_warn)
+
+
 def story_field_blocks(root, issue, rec, key_to_story, secs, is_bug):
     """({"kind"|"size": value}, {field: file lines}, [field defs]): what the plugins give for one issue. The plugin is
     handed copies and read-only views, so it cannot change the core tables or the issue."""
@@ -766,15 +881,12 @@ def story_field_blocks(root, issue, rec, key_to_story, secs, is_bug):
         kit = _is_kit_plugin(root, plugin)
         answered = answered or (plugin == "labels" and kit)
         for field, value in answer.items():
-            lines = [l for l in (value if isinstance(value, (list, tuple)) else [value]) if l.strip()]
             if field in LABEL_FIELDS and kit:
+                lines = _lines_of(value)
                 if lines and lines[0] in allowed[field] and field not in labels:
                     labels[field] = lines[0]
-            elif field in mine and lines and field not in extra:
-                extra[field] = block(field, lines)
-            elif field not in mine:
-                ke.warn_once(root, "extension jira_sync/%s: field %s ignored: it did not declare it (or it is a core "
-                                   "field)" % (plugin, field), ke.default_warn)
+            else:
+                _take_field(ke, root, plugin, field, value, mine, extra)
     if not answered:
         # The kit's labels plugin is missing or failed: kind: and size: are Jira-owned, so a default here would rewrite every
         # waiting story (and open the ui intake gate for a kind:ui story). jira_sync reads the labels itself instead.
@@ -832,7 +944,52 @@ def issue_blocks(issue, rec, key_to_story, root=None):
             blocks[field] = block(field, acceptance_lines(secs[field]))
         else:
             blocks[field] = block(field, secs[field].split("\n"))
+    issue_to_story_blocks(project_root(root), issue, blocks)
     return blocks
+
+
+def issue_to_story_blocks(root, issue, blocks):
+    """Add what the issue_to_story hooks give to `blocks` (the finished core blocks, with `.fields`): only a field the same
+    plugin declared and no earlier answer or core block holds. A plugin that fails drops its fields for this story, as in
+    story_field_blocks."""
+    ke = _kit_ext()
+    if ke is None:
+        return
+    story = types.MappingProxyType({f: tuple(ls) for f, ls in blocks.items()})
+    answers = ke.run(root, _hook(ke, "issue_to_story"), root, copy.deepcopy(issue), story)
+    if answers.failures:                    # a plugin that failed just now has no fields (and nothing of its in the story)
+        kept = field_defs(root)
+        for d in blocks.fields:
+            if d not in kept:
+                blocks.pop(d["name"], None)
+        blocks.fields = kept
+    for plugin, answer in answers:
+        mine = {d["name"] for d in blocks.fields if d["plugin"] == plugin}
+        for field, value in answer.items():
+            _take_field(ke, root, plugin, field, value, mine, blocks)
+
+
+def extra_fields(root):
+    """FIELDS plus the Jira fields the pull_fields hooks ask for (once each, in plugin order): a new list."""
+    ke = _kit_ext()
+    out = list(FIELDS)
+    if ke is not None:
+        for _plugin, ids in ke.run(root, _hook(ke, "pull_fields"), root):
+            for f in ids:
+                if f not in out:
+                    out.append(f)
+    return out
+
+
+def narrowed_jql(root, base):
+    """`base` (a query ending in ORDER BY updated ASC) with each pull_jql clause ANDed in; `base` itself with no clause."""
+    ke = _kit_ext()
+    clauses = []
+    if ke is not None:
+        clauses = [a.strip() for _plugin, a in ke.run(root, _hook(ke, "pull_jql"), root, base) if a and a.strip()]
+    if not clauses or not base.endswith(ORDER_BY):
+        return base
+    return base[:-len(ORDER_BY)] + "".join(" AND (%s)" % c for c in clauses) + ORDER_BY
 
 
 def audit_parenting(issues, rec):
@@ -1546,10 +1703,10 @@ DEFAULT_STATUSES = {"To Do": {"status": "To Do"}, "In Progress": {"status": "In 
 CLOSED_REJECTED = re.compile(r"^\d{4}-\d{2}-\d{2}\s*[,;:]?\s*rejected\b", re.I)    # dev_mail's CLOSED_REJECTED_RE
 CLOSED_MERGED = re.compile(r"^\d{4}-\d{2}-\d{2}\s*[,;:]?\s*merged\b", re.I)
 MERGE_SUBJECT = re.compile(r"^Merge (dev/\S+)$")
-OP_NAMES = ("transition", "assign", "fields", "labels", "link", "start_date")
+OP_NAMES = ("transition", "assign", "fields", "labels", "link", "start_date", "issue_fields")
 OP_IDENTITY = {"transition": ("to", "board_status", "label", "resolution"), "assign": ("login", "account_id"),
                "fields": ("story_points", "field"), "labels": ("add",), "link": ("branch", "pr"),
-               "start_date": ("date", "only_if_empty")}
+               "start_date": ("date", "only_if_empty"), "issue_fields": ("fields",)}
 POINTS_FIELD_RE = re.compile(r"^customfield_\d+$")
 
 
@@ -1816,6 +1973,9 @@ class Push:
             if isinstance(field, str) and POINTS_FIELD_RE.match(field):
                 op["field"] = field
             ops.append(op)
+        extra = self.extension_fields(s, key)
+        if extra:
+            ops.append({"op": "issue_fields", "key": key, "fields": extra})
         if claimed and s["where"] != "done" and login:
             labels = self.agent_labels(s, lease, login)
             if labels:
@@ -1829,6 +1989,37 @@ class Push:
             ops.append({"op": "link", "key": key, "branch": branch or "dev/" + sid,
                         "pr": url.group(0).rstrip(".,;)") if url else None})
         return ops
+
+    def kit_owned_fields(self):
+        """The Jira field ids (lower case) an issue_fields extension may not write: what the sync and the poller own."""
+        owned = {f.lower() for f in FIELDS} | {"assignee", "project", "resolution"}
+        for name in ("points_field", "start_date_field"):
+            value = self.rec.get(name)
+            if isinstance(value, str) and value.strip():
+                owned.add(value.strip().lower())
+        return owned
+
+    def extension_fields(self, s, key):
+        """{Jira field id: value} the issue_fields hooks give for one story, minus the ids the kit owns; the first plugin's
+        value for an id wins. {} when no extension is enabled (or none answers)."""
+        ke = _kit_ext()
+        if ke is None:
+            return {}
+        story = types.MappingProxyType({"id": s["id"], "key": key, "where": s["where"], "text": s["text"],
+                                        "fields": types.MappingProxyType(dict(s["fields"]))})
+        owned, got, seen = self.kit_owned_fields(), {}, {}      # seen: lower-cased id -> the id first given
+        for plugin, answer in ke.run(self.root, _hook(ke, "issue_fields"), self.root, story):
+            for field, value in sorted((answer or {}).items()):
+                if field.lower() in owned:
+                    ke.warn_once(self.root, "extension jira_sync/%s: field %s ignored: the kit owns it" % (plugin, field),
+                                 ke.default_warn)
+                elif field.lower() not in seen:
+                    seen[field.lower()] = field
+                    got[field] = copy.deepcopy(value)
+                elif got[seen[field.lower()]] != value:
+                    ke.warn_once(self.root, "extension jira_sync/%s: field %s ignored: an earlier plugin gave it" %
+                                 (plugin, field), ke.default_warn)
+        return got
 
     def epic_ops(self):
         groups = {}
@@ -1937,7 +2128,8 @@ def read_ops(path):
         raise Refused("%s holds no list of ops (expected the list push printed)" % path)
     for op in data:
         if not isinstance(op, dict) or op.get("op") not in OP_NAMES or not isinstance(op.get("key"), str) \
-                or not KEY_RE.match(op["key"]) or any(k not in op for k in OP_IDENTITY[op["op"]][:1]):
+                or not KEY_RE.match(op["key"]) or any(k not in op for k in OP_IDENTITY[op["op"]][:1]) \
+                or (op["op"] == "issue_fields" and not isinstance(op["fields"], dict)):
             raise Refused("not a push op: %s" % json.dumps(op)[:120])
     return data
 
@@ -1981,6 +2173,9 @@ def op_line(op):
         return "LABELS %s add %s" % (op["key"], " ".join(op["add"]))
     if k == "start_date":
         return "START_DATE %s %s (only if empty)%s" % (op["key"], op["date"], " field=" + op["field"] if op.get("field") else "")
+    if k == "issue_fields":
+        return "ISSUE_FIELDS %s %s" % (op["key"], " ".join("%s=%s" % (f, json.dumps(op["fields"][f], sort_keys=True))
+                                                           for f in sorted(op["fields"])))
     return "LINK %s branch=%s pr=%s" % (op["key"], op["branch"], op["pr"] or "none")
 
 
@@ -1992,11 +2187,12 @@ def cmd_jql(args, root):
     sg.ensure_ignored(root)
     state = load_state(root, sg)
     reconciliation = None
+    fields = extra_fields(root)
     if state.get("bug_reconciliation_version") != BUG_RECONCILIATION_VERSION:
-        reconciliation = {"version": BUG_RECONCILIATION_VERSION, "jql":
+        reconciliation = {"version": BUG_RECONCILIATION_VERSION, "jql": narrowed_jql(root,
             "project = %s AND issuetype = %s AND statusCategory != Done ORDER BY updated ASC" %
-            (rec["project"], jql_name(rec.get("bug_type") or "Bug")), "fields": FIELDS}
-    print(json.dumps({"jql": build_jql(rec, state.get("last_pass")), "fields": FIELDS,
+            (rec["project"], jql_name(rec.get("bug_type") or "Bug"))), "fields": fields}
+    print(json.dumps({"jql": narrowed_jql(root, build_jql(rec, state.get("last_pass"))), "fields": fields,
                       "reconcile_bugs": reconciliation,
                       "audit": audit_plan(rec, state, args.now)}, indent=2))
     return 0

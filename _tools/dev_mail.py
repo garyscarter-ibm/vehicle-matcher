@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-VERSION = "1.20.0"
+VERSION = "1.21.0"
 """dev_mail.py: the dev mailbox between Cowork and Claude Code, and between the pollers of a team, for this project, and the
 guard that stops it looping (the rules for Cowork are in the managed `dev-inbox` skill).
 
@@ -134,7 +134,7 @@ Commands (exit 0 done, 1 error, 2 refused by a limit or by who may do it):
   spawn-story --thread THREAD --file DRAFT.md     (Cowork) write a stamped story into _dev/code-inbox/
   check-story ID                                  verify a story before building it (Code, at claim): its lineage (who asked),
         a ui story's `ui:` line (when the components piece or inbox.require_ui is on), and for new stories the epic, priority, size, depends_on, title and expedite lines; XL is a warning,
-        and so is a parity criterion with no screen, state, scenario or viewport (1.14.0). The ui, security and parity checks are
+        and so is a parity criterion with no screen, state, scenario or viewport (1.14.0), and a story with no `adoption:` line (build vs adopt, 1.21.0; the adoption kit plugin). The ui, security and parity checks are
         kit plugins (plugins/dev_mail/, 1.20.0, SCAF-72) and a project may add checks (_tools/ext/dev_mail/; extensions.md): they only add
   queue [--stats]                                 the waiting stories in claim order, then `held` lines and ALERT lines; `NOTHING`
         when none is ready; --stats adds the counts and how well sizes matched story points
@@ -356,7 +356,7 @@ def story_header(text):
 # security are gates: when kit_ext.py or either plugin is missing or broken, check-story reports that as a problem, so a
 # story is never passed unchecked; parity only warns, so a missing parity plugin is a warning.
 KIT_CHECKS = ("security", "ui")       # check-story problems; a plugin that cannot run is itself a problem
-KIT_WARNINGS = ("parity",)            # check-story warnings
+KIT_WARNINGS = ("parity", "adoption")  # check-story warnings
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _KIT_EXT = []
 _HOOKS = {}
@@ -433,7 +433,7 @@ def _run_hook(root, name, *args):
             return results, failed, "kit_ext.py failed (%s: %s)" % (type(e).__name__, " ".join(str(e).split()))
         kind_of = getattr(res, "kind_of", lambda _name: None)
         for plugin, answer in res:
-            if plugin in KIT_CHECKS + ("parity",) and kind_of(plugin) != "kit":
+            if plugin in KIT_CHECKS + KIT_WARNINGS and kind_of(plugin) != "kit":
                 # A project extension named like a kit check can never stand in for it: the kit check counts as not run.
                 failed.setdefault(plugin, "answered by a project extension, not the kit's plugin")
                 continue

@@ -190,7 +190,7 @@ def java_test(ctx, args):
             previous[signum] = signal.signal(signum, forward)
         pg.up()
         pg_config = ctx.test_stack.get("adapters", {}).get("postgres", {})
-        created = pg.create_dbs(args.run, running=args.running, owner=ctx.core.resources.owner(),
+        created = pg.create_dbs(args.run, running=args.running, owner=ctx.core.resources.owner_of(os.getpid()),
                                fixed=bool(pg_config.get("fixed_names")))
         names = created["names"]
         plan = java_test_plan(ctx, args.worktree, pg.env_pairs(created["port"], names), maven_args, args.heap)

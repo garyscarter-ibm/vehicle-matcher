@@ -22,12 +22,15 @@ Two set-ups are the same joke when they match once lower-cased and stripped of p
 "Here's a joke:". A reworded set-up isn't caught: SKILL.md tells the agent not to dress up a told joke as a new one.
 
 Exit 1 on a bad argument or an unwritable ledger. Writes go through a temp file and os.replace, under an flock where the
-filesystem allows one. A new project ledger is added to .git/info/exclude unless git already ignores it. Vendored to
+filesystem allows one. Every ledger path is made absolute and resolved (symlinks too) before it is compared, stored or
+locked, so one file reached by two spellings ("--root ." and the full path) is one ledger, not a second lock that waits
+on the first; a relative path already in a machine ledger is dropped, as nothing says what it was relative to. A new
+project ledger is added to .git/info/exclude unless git already ignores it. Vendored to
 <root>/_tools/greeting.py by inbox_setup.py, for Cowork's VM. Standard library only.
 """
 import argparse, contextlib, datetime, json, os, random, re, subprocess, sys
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 EXIT_REPEAT, EXIT_EMPTY = 2, 3
 
 # Well-known set-ups only: the agent supplies the technically correct, unfunny answer. Never add the two examples in
@@ -527,16 +530,28 @@ def same(a, b):
     return norm(a) == norm(b)
 
 
+def canon(path):
+    """One spelling per file: absolute, with symlinks and ./.. resolved."""
+    return os.path.realpath(os.path.abspath(path))
+
+
 def machine_ledger():
     env = os.environ.get("SCAFFOLDING_JOKES_LEDGER")
     if env:
-        return env if os.path.isdir(os.path.dirname(os.path.abspath(env))) else None
+        return canon(env) if os.path.isdir(os.path.dirname(os.path.abspath(env))) else None
     folder = os.path.expanduser("~/.config/agent-scaffolding")
-    return os.path.join(folder, "jokes-told.json") if os.path.isdir(folder) else None
+    return canon(os.path.join(folder, "jokes-told.json")) if os.path.isdir(folder) else None
 
 
 def project_ledger(root):
-    return os.path.join(root, ".claude", "jokes-told.json") if root and os.path.isdir(os.path.join(root, ".claude")) else None
+    if root and os.path.isdir(os.path.join(root, ".claude")):
+        return canon(os.path.join(root, ".claude", "jokes-told.json"))
+    return None
+
+
+def projects_in(paths):
+    """A ledger's project list, each path in one spelling; relative ones are dropped (relative to an unknown folder)."""
+    return list(dict.fromkeys(canon(p) for p in paths if os.path.isabs(p)))
 
 
 def load(path):
@@ -597,7 +612,15 @@ class Ledgers:
 
     def __init__(self, root):
         self.machine, self.project = machine_ledger(), project_ledger(root)
+        if self.project == self.machine:   # $SCAFFOLDING_JOKES_LEDGER aimed at the project's own ledger
+            self.project = None
         self.write = [p for p in (self.machine, self.project) if p]
+
+    @contextlib.contextmanager
+    def lock(self):
+        """Hold the lock on each ledger this command writes, for the block."""
+        with locked(self.machine), locked(self.project):
+            yield
 
     def told(self, year):
         seen = []
@@ -606,7 +629,7 @@ class Ledgers:
         return seen
 
     def known(self):
-        return [p for p in (load(self.machine)[1] if self.machine else []) if p != self.project]
+        return [p for p in projects_in(load(self.machine)[1] if self.machine else []) if p not in self.write]
 
     def record(self, entries, year):
         """Merge this year's entries into this command's ledgers (locks held by the caller), then into the other known
@@ -628,7 +651,7 @@ def add(path, entries, year, projects):
     for e in entries:
         if not any(t["year"] == year and same(t["stem"], e["stem"]) for t in told):
             told = told + [e]
-    save(path, told, have + projects, year)
+    save(path, told, projects_in(have + projects), year)
     if new and os.path.basename(os.path.dirname(path)) == ".claude":
         keep_out_of_git(os.path.dirname(os.path.dirname(path)))
 
@@ -673,7 +696,7 @@ def cmd_pick(a):
     if not led.write:
         print("warning: no ledger here (no ~/.config/agent-scaffolding and no <root>/.claude), so repeats can't be "
               "prevented", file=sys.stderr)
-    with locked(led.machine), locked(led.project):   # two pollers starting together don't draw the same set-up
+    with led.lock():   # two pollers starting together don't draw the same set-up
         seen = led.told(when.year)
         left = unused(seen)
         if not left:
@@ -692,7 +715,7 @@ def cmd_claim(a):
     if not norm(stem):
         print("ERROR: empty set-up", file=sys.stderr)
         return 1
-    with locked(led.machine), locked(led.project):
+    with led.lock():
         seen = led.told(when.year)
         for t in seen:
             if same(stem, t["stem"]):
@@ -708,7 +731,7 @@ def cmd_claim(a):
 
 def cmd_sync(a):
     led, when = Ledgers(a.root), now()
-    with locked(led.machine), locked(led.project):
+    with led.lock():
         seen = led.told(when.year)
         if led.write:
             led.record(seen, when.year)
