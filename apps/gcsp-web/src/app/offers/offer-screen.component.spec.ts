@@ -663,6 +663,25 @@ describe('native offer read screen', () => {
     mileage.value = '006100'; mileage.dispatchEvent(new Event('input')); await settle(); expect(mileage.value).toBe('006100'); expect(summary?.hidden).toBe(true); expect(mileage.hasAttribute('aria-invalid')).toBe(false);
     expect(client['decide']).not.toHaveBeenCalled();
   });
+  it('reaches every enabled control, including Close, in both Tab directions after the empty mileage blur', async () => {
+    const dialog = await reviewAcceptance(); const mileage = dialog.querySelector<HTMLInputElement>('input[type="text"]')!;
+    mileage.focus(); mileage.blur(); await settle(); expect(dialog.querySelector<HTMLElement>('.gcsp-error-summary')?.hidden).toBe(false);
+    const tabbable = () => Array.from(dialog.querySelectorAll<HTMLElement>('button, a[href], input, summary, [tabindex]')).filter(node =>
+      !node.matches(':disabled, [tabindex="-1"]') && !node.closest('[hidden], details:not([open]) > :not(summary)'));
+    // The trap handles Tab when it wraps; otherwise emulate the browser's move to the neighbouring control.
+    const press = (shiftKey: boolean) => {
+      const items = tabbable(); const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+      document.dispatchEvent(event); if (event.defaultPrevented) return;
+      const at = items.indexOf(document.activeElement as HTMLElement); items[(at + (shiftKey ? -1 : 1) + items.length) % items.length].focus();
+    };
+    const close = dialog.querySelector<HTMLButtonElement>('[aria-label="Close"]')!; const all = tabbable(); expect(all).toContain(close); expect(all).toContain(mileage);
+    const cycle = (shiftKey: boolean) => { close.focus(); const seen: HTMLElement[] = [close];
+      for (let step = 0; step < all.length; step++) { press(shiftKey); seen.push(document.activeElement as HTMLElement); } return seen; };
+    const forward = cycle(false); const reverse = cycle(true);
+    expect(new Set(forward.slice(0, -1))).toEqual(new Set(all)); expect(new Set(reverse.slice(0, -1))).toEqual(new Set(all));
+    expect(forward.at(-1)).toBe(close); expect(reverse.at(-1)).toBe(close);
+    expect([close, ...reverse.slice(1, -1).reverse()]).toEqual(forward.slice(0, -1));
+  });
   it('keeps native fields and dismissal locked while the explicit acceptance command is pending', async () => {
     let finish!: (value: OfferFailure) => void; client['decide'].mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
     const dialog = await reviewAcceptance(); const mileage = dialog.querySelector<HTMLInputElement>('input[type="text"]')!;
