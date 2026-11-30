@@ -1,5 +1,5 @@
 // FUCQ-284: the shell owns one content inset, a crumb-only location label and the presenter strip alignment.
-// Static pins on the stylesheets; the browser proof is docs/gcsp/evidence/fucq-284/browser-check.test.mjs.
+// Static pins on the stylesheets; the 2026 browser capture, kept as historical evidence only, is docs/gcsp/evidence/fucq-284/.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

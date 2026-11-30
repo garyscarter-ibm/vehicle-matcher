@@ -1,3 +1,5 @@
+// HISTORICAL (2026-11-30, FUCQ-591): kept as FUCQ-284 evidence, not runnable at HEAD (FUCQ-482 deleted its imports; FUCQ-361 removed .gcsp-presenter-region).
+// Not in the npm test glob or any runner; do not repair it. See README.md.
 // FUCQ-284 browser check: one content inset, crumb-only location label and presenter alignment on four Paula pages
 // (plus the presenter workspace) at 1280 and 375. Measurements as FUCQ-280's; the assertions are the shell contract.
 // Copy for a sibling story: change STORY, PORT_ENV, PORT_MIN and the PAGES list. TMPDIR must be an owned scratch dir.
