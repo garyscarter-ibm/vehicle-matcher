@@ -106,7 +106,7 @@ final class CaseFixture implements AutoCloseable {
     /** Row counts, versions and revision that a refused or read-only operation must leave exactly as they were. */
     List<Long> snapshot() throws SQLException {
         List<Long> out = new ArrayList<>();
-        for (String t : List.of("renewal_cases", "renewal_case_history", "command_receipts", "outbox_events")) {
+        for (String t : List.of("renewal_cases", "renewal_case_history", "command_receipts", "outbox_events", "renewal_case_refusals")) {
             out.add(count("SELECT count(*) FROM " + t));
         }
         out.add(count("SELECT revision FROM runs WHERE run_id = ?", RUN));
