@@ -33,6 +33,16 @@ OneDrive ban, still applies.
   FUCQ-377 (dog, story-lead) waits on a scope ruling (names follow the FUCQ-279 rule, request wording stays?).
   FUCQ-349, 400, 404 and 402 are not real at HEAD (retired by the Angular migration, or already repaired): closing
   them is a collaborator's decision, put to Russell.
+- **Merged and closed this session (cleanup complete):** FUCQ-601 (5c6b72ba9, test servers bound to 127.0.0.1),
+  FUCQ-344 (ecee71570), FUCQ-329 partial (d7ab54f44; browser check and new empty-state wording open), FUCQ-494 partial
+  (75a77c0c2; not reproducible in Angular, regression spec only), FUCQ-591 (87f1f8240, checker marked historical),
+  FUCQ-602 (bb2819f39, leaked fake timers; full web `npm test` now 2185/2185 in one run), FUCQ-395 (e6729e211, F71
+  fixture). Jira: In Review, except 329 and 494, which stay In Progress. Branch-link ops are still queued.
+- **Infra triage done** (Scrappy Doo, e03ca5aca). Open questions for a collaborator: swap the links on FUCQ-266
+  (170 to 112) and FUCQ-395 (81 to 71); FUCQ-266 needs a ruling on next action and due time for closed cases (then
+  story-lead, 5 points); close FUCQ-379 and FUCQ-393 as fixed in code?; FUCQ-590 can't name a Story origin (dev_mail
+  refuses an Epic; SCAF story or reject).
+- **Java triage** (Sniffles) was still running at this point.
 - **Three triage agents** on the 23 held Bugs (they commit triage lines to the cards and append Jira description
   headings; no code). Java set (FUCQ-517, 518, 519, 540, 541, 543, 497, 498, 508); UI set (FUCQ-349, 329, 344, 377,
   400, 494, 404, 402); infra set (FUCQ-266, 379, 393, 395, 590, 591). Read the cards' `triage:` lines and git log for
