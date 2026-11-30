@@ -110,6 +110,7 @@ export class PreferencesComponent {
     const match = Array.isArray(images) ? images.find((image) => image?.src === this.photo(decision)) : null;
     return typeof match?.caption === 'string' ? match.caption : null;
   }
+  offered(preview: BriefPreview): readonly BriefDecision[] { return preview.decisions.filter((decision) => decision.gateStatus !== 'ineligible'); }
   previewSummary(preview: BriefPreview): string {
     const unknown = preview.decisions.filter((decision) => decision.gateStatus === 'needs-confirmation').length;
     return `${preview.eligibleCount} eligible ${preview.eligibleCount === 1 ? 'car' : 'cars'}${unknown ? `; ${unknown} ${unknown === 1 ? 'car needs' : 'cars need'} confirmation` : ''}.`;
