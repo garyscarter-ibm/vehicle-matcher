@@ -25,6 +25,9 @@ final class PlanView {
         }
     }
 
+    /** The stored Return Location; both parts are null when none is stored, never invented. */
+    record Location(String id, String label) {}
+
     private PlanView() {}
 
     static String planState(String appointmentState, String outcomeState) {
@@ -63,7 +66,7 @@ final class PlanView {
     }
 
     static ObjectNode build(String runId, ReturnSource s, PlanRow row, ReturnPolicy policy, Handover handover,
-            Map<String, ChoiceOffer> offers, String providerMode, OutcomeRow rec, JsonNode relationship) {
+            Map<String, ChoiceOffer> offers, String providerMode, OutcomeRow rec, JsonNode relationship, Location stored) {
         String apState = row == null ? "not-requested" : row.state;
         boolean done = rec != null && rec.done();
         String state = planState(apState, done ? rec.state : null);
@@ -100,7 +103,7 @@ final class PlanView {
         o.set("returnMileage", obj().put("value", s.mileage()).put("unit", s.mileageUnit() != null ? s.mileageUnit() : "mi")
                 .put("recordedAt", ReturnJson.format(s.receivedAt())).put("source", "selection"));
         o.put("choice", row == null ? null : row.choice);
-        o.set("location", row == null ? location(s, null) : row.location);
+        o.set("location", row == null ? location(stored, null) : row.location);
         o.set("appointment", appointment(runId, s, row, apState, pendingJson, blockedJson, providerMode, synthetic, policy));
         ObjectNode hv = obj().put("state", handover.state()).put("booked", handover.booked());
         hv.set("slot", slot(handover.slot()));
@@ -157,10 +160,9 @@ final class PlanView {
         return o;
     }
 
-    /** The planned collection place; the label stays null until a location source exists, never invented. */
-    static ObjectNode location(ReturnSource s, ReturnPolicy.Rule rule) {
-        if (s.buddy()) return obj().putNull("locationId").put("kind", "home-address").putNull("label").put("rule", "home-address");
-        return obj().put("locationId", s.locationId()).put("kind", "collection-location").putNull("label")
+    /** The Return Location of an order with an existing vehicle; the rule is the chosen policy rule's, or null. */
+    static ObjectNode location(Location stored, ReturnPolicy.Rule rule) {
+        return obj().put("locationId", stored.id()).put("kind", "return-location").put("label", stored.label())
                 .put("rule", rule == null ? null : rule.location());
     }
 

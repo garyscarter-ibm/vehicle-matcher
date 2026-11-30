@@ -70,7 +70,7 @@ public final class ReturnPlans implements AutoCloseable {
     private enum Kind { GOOD, WAITING, REFUSED, UNKNOWN }
 
     private record Snapshot(Instant now, ReturnSource source, PlanRow row, ReturnPolicy policy, PlanView.Handover handover,
-            OutcomeRow outcome) {}
+            OutcomeRow outcome, PlanView.Location location) {}
 
     /** An early exit carrying the refusal to answer; never escapes the public methods. */
     private static final class Refusal extends RuntimeException {
@@ -342,7 +342,7 @@ public final class ReturnPlans implements AutoCloseable {
         ReturnSource source = s.source();
         String opId = opIds(ctx, source.orderUuid()).request();
         ObjectNode payload = obj().put("requestedAt", ReturnJson.format(s.now()));
-        ObjectNode location = PlanView.location(source, s.policy().rules().get(choice));
+        ObjectNode location = PlanView.location(s.location(), s.policy().rules().get(choice));
         ObjectNode confirmation = obj().put("delaySeconds", s.policy().confirmDelaySeconds());
         confirmation.putObject("scenario").put("proposeChange", s.policy().scenario().proposeChange())
                 .put("proposalReason", s.policy().scenario().proposalReason());
@@ -865,9 +865,11 @@ public final class ReturnPlans implements AutoCloseable {
     private Snapshot snapshot(RunContext ctx, Instant now, ReturnSource source) throws SQLException {
         PlanRow row;
         OutcomeRow outcome = null;
+        PlanView.Location location = null;
         try (Connection c = dataSource.getConnection()) {
             row = PlanRow.read(c, ctx, source.orderUuid());
             if (row != null && "scheduled".equals(row.state)) outcome = OutcomeRow.read(c, ctx, source.orderUuid());
+            if (row == null) location = storedLocation(c);
         }
         String version = row != null ? row.policyVersion : policy.currentVersion(ctx.runId());
         ReturnPolicyReading reading = version == null ? ReturnPolicyReading.unavailable()
@@ -886,7 +888,15 @@ public final class ReturnPlans implements AutoCloseable {
             HandoverReading.Unavailable u = (HandoverReading.Unavailable) h;
             throw new Refusal(new PlanResult.Refused(503, u.code(), u.reason(), u.retryable(), null, null));
         }
-        return new Snapshot(now, source, row, ok.policy(), handover, outcome);
+        return new Snapshot(now, source, row, ok.policy(), handover, outcome, location);
+    }
+
+    /** The one stored Return Location, or an empty one when none is stored. */
+    private static PlanView.Location storedLocation(Connection c) throws SQLException {
+        try (var st = c.prepareStatement("SELECT location_id, label FROM return_locations ORDER BY location_id LIMIT 1");
+                var rs = st.executeQuery()) {
+            return rs.next() ? new PlanView.Location(rs.getString(1), rs.getString(2)) : new PlanView.Location(null, null);
+        }
     }
 
     private ObjectNode project(RunContext ctx, Snapshot s) throws SQLException {
@@ -899,7 +909,7 @@ public final class ReturnPlans implements AutoCloseable {
         }
         JsonNode relationship = currentCar.read(ctx, s.source().orderUuid(), s.source()).toJson();
         return PlanView.build(ctx.runId(), s.source(), row, s.policy(), s.handover(), offers,
-                row != null ? row.providerMode : provider.mode(), s.outcome(), relationship);
+                row != null ? row.providerMode : provider.mode(), s.outcome(), relationship, s.location());
     }
 
     /** Slots for one choice from the keyed rules; the handover must already be in a state the rule names. */

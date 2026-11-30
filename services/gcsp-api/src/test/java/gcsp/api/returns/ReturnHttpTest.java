@@ -97,11 +97,24 @@ class ReturnHttpTest {
         assertEquals("ok", own.getString("status"));
         assertEquals("not-planned", own.getString("value.state"));
         assertEquals(0, own.getInt("value.version"));
+        assertEquals("BCA, Blackbushe Airport, Auction Centre, Blackwater, Eversley, Camberley GU17 9LG",
+                own.getString("value.location.label"));
+        assertEquals("bca-blackbushe", own.getString("value.location.locationId"));
         json(as(bob).queryParam("orderUuid", order).get(PLAN).then().statusCode(403)
                 .body("status", equalTo("forbidden")).body("code", equalTo("not-resource-owner"))
                 .body("value", equalTo(null)).body("plan", equalTo(null)));
         read(greg, order);
         read(presenter, order);
+    }
+
+    @Test
+    void aNewOrderReadHasANullReturnLocation() throws Exception {
+        ReturnHttpSupport.tick(dataSource.get(), persistence, 60);
+        String id = orderId();
+        source.put(InMemoryReturnSource.newOrder(id, ReturnHttpSupport.EMPLOYEE_A));
+        JsonPath own = read(alice, id);
+        assertEquals(Boolean.FALSE, own.getBoolean("value.applicable"));
+        assertEquals(null, (Object) own.get("value.location"));
     }
 
     @Test
