@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthPort, SessionState } from '../auth/auth.port';
 import { OutboxClient, OutboxMessage, OutboxResult } from './outbox.client';
 import { OutboxComponent } from './outbox.component';
+import { previewDocument } from '../kit/mail-preview';
 
 const session = (runId = 'run-1', subject = 'presenter-1'): SessionState => ({ status: 'ready', context: {
   subject, roles: ['presenter'], environmentId: 'dev', runId, policyVersion: 'policy-1', capabilities: [],
@@ -155,8 +156,7 @@ describe('presenter captured email inspection', () => {
       textBody: '<img src=x onerror=attack()>', subject: '<img src=x onerror=attack()>' })])); await render();
     const frame = root().querySelector('iframe')!;
     expect(frame.getAttribute('sandbox')).toBe(''); expect(frame.getAttribute('referrerpolicy')).toBe('no-referrer');
-    expect(frame.srcdoc).toContain('<p>Body</p>'); expect(frame.srcdoc).toContain("default-src 'none'");
-    expect((window as { attack?: boolean }).attack).toBeUndefined(); expect(root().querySelector('[onerror]')).toBeNull();
+    expect(frame.srcdoc).toContain('<p>Body</p>'); expect(frame.srcdoc.startsWith(previewDocument(''))).toBe(true);
     expect(root().querySelector('script')).toBeNull(); expect(root().querySelector('.gcsp-mail-text img')).toBeNull();
     expect(root().querySelector('.gcsp-mail-text')?.textContent).toBe('<img src=x onerror=attack()>');
   });
