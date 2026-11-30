@@ -76,7 +76,12 @@ OneDrive ban, still applies.
   (wanted FUCQ-71). FUCQ-541 merged 7d4fb2e99 (new table renewal_case_refusals, migration V541_1; poller rerun
   135/136 plus the running-database test 3/3), closed, In Review; the next Java batch must include it. FUCQ-524 merged d175fa4f0 (preview HTML trusted only inside the sandbox=""
   iframe with a no-script CSP; reviewer approved with changes, applied; poller rerun kit+outbox 409/409, check:boundaries
-  pass); stays In Progress until the overnight web-e2e runs case f524. FUCQ-377 waits: Russell asked what the FUCQ-279 naming rule is.
+  pass); stays In Progress until the overnight web-e2e runs case f524. FUCQ-266 merged afc5e77df (migration V546_2; poller rerun Java 233/233, Angular cases+help pass)
+  and FUCQ-497 merged 94a091f7d (migration V497_1, table return_locations with the one BCA Blackbushe row; poller rerun
+  166/166); both stay In Progress until the overnight web-e2e runs f266 and the Orders Return place check. The overnight
+  web-e2e batch now covers f524, f266, FUCQ-497, FUCQ-329 and FUCQ-494; the next Java batch must include migrations V541_1,
+  V546_2 and V497_1. Merges into .product-map/work.json conflict every time (each story appends); /tmp/quillon-tools/pm-merge.py
+  keeps both sides. FUCQ-377 waits: Russell asked what the FUCQ-279 naming rule is.
 
 ## Next
 
