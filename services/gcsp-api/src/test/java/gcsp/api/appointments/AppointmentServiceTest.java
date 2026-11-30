@@ -576,7 +576,8 @@ class AppointmentServiceTest {
 
     @Test
     void readModelShapesMatchTheRecordedKeysAndPolicyValues() throws Exception {
-        try (ApptHarness h = shortTimeout()) {
+        // Default 2000 ms timeout: a 50 ms one can expire under load and give scheme-team before the hang step.
+        try (ApptHarness h = ApptHarness.create()) {
             List<String> want = sorted(KEYS);
             JsonNode notRequested = h.read(h.paula);
             assertEquals(want, keys(notRequested));
