@@ -14,9 +14,9 @@ async function until(check, message, timeout = 15000) {
   assert.fail(message);
 }
 const hostile = `<base href="${HOST}/base/"><h1 id="m">f524 hostile</h1>
-<script>parent.f524 = 1; top.f524 = 1; window.ran = 1;</script>
-<img src="missing-f524.png" onerror="parent.f524 = 2; top.f524 = 2; window.ran = 2">
-<a id="js" href="javascript:parent.f524=3;top.f524=3">js</a>
+<script>window.ran = 1; document.title = 'ran'; parent.f524 = 1;</script>
+<img src="missing-f524.png" onerror="window.ran = 2; document.title = 'ran'; parent.f524 = 2">
+<a id="js" href="javascript:window.ran=3;document.title='ran';parent.f524=3">js</a>
 <a id="top" target="_top" href="${HOST}/top">top</a><a id="blank" target="_blank" href="${HOST}/blank">blank</a>
 <a id="rel" href="rel-f524">relative</a>
 <form action="${HOST}/form" method="post"><input name="a" value="1"><button id="send" type="submit">send</button></form>`;
@@ -102,7 +102,9 @@ test('FUCQ-524: captured offer email keeps its formatting inside an isolated pre
     await t.test('hostile content stays inert in the real browser', async () => {
       const seen = []; const opened = []; const dialogs = [];
       await presenter.context().route(`${HOST}/**`, (route) => { seen.push(route.request().url()); return route.fulfill({ status: 200, body: 'hostile' }); });
-      presenter.on('request', (request) => { if (new URL(request.url()).hostname === 'f524-hostile.invalid') seen.push('event ' + request.url()); });
+      const relative = [];
+      presenter.on('request', (request) => { const url = request.url(); if (new URL(url).hostname === 'f524-hostile.invalid') seen.push('event ' + url);
+        if (url.endsWith('rel-f524')) relative.push(url); });
       presenter.on('dialog', (dialog) => { dialogs.push(dialog.message()); dialog.dismiss(); });
       presenter.context().on('page', (page) => opened.push(page.url()));
       const url = presenter.url(); const frames = presenter.frames().length; const pages = presenter.context().pages().length;
@@ -110,21 +112,27 @@ test('FUCQ-524: captured offer email keeps its formatting inside an isolated pre
         await frameEl.evaluate((node, doc) => { node.srcdoc = doc; }, prefix + hostile);
         await mail.locator('#m').waitFor();
       };
-      const ran = () => mail.locator('#m').evaluate(() => ({ ran: window.ran ?? null, base: document.baseURI }));
+      // Markers are set before any parent write, which throws from the opaque origin and would hide a run.
+      const ran = () => mail.locator('#m').evaluate(() => ({ ran: window.ran ?? null, title: document.title, base: document.baseURI }));
+      const inert = async (label) => { const state = await ran(); assert.equal(state.ran, null, label); assert.notEqual(state.title, 'ran', label); };
       await load();
-      assert.equal((await ran()).ran, null, 'The inline script did not run in the frame');
+      await inert('The inline script and onerror handler did not run in the frame');
       assert.ok(!(await ran()).base.includes('f524-hostile'), 'The base element is not honoured');
       for (const id of ['js', 'top', 'blank', 'rel', 'send']) {
         await load();
         await mail.locator(`#${id}`).click({ timeout: 5000, noWaitAfter: true });
         await delay(500);
+        const frame = presenter.frames().find((item) => item.parentFrame() === presenter.mainFrame());
+        assert.ok(!frame.url().includes('f524'), `${id}: the frame did not navigate to ${frame.url()}`);
+        if (frame.url() === 'about:srcdoc') await inert(`${id}: no script ran after the click`);
       }
+      assert.deepEqual(relative, [], 'The relative link made no request');
       await load();
       await mail.locator('#send').focus(); await presenter.keyboard.press('Enter');
       await delay(1000);
       assert.equal(await presenter.evaluate(() => ({ p: window.f524 ?? null, t: top.f524 ?? null })).then((v) => JSON.stringify(v)), '{"p":null,"t":null}');
       await load();
-      assert.equal((await ran()).ran, null);
+      await inert('No script ran after keyboard submit');
       await frameEl.evaluate((node, doc) => { node.srcdoc = doc; }, prefix + refresh + '<p id="m">refresh</p>');
       await delay(1500);
       assert.equal(presenter.url(), url); assert.equal(opened.length, 0); assert.equal(presenter.context().pages().length, pages);
