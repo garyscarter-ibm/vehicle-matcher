@@ -93,3 +93,11 @@ Russell is AFK overnight. He said: act on his answers, then pick up stories; if 
   - vesper-011/012/013: need a registered OIDC provider, an agreed recipient and live BMW systems.
   - FUCQ-394: needs prioritisation.
 - FUCQ-335 (13 pts) is buildable but shares stock files with FUCQ-355, so it waits for 355 to merge. FUCQ-357 also follows 355.
+
+## Update 01:40 UTC
+
+- The web-e2e batch at 6dc17b484 was red, and the line is recorded in batches.md: 55 run, 41 passed, 4 failed, 10 cancelled at the chunk limit.
+  - f266 failed because FUCQ-356 left a duplicate review block in case-queue.component.html.
+  - f557's keytool setup failure passed alone, 7/7.
+- Filed **FUCQ-604** (Bug, High, parent FUCQ-110) and fixed it at 99b23ff7f by deleting the duplicate block. The cases specs pass, 139/139, and the new assertion fails on the old template. Jira stays In Progress until f266 passes.
+- Lease `batch web-e2e @841f8eea` (until 03:31Z) is held for Goofy, who is running the unrun families in four chunks in worktree `batch-web-e2e-20261201-0135`. Evidence goes to `.claude/test-runs/quillon-batch-web-e2e-20261201c/`. After the report: record a batches.md line, release the lease and drop that worktree.
