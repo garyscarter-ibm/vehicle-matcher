@@ -74,6 +74,13 @@ describe('manual selected-car review composition', () => {
     const order = Array.from(root.querySelectorAll('.manual-choice button, .manual-choice summary')).map((n) => n.textContent?.trim());
     expect(order.slice(-7)).toEqual(['Continue to order review', 'Change car', 'More options', 'Back', 'Edit choices', 'Cancel review', 'Check current claim']);
   });
+  it('renders the vehicle and selection as rows with no card or panel containers (FUCQ-355)', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('.gcsp-card, .gcsp-panel, .gcsp-card-body')).toHaveLength(0);
+    expect(root.querySelector('section.manual-vehicle.manual-row #manual-car-name')?.textContent?.trim()).toBe('Pinned BMW');
+    expect(root.querySelector('#manual-review-title')?.textContent?.trim()).toBe('Your selection');
+    expect(root.querySelector('[data-testid="manual-reservation-timer"]')).not.toBeNull();
+  });
   it('keeps every moved action wired to its handler', () => {
     const outputs = { back: vi.fn(), edit: vi.fn(), cancel: vi.fn(), check: vi.fn(), browse: vi.fn() };
     for (const [name, handler] of Object.entries(outputs)) (fixture.componentInstance as unknown as Record<string, { subscribe(fn: () => void): void }>)[name].subscribe(handler);

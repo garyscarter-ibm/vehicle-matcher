@@ -8,17 +8,15 @@
         </section>
 
     <div class="manual-layout gcsp-review-layout">
-      <div class="gcsp-review-column">
-      <section class="gcsp-panel manual-vehicle" aria-labelledby="manual-car-name">
+      <section class="manual-row manual-vehicle" aria-labelledby="manual-car-name">
         <gcsp-media-gallery [name]="vehicle().name" [images]="vehicle().images" placeholder="No image available for this car" />
         @if (projection().reviewDetails?.orderNumber || vehicle().identity) { <p class="gcsp-note">{{ projection().reviewDetails?.orderNumber ? 'Car order ' + projection().reviewDetails?.orderNumber : vehicle().identity }}</p> }
         <h2 id="manual-car-name">{{ vehicle().name }}</h2>
-        <gcsp-fact-list [rows]="vehicle().termRows" />
+        <gcsp-fact-list [rows]="vehicle().termRows" presentation="source" className="gcsp-record-facts" />
         <details><summary>Car facts</summary><gcsp-fact-list [rows]="vehicle().rows" hideMissing="More details not supplied" /></details>
       </section>
-      <section class="gcsp-review-context" aria-labelledby="manual-review-title"><h2 id="manual-review-title">Your selection</h2><gcsp-fact-list [rows]="contextRows()" /></section>
-      </div>
-      <section class="manual-choice gcsp-review-form">
+      <section class="manual-row manual-context" aria-labelledby="manual-review-title"><h2 id="manual-review-title">Your selection</h2><gcsp-fact-list [rows]="contextRows()" presentation="source" className="gcsp-record-facts" /></section>
+      <section class="manual-row manual-choice">
         @if (projection().claim; as claimValue) {
           <gcsp-manual-review-details [showContext]="false" [readback]="readback()" [canDiscard]="canDiscard()" (discard)="discard.emit()" [projection]="projection()" [detailsDraft]="detailsDraft()" [detailsDirty]="detailsDirty()"
             [canSaveDetails]="canSaveDetails()" [busy]="busy()" [resumeRequired]="projection().state === 'resume-required'"

@@ -42,6 +42,19 @@ describe('manual final review and actual outcome composition', () => {
     expect(text()).not.toContain('dated-terms'); expect(text()).not.toContain('Terms valid until');
     expect(root.querySelectorAll('.gcsp-summary-section[data-card] button')).toHaveLength(6);
   });
+  it('renders the readback as one row list with no card or panel containers (FUCQ-355)', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('.gcsp-card, .gcsp-panel, .gcsp-card-body')).toHaveLength(0);
+    const keys = Array.from(root.querySelectorAll('.gcsp-summary-section[data-card]')).map((row) => row.getAttribute('data-card'));
+    expect(keys).toEqual(['order', 'driver', 'points', 'collection', 'contact', 'return']);
+    for (const row of Array.from(root.querySelectorAll('.gcsp-summary-section[data-card]'))) {
+      expect(row.querySelector('h2')?.textContent?.trim()).toBeTruthy();
+      expect(row.querySelector('button')?.textContent?.trim()).toBeTruthy();
+      expect(row.querySelector('.gcsp-field-hint')).not.toBeNull();
+      expect(row.querySelector('.vm-facts.gcsp-record-facts')).not.toBeNull();
+    }
+    expect(root.querySelector('.manual-vehicle')).not.toBeNull();
+  });
   it('shows no cash contribution for the actual pinned employee-scheme null value', () => {
     fixture.componentRef.setInput('projection', { ...projection(), claim: { ...claim, quote: { ...claim.quote,
       terms: { kind: 'employee-scheme', contribution: null } } } }); fixture.detectChanges();
@@ -56,6 +69,8 @@ describe('manual final review and actual outcome composition', () => {
     expect(text()).toContain('Next steps'); expect(text()).toContain('Finish'); expect(text()).toContain('Print order');
     expect(text()).not.toContain('exact-car'); expect(text()).not.toContain('Car ID');
     expect((fixture.nativeElement as HTMLElement).querySelector('gcsp-stage-list')).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelector('.manual-outcome')).not.toBeNull();
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('.gcsp-card, .gcsp-panel, .gcsp-card-body')).toHaveLength(0);
   });
   it('retains supplied terms and declarations while missing details authority blocks submission', () => {
     fixture.componentRef.setInput('declarations', { required: true }); fixture.detectChanges();
