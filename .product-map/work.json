@@ -14218,6 +14218,55 @@
         }
       ],
       "note": "Built on dev/DEV-2026-11-16-016 e273d8461; story test set green; web-e2e browser check and batch pending."
+    },
+    {
+      "id": "FUCQ-539",
+      "title": "Build the handoff and current-car comparison for Java follow-up offers in the ready state",
+      "type": "Story",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-539",
+      "branch": "dev/DEV-2026-11-22-vesper-015",
+      "component_ids": [
+        "offer-journey"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Henery Hawk",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-12-01T00:30:00Z",
+          "expires_at": "2026-12-01T00:30:00Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "stopped: waiting on overnight f539 browser check; Result written"
+        }
+      ],
+      "note": "Java ready follow-up built and reviewed at 2f80b4899; f539 browser case written, unrun (overnight); batch run pending.",
+      "observed_at": "2026-12-01T00:25:09Z",
+      "slices": [
+        {
+          "id": "java-followup",
+          "status": "complete",
+          "title": "Ready follow-up offers carry Node's handoff, accept and run-time freshness check",
+          "observed_at": "2026-12-01T00:25:09Z",
+          "evidence": "Lead review of 2f80b4899; OfferDeclineJourneyHttpTest ready/handoff/accept/freshness assertions passed under signed OIDC and native PG before the base-reproduced ordering-terms expiry at line 396"
+        },
+        {
+          "id": "browser-case",
+          "status": "in-progress",
+          "title": "Registered browser case followup-handoff.test.mjs",
+          "observed_at": "2026-12-01T00:25:09Z",
+          "evidence": "followup-handoff.test.mjs written and registered as f539; not run (3.5 GiB, overnight)"
+        },
+        {
+          "id": "integration",
+          "status": "in-progress",
+          "title": "Story test set and lead review on the final commit",
+          "observed_at": "2026-12-01T00:25:09Z",
+          "evidence": "Story test set run; waiting on overnight f539 and batch"
+        }
+      ]
     }
   ]
 }
