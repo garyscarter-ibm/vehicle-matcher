@@ -9,6 +9,7 @@ depth: 0
 status: awaiting-reply
 opened: 2026-12-01
 counter_questions_used: 0
+acks: garyscarter-ibm-corvin 2026-12-01T21:26
 spawned: none
 subject: Pick up FUCQ-637: extend Paula's hosted contract to 30 June 2027
 
