@@ -1,6 +1,7 @@
 import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, Injector, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ButtonDirective } from '../kit/button.directive';
+import { pointsPhrase } from '../kit/car-summary.component';
 import { LabelledFieldComponent } from '../kit/labelled-field.component';
 import { MediaGalleryComponent } from '../kit/media-gallery.component';
 import { VehicleDetailsComponent } from '../kit/vehicle-details.component';
@@ -28,6 +29,7 @@ export class OfferFollowupComponent {
     return comparison ? [{ label: 'Declined offer', offer: comparison.previous.offer }, { label: 'Next offer', offer: comparison.next.offer }]
       .map(({ label, offer }) => ({ label, offer, view: offerViewModel(offer) })) : [];
   });
+  readonly pointsPhrase = pointsPhrase;
   readonly prefix = `offer-followup-${++sequence}`;
   readonly busy = computed(() => ['loading', 'saving'].includes(this.state().phase));
   readonly showActivity = computed(() => {

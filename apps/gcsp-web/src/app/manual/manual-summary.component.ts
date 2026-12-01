@@ -7,12 +7,13 @@ import { FactListComponent } from '../kit/fact-list.component';
 import { ManualReviewDetailsComponent } from './manual-review.component';
 import { MediaGalleryComponent } from '../kit/media-gallery.component';
 import { ScreenIntroComponent } from '../kit/screen-intro.component';
-import { manualVehicle } from './manual-review.component';
+import { CarSummaryComponent } from '../kit/car-summary.component';
+import { manualCarFacts, manualVehicle } from './manual-review.component';
 import type { ManualEditableDetails, ManualProjection } from './manual.types';
 
 @Component({
   selector: 'gcsp-manual-summary',
-  imports: [ButtonDirective, FactListComponent, ManualReviewDetailsComponent, MediaGalleryComponent, ScreenIntroComponent, StageListComponent],
+  imports: [ButtonDirective, CarSummaryComponent, FactListComponent, ManualReviewDetailsComponent, MediaGalleryComponent, ScreenIntroComponent, StageListComponent],
   templateUrl: './manual-summary.component.html', styleUrl: './manual-summary.component.css',
 })
 export class ManualSummaryComponent {
@@ -42,6 +43,7 @@ export class ManualSummaryComponent {
   readonly resume = output<void>(); readonly edit = output<void>(); readonly browse = output<void>();
   readonly check = output<void>(); readonly orders = output<void>(); readonly help = output<void>();
   readonly vehicle = computed(() => manualVehicle(this.projection().claim?.quote ?? null));
+  readonly carFacts = computed(() => manualCarFacts(this.vehicle(), this.projection().reviewDetails?.orderNumber));
   readonly title = computed(() => {
     const order = this.projection().order;
     return !order ? 'Review your order' : order.status === 'acknowledged' ? 'Order received' : order.status === 'refused' ? 'Order not sent' : 'Order saved';

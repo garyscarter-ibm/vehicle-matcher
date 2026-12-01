@@ -7,7 +7,7 @@ import { ButtonDirective } from '../kit/button.directive';
 import { FactListComponent } from '../kit/fact-list.component';
 import { DataTableComponent } from '../kit/data-table.component';
 import { DecisionHighlightsComponent } from '../kit/decision-highlights.component';
-import { MediaWellComponent } from '../kit/media-well.component';
+import { CarSummaryComponent } from '../kit/car-summary.component';
 import { MediaGalleryComponent } from '../kit/media-gallery.component';
 import { ScreenIntroComponent } from '../kit/screen-intro.component';
 import { StatusScreenComponent } from '../kit/status-screen.component';
@@ -34,7 +34,7 @@ interface ManualCheck {
 
 @Component({
   selector: 'gcsp-offer-screen', standalone: true,
-  imports: [NgTemplateOutlet, MediaWellComponent, RouterLink, ButtonDirective, FactListComponent, DataTableComponent, DecisionHighlightsComponent, MediaGalleryComponent, ScreenIntroComponent, StatusScreenComponent, LoadingSkeletonComponent, StageListComponent, VehicleDetailsComponent, VehicleDecisionComponent, OfferDecisionComponent, OfferFollowupComponent],
+  imports: [NgTemplateOutlet, CarSummaryComponent, RouterLink, ButtonDirective, FactListComponent, DataTableComponent, DecisionHighlightsComponent, MediaGalleryComponent, ScreenIntroComponent, StatusScreenComponent, LoadingSkeletonComponent, StageListComponent, VehicleDetailsComponent, VehicleDecisionComponent, OfferDecisionComponent, OfferFollowupComponent],
   providers: [OfferStore, OfferInteractionStore], templateUrl: './offer-screen.component.html', styleUrl: './offer-screen.component.css',
 })
 export class OfferScreenComponent implements OnDestroy {

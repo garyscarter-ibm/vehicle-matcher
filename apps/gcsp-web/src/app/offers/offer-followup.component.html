@@ -39,7 +39,8 @@
           @for (card of cards(); track card.offer.offerId) {
             <section class="followup-car"><h3>{{ card.label }}</h3><h4>{{ card.view.name }}</h4>
               <gcsp-media-gallery [name]="card.view.name" [images]="card.view.images" />
-              <p>{{ card.view.points }} points a month</p><p>{{ card.view.allowance === null ? 'Allowance not supplied' : card.view.allowance + ' points a month allowance' }}</p>
+              @let terms = pointsPhrase(card.view.monthlyPoints, card.view.monthlyAllowance);
+              <p>{{ terms.amount }}{{ terms.unit }}</p><p>{{ terms.standing }}</p>
               <p>{{ card.view.contribution ?? 'Contribution not supplied' }}</p>
               <gcsp-vehicle-details [name]="card.view.name" [finishes]="card.view.finishes" [facts]="card.view.rows" [equipment]="card.view.equipment" />
               @for (group of [{ label: 'Why this car', entries: card.view.reasons }, { label: 'Trade-offs', entries: card.view.tradeOffs }, { label: 'Needs attention', entries: card.view.blockers }, { label: 'Still unknown', entries: card.view.unknowns }]; track group.label) {

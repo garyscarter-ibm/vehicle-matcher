@@ -260,7 +260,7 @@ describe('native preference controls', () => {
     fixture.componentInstance.store.preview.set({ status: 'ok', value: preview }); await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement; const cards = root.querySelectorAll<HTMLElement>('.vm-card-explicit'); const photo = cards[0].querySelector('img')!;
     expect(photo.getAttribute('src')).toBe('/assets/brand-hero/bmw.jpg'); expect(photo.alt).toBe('BMW 320i M Sport Touring'); expect(cards[0].textContent).toContain('Source-supplied image caption'); expect(cards[0].textContent).not.toContain('Do not use this caption');
-    for (const text of ['M Sport Touring', '1,100 points a month', '1,300 points a month allowance', '500 litres', '7 s', '45 mpg']) expect(cards[0].textContent).toContain(text);
+    for (const text of ['M Sport Touring', '1,100 points a month', 'Within your allowance, 200 points left', '500 litres', '7 s', '45 mpg']) expect(cards[0].textContent).toContain(text);
     const checks = root.querySelector('.gcsp-brief-checks')!; const preferences = cards[0].querySelector('.vm-card-decision')!;
     expect(checks.textContent).toContain('Within your points allowance.'); expect(preferences.textContent).not.toContain('Within your points allowance.'); expect(preferences.textContent).toContain('Estate, the body style you prefer.');
     expect(root.textContent).toContain('1 eligible car; 1 car needs confirmation.'); expect(cards[1].textContent).toContain('No image for this car yet');

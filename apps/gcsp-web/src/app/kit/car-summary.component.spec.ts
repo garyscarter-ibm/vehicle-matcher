@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CarSummaryComponent } from './car-summary.component';
+import { CarSummaryComponent, pointsPhrase, pointsPhraseText } from './car-summary.component';
 
 const image = { src: '/assets/brand-hero/bmw.jpg', alt: 'BMW Touring', caption: 'BMW' };
 async function summary(inputs: Record<string, unknown> = {}) {
@@ -83,5 +83,19 @@ describe('CarSummaryComponent', () => {
     expect(Array.from(body.children).map(child => child.tagName.toLowerCase())).toEqual(['div', 'div', 'dl']);
     expect(body.querySelector('dl dt')?.textContent).toBe('Car order number'); expect(root.textContent).not.toContain('Order no.');
     expect(Array.from(body.querySelectorAll('.vm-card-terms .gcsp-status')).at(-1)?.textContent).toBe('Order placed'); fixture.destroy();
+  });
+});
+
+describe('points phrase', () => {
+  it.each([
+    [1100, 1300, '1,100 points a month · Within your allowance, 200 points left'],
+    [1400, 1300, '1,400 points a month · 100 points over your allowance'],
+    [0, null, '0 points a month · Allowance not supplied'],
+    [null, 1300, ' Monthly points not supplied · Allowance not supplied'.trim()],
+  ] as const)('words %s against %s once for every screen', (points, allowance, expected) => {
+    expect(pointsPhraseText(points, allowance)).toBe(expected);
+  });
+  it('reports the tone so a view can style standing without rewording it', () => {
+    expect([pointsPhrase(1, 2).tone, pointsPhrase(3, 2).tone, pointsPhrase(1, undefined).tone]).toEqual(['ok', 'over', 'unknown']);
   });
 });

@@ -9,11 +9,11 @@
 
     <div class="manual-layout gcsp-review-layout">
       <section class="manual-row manual-vehicle" aria-labelledby="manual-car-name">
-        <gcsp-media-gallery [name]="vehicle().name" [images]="vehicle().images" placeholder="No image available for this car" />
-        @if (projection().reviewDetails?.orderNumber || vehicle().identity) { <p class="gcsp-note">{{ projection().reviewDetails?.orderNumber ? 'Car order ' + projection().reviewDetails?.orderNumber : vehicle().identity }}</p> }
-        <h2 id="manual-car-name">{{ vehicle().name }}</h2>
-        <gcsp-fact-list [rows]="vehicle().termRows" presentation="source" className="gcsp-record-facts" />
-        <details><summary>Car facts</summary><gcsp-fact-list [rows]="vehicle().rows" hideMissing="More details not supplied" /></details>
+        <gcsp-car-summary size="full" headingId="manual-car-name" [name]="vehicle().name" [points]="vehicle().points" [allowance]="vehicle().allowance">
+          <gcsp-media-gallery carSummaryMedia [name]="vehicle().name" [images]="vehicle().images" placeholder="No image available for this car" />
+          <gcsp-fact-list [rows]="carFacts()" presentation="source" className="gcsp-record-facts" />
+          <details><summary>Car facts</summary><gcsp-fact-list [rows]="vehicle().rows" hideMissing="More details not supplied" /></details>
+        </gcsp-car-summary>
       </section>
       <section class="manual-row manual-context" aria-labelledby="manual-review-title"><h2 id="manual-review-title">Your selection</h2><gcsp-fact-list [rows]="contextRows()" presentation="source" className="gcsp-record-facts" /></section>
       @if (projection().claim) {
