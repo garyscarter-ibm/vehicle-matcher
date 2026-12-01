@@ -14370,18 +14370,20 @@
         }
       ],
       "note": "Planned: kit car summary, then consumers, then browser case.",
-      "observed_at": "2026-12-01T02:24:18Z",
+      "observed_at": "2026-12-01T02:45:43Z",
       "slices": [
         {
           "id": "kit-stock",
-          "status": "in-progress",
+          "status": "complete",
           "title": "Kit car summary, two sizes, adopted by Released cars",
-          "observed_at": "2026-12-01T02:24:18Z"
+          "observed_at": "2026-12-01T02:45:43Z",
+          "evidence": "bf5ca979e reviewed by story lead; car-summary, vehicle-card, stock specs 218/218; ui-ratchet 137 pass; check:boundaries pass"
         },
         {
           "id": "offer-manual",
-          "status": "not-started",
-          "title": "Offer and manual review and summary adopt it"
+          "status": "in-progress",
+          "title": "Offer and manual review and summary adopt it",
+          "observed_at": "2026-12-01T02:45:43Z"
         },
         {
           "id": "home-activity-orders",
