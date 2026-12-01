@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, Injector, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { AuthPort } from '../auth/auth.port';
 import { ButtonDirective } from '../kit/button.directive';
 import { FactListComponent } from '../kit/fact-list.component';
@@ -20,6 +20,7 @@ export class AccountChoicesComponent {
   private readonly client = inject(AccountClient);
   private readonly auth = inject(AuthPort);
   private readonly destroy = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   readonly projection = signal<AccountProjection | null>(null);
   readonly draft = signal<ManualDraft | null>(null);
   readonly choices = signal<ManualChoices | null>(null);
@@ -85,7 +86,8 @@ export class AccountChoicesComponent {
         : 'Contact scheme support to confirm your ordering details. No request has been sent.');
   }
   error(field: string): string { return this.errors()[field] ?? ''; }
-  private focusErrors(): void { queueMicrotask(() => document.getElementById('choices-panel')?.querySelector<HTMLElement>('.gcsp-error-summary')?.focus()); }
+  // Wait for the summary to render before focusing it.
+  private focusErrors(): void { afterNextRender(() => document.getElementById('choices-panel')?.querySelector<HTMLElement>('.gcsp-error-summary')?.focus(), { injector: this.injector }); }
   private rejected(failure: AccountFailure): void {
     this.failure.set(failure); this.eligibleCount.set(null);
     this.reviewRequired.set(true); this.refreshReady.set(false);
@@ -120,7 +122,7 @@ export class AccountChoicesComponent {
     this.reviewRequired.set(false); this.refreshReady.set(false); this.failure.set(null); this.errors.set({}); this.notice.set('Review complete. Save your choices to continue.');
   }
 
-  async save(proceed: boolean, returnToAccount = true): Promise<void> {
+  async save(proceed: boolean): Promise<void> {
     const account = this.projection(); const choices = this.choices(); const model = this.model();
     if (this.busy() || !this.available() || !account || !choices || !model) return;
     const errors = { ...model.errors, ...(this.reviewRequired() ? { context: 'Refresh and review your ordering context before saving.' } : {}) };
@@ -138,7 +140,7 @@ export class AccountChoicesComponent {
       this.busy.set(false); this.rejected({ status: 'uncertain', code: 'draft-readback-mismatch' }); this.notice.set(''); return;
     }
     this.draft.set(saved.value); this.dirty.set(false); this.errors.set({});
-    if (!proceed && returnToAccount) { this.busy.set(false); this.notice.set('Your choices are saved.'); this.back.emit(); return; }
+    if (!proceed) { this.busy.set(false); this.notice.set('Your choices are saved.'); this.back.emit(); return; }
     this.notice.set('Checking availability');
     const stock = await this.client.readStock({ signal });
     if (generation !== this.generation || !this.available()) return;
