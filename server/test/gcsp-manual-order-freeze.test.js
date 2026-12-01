@@ -43,7 +43,7 @@ async function setup({ wired = true } = {}) {
   assert.equal((await f.claims.registerClockHandler()).status, 'ok');
   const account = await f.manual.readAccount(f.context);
   const choices = { mode: 'replacement', oldContractId: `current:${f.context.employeeId}`, slotId: f.context.entitlementSlotId,
-    schemeId: f.context.schemeId, driverId: `driver:${f.context.employeeId}`, contractOptionId: 'six-month-8000', requestedCollectionDate: '2026-11-20',
+    schemeId: f.context.schemeId, driverId: `driver:${f.context.employeeId}`, contractOptionId: 'six-month-8000', requestedCollectionDate: '2027-01-19',
     collectionLocationId: 'demo-collection-centre', brand: 'bmw', contact: { phone: '01632 960001', email: 'chooser@example.invalid' },
     expectedReturnMileage: 6700, specialRequirements: '' };
   assert.equal((await f.manual.saveDraft(f.context, { commandId: 'draft', expectedDraftVersion: 0, expectedContextVersion: account.value.contextVersion, choices })).status, 'ok');

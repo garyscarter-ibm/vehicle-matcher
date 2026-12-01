@@ -142,7 +142,7 @@ class ManualReviewDetailsDbTest {
         assertEquals("UTF-16 code units", v.get("constraints").get("textLengthUnit").asText());
         assertEquals("manual.context.v1", v.get("constraints").get("provenance").get("key").asText());
         assertEquals("replacement", v.get("mode").asText());
-        assertEquals("2026-11-12", v.get("requestedCollection").get("date").asText());
+        assertEquals("2027-01-11", v.get("requestedCollection").get("date").asText());
         assertEquals("demo-collection-centre", v.get("requestedCollection").get("locationId").asText());
         assertEquals("current:employee-paula", v.get("oldContractId").asText());
         assertEquals("twelve-month-12000", v.get("contract").get("contractOptionId").asText());

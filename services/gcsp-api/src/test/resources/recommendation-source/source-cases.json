@@ -885,7 +885,7 @@
       },
       "requiredBy": {
        "status": "known",
-       "value": "2026-12-01T23:59:59.999Z",
+       "value": "2027-01-30T23:59:59.999Z",
        "unit": null,
        "provenance": {
         "sourceRef": "fixture:manual-records-v1",
@@ -1587,7 +1587,7 @@
       },
       "requiredBy": {
        "status": "known",
-       "value": "2026-12-01T23:59:59.999Z",
+       "value": "2027-01-30T23:59:59.999Z",
        "unit": null,
        "provenance": {
         "sourceRef": "fixture:manual-records-v1",
@@ -2641,7 +2641,7 @@
       },
       "requiredBy": {
        "status": "known",
-       "value": "2026-12-01T23:59:59.999Z",
+       "value": "2027-01-30T23:59:59.999Z",
        "unit": null,
        "provenance": {
         "sourceRef": "fixture:manual-records-v1",
@@ -3199,7 +3199,7 @@
       },
       "requiredBy": {
        "status": "known",
-       "value": "2026-12-01T23:59:59.999Z",
+       "value": "2027-01-30T23:59:59.999Z",
        "unit": null,
        "provenance": {
         "sourceRef": "fixture:manual-records-v1",
