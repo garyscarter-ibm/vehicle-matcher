@@ -23,3 +23,4 @@ table { width: 100%; border-collapse: collapse; }
 caption { text-align: left; padding-block: var(--gcsp-space-3); }
 th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--gcsp-divider); padding: var(--gcsp-space-3); overflow-wrap: anywhere; }
 @media (max-width: 640px) { .comparison-pair { grid-template-columns: minmax(0, 1fr); } .comparison-job, .comparison-command, .comparison-result { padding: var(--gcsp-space-3); } th, td { min-width: 100px; } button { width: 100%; } }
+.comparison-headline { font-size: var(--gcsp-font-size-heading); line-height: var(--gcsp-font-line-heading); font-weight: var(--gcsp-font-strong-weight); max-width: 64ch; }

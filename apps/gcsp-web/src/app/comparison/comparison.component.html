@@ -57,11 +57,13 @@
         <p>Result {{ stored.resultId }} · Policy {{ stored.policyVersion }}</p>
         @if (!stored.policyCurrent) { <p class="comparison-policy">Older policy version. Made under policy {{ stored.policyVersion }}. The active policy is {{ stored.activePolicyVersion }}.</p> }
         <p>{{ plain(stored.result.caveat) }}</p>
+        @if (stored.result.kind === 'process-comparison' && headlineOf(stored.result.differences, stored.result.manifest.seeds.length); as headline) { <p class="comparison-headline">{{ headline }}</p> }
+        @if (stored.result.differences?.length || stored.result.arms?.length) { <p class="gcsp-note">Mean and range across seeds</p> }
         @if (stored.result.kind === 'process-comparison') {
           <div class="gcsp-comparison-measures">
             @for (difference of stored.result.differences ?? []; track difference.measure) {
               <article class="comparison-measure gcsp-comparison-measure" [attr.data-verdict]="difference.verdict">
-                <ng-container [ngTemplateOutlet]="measureBody" [ngTemplateOutletContext]="{ $implicit: difference, level: 4 }" />
+                <ng-container [ngTemplateOutlet]="measureBody" [ngTemplateOutletContext]="{ $implicit: difference, level: 3 }" />
               </article>
             }
           </div>
@@ -74,7 +76,7 @@
               <div class="gcsp-comparison-measures">
                 @for (difference of arm.differences; track difference.measure) {
                   <article class="gcsp-comparison-measure" [attr.data-verdict]="difference.verdict">
-                    <ng-container [ngTemplateOutlet]="measureBody" [ngTemplateOutletContext]="{ $implicit: difference, level: 5 }" />
+                    <ng-container [ngTemplateOutlet]="measureBody" [ngTemplateOutletContext]="{ $implicit: difference, level: 4 }" />
                   </article>
                 }
               </div>
@@ -98,9 +100,7 @@
 
 <ng-template #measureBody let-difference let-level="level">
   @let display = measureView(difference);
-  @if (level === 5) { <h4 class="gcsp-comparison-h3">{{ measure(difference.measure) }}</h4> }
-  @else { <h3 class="gcsp-comparison-h3">{{ measure(difference.measure) }}</h3> }
-  <gcsp-range-bar label="Mean and range across seeds" [rows]="display.rows" [scale]="display.scale" [format]="display.format" [level]="level" />
+  <gcsp-range-bar [label]="measure(difference.measure)" [rows]="display.rows" [scale]="display.scale" [format]="display.format" [level]="level" />
   <p class="gcsp-comparison-difference">{{ display.differenceText }}</p>
   <p class="gcsp-comparison-verdict"><span class="gcsp-comparison-verdict-text">{{ verdict(difference.verdict) }}</span> <span class="gcsp-note">{{ words(difference.betterWhen) }} is better</span></p>
 </ng-template>
