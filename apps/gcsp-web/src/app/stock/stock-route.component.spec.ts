@@ -8,6 +8,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountClient } from '../account/account.client';
 import { AuthPort, Role, SessionState } from '../auth/auth.port';
+import { LiveRefreshService } from '../live-refresh.service';
 import { GalleryComponent } from '../pages/gallery.component';
 import { StatePageComponent } from '../pages/state-page.component';
 import { ManualStore } from '../manual/manual.store';
@@ -49,6 +50,8 @@ describe('released stock route and browser history', () => {
   const state = signal<SessionState>(ready); const client = { readStock: vi.fn() };
   const reserved = signal<any>({ state: 'ready', blocked: false, selection: null, claim: null, failure: null, refresh: 0 });
   const reservation = { state: reserved, load: vi.fn(async () => {}), dispose: vi.fn(), dismissFailure: vi.fn(), reserve: vi.fn(), checkStatus: vi.fn(), retry: vi.fn() };
+  let triggerRefresh: () => void | Promise<void>; const stopLive = vi.fn();
+  const live = { subscribe: vi.fn((refresh: () => void | Promise<void>) => { triggerRefresh = refresh; return stopLive; }) };
   const manual = { enter: vi.fn(), projection: () => ({ claim: reserved().claim }), confirmResume: vi.fn() };
   const screen = () => harness.routeDebugElement!.query(By.directive(StockComponent)).componentInstance as StockComponent;
   const settle = async () => { harness.detectChanges(); await harness.fixture.whenStable(); harness.detectChanges(); };
@@ -58,7 +61,7 @@ describe('released stock route and browser history', () => {
     return harness.routeDebugElement!.componentInstance as StockRouteComponent;
   };
   beforeEach(async () => {
-    TestBed.resetTestingModule(); state.set(ready); client.readStock.mockReset().mockResolvedValue({ status: 'ok', value: stock() });
+    TestBed.resetTestingModule(); stopLive.mockClear(); live.subscribe.mockClear(); state.set(ready); client.readStock.mockReset().mockResolvedValue({ status: 'ok', value: stock() });
     manual.enter.mockReset().mockResolvedValue(undefined); manual.confirmResume.mockReset();
     reserved.set({ state: 'ready', blocked: false, selection: null, claim: null, failure: null, refresh: 0 });
     reservation.reserve.mockReset().mockImplementation(async (selection) => {
@@ -72,7 +75,7 @@ describe('released stock route and browser history', () => {
     Object.defineProperty(window, 'innerWidth', { value: 1440, writable: true, configurable: true });
     TestBed.configureTestingModule({ providers: [provideRouter(routes), { provide: PlatformLocation, useClass: MockPlatformLocation },
       { provide: AuthPort, useValue: { state, initialize: vi.fn(async () => {}) } }, { provide: AccountClient, useValue: client },
-      { provide: ManualStore, useValue: manual }, { provide: GalleryReservationController, useValue: reservation }] });
+      { provide: ManualStore, useValue: manual }, { provide: LiveRefreshService, useValue: live }, { provide: GalleryReservationController, useValue: reservation }] });
     harness = await RouterTestingHarness.create(); router = TestBed.inject(Router); location = TestBed.inject(Location);
     platform = TestBed.inject(PlatformLocation) as MockPlatformLocation;
   });
@@ -180,6 +183,22 @@ describe('released stock route and browser history', () => {
     expect(actions.find(button => button.textContent?.trim() === 'Review this car')!.disabled).toBe(true);
     actions.find(button => button.textContent?.trim() === 'Vehicle details')!.click(); await settle();
     expect(root.textContent).toContain('Vehicle details selected for the example car');
+  });
+  it('rereads quietly on live refresh, keeps the selection, and unsubscribes on destroy', async () => {
+    await open({ gcspStock: snapshot('stock-1') }); const calls = client.readStock.mock.calls.length;
+    client.readStock.mockResolvedValueOnce({ status: 'ok', value: stock(4) });
+    await triggerRefresh(); await settle();
+    expect(client.readStock).toHaveBeenCalledTimes(calls + 1); expect(screen().store.allCars()).toHaveLength(4);
+    expect(screen().store.selectedId()).toBe('stock-1');
+    harness.fixture.destroy(); expect(stopLive).toHaveBeenCalledOnce();
+  });
+
+  it('skips the live refresh while a reservation is blocked or a review is opening', async () => {
+    const host = await open(); const calls = client.readStock.mock.calls.length;
+    reserved.set({ ...reserved(), state: 'claiming', blocked: true }); await triggerRefresh();
+    reserved.set({ ...reserved(), state: 'ready', blocked: false }); host.openingReview.set(true); await triggerRefresh();
+    expect(client.readStock).toHaveBeenCalledTimes(calls);
+    host.openingReview.set(false); await triggerRefresh(); expect(client.readStock).toHaveBeenCalledTimes(calls + 1);
   });
 });
 

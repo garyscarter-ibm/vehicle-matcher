@@ -255,4 +255,30 @@ describe('scoped released stock browse state', () => {
     expect(store.navigationSnapshot()).toBeNull(); expect(store.allCars()).toEqual([]); expect(store.failure()).toBeNull();
     late.resolve(ok()); await pending; await store.reload(); expect(client.readStock).toHaveBeenCalledTimes(2); expect(store.allCars()).toEqual([]);
   });
+
+  it('refreshes quietly: keeps controls, limit and selection, never shows loading, and swaps only when the read arrives', async () => {
+    store.setControls({ query: 'Source car 1', sort: 'points' }); store.showMore(); store.openDetail('stock-1');
+    const limit = store.limit(); const before = store.allCars().length; const gate = deferred();
+    client.readStock.mockReturnValueOnce(gate.promise);
+    const pending = store.refresh(); await Promise.resolve();
+    expect(store.loading()).toBe(false); expect(store.allCars()).toHaveLength(before); expect(store.state()).not.toBe('loading');
+    gate.resolve(ok(stock([decision(1), decision(2)]))); await pending;
+    expect(store.allCars()).toHaveLength(2); expect(store.controls()).toMatchObject({ query: 'Source car 1', sort: 'points' });
+    expect(store.limit()).toBe(limit); expect(store.selectedId()).toBe('stock-1'); expect(store.detailState()).toBe('available');
+  });
+
+  it('ignores a refresh while a load is in flight and keeps the old list when the quiet read fails', async () => {
+    const gate = deferred(); client.readStock.mockReturnValueOnce(gate.promise);
+    const reload = store.reload(); const calls = client.readStock.mock.calls.length;
+    await store.refresh(); expect(client.readStock).toHaveBeenCalledTimes(calls);
+    gate.resolve(ok()); await reload;
+    client.readStock.mockRejectedValueOnce(new Error('offline')); await store.refresh(); expect(store.allCars()).toHaveLength(20);
+    client.readStock.mockResolvedValueOnce({ status: 'unavailable', code: 'x', retryable: true }); await store.refresh();
+    expect(store.allCars()).toHaveLength(20); expect(store.failure()).toBeNull();
+  });
+
+  it('does not refresh when the store is not owned', async () => {
+    auth.set({ status: 'signed-out' }); TestBed.tick(); await tick(); const calls = client.readStock.mock.calls.length;
+    await store.refresh(); expect(client.readStock).toHaveBeenCalledTimes(calls);
+  });
 });
