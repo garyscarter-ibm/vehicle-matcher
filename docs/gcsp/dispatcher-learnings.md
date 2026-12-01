@@ -4348,3 +4348,11 @@ Observed outcome: the F593 scoped repair passed and was merged/pushed at f31e1b1
 - **Action/outcome:** dispatcher did not retry either refused action on the subagent's behalf; recorded for Gary. Story stays In Progress.
 - **Proposed improvement:** `scaffold_git.py push --branch dev/<id>` (or the worktree command) should publish the story branch so no hand-typed git push is needed; the e2e runner should create or document its Node reference checkout.
 - 2026-12-01 (Russell's session): a daytime local web-e2e run needs `_tools/test_stack.py heavy --ram-gib 3.5 --allow-daytime -- python3 -B apps/gcsp-web/e2e/run.py ...` (plain `npm run test:e2e` exits 75 on the 3 GiB daytime cap) and `GCSP_E2E_NODE` pointing at a pinned Node 24.22.3 (one is in `~/.npm/_npx/*/node_modules/node/bin/node`). CI browser mode refuses every case while `FAMILIES` in `scripts/gcsp/browser-ci-batch.py` lags the 25 cases in `apps/gcsp-web/e2e/run.py`.
+
+### 2026-12-01 16:57 UTC · usget-tamsinor · DL-20261201-TAMSINOR-01 · Shared node link gives NG0203 in ng test; hand-linked older install passes
+- **Evidence:** `.claude/test-runs/tamsinor-012-review/` (01-node-link.log, 02-spec-run-1.log, 03-node-unlink.log, 04-spec-run-2-a02ca099.log, 05-check-boundaries.log). With `test_stack.py node link --app apps/gcsp-web` (cache key 444772cc…), `ng test` fails with NG0203 and all 134 offer specs fail. With `node_modules` hand-linked to the older `gcsp-test-stack/node/a02ca099d6a226bc2eda2055` install, all 134 pass.
+- **Recurrence:** this also hit FUCQ-606 (DEV-2026-12-01-quillon-004), whose Angular specs went unverified.
+- **Impact:** Angular spec proof is not reproducible through the supported tool.
+- **Cause:** unknown. The symlinked install may break Angular injection.
+- **Action:** builders hand-link the older install, as a mitigation only.
+- **Proposed framework improvement:** `test_stack node link` should verify that `ng test` boots, or install Angular deps unsymlinked.
