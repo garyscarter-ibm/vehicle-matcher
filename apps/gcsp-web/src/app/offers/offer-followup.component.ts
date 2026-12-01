@@ -2,17 +2,19 @@ import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, I
 import { RouterLink } from '@angular/router';
 import { ButtonDirective } from '../kit/button.directive';
 import { pointsPhrase } from '../kit/car-summary.component';
+import { FactListComponent, FactRow } from '../kit/fact-list.component';
 import { LabelledFieldComponent } from '../kit/labelled-field.component';
 import { MediaGalleryComponent } from '../kit/media-gallery.component';
 import { VehicleDetailsComponent } from '../kit/vehicle-details.component';
 import { OfferInteractionStore } from './offer-interaction.store';
-import { offerDate, offerFieldLabel, offerViewModel } from './offer-view-model';
+import { choiceLabel } from '../preferences/brief.copy';
+import { offerFieldLabel, offerViewModel } from './offer-view-model';
 import { OfferFollowupRequirement, OfferFollowupRequirementFact, OfferJsonValue } from './offer.types';
 
 let sequence = 0;
 @Component({
   selector: 'gcsp-offer-followup', standalone: true,
-  imports: [RouterLink, ButtonDirective, LabelledFieldComponent, MediaGalleryComponent, VehicleDetailsComponent],
+  imports: [RouterLink, ButtonDirective, FactListComponent, LabelledFieldComponent, MediaGalleryComponent, VehicleDetailsComponent],
   templateUrl: './offer-followup.component.html', styleUrl: './offer-followup.component.css',
 })
 export class OfferFollowupComponent {
@@ -28,6 +30,13 @@ export class OfferFollowupComponent {
     const comparison = this.comparison();
     return comparison ? [{ label: 'Declined offer', offer: comparison.previous.offer }, { label: 'Next offer', offer: comparison.next.offer }]
       .map(({ label, offer }) => ({ label, offer, view: offerViewModel(offer) })) : [];
+  });
+  readonly savedRows = computed<readonly FactRow[] | null>(() => {
+    const value = this.state().value;
+    const change = value?.state === 'change-saved' ? value : value && value.state !== 'question' ? value.savedChange : null;
+    if (!change) return null;
+    const segments = change.change.path.split('.'); const after = change.change.after;
+    return [{ label: offerFieldLabel(segments[1] ?? segments[0]), value: typeof after === 'string' ? choiceLabel(after) : typeof after === 'number' ? `${after}%` : this.text(after) }];
   });
   readonly pointsPhrase = pointsPhrase;
   readonly prefix = `offer-followup-${++sequence}`;
@@ -66,7 +75,6 @@ export class OfferFollowupComponent {
   }
   fact(value: OfferFollowupRequirementFact): string { return value.status === 'known' ? `${this.text(value.value)}${value.unit ? ' ' + value.unit : ''}` : 'Not supplied'; }
   readonly label = offerFieldLabel;
-  readonly date = offerDate;
   entries(value: Readonly<Record<string, OfferFollowupRequirementFact>>) { return Object.entries(value); }
   async confirm(): Promise<void> {
     await this.store.confirmFollowup();

@@ -2,6 +2,7 @@
   <section class="followup" aria-label="Your next offer" [attr.aria-busy]="busy()">
     <h2 tabindex="-1">{{ headline() }}</h2>
     <p role="status" aria-live="polite" aria-atomic="true">{{ busy() ? state().phase === 'saving' ? 'Saving your change.' : 'Please wait.' : message() }}</p>
+    @if (savedRows(); as rows) { <gcsp-fact-list presentation="source" [rows]="rows" /> }
     @if (question(); as next) {
       @if (state().phase === 'ready' || state().phase === 'saving') {
         <form (submit)="$event.preventDefault(); confirm()">
@@ -46,15 +47,13 @@
               @for (group of [{ label: 'Why this car', entries: card.view.reasons }, { label: 'Trade-offs', entries: card.view.tradeOffs }, { label: 'Needs attention', entries: card.view.blockers }, { label: 'Still unknown', entries: card.view.unknowns }]; track group.label) {
                 @if (group.entries.length) { <h4>{{ group.label }}</h4><ul>@for (entry of group.entries; track $index) { <li>{{ entry.title }}@for (detail of entry.details; track $index) { <p>{{ detail }}</p> }</li> }</ul> }
               }
-              <details><summary>Quote source</summary><dl><div><dt>Quote</dt><dd>{{ card.offer.quote.quoteId }}</dd></div><div><dt>Preferences at quote</dt><dd>{{ card.offer.quote.briefVersion }}</dd></div><div><dt>Policy at quote</dt><dd>{{ card.offer.quote.policyVersion }}</dd></div><div><dt>Quoted at</dt><dd>{{ date(card.offer.quote.quotedAt) }}</dd></div></dl></details>
             </section>
           }
         </div>
-        <p>Each quote keeps its original preferences and policy. No new match score is calculated.</p>
-        <div class="followup-table"><table><caption>Your confirmed preferences, version {{ compared.currentBriefVersion }}</caption><thead><tr><th scope="col">Your answer</th><th scope="col">Quoted fact</th><th scope="col">Declined offer</th><th scope="col">Next offer</th></tr></thead><tbody>
+        <div class="followup-table"><table><caption>Your confirmed preferences</caption><thead><tr><th scope="col">Your answer</th><th scope="col">Quoted fact</th><th scope="col">Declined offer</th><th scope="col">Next offer</th></tr></thead><tbody>
           @for (requirement of compared.requirements; track $index) {
             @for (entry of entries(requirement.previousFacts); track entry[0]) {
-              <tr><th scope="row">{{ label(requirement.key) }}: {{ this.requirement(requirement) }}{{ requirement.kind === 'preference' ? ' · importance ' + requirement.importance + '%' : '' }}</th><td>{{ label(entry[0]) }}</td><td>{{ fact(entry[1]) }}</td><td>{{ fact(requirement.nextFacts[entry[0]]) }}</td></tr>
+              <tr><th scope="row">{{ label(requirement.key) }}: {{ this.requirement(requirement) }}@if (requirement.kind === 'preference') { <span class="followup-importance">importance {{ requirement.importance }}%</span> }</th><td>{{ label(entry[0]) }}</td><td>{{ fact(entry[1]) }}</td><td>{{ fact(requirement.nextFacts[entry[0]]) }}</td></tr>
             }
           } @empty { <tr><td colspan="4">No confirmed requirements were supplied for comparison.</td></tr> }
         </tbody></table></div>

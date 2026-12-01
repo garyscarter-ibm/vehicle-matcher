@@ -737,6 +737,13 @@ describe('native offer read screen', () => {
     fixture.nativeElement.querySelector('[data-offer-action="check"]').click(); await settle();
     expect(reads).toHaveLength(2); expect(client['decide']).toHaveBeenCalledTimes(1);
   });
+  it('shows one status action and the saved answer on a declined offer after the change is saved', async () => {
+    client['readFollowup'].mockResolvedValue({ status: 'ok', value: savedFollowup() });
+    fixture.componentRef.setInput('offerId', 'offer-1'); await settle(); await load(offerScreenFixture('declined'));
+    const checks = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).filter((button) => /^Check (current state|next-offer status)$/.test(button.textContent?.trim() ?? ''));
+    expect(checks.map((button) => button.textContent?.trim())).toEqual(['Check next-offer status']);
+    expect(text()).toContain('Change saved'); expect(text()).toMatch(/Body style\s*SUV/);
+  });
   it.each(['slider', 'equipment'] as const)('renders a server-defined %s follow-up control', async (kind) => {
     const question = kind === 'slider' ? followupQuestion({ kind: 'slider', unit: 'percent', minimum: 0, maximum: 100 }, 30)
       : followupQuestion({ kind: 'equipment', maximumItems: 3, maximumItemLength: 40 }, ['Heated seats']);
@@ -759,7 +766,7 @@ describe('native offer read screen', () => {
         previous: { offer: previous }, next: { offer: next } } } });
     fixture.componentRef.setInput('offerId', 'offer-1'); await settle(); await load(previous);
     expect(fixture.nativeElement.querySelectorAll('gcsp-offer-followup gcsp-media-gallery')).toHaveLength(2);
-    expect(text()).toContain('Your next car offer'); expect(text()).toContain('importance 70%'); expect(text()).toContain('No new match score is calculated');
+    expect(text()).toContain('Your next car offer'); expect(text()).toContain('importance 70%'); expect(text()).not.toMatch(/No new match score|Quote source|version \d|quote-/i);
     expect(fixture.nativeElement.querySelector('[data-followup-link="activity"]')).toBeNull();
     expect(text()).toContain('At least 5 (seats)'); expect(text()).toContain('Includes Heated seats'); expect(text()).not.toContain('gte ');
     expect(text()).not.toContain('[object Object]');
