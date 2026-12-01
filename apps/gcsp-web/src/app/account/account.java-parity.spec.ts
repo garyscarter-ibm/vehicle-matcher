@@ -20,6 +20,7 @@ import paulaSlotDisabled from '../../../../../services/gcsp-api/src/test/resourc
 import sam from '../../../../../services/gcsp-api/src/test/resources/account/node-baseline/sam.json';
 import samAccountForeign from '../../../../../services/gcsp-api/src/test/resources/account/node-baseline/sam-account-foreign.json';
 import samDriverInvalid from '../../../../../services/gcsp-api/src/test/resources/account/node-baseline/sam-driver-invalid.json';
+import { RunPulseClient } from '../run-pulse.client';
 
 interface Golden {
   readonly context: { readonly environmentId: string; readonly runId: string; readonly employeeId: string; readonly policyVersion: string };
@@ -75,6 +76,7 @@ describe('account screen over the Java account goldens', () => {
       { provide: AuthPort, useValue: { state, recovery: signal(null), getAccessToken: token, signIn: vi.fn(), retry: vi.fn() } },
       { provide: RuntimeConfigService, useValue: { load: async () => config(state().status === 'ready' ? (state() as Extract<SessionState, { status: 'ready' }>).context.environmentId : 'none') } },
       { provide: PORTAL_FETCH, useValue: fetcher },
+      { provide: RunPulseClient, useValue: { read: async () => ({ status: 'unavailable' }) } },
       { provide: BriefClient, useValue: { readEditor: vi.fn().mockResolvedValue({ status: 'unavailable' }) } }] });
   });
   afterEach(() => {

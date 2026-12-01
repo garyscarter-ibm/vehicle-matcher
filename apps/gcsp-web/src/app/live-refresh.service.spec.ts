@@ -157,9 +157,11 @@ describe('run pulse from a separate operator client', () => {
   const read = vi.fn(async (): Promise<RunPulseResult> => pulses.shift() ?? pulse('run-1', 1));
   const retry = vi.fn(async () => { calls.push('retry'); });
   const tick = () => vi.advanceTimersByTimeAsync(RUN_PULSE_INTERVAL_MS);
+  const settle = () => vi.advanceTimersByTimeAsync(0);
   const subscribe = (service: LiveRefreshService) => service.subscribe(() => { calls.push('notify'); });
   beforeEach(() => {
     vi.useFakeTimers(); visibility = 'visible'; pulses = []; calls = []; sessionRun = 'run-1'; read.mockClear(); retry.mockClear();
+    read.mockImplementation(async () => pulses.shift() ?? pulse('run-1', 1));
     host = document.implementation.createHTMLDocument('pulse');
     Object.defineProperty(host, 'defaultView', { configurable: true, value: window });
     vi.spyOn(host, 'visibilityState', 'get').mockImplementation(() => visibility);
@@ -169,38 +171,53 @@ describe('run pulse from a separate operator client', () => {
   afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); vi.useRealTimers(); });
 
   it('records the first pulse as a baseline, notifies once on a clock change and not on an unchanged pulse', async () => {
-    subscribe(TestBed.inject(LiveRefreshService));
     pulses.push(pulse('run-1', 4), pulse('run-1', 4), pulse('run-1', 5), pulse('run-1', 5));
-    await tick(); expect(calls).toEqual([]); await tick(); expect(calls).toEqual([]);
+    subscribe(TestBed.inject(LiveRefreshService));
+    await settle(); expect(calls).toEqual([]); await tick(); expect(calls).toEqual([]);
     await tick(); expect(calls).toEqual(['notify']); await tick(); expect(calls).toEqual(['notify']); expect(retry).not.toHaveBeenCalled();
   });
 
   it('re-reads the session context before notifying when the pulse run differs from the session run', async () => {
-    subscribe(TestBed.inject(LiveRefreshService));
     pulses.push(pulse('run-1', 4), pulse('run-2', 1), pulse('run-2', 1));
-    await tick(); await tick(); expect(calls).toEqual(['retry', 'notify']);
+    subscribe(TestBed.inject(LiveRefreshService));
+    await settle(); await tick(); expect(calls).toEqual(['retry', 'notify']);
     await tick(); expect(calls).toEqual(['retry', 'notify']);
   });
 
   it('re-reads the session context once for a stale-run pulse and then notifies', async () => {
-    subscribe(TestBed.inject(LiveRefreshService));
     pulses.push({ status: 'stale-run' }, { status: 'stale-run' });
-    await tick(); expect(calls).toEqual(['retry', 'notify']); await tick(); expect(calls).toEqual(['retry', 'notify']);
+    subscribe(TestBed.inject(LiveRefreshService));
+    await settle(); expect(calls).toEqual(['retry', 'notify']); await tick(); expect(calls).toEqual(['retry', 'notify']);
   });
 
   it('stays silent when the pulse read fails or signs out and does not treat the next good pulse as a change', async () => {
-    subscribe(TestBed.inject(LiveRefreshService));
     pulses.push(pulse('run-1', 4), { status: 'unavailable' }, { status: 'signed-out' }, pulse('run-1', 4));
-    await tick(); await tick(); await tick(); await tick(); expect(calls).toEqual([]); expect(retry).not.toHaveBeenCalled();
+    subscribe(TestBed.inject(LiveRefreshService));
+    await settle(); await tick(); await tick(); await tick(); expect(calls).toEqual([]); expect(retry).not.toHaveBeenCalled();
   });
 
   it('stops reading while hidden or without subscribers and resumes when visible', async () => {
     const stop = subscribe(TestBed.inject(LiveRefreshService));
-    await tick(); expect(read).toHaveBeenCalledTimes(1);
+    await settle(); expect(read).toHaveBeenCalledTimes(1);
     visibility = 'hidden'; host.dispatchEvent(new Event('visibilitychange'));
     await vi.advanceTimersByTimeAsync(30_000); expect(read).toHaveBeenCalledTimes(1);
-    visibility = 'visible'; host.dispatchEvent(new Event('visibilitychange')); await tick(); expect(read).toHaveBeenCalledTimes(2);
-    stop(); await vi.advanceTimersByTimeAsync(30_000); expect(read).toHaveBeenCalledTimes(2); expect(vi.getTimerCount()).toBe(0);
+    visibility = 'visible'; host.dispatchEvent(new Event('visibilitychange')); await settle(); expect(read).toHaveBeenCalledTimes(2);
+    await tick(); expect(read).toHaveBeenCalledTimes(3);
+    stop(); await vi.advanceTimersByTimeAsync(30_000); expect(read).toHaveBeenCalledTimes(3); expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('takes its baseline at subscription, so an operator change before the first interval still notifies', async () => {
+    let server = 4; read.mockImplementation(async () => pulse('run-1', server));
+    subscribe(TestBed.inject(LiveRefreshService));
+    await settle(); expect(read).toHaveBeenCalledTimes(1); expect(calls).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1_000); server = 5;
+    await vi.advanceTimersByTimeAsync(RUN_PULSE_INTERVAL_MS - 1_000); expect(calls).toEqual(['notify']);
+  });
+
+  it('treats a thrown pulse read as unavailable', async () => {
+    read.mockImplementation(() => { throw new Error('no auth state'); });
+    subscribe(TestBed.inject(LiveRefreshService));
+    await settle(); await tick(); expect(calls).toEqual([]); expect(retry).not.toHaveBeenCalled();
   });
 
   it('keeps one pulse read in flight at most', async () => {

@@ -49,7 +49,8 @@ export class LiveRefreshService implements OnDestroy {
   private updateTimer(): void {
     if (this.document.visibilityState !== 'visible' || !this.subscribers.size || this.destroyed) { this.clearTimer(); return; }
     if (this.timer === null && this.window) this.timer = this.window.setInterval(() => this.notify(), 30_000);
-    if (this.pulseTimer === null && this.window) this.pulseTimer = this.window.setInterval(() => void this.pulse(), RUN_PULSE_INTERVAL_MS);
+    // Baseline at once: a change made before the first interval would otherwise become the baseline and be missed.
+    if (this.pulseTimer === null && this.window) { this.pulseTimer = this.window.setInterval(() => void this.pulse(), RUN_PULSE_INTERVAL_MS); void this.pulse(); }
   }
   private get active(): boolean { return !this.destroyed && !!this.subscribers.size && this.document.visibilityState === 'visible'; }
   /** A changed run clock means another client acted; a changed run re-reads the context before screens refresh. */
@@ -57,7 +58,8 @@ export class LiveRefreshService implements OnDestroy {
     if (this.pulsing || !this.active) return;
     this.pulsing = true;
     try {
-      const result = await this.pulseClient.read();
+      let result: Awaited<ReturnType<RunPulseClient['read']>>;
+      try { result = await this.pulseClient.read(); } catch { return; }
       if (!this.active || result.status === 'unavailable' || result.status === 'signed-out') return;
       const pulsed = result.status === 'ok' ? result.value : null; const stale = !pulsed;
       const key = pulsed ? `${pulsed.runId}:${pulsed.clockVersion}` : 'stale-run';
