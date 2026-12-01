@@ -14,8 +14,10 @@ import gcsp.api.policy.PolicySource;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Greg's read and preview from Node createOrderPlanOperations; disposable policy drafts save and order nothing. */
 public final class OrderPlanOperations {
@@ -422,7 +424,7 @@ public final class OrderPlanOperations {
                 : learned.read(principal, draftPolicy, version, demand, draftSupply, clock, baseline);
     }
 
-    /** Display names and editor keys for the panel, from the policy catalogue. */
+    /** Display names (the shared car name per derivative) and editor keys for the panel, from the policy catalogue. */
     private ObjectNode presentation(Base base) {
         ObjectNode catalog = new PlanningCatalog(policy).readCatalog(base.read().runId(), base.read());
         if (!Outcomes.isOk(catalog)) {
@@ -444,6 +446,15 @@ public final class OrderPlanOperations {
             row.put("modelId", modelId);
             row.set("model", d.get("production").get("model"));
             row.set("derivative", d.get("production").get("derivative"));
+            Set<String> names = new LinkedHashSet<>();
+            for (JsonNode c : value.get("configurations")) {
+                if (d.get("derivativeId").equals(c.get("derivativeId"))) {
+                    names.add(c.get("display").get("name").textValue());
+                }
+            }
+            if (names.size() == 1) {
+                row.put("name", names.iterator().next());
+            }
         }
         ArrayNode list = out.putArray("models");
         models.forEach((id, model) -> list.addObject().put("modelId", id).put("model", model));

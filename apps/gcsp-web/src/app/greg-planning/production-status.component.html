@@ -24,7 +24,7 @@
       <button gcspButton type="button" [disabled]="store.submitting()" (click)="store.retryOrder()">{{ store.orderRetryKind() === 'queue' ? 'Retry release queue' : 'Retry same command' }}</button> }
     @if (store.pendingValue(); as value) {
       <p>Submission reference: {{ value.submissionId }}</p>
-      <ul>@for (request of value.requests; track $index) { <li>{{ request['model'] }} {{ request['derivative'] }} · {{ request['quantity'] }} requested · {{ request['state'] }}@if (request['reason']) { : {{ request['reason'] }} }</li> }</ul>
+      <ul>@for (request of value.requests; track $index) { <li>{{ car(request['model'], request['derivative']) }} · {{ request['quantity'] }} requested · {{ request['state'] }}@if (request['reason']) { : {{ request['reason'] }} }</li> }</ul>
     }
     @if (store.canRetrySubmission()) { <div class="production-notice"><p>The earlier request is retained. Retrying continues that same request without creating another.</p>
       <button gcspButton type="button" [disabled]="store.submitting()" (click)="retry()">Retry same request</button></div> }
@@ -34,7 +34,7 @@
       <p class="gcsp-note">Production · as of {{ date(production.asOf) }}. Only released cars enter supply.</p>
       <div class="gcsp-orders-tracking"><gcsp-data-table caption="Requested, confirmed and released cars" [columns]="columns" [rows]="tableRows()" emptyText="No requests yet. Choose a model, derivative and quantity to request cars." /></div>
       <div class="gcsp-orders-queues">@for (request of queueRequests(); track request.requestId) {
-        <div class="gcsp-orders-queue"><p class="gcsp-note">{{ request.model }} {{ request.derivative }}: confirmed supply is saved and awaiting the release queue.</p>
+        <div class="gcsp-orders-queue"><p class="gcsp-note">{{ car(request.model, request.derivative) }}: confirmed supply is saved and awaiting the release queue.</p>
           @if (!store.canRetryOrder() || store.orderRetryKind() !== 'queue') { <button gcspButton variant="ghost" type="button" [disabled]="store.queueBlocked(request.requestId)" (click)="store.retryReleaseQueue(request.requestId)">Retry release queue</button> }
         </div>
       }</div>
@@ -54,7 +54,7 @@
       <details><summary>Request details and history</summary>
       @for (request of production.requests; track request.id) {
         <article class="production-request" [attr.aria-labelledby]="'production-' + request.id">
-          <div class="request-heading"><h3 [id]="'production-' + request.id">{{ request.model }} {{ request.derivative }}</h3><strong>{{ request.stage }}</strong></div>
+          <div class="request-heading"><h3 [id]="'production-' + request.id">{{ car(request.model, request.derivative) }}</h3><strong>{{ request.stage }}</strong></div>
           @if (request.message) { <p>{{ request.message }}</p> }
           @if (request.reason) { <p class="production-reason">{{ request.reason }}</p> }
           <gcsp-fact-list [rows]="request.facts" />

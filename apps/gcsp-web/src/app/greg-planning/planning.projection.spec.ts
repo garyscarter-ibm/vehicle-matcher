@@ -24,6 +24,17 @@ describe('planning display projection', () => {
     expect(result.value.versions).toEqual(pins); expect(result.value.lines[0]).toEqual({ id: 'd1', model: '3 Series', derivative: '3 Series 320i', quantity: 2 });
     expect(result.value.forecastNote).toContain('not a prediction'); expect(result.value.canSubmit).toBe(true);
   });
+  it('names derivatives by the catalogue display name in lines, limits, gates and the car list (FUCQ-377)', () => {
+    const v = value(); v.presentation.derivatives[0] = { ...v.presentation.derivatives[0], name: 'BMW 3 Series 320i' } as never;
+    v.presentation.editableKeys.push('orderPlan.derivativeBounds');
+    v.plan.policyProvenance.push({ key: 'orderPlan.derivativeBounds', value: [{ derivativeId: 'd1', min: 0, max: 3 }] } as never);
+    v.plan.unmetNeeds[0].gates.push('derivative-representation-not-fully-eligible:d1' as never);
+    const result = projectPlan(ok(v)); if (result.status !== 'ok') throw new Error('unreadable fixture');
+    expect(result.value.lines[0]).toEqual({ id: 'd1', model: '3 Series', derivative: 'BMW 3 Series 320i', quantity: 2 });
+    expect(result.value.editors.find(e => e.idField === 'derivativeId')?.rows[0].label).toBe('BMW 3 Series 320i');
+    expect(result.value.unmet[0].reasons).toContain('Derivative representation not fully eligible: BMW 3 Series 320i');
+    expect(result.value.cars).toEqual([{ model: '3 Series', derivative: '320i', name: 'BMW 3 Series 320i' }]);
+  });
   it('uses only actual editable keys and unconverted minor units', () => {
     const v = value(); v.presentation.editableKeys.push('orderPlan.horizonDays');
     const result = projectPlan(ok(v)); if (result.status !== 'ok') throw new Error('unreadable fixture');

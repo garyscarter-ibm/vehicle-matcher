@@ -14,14 +14,15 @@ function view(): ProductionView { return { asOf: '2026-11-16T12:00:00Z', provide
 }] }; }
 describe('Production request tracking screen', () => {
   const production = signal<ProductionView | null>(view()); const submission = signal<PlanningResult<ProductionSubmissionDto> | null>(null);
+  const plan = signal<{ cars: { model: string; derivative: string; name: string }[] } | null>(null);
   const orders = signal<GregOrders | null>(null); const orderRetry = signal(false); const orderRetryKind = signal<'manual' | 'queue' | null>(null); const retainedRetry = vi.fn(async () => {}); const retryReleaseQueue = vi.fn(async () => {});
   const retryable = signal(false); const busy = signal(false); const retry = vi.fn(async () => {}); const refresh = vi.fn(async () => {});
   let fixture: ComponentFixture<ProductionStatusComponent>;
   const button = (label: string) => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')).find(b => b.textContent?.trim() === label)!;
   beforeEach(async () => {
-    orders.set(null); orderRetry.set(false); orderRetryKind.set(null); retainedRetry.mockClear(); retryReleaseQueue.mockClear(); production.set(view()); submission.set(null); retryable.set(false); busy.set(false); retry.mockClear(); refresh.mockClear();
+    plan.set(null); orders.set(null); orderRetry.set(false); orderRetryKind.set(null); retainedRetry.mockClear(); retryReleaseQueue.mockClear(); production.set(view()); submission.set(null); retryable.set(false); busy.set(false); retry.mockClear(); refresh.mockClear();
     await TestBed.configureTestingModule({ imports: [ProductionStatusComponent], providers: [{ provide: PlanningStore, useValue: {
-      scope: signal('greg'), orderMessage: signal(''), orders, orderOutcome: signal(null), orderRetryKind, canRetryOrder: orderRetry, canRequestCars: signal(false),
+      scope: signal('greg'), plan, orderMessage: signal(''), orders, orderOutcome: signal(null), orderRetryKind, canRetryOrder: orderRetry, canRequestCars: signal(false),
       queueBlocked: () => false, requestCars: vi.fn(), retryReleaseQueue, retryOrder: retainedRetry, production, submission, canRetrySubmission: retryable, productionBusy: busy, submitting: signal(false), access: signal('ready'), planBusy: signal(false),
       pendingValue: signal(null), productionFailure: signal(null), needsAuthentication: signal(false), retrySubmission: retry, refresh, refreshProduction: vi.fn(async () => {}),
       signIn: vi.fn(), failureMessage: (v: { reason?: string }) => v.reason ?? 'Unavailable',
@@ -33,6 +34,13 @@ describe('Production request tracking screen', () => {
     expect(root.textContent).toContain('Request cars'); expect(root.querySelectorAll('form')).toHaveLength(1);
     expect(Array.from(root.querySelectorAll('thead th')).map(h => h.textContent?.trim())).toEqual(['Car', 'Stage', 'Requested', 'Confirmed', 'Released', 'Expected / delayed']);
     expect(root.textContent).toContain('3 Series 320i');
+  });
+  it('labels request rows with the shared car name while keeping the Production model and derivative (FUCQ-377)', () => {
+    plan.set({ cars: [{ model: '3 Series', derivative: '320i', name: 'BMW 3 Series 320i' }] }); fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(fixture.componentInstance.tableRows()[0].cells['car']).toBe('BMW 3 Series 320i');
+    expect(root.querySelector('#production-request-1')?.textContent).toBe('BMW 3 Series 320i');
+    expect(root.querySelector('table')?.textContent).not.toContain('3 Series 320i BMW');
   });
   it('keeps the source release queue button usable for an explicit retained queue retry', async () => {
     const value = ordersFixture(); orders.set(parseGregOrders({ ...value, requests: [{ ...value.requests[0], queuedQuantity: 0,
