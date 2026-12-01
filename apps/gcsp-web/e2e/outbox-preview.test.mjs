@@ -26,7 +26,7 @@ async function styles(mail) {
   return mail.locator('h1').evaluate((h1) => {
     const doc = h1.ownerDocument; const css = (node) => getComputedStyle(node);
     const link = [...doc.querySelectorAll('a')].find((item) => item.textContent.trim() === 'View offer');
-    return { title: doc.title, firstLine: doc.body.innerText.split('\n').find((line) => line.trim()),
+    return { title: doc.title, firstLine: doc.body.innerText.split('\n').find((line) => line.trim()), heading: h1.innerText,
       font: css(doc.body).fontFamily, h1: css(h1).fontSize, main: css(doc.querySelector('main')).padding,
       link: link && { background: css(link).backgroundColor, color: css(link).color, padding: css(link).padding,
         underline: css(link).textDecorationLine } };
@@ -34,7 +34,7 @@ async function styles(mail) {
 }
 function assertStyles(actual, subject) {
   assert.equal(actual.title, subject);
-  assert.equal(actual.firstLine, 'GCSP employee vehicle scheme');
+  assert.equal(actual.firstLine, actual.heading); assert.match(actual.heading, /your vehicle offer/);
   assert.match(actual.font, /Arial/); assert.equal(actual.h1, '26px'); assert.equal(actual.main, '24px');
   assert.deepEqual(actual.link, { background: 'rgb(3, 116, 147)', color: 'rgb(255, 255, 255)', padding: '12px 24px', underline: 'none' });
 }
