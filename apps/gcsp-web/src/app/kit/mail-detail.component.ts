@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, ElementRef, HostListener, inject, input, signal, viewChild } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ButtonDirective } from './button.directive';
 import { OutboxMessage } from '../outbox/outbox.client';
@@ -67,9 +67,16 @@ export class MailDetailComponent extends MailPresentation {
   readonly message = input.required<OutboxMessage>();
   readonly showHeading = input(true);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly frame = viewChild<ElementRef<HTMLIFrameElement>>('frame');
+  // Tab into a sandboxed frame sends the parent only a window blur, never focusin, so :focus-within misses (FUCQ-610).
+  protected readonly frameFocused = signal(false);
   // Trusted only as this sandbox="" iframe's srcdoc, which contains it; sanitizing stripped its styling (FUCQ-524).
   protected readonly emailDocument = computed<SafeHtml | null>(() => {
     const html = this.message().htmlBody;
     return html ? this.sanitizer.bypassSecurityTrustHtml(previewDocument(html)) : null;
   });
+  @HostListener('window:blur') protected frameTook(): void { this.markFrameFocus(document.activeElement === this.frame()?.nativeElement); }
+  @HostListener('window:focus') protected frameLeft(): void { this.markFrameFocus(false); }
+  protected markFrameFocus(on: boolean): void { this.frameFocused.set(on); this.changeDetector.detectChanges(); }
 }

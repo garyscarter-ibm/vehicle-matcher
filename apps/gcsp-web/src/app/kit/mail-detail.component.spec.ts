@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { OutboxMessage } from '../outbox/outbox.client';
 import { MailDetailComponent } from './mail-detail.component';
 import { PREVIEW_POLICY, previewDocument } from './mail-preview';
@@ -49,5 +49,24 @@ describe('shared captured email detail', () => {
     const policy = parsed(frame).head.firstElementChild!;
     expect(policy.getAttribute('http-equiv')).toBe('Content-Security-Policy'); expect(policy.getAttribute('content')).toBe(PREVIEW_POLICY);
     expect(PREVIEW_POLICY).toContain("default-src 'none'"); expect(PREVIEW_POLICY).not.toMatch(/script-src|unsafe-eval|https?:/);
+  });
+  // Chromium sends a window blur, not focusin, when Tab enters a sandboxed frame; jsdom cannot, so the events are scripted (FUCQ-610).
+  it('marks the frame wrapper focused on a window blur with the frame active, and clears it on window focus or focusout', async () => {
+    const fixture = TestBed.createComponent(MailDetailComponent);
+    fixture.componentRef.setInput('message', captured(OFFER_HTML)); await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement; const frame = root.querySelector('iframe')!; const wrap = frame.parentElement!;
+    const active = vi.spyOn(document, 'activeElement', 'get');
+    try {
+      active.mockReturnValue(document.body); window.dispatchEvent(new Event('blur'));
+      expect(wrap.classList.contains('is-frame-focused')).toBe(false);
+      active.mockReturnValue(frame); window.dispatchEvent(new Event('blur'));
+      expect(wrap.classList.contains('is-frame-focused')).toBe(true);
+      window.dispatchEvent(new Event('focus'));
+      expect(wrap.classList.contains('is-frame-focused')).toBe(false);
+      window.dispatchEvent(new Event('blur'));
+      expect(wrap.classList.contains('is-frame-focused')).toBe(true);
+      wrap.dispatchEvent(new Event('focusout', { bubbles: true }));
+      expect(wrap.classList.contains('is-frame-focused')).toBe(false);
+    } finally { active.mockRestore(); }
   });
 });
