@@ -95,6 +95,7 @@ describe('native portal shell', () => {
     ['preferences', ['employee'], ['Your cars', 'Your preferences']],
     ['presenter/outbox', ['presenter'], ['Presenter controls', 'Captured emails']],
     ['comparison', ['presenter'], ['Presenter controls', 'Route comparison']],
+    ['greg/cases', ['greg'], ['Employee car ordering', 'Renewal cases']],
   ] as const)('shows the supported breadcrumb shape for %s and clears it on a rail destination', async (url, roles, labels) => {
     state.set(ready(roles)); const fixture = TestBed.createComponent(ShellComponent);
     await TestBed.inject(Router).navigateByUrl('/' + url); await settle(fixture);

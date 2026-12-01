@@ -39,8 +39,14 @@ const setStatus = (greg, label) => greg.getByLabel('Next status', { exact: true 
 
 async function assertGregClosed(greg, caseId) {
   const row = greg.locator(`tr:has(button[data-row-id="${caseId}"])`);
-  await until(async () => (await row.locator('td[data-label="Status"]').textContent())?.trim() === 'Closed', 'The queue shows the closed status');
-  assert.equal((await row.locator('td[data-label="Due (UTC)"]').textContent()).trim(), '', 'A closed case has an empty Due (UTC) cell');
+  // A column with one value on every row is lifted above the table, so read the cell or the lifted fact.
+  const queueFact = async label => {
+    const cell = row.locator(`td[data-label="${label}"]`);
+    if (await cell.count()) return (await cell.textContent()).trim();
+    return (await greg.locator('.case-queue > gcsp-fact-list .vm-fact').filter({ has: greg.getByText(label, { exact: true }) }).locator('dd').textContent())?.trim();
+  };
+  await until(async () => (await queueFact('Status')) === 'Closed', 'The queue shows the closed status');
+  assert.equal(await queueFact('Due'), '', 'A closed case has an empty Due cell');
   const detail = greg.locator('.case-detail');
   if (await detail.count()) { await greg.getByRole('button', { name: 'Close case', exact: true }).click(); await until(async () => await detail.count() === 0, 'The detail closes'); }
   await greg.getByRole('button', { name: /^Open case for Paula/ }).click();

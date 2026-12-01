@@ -24,3 +24,9 @@ export function friendlyTime(iso: unknown): string | null { const p = londonPart
 export const weekdayName = (iso: unknown): string | null => { const p = londonParts(iso); return p ? LONG[p.weekday] : null; };
 export function relativeTime(iso: unknown, now: unknown): string | null { const p = londonParts(iso); const days = londonDaysBetween(now, iso); return !p || days === null ? friendlyTime(iso) : days === 0 ? `Today, ${clockTime(p)}` : days === 1 ? `Tomorrow, ${clockTime(p)}` : friendlyTime(iso); }
 export function dayClock(now: unknown, start: unknown): string | null { const time = friendlyTime(now); if (!time) return null; const days = londonDaysBetween(start, now); return days === null || days < 0 ? time : `Day ${days + 1} · ${time}`; }
+/** Greg's compact London date and time ("15 Nov 2026, 12:00 GMT"), shared by the dashboard and case queue. */
+export function gregTime(value: unknown): string {
+  const at = typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(value) ? new Date(value) : null;
+  return !at || Number.isNaN(at.getTime()) ? 'Not supplied' : at.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/London', timeZoneName: 'short' });
+}
