@@ -172,3 +172,20 @@ Russell is AFK overnight. He said: act on his answers, then pick up stories; if 
   - FUCQ-350 accepted-and-selected counting;
   - FUCQ-338;
   - FUCQ-394.
+
+## Update 04:10 UTC (read this first if resuming)
+
+- **Merged and closed:**
+  - FUCQ-609 (0708cb969).
+  - FUCQ-357 (bd5c81197): the shared car summary. Specs pass 1435/1435 after merging main; f357 has not run.
+  - Direct test fixes for f539 and f355 (703b3e30f).
+- **web-e2e at cb413ca81 is red** (batches.md 04:01): f554, f355 and f539 each still fail, alone too.
+  - f554: the FUCQ-609 fix was incomplete.
+  - f355: the `details.gcsp-stock-blocked summary` locator matches 46 elements.
+  - f539: Next release is disabled (advanced-release-reason).
+  - Donald Duck (bug-fixer) is on all three, card DEV-2026-12-01-quillon-008, worktree of the same name.
+- **f524 diagnosed:** the iframe is document.activeElement but matches neither :focus nor :focus-visible, so the outline rule (node-gcsp.css, `.gcsp .gcsp-mail-frame:focus`) never applies. Evidence is in `.claude/test-runs/quillon-batch-web-e2e-20261201e/f524-diag.json`. Likely fix: a focus ring on the wrapper with `:focus-within`, or have the test read the wrapper. Not filed yet.
+- **Claimed FUCQ-335** (DEV-2026-11-10-GC-016, 13 points). Yosemite Sam is story-lead, with a 06:30Z cut-off.
+- **Java CI 46569954401** at 4979d260d is still running (java lease until 05:38Z). Next: download artifacts, record the batches line, release the lease.
+- **Next web-e2e batch needs:** f554, f355, f539 (after quillon-008 merges), f357, f550, f555, f556, f551 and f595. FUCQ-357 moved those selectors.
+- **When done:** remove the `quillon-node-reference` worktree, and stop the poller.
