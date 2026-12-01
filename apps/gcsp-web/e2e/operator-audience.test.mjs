@@ -42,7 +42,9 @@ function watchStorage(page) {
 }
 const leaked = (page) => page.evaluate((key) => ({ stored: localStorage.getItem(key), events: (window.__f335Keys ?? []).filter((item) => item === key).length }), ACTION_KEY);
 
-function completeChoices(account) {
+// The operator's release moves the clock after this draft is saved, so pick the latest window date
+// and require it to stay inside the lead window on the release day too.
+function completeChoices(account, releaseAt) {
   const action = account.actions.find((value) => value.enabled && ['replace', 'order'].includes(value.action));
   assert.ok(action, 'The actual account supplies a permitted ordering journey');
   const driver = account.drivers.find((value) => value.kind === 'employee' && value.eligible?.value === true);
@@ -54,9 +56,11 @@ function completeChoices(account) {
   const window = account.contracts?.find((value) => value.contractId === action.oldContractId) ?? account.currentContract
     ?? account.slots.find((value) => value.entitlementSlotId === action.slotId);
   const day = (value) => new Date(Date.parse(value + 'T00:00:00Z'));
-  const lead = new Date(day(account.asOf.slice(0, 10)).getTime() + rules.minimumLeadDays * 86400000).toISOString().slice(0, 10);
-  let date = [lead, window?.earliestCollectionDate].filter(Boolean).sort().at(-1);
-  while (location.closedDates?.includes(date)) date = new Date(day(date).getTime() + 86400000).toISOString().slice(0, 10);
+  const plus = (iso, days) => new Date(day(iso.slice(0, 10)).getTime() + days * 86400000).toISOString().slice(0, 10);
+  const lead = [plus(account.asOf, rules.minimumLeadDays), plus(releaseAt, rules.minimumLeadDays), window?.earliestCollectionDate].filter(Boolean).sort().at(-1);
+  let date = [plus(account.asOf, rules.maximumLeadDays), window?.latestCollectionDate].filter(Boolean).sort()[0];
+  while (location.closedDates?.includes(date)) date = plus(date, -1);
+  assert.ok(date >= lead, `Collection date ${date} stays valid from now through the release (${lead} or later)`);
   return { mode: action.action === 'replace' ? 'replacement' : 'new', oldContractId: action.oldContractId, slotId: action.slotId,
     schemeId: action.schemeId, driverId: driver.driverId, contractOptionId: contract.contractOptionId, requestedCollectionDate: date,
     collectionLocationId: location.locationId, brand: account.choices.brands[0],
@@ -69,7 +73,7 @@ async function saveDraft(suite, page) {
   const prior = await suite.call(page, 'GET', '/manual/draft');
   assert.ok(['ok', 'not-found'].includes(prior.body.status), 'Draft is saved or authoritatively absent');
   good(await suite.call(page, 'POST', '/manual/draft', { commandId: randomUUID(), expectedDraftVersion: prior.body.status === 'ok' ? prior.body.value.draftVersion : 0,
-    expectedContextVersion: account.contextVersion, choices: completeChoices(account) }), 'Actual complete draft');
+    expectedContextVersion: account.contextVersion, choices: completeChoices(account, suite.input.clock.nextRelease.at) }), 'Actual complete draft');
 }
 async function operatorClock(suite, operator) { return good(await suite.call(operator, 'GET', '/presenter/controls'), 'Operator clock'); }
 
