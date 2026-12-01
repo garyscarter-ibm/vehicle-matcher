@@ -4342,17 +4342,6 @@
     },
     {
       "assignee": "",
-      "id": "FUCQ-335",
-      "observed_at": "2026-11-10T11:32:23Z",
-      "original_status": "To Do",
-      "status": "To Do",
-      "title": "Operate the audience's demo run from a separate client",
-      "type": "Story",
-      "unsliced": true,
-      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-335"
-    },
-    {
-      "assignee": "",
       "id": "FUCQ-336",
       "observed_at": "2026-11-10T11:32:23Z",
       "original_status": "To Do",
@@ -14455,6 +14444,71 @@
           "title": "Story test set, boundaries, ratchet and Result",
           "observed_at": "2026-12-01T04:00:58Z",
           "evidence": "fe67976cc: card tests set 87 files 1432/1432; ui-ratchet 137/137; check:boundaries pass"
+        }
+      ]
+    },
+    {
+      "assignee": "",
+      "id": "FUCQ-335",
+      "observed_at": "2026-12-01T05:07:37Z",
+      "original_status": "To Do",
+      "status": "In Progress",
+      "title": "Operate the audience's demo run from a separate client",
+      "type": "Story",
+      "unsliced": false,
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-335",
+      "branch": "dev/DEV-2026-11-10-GC-016",
+      "component_ids": [
+        "demo-control",
+        "shared-experience"
+      ],
+      "workers": [
+        {
+          "name": "Yosemite Sam",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-12-01T04:20:00Z",
+          "expires_at": "2026-12-01T05:20:00Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "stopped: slices built and reviewed; waiting on f335 browser run on the final commit"
+        }
+      ],
+      "note": "Run pulse, cross-client refresh, Released cars refresh, run sheet and f335 case built; f335 browser run pending.",
+      "slices": [
+        {
+          "id": "run-pulse-api",
+          "status": "complete",
+          "title": "Employee-readable run pulse endpoint (runId, clockVersion)",
+          "observed_at": "2026-12-01T05:07:37Z",
+          "evidence": "443da5968 reviewed by lead; java-test f335 96/96 incl PresenterClockHttpTest 13 (pulse test) and AuthRouteTableHttpTest 0 mismatches"
+        },
+        {
+          "id": "pulse-refresh",
+          "status": "complete",
+          "title": "Live refresh follows the run pulse across clients",
+          "observed_at": "2026-12-01T05:07:37Z",
+          "evidence": "e45aa5dbb reviewed by lead; card Angular line plus callers 51 files 1271/1271; check:boundaries pass"
+        },
+        {
+          "id": "stock-refresh",
+          "status": "complete",
+          "title": "Released cars refresh on presenter actions",
+          "observed_at": "2026-12-01T05:07:37Z",
+          "evidence": "e45aa5dbb reviewed by lead; stock specs in 1271/1271 run"
+        },
+        {
+          "id": "run-sheet-e2e",
+          "status": "complete",
+          "title": "Operator/audience run sheet and registered f335 browser case",
+          "observed_at": "2026-12-01T05:07:37Z",
+          "evidence": "6edc03c76 reviewed by lead; run sheet in manual-acceptance-scenarios.md; f335 registered, node --check and test_run.py 10 OK"
+        },
+        {
+          "id": "integration",
+          "status": "blocked",
+          "title": "Story test set and f335 browser run on the final commit",
+          "observed_at": "2026-12-01T05:07:37Z",
+          "evidence": "f335 browser run on final commit not run (brief: no web-e2e); batch full suites pending"
         }
       ]
     }
