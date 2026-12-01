@@ -66,3 +66,18 @@ Russell is AFK overnight. He said: act on his answers, then pick up stories; if 
 - f557 also fails at `keytool -importcert` into trust.p12. This is not yet diagnosed.
 - Run the batch after FUCQ-603 merges. The expired terms break any family that accepts or orders.
 - CI's browser mode registers only 18 families, not f266, f524 or f539, so those new cases need the local run.
+
+## Update 01:05 UTC
+
+- Merged and closed since the first hand-over: FUCQ-281 (a7d14cab6), FUCQ-356 (ae1a67f9a), FUCQ-307 (7f69bf564, docs only: measured, no CSS cut; a retail-theme CSS trim is proposed in docs/gcsp/page-weight-2026-12-01.md and not filed).
+- Running:
+  - Hippety Hopper: FUCQ-603 (edits in the worktree, not yet committed).
+  - Mickey Mouse: FUCQ-350 cohort (story-lead). It touches run-wide count tests, PresenterScenarioMainHttpTest and DemoPreparationTest.
+  - Mike Wazowski: FUCQ-355 (story-lead, 3 slices).
+  - Henery Hawk: FUCQ-539, built and waiting for FUCQ-603.
+- Stopped: Marvin the Martian (FUCQ-377 done).
+- Still to do after FUCQ-603 merges:
+  1. Redispatch Java CI and claim the java lease at the new base.
+  2. Rebase FUCQ-539 on base, rerun the offers tests and merge it.
+  3. Run web-e2e locally with the settings in the 00:50 update.
+- Queue left: FUCQ-357 (13), after FUCQ-355.
