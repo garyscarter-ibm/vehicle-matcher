@@ -5,6 +5,7 @@ import { LiveRefreshService } from '../live-refresh.service';
 import { AuthPort } from '../auth/auth.port';
 import { DataTableComponent, DataTableColumn, DataTableRow, DataTableRowAction, DataTableValue } from '../kit/data-table.component';
 import { ButtonDirective } from '../kit/button.directive';
+import { CarSummaryComponent } from '../kit/car-summary.component';
 import { ErrorSummaryComponent } from '../kit/error-summary.component';
 import { LabelledFieldComponent } from '../kit/labelled-field.component';
 import { ScreenIntroComponent } from '../kit/screen-intro.component';
@@ -41,7 +42,7 @@ const states: Record<string, Notice> = {
 
 @Component({
   selector: 'gcsp-account',
-  imports: [RouterLink, ButtonDirective, ScreenIntroComponent, StatusScreenComponent, LabelledFieldComponent, ErrorSummaryComponent,
+  imports: [RouterLink, ButtonDirective, CarSummaryComponent, ScreenIntroComponent, StatusScreenComponent, LabelledFieldComponent, ErrorSummaryComponent,
     AccountChoicesComponent, AccountPreferencesComponent, CurrentCarRatingComponent, AccountBuddyComponent, DataTableComponent],
   templateUrl: './account.component.html', styleUrl: './account.component.css',
 })

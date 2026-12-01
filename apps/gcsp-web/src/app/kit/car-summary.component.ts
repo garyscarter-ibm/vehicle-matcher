@@ -29,10 +29,12 @@ export function pointsPhraseText(points: number | null, allowance: number | null
     <div class="vm-card-body">
       @if (kicker()) { <p class="gcsp-note">{{ kicker() }}</p> }
       <div class="vm-card-head">
-        @if (headingLevel() === 2) {
-          <h2 [class.gcsp-h2]="size() === 'full'" [class.vm-card-name]="size() !== 'full'" [attr.id]="headingId() || null" [attr.tabindex]="detailHeading() ? -1 : null" [attr.data-detail-heading]="detailHeading() ? '' : null">{{ name() }}</h2>
-        } @else {
-          <h3 [class.gcsp-h2]="size() === 'full'" [class.vm-card-name]="size() !== 'full'" [attr.id]="headingId() || null" [attr.tabindex]="detailHeading() ? -1 : null" [attr.data-detail-heading]="detailHeading() ? '' : null">{{ name() }}</h3>
+        @switch (headingLevel()) {
+          @case (2) { <h2 [class.gcsp-h2]="size() === 'full'" [class.vm-card-name]="size() !== 'full'" [class.gcsp-vehicle-title]="titleSize() === 'title'" [attr.id]="headingId() || null" [attr.tabindex]="detailHeading() ? -1 : null" [attr.data-detail-heading]="detailHeading() ? '' : null">{{ name() }}</h2> }
+          @case (4) { <h4 [class.gcsp-h2]="size() === 'full'" [class.vm-card-name]="size() !== 'full'" [class.gcsp-vehicle-title]="titleSize() === 'title'" [attr.id]="headingId() || null" [attr.tabindex]="detailHeading() ? -1 : null" [attr.data-detail-heading]="detailHeading() ? '' : null">{{ name() }}</h4> }
+          @case (5) { <h5 [class.gcsp-h2]="size() === 'full'" [class.vm-card-name]="size() !== 'full'" [class.gcsp-vehicle-title]="titleSize() === 'title'" [attr.id]="headingId() || null" [attr.tabindex]="detailHeading() ? -1 : null" [attr.data-detail-heading]="detailHeading() ? '' : null">{{ name() }}</h5> }
+          @case (6) { <h6 [class.gcsp-h2]="size() === 'full'" [class.vm-card-name]="size() !== 'full'" [class.gcsp-vehicle-title]="titleSize() === 'title'" [attr.id]="headingId() || null" [attr.tabindex]="detailHeading() ? -1 : null" [attr.data-detail-heading]="detailHeading() ? '' : null">{{ name() }}</h6> }
+          @default { <h3 [class.gcsp-h2]="size() === 'full'" [class.vm-card-name]="size() !== 'full'" [class.gcsp-vehicle-title]="titleSize() === 'title'" [attr.id]="headingId() || null" [attr.tabindex]="detailHeading() ? -1 : null" [attr.data-detail-heading]="detailHeading() ? '' : null">{{ name() }}</h3> }
         }
       </div>
       @if (points() !== undefined || status()) {
@@ -59,9 +61,11 @@ export class CarSummaryComponent {
   readonly line = input('');
   readonly placeholder = input('No image for this car yet');
   readonly kicker = input('');
-  readonly level = input<2 | 3 | undefined>(undefined);
+  readonly level = input<2 | 3 | 4 | 5 | 6 | undefined>(undefined);
   readonly headingId = input('');
   readonly detailHeading = input(false);
+  /** `title` sets the name at page-title size, for the account's current car. */
+  readonly titleSize = input<'heading' | 'title'>('heading');
   /** undefined: the screen shows no points; null: the points were not supplied. */
   readonly points = input<number | null | undefined>(undefined);
   readonly allowance = input<number | null | undefined>(undefined);

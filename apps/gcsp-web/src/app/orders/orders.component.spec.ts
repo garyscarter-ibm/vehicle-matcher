@@ -52,8 +52,10 @@ describe('native employee order progress screen', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('img')?.getAttribute('src')).toBe('/actual-car.webp');
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('h1')).toHaveLength(1);
   });
-  it('fills the 16:9 order photo frame by cropping rather than letterboxing', async () => {
-    await render(); expect(getComputedStyle((fixture.nativeElement as HTMLElement).querySelector('.order-media img')!).objectFit).toBe('cover');
+  it('draws the order car with the kit summary, its photo in the kit 16:9 cover frame', async () => {
+    await render(); const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('.order-summary gcsp-car-summary.is-full h2#order-summary-title')?.textContent).toBe('BMW i4 eDrive40');
+    expect(root.querySelector('.order-media.vm-card-media img.vm-card-photo')).not.toBeNull(); expect(root.querySelector('.order-summary')?.textContent).toContain('Car order number');
   });
   it('maps supplied approval states and puts ownership, Next and blocked reason only on the current stage', async () => {
     client.readStages.mockResolvedValueOnce(ok({ ...identity, contractVersion: 'lifecycle.stages.v1', schemaVersion: 1,

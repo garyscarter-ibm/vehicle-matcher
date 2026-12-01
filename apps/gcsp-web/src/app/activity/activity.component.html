@@ -112,8 +112,8 @@
       @if (currentOffer(); as offer) {
         <section class="activity-offer" aria-labelledby="activity-offer-heading">
           <h2 id="activity-offer-heading" class="activity-section-title">{{ offerHeading() }}</h2>
-          <div class="activity-offer-grid">
-            <div class="activity-offer-visual">
+          <gcsp-car-summary size="full" [level]="3" [name]="offerTitle() || 'Car details not supplied'" [status]="offerStatus()">
+            <div carSummaryMedia class="activity-offer-visual">
               <div class="activity-image-frame">
                 @if (currentImage(); as image) {
                   @if (!imageFailed()) {
@@ -135,13 +135,9 @@
                 </div>
               }
             </div>
-            <div class="activity-offer-details">
-              @if (offerTitle(); as title) { <h3 class="activity-offer-name">{{ title }}</h3> }
-              <p class="activity-offer-state">{{ offerStatus() }}</p>
-              @if (offerDeadline(); as deadline) { <p class="activity-offer-deadline">{{ deadline }}</p> }
-              <a gcspButton [routerLink]="['/offers', offer.offerRef.offerId]">View offer</a>
-            </div>
-          </div>
+            @if (offerDeadline(); as deadline) { <p class="activity-offer-deadline">{{ deadline }}</p> }
+            <a gcspButton [routerLink]="['/offers', offer.offerRef.offerId]">View offer</a>
+          </gcsp-car-summary>
         </section>
       }
 

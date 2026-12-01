@@ -79,7 +79,8 @@ describe('native employee account screen', () => {
     TestBed.inject(BriefClient).readEditor = vi.fn().mockResolvedValue({ status: 'ok', value: editor });
     await mount();
     const hero = root().querySelector('.gcsp-feature')!;
-    expect(hero.querySelector('.gcsp-feature-copy.gcsp-vehicle-copy .gcsp-vehicle-heading .gcsp-vehicle-title')?.textContent).toBe('BMW 3 Series Touring 320i');
+    expect(hero.querySelector('gcsp-car-summary.is-full h2.gcsp-vehicle-title#car-title-0')?.textContent).toBe('BMW 3 Series Touring 320i');
+    expect(hero.querySelector('gcsp-car-summary')?.textContent).toContain('Current car'); expect(hero.querySelector('.gcsp-points')).toBeNull();
     expect(hero.querySelector('.gcsp-account-spec')?.textContent).toBe('M Sport Touring · Petrol');
     expect(hero.querySelectorAll('.vm-facts.gcsp-account-car-facts > .vm-fact')).toHaveLength(3);
     expect(hero.querySelector('.gcsp-countdown .gcsp-icon path')).not.toBeNull();
@@ -131,7 +132,7 @@ describe('native employee account screen', () => {
   it('uses confirmed current-car relationships after handover and keeps delivered VIN separate', async () => {
     account = { ...account, currentCarRelationships: [{ currentCar: { kind: 'order', orderUuid: 'exact-stock', vin: 'DELIVEREDVIN' }, oldCar: { contractId: account.contracts![0].contractId, status: 'returned' }, newCar: { collectedAt: '2026-11-07T13:00:00.000Z' } }] };
     client.readAccount.mockResolvedValue({ status: 'ok', value: account }); await mount();
-    expect(root().querySelector('.gcsp-feature')).toBeNull(); expect(text()).toContain('Your car has been handed over.'); expect(text()).toContain('DELIVEREDVIN'); expect(text()).not.toContain('No current car'); expect(text()).not.toContain('exact-stock'); expect(root().querySelector('a[href="/orders"]')).not.toBeNull();
+    expect(root().querySelector('.gcsp-feature')).toBeNull(); expect(root().querySelector('.delivered-car gcsp-car-summary h2')).not.toBeNull(); expect(text()).toContain('Your car has been handed over.'); expect(text()).toContain('DELIVEREDVIN'); expect(text()).not.toContain('No current car'); expect(text()).not.toContain('exact-stock'); expect(root().querySelector('a[href="/orders"]')).not.toBeNull();
   });
   it('lets the Buddy region own a pending offer while preserving the existing authoritative guard', async () => {
     client.readOffers.mockResolvedValue({ status: 'ok', value: { offers: [{ offerId: 'owned-offer', runId: 'run', state: 'pending' }] } });
@@ -249,6 +250,7 @@ describe('native employee account screen', () => {
     expect(client.readOffers).toHaveBeenCalledTimes(2); expect(client.readOrders).toHaveBeenCalledTimes(2); expect(client.readOrder).toHaveBeenCalledTimes(2);
     expect(client.readAccount).toHaveBeenCalledOnce(); expect(client.startJourney).not.toHaveBeenCalled(); expect(client.discardDraft).not.toHaveBeenCalled();
     expect(component.newestOrder()).toEqual(order); expect(component.orderCar()).toBeNull(); expect(text()).not.toContain('Your selection is being sent on');
+    expect(root().querySelector('.order-preview gcsp-car-summary h2')?.textContent).toBe('Car details not supplied'); expect(root().querySelector('.order-preview .gcsp-points')).toBeNull();
     expect(root().querySelector('.order-preview')?.textContent).toContain('Car details not supplied');
     expect(component.model()?.primaryContract?.contractId).toBe(account.currentContract!.contractId); expect(root().querySelector('.delivered-car')).toBeNull();
   });

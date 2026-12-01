@@ -165,6 +165,7 @@ const readyBuddy = (value: ActivityProjection): ActivityResult<ActivityProjectio
     <article class="vm-card vm-card-explicit gcsp-card"><gcsp-car-summary size="full" kicker="Your new car" name="BMW Touring" [image]="{ src: '/assets/brand-hero/bmw.jpg', alt: 'BMW Touring', caption: 'BMW' }" [points]="900" [allowance]="1000" status="Order placed">
       <gcsp-fact-list [rows]="[{ label: 'Car order number', value: '0123456' }, { label: 'Exterior', value: 'Portimao Blue metallic' }]" />
     </gcsp-car-summary></article>
+    <article class="vm-card vm-card-explicit gcsp-card"><gcsp-car-summary size="full" [level]="3" titleSize="title" kicker="Current car" name="BMW Touring at page-title size, level 3" status="Contract ends in 26 days" /></article>
     <article class="vm-card vm-card-explicit gcsp-card"><gcsp-car-summary size="full" name="BMW Touring without an image" [points]="1200" [allowance]="1000">
       <gcsp-fact-list [rows]="[{ label: 'Car order number', value: '0123456' }]" />
     </gcsp-car-summary></article>

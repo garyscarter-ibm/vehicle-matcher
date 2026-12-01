@@ -7,6 +7,7 @@ import { safeReturnTo } from '../auth/route-policy';
 import { formatActivityTime as demoTime } from '../activity/activity.copy';
 import type { EvidenceRecord } from '../account/account.types';
 import { ButtonDirective } from '../kit/button.directive';
+import { CarSummaryComponent } from '../kit/car-summary.component';
 import { FactListComponent, FactRow } from '../kit/fact-list.component';
 import { LabelledFieldComponent } from '../kit/labelled-field.component';
 import { ScreenIntroComponent } from '../kit/screen-intro.component';
@@ -61,7 +62,7 @@ const contextKey = (c: OrdersReadContext | null): string | null => c
 
 @Component({
   selector: 'gcsp-orders',
-  imports: [RouterLink, ButtonDirective, FactListComponent, LabelledFieldComponent, ScreenIntroComponent, StatusScreenComponent,
+  imports: [RouterLink, ButtonDirective, CarSummaryComponent, FactListComponent, LabelledFieldComponent, ScreenIntroComponent, StatusScreenComponent,
     StageTrackerComponent, TaskListComponent, SlotPickerComponent, ActivityTimelineComponent],
   templateUrl: './orders.component.html', styleUrl: './orders.component.css',
 })

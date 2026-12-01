@@ -35,6 +35,12 @@ describe('CarSummaryComponent', () => {
     fixture.componentRef.setInput('level', 3); fixture.detectChanges();
     expect(root.querySelector('h2')).toBeNull(); expect(root.querySelector('h3')?.id).toBe('car-title-0'); fixture.destroy();
   });
+  it('takes heading levels 2 to 6 and an optional page-title size for the name', async () => {
+    const { fixture, root } = await summary({ size: 'full', level: 4 });
+    expect(root.querySelector('h4.gcsp-h2')?.textContent).toBe('BMW Touring'); expect(root.querySelector('.gcsp-vehicle-title')).toBeNull();
+    fixture.componentRef.setInput('titleSize', 'title'); fixture.detectChanges();
+    expect(root.querySelector('h4.gcsp-vehicle-title')).not.toBeNull(); fixture.destroy();
+  });
   it('keeps the placeholder when the image is missing or broken', async () => {
     const { fixture, root } = await summary();
     expect(root.querySelector('img')).toBeNull(); expect(root.querySelector('.vm-card-soon')?.textContent).toBe('No image for this car yet');
