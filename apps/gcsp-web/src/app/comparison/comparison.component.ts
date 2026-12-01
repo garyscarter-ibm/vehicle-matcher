@@ -9,7 +9,7 @@ import { StatusScreenComponent } from '../kit/status-screen.component';
 import { ComparisonClient } from './comparison.client';
 import { FactListComponent } from '../kit/fact-list.component';
 import { RangeBarComponent } from '../kit/range-bar.component';
-import { comparisonFacts, comparisonMeasure } from './comparison.presentation';
+import { comparisonFacts, comparisonHeadline, comparisonMeasure } from './comparison.presentation';
 import { COMPARISON_EXPERIMENTS, ComparisonCatalogue, ComparisonDifference, ComparisonExperimentId, ComparisonFailure, ComparisonJob, ComparisonResponse, ComparisonStartInput, ComparisonStartResponse } from './comparison.types';
 
 type Phase = 'loading' | 'ready' | ComparisonFailure['status'];
@@ -180,6 +180,7 @@ export class ComparisonComponent implements OnDestroy {
   }
   facts(value: unknown, label = 'Value') { return comparisonFacts(value, label, text => this.plain(text)); }
   readonly measureView = comparisonMeasure;
+  readonly headlineOf = comparisonHeadline;
   scalar(value: unknown): string { return value !== null && typeof value === 'object' ? '' : value === null || value === undefined ? 'Not supplied' : typeof value === 'string' ? this.plain(value) : String(value); }
   trackDifference(_index: number, difference: ComparisonDifference): string { return difference.measure; }
 }

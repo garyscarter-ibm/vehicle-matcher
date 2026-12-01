@@ -39,3 +39,15 @@ export function comparisonMeasure(difference: ComparisonDifference) {
   const range = finite(diff.min) && finite(diff.max) ? ` (${change(diff.min)} to ${change(diff.max)})` : '';
   return { rows, scale, format, differenceText: `Difference (buddy minus today): ${change(diff.mean)}${finite(diff.mean) ? range : ''}` };
 }
+
+/** One plain sentence from the acceptable-coverage measure; null when either route has no observed mean. */
+export function comparisonHeadline(differences: readonly ComparisonDifference[] | undefined, seedCount: number): string | null {
+  const coverage = differences?.find(item => item.measure === 'acceptableCoverage');
+  if (!coverage || !finite(coverage.current.mean) || !finite(coverage.buddy.mean)) return null;
+  const { format } = comparisonMeasure(coverage);
+  const buddy = format(coverage.buddy.mean); const today = format(coverage.current.mean);
+  const seeds = seedCount > 0 ? `, across ${seedCount} ${seedCount === 1 ? 'seed' : 'seeds'}` : '';
+  if (buddy === today) return `Buddy route and today's route both covered ${buddy} before renewal${seeds}`;
+  return coverage.buddy.mean > coverage.current.mean ? `Buddy route covered ${buddy} before renewal, today's route ${today}${seeds}`
+    : `Today's route covered more before renewal: ${today}, against ${buddy} for the Buddy route${seeds}`;
+}
