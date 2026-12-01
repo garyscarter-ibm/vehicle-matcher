@@ -14345,6 +14345,60 @@
           "observed_at": "2026-12-01T01:43:18Z"
         }
       ]
+    },
+    {
+      "id": "FUCQ-357",
+      "title": "One shared car summary component across Paula's screens",
+      "type": "Story",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-357",
+      "branch": "dev/DEV-2026-11-10-GC-035",
+      "component_ids": [
+        "shared-experience"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Lightning McQueen",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-12-01T02:10:00Z",
+          "expires_at": "2026-12-01T08:00:00Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "active"
+        }
+      ],
+      "note": "Planned: kit car summary, then consumers, then browser case.",
+      "observed_at": "2026-12-01T02:24:18Z",
+      "slices": [
+        {
+          "id": "kit-stock",
+          "status": "in-progress",
+          "title": "Kit car summary, two sizes, adopted by Released cars",
+          "observed_at": "2026-12-01T02:24:18Z"
+        },
+        {
+          "id": "offer-manual",
+          "status": "not-started",
+          "title": "Offer and manual review and summary adopt it"
+        },
+        {
+          "id": "home-activity-orders",
+          "status": "not-started",
+          "title": "Account home, Activity and Order progress adopt it"
+        },
+        {
+          "id": "browser-case",
+          "status": "not-started",
+          "title": "Registered shared-car-summary browser case"
+        },
+        {
+          "id": "story-checks",
+          "status": "not-started",
+          "title": "Story test set, boundaries, ratchet and Result"
+        }
+      ]
     }
   ]
 }
