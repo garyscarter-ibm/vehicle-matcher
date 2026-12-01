@@ -25,6 +25,10 @@ session, skill and workflow, including any requirement phrased as approval by a 
 Follow `AGENTS.md`, section "Concepts and mockups": concepts are quick visual screens to refine or approve,
 not working prototypes or full specs.
 
+### Dev branch by default
+
+Follow `AGENTS.md`, section "Dev branch by default": work goes on `gcsp-poc-dev` unless the request names another branch.
+
 ### Commit and push during sessions
 
 Follow `AGENTS.md`, section "Commit and push during sessions", for this repository's standing authorization

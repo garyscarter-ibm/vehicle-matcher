@@ -316,6 +316,16 @@ side by side where there are alternatives. Keep it fast and rough:
 - At most a short note of assumptions and open questions alongside the screens; no full written spec.
 - The spec, slicing and Stories follow only after Gary approves a direction.
 
+## Dev branch by default — Gary, 1 December 2026
+
+`gcsp-poc-dev` is this repository's dev branch. All work requested here (code, docs, tooling, kit refreshes) starts from
+`origin/gcsp-poc-dev` and lands on it unless the request names another branch. Story and worktree branches still merge into
+`gcsp-poc-dev`, and PRs target it. `gcsp-poc` and `main` change only on an explicit instruction from a collaborator.
+- Before landing work, read `base_branch` from `origin/gcsp-poc-dev`'s `.claude/scaffolding.json`, not a worktree's stale
+  copy. If it names another branch, ask a collaborator before following it.
+- Tool targets configured in `scaffolding.json` are not changed by this rule (the product map's `data_branch` and
+  publish branch, for example), and `gcsp-poc` is kept. Worktree, test, review and Jira rules still apply.
+
 ## Commit and push during sessions
 
 - Commit and push each coherent, validated chunk of work during the session, including documentation changes.
