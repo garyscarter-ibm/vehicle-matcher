@@ -48,7 +48,7 @@ function identity(pid) {
 }
 
 export async function startComposition({ caseId = 'f548', ordering = 'synthetic', claims = 'local', scenarioId = null } = {}) {
-  assert.ok(['f340', 'f548', 'f549', 'f550', 'f551', 'f552', 'f553', 'f554', 'f555-pending', 'f555-accept', 'f555-decline', 'f555-rejected', 'f555-uncertain', 'f556', 'f556-blocked', 'f557', 'f558', 'f561', 'f520', 'f521', 'f595', 'f524', 'f539', 'f559', 'f559-learned', 'f560', 'f339'].includes(caseId));
+  assert.ok(['f340', 'f548', 'f549', 'f550', 'f551', 'f552', 'f553', 'f554', 'f555-pending', 'f555-accept', 'f555-decline', 'f555-rejected', 'f555-uncertain', 'f357', 'f357-order', 'f357-offer', 'f556', 'f556-blocked', 'f557', 'f558', 'f561', 'f520', 'f521', 'f595', 'f524', 'f539', 'f559', 'f559-learned', 'f560', 'f339'].includes(caseId));
   assert.ok(['synthetic', 'rejected', 'unknown-then-rejected'].includes(ordering));
   assert.ok(['local', 'controlled'].includes(claims));
   assert.ok(scenarioId === null || (caseId === 'f521' && ['normal-success', 'durable-pending'].includes(scenarioId)));
@@ -337,7 +337,7 @@ export async function startComposition({ caseId = 'f548', ordering = 'synthetic'
       `-Dquarkus.datasource.jdbc.additional-jdbc-properties.currentSchema=${schema}`, `-Dquarkus.flyway.schemas=${schema}`,
       `-Dquarkus.flyway.default-schema=${schema}`, '-jar', jar];
     // These existing provider/file selections apply only to the Orders case family.
-    const ordersProviders = caseId.startsWith('f556') || caseId === 'f521' ? {
+    const ordersProviders = caseId.startsWith('f556') || caseId === 'f357-order' || caseId === 'f521' ? {
       GCSP_APPROVALS_PROVIDER: caseId === 'f556-blocked' ? 'none' : 'synthetic',
       GCSP_DOCUMENTS_PROVIDER: 'synthetic', GCSP_APPOINTMENTS_PROVIDER: 'synthetic', GCSP_RETURNS_PROVIDER: 'synthetic',
     } : {};
