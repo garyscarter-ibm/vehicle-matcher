@@ -327,6 +327,34 @@ class OfferDeclineJourneyHttpTest {
         assertEquals(oldCurrent, view(bruno, brunoOffer).path("comparison"));
         assertEquals(newCurrent, view(bruno, secondOffer).path("comparison"));
         assertFalse(ready.toString().contains(paulaOffer));
+        // FUCQ-539: each side is the owner's offer read, so the next offer carries Node's handoff and accept.
+        JsonNode nextOffer = cmp.path("next").path("offer");
+        JsonNode nextRead = view(bruno, secondOffer);
+        assertEquals("[\"accept\",\"decline\"]", nextOffer.path("availableActions").toString());
+        assertTrue(nextOffer.path("handoff").isObject(), nextOffer.toString());
+        assertTrue(nextOffer.path("handoff").path("blocker").isNull());
+        assertEquals(nextRead.path("handoff"), nextOffer.path("handoff"));
+        assertEquals(nextRead.path("availableActions"), nextOffer.path("availableActions"));
+        assertEquals(1, nextOffer.path("quote").path("revisions").path("quote").asInt());
+        assertEquals(nextRead.path("quote"), nextOffer.path("quote"));
+        JsonNode previousOffer = cmp.path("previous").path("offer");
+        assertTrue(previousOffer.path("handoff").isNull());
+        assertEquals(0, previousOffer.path("availableActions").size());
+        assertEquals(decisionId, previousOffer.path("followup").path("decisionId").asText());
+        // Node refuses a quote older than the confirmed brief; both instants are run time, equal is fresh.
+        Instant confirmedAt = Instant.parse(currentBrief.get("confirmedAt").asText());
+        Instant quotedAt = Instant.parse(nextOffer.path("quote").path("quotedAt").asText());
+        assertFalse(quotedAt.isBefore(confirmedAt), "the second quote follows the saved brief");
+        try {
+            setQuotedAt(secondOffer, confirmedAt.minusMillis(1));
+            JsonNode older = body(get(bruno, fu + "?decisionId=" + decisionId).then().statusCode(503).extract().response());
+            assertEquals("followup-comparison-unavailable", older.path("code").asText(), older.toString());
+            setQuotedAt(secondOffer, confirmedAt);
+            assertEquals("ready", body(get(bruno, fu + "?decisionId=" + decisionId).then().statusCode(200).extract()
+                    .response()).path("value").path("state").asText());
+        } finally {
+            setQuotedAt(secondOffer, quotedAt);
+        }
         get(paula, fu + "?decisionId=" + decisionId).then().statusCode(403);
 
         // Declining that offer for equipment and requiring equipment no car has leaves nothing suitable: no-match.
@@ -390,6 +418,22 @@ class OfferDeclineJourneyHttpTest {
         get(bruno, "/api/gcsp/v1/brief/editor").then().statusCode(503);
         assertEquals(beforeMissingClock, briefWrites(s));
 
+    }
+
+    /** Test-only rewrite of one immutable quote's run-time quotedAt, to probe the brief freshness check. */
+    private void setQuotedAt(String offerId, Instant at) throws Exception {
+        try (Connection c = dataSource.getConnection(); var statement = c.createStatement()) {
+            statement.execute("ALTER TABLE buddy_quotes DISABLE TRIGGER buddy_quotes_immutable");
+            try (PreparedStatement update = c.prepareStatement("UPDATE buddy_quotes q SET quoted_at = ? FROM buddy_offers o "
+                    + "WHERE o.environment_id = q.environment_id AND o.run_id = q.run_id AND o.quote_id = q.quote_id "
+                    + "AND o.offer_id = ?")) {
+                update.setObject(1, OffsetDateTime.ofInstant(at, ZoneOffset.UTC));
+                update.setString(2, offerId);
+                assertEquals(1, update.executeUpdate());
+            } finally {
+                statement.execute("ALTER TABLE buddy_quotes ENABLE TRIGGER buddy_quotes_immutable");
+            }
+        }
     }
 
     private static String briefWrites(BuddyJourneySupport s) throws Exception {

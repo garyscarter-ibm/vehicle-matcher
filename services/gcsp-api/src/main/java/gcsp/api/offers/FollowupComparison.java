@@ -50,7 +50,7 @@ final class FollowupComparison {
         o.put("expiresAt", PolicyClock.iso(v.expiresAt())).put("offerVersion", v.offerVersion());
         o.put("holdVersion", v.holdVersion()).put("offerState", v.offerState()).put("holdState", v.holdState());
         ArrayNode actions = o.putArray("availableActions");
-        // Accept needs a handoff this view does not build, so only decline is listed.
+        // OfferPresentation adds accept once it has built the handoff.
         v.availableActions().stream().filter("decline"::equals).forEach(actions::add);
         if (decisionId == null) o.putNull("followup"); else o.putObject("followup").put("decisionId", decisionId);
         o.putNull("handoff");
