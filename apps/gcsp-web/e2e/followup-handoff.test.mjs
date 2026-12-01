@@ -47,7 +47,7 @@ test('FUCQ-539: ready follow-up supports accept with the pinned comparison and r
   const followup = employee.locator('.followup');
   const answer = followup.getByRole('radio', { name: option.label, exact: true });
   await answer.focus(); await employee.keyboard.press('Space');
-  await until(async () => await answer.getAttribute('aria-checked') === 'true', 'The follow-up answer renders selected');
+  await until(async () => await answer.isChecked(), 'The follow-up answer renders selected');
   const confirmed = employee.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith('/offer-followup/confirm'));
   await followup.getByRole('button', { name: 'Confirm this change', exact: true }).click();
   const confirmResponse = await confirmed;
