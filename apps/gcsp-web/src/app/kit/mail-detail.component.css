@@ -1,0 +1,3 @@
+/* Focus inside the sandboxed frame never matches :focus on the iframe, so the ring sits on its wrapper (FUCQ-610). */
+.gcsp-mail-frame-wrap { min-width: 0; }
+.gcsp-mail-frame-wrap:focus-within { outline: 2px solid var(--gcsp-focus); outline-offset: 4px; }
