@@ -14370,7 +14370,7 @@
         }
       ],
       "note": "Planned: kit car summary, then consumers, then browser case.",
-      "observed_at": "2026-12-01T02:57:44Z",
+      "observed_at": "2026-12-01T03:18:39Z",
       "slices": [
         {
           "id": "kit-stock",
@@ -14388,14 +14388,16 @@
         },
         {
           "id": "home-activity-orders",
-          "status": "in-progress",
+          "status": "complete",
           "title": "Account home, Activity and Order progress adopt it",
-          "observed_at": "2026-12-01T02:57:44Z"
+          "observed_at": "2026-12-01T03:18:39Z",
+          "evidence": "1e060cada reviewed by story lead; car-summary, activity-offer, account, activity, orders specs 439/439"
         },
         {
           "id": "browser-case",
-          "status": "not-started",
-          "title": "Registered shared-car-summary browser case"
+          "status": "in-progress",
+          "title": "Registered shared-car-summary browser case",
+          "observed_at": "2026-12-01T03:18:39Z"
         },
         {
           "id": "story-checks",
