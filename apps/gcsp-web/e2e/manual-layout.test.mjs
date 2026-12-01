@@ -108,8 +108,8 @@ test('FUCQ-355: released cars as one list and the manual route as rows at 1280 a
           const n = blockedDecisions.length;
           assert.equal(await blocked.count(), 1, `${width}: one collapsed block`);
           assert.equal(await blocked.evaluate((node) => node.open), false, `${width}: the block starts collapsed`);
-          assert.equal((await blocked.locator('summary').innerText()).trim(), `${n} ${n === 1 ? 'car' : 'cars'} you can't choose`, `${width}: summary names the count`);
-          await blocked.locator('summary').click();
+          assert.equal((await blocked.locator(':scope > summary').innerText()).trim(), `${n} ${n === 1 ? 'car' : 'cars'} you can't choose`, `${width}: summary names the count`);
+          await blocked.locator(':scope > summary').click();
           const cards = blocked.locator('gcsp-vehicle-card');
           assert.equal(await cards.count(), n, `${width}: every ineligible car is in the block`);
           for (let i = 0; i < n; i += 1) {
@@ -121,7 +121,7 @@ test('FUCQ-355: released cars as one list and the manual route as rows at 1280 a
         }
         assert.equal(await fits(employee), true, `${width}: the stock page fits its viewport`);
         await suite.screenshot(employee, `f355-stock-${width}`);
-        if (blockedDecisions.length) await employee.locator('details.gcsp-stock-blocked summary').click();
+        if (blockedDecisions.length) await employee.locator('details.gcsp-stock-blocked > summary').click();
       }
       await employee.setViewportSize({ width: 1280, height: 800 });
     });
