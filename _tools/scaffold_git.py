@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-VERSION = "1.5.0"      # first, so the update check finds it within its first lines, ahead of the long docstring
+VERSION = "1.12.0"      # first, so the update check finds it within its first lines, ahead of the long docstring
 __doc__ = """scaffold_git.py -- the one place a scaffolded project runs git for its dev inbox and its team. Vendored into a
 project's `_tools/` by project-scaffolding; a generic port of the Account Corpus's corpus_git.py.
 
@@ -14,7 +14,8 @@ Subcommands
   fetch [--branch B]       fetch the remote's B (default: the base branch) into <remote>/B; the working tree is untouched
   list-tree REF PREFIX     list files under PREFIX in REF; read-only
   show REF PATH            print PATH as held in REF; read-only
-  diff BASE HEAD           list the files HEAD changed since it left BASE (three-dot); read-only
+  diff BASE HEAD [-- P ...] list the files HEAD changed since it left BASE (three-dot), optionally filtered by paths;
+                           read-only. Pathspecs after -- cannot become git options
                            (these three refuse, exit 2, any REF, BASE, HEAD, PREFIX or PATH that starts with `-`, which
                            git could take for an option; the library functions list_tree, show and changed_files too)
   publish-tree --prefix P --branch B [--extra NAME ...]
@@ -33,7 +34,10 @@ Subcommands
                            merge commit); aborts cleanly on conflict, so the branch is as it was. Refused (2) while a
                            merge is already in progress there (MERGE_HEAD exists): it is never aborted for you
   worktree --id ID         new worktree .claude/worktrees/ID on a new branch dev/ID from the base branch
+  refresh --id ID          bring the local base into that clean dev/ID worktree, from the shared checkout; preserves
+                           shared staging and both histories, aborts its own conflicting merge, never switches branches
   merge --branch dev/ID    merge a dev/ branch into the base branch in the shared checkout; aborts cleanly on conflict
+                           refused (2) if it deletes or changes a recorded migration reference before parity sign-off
   drop-branch --id ID      remove merged dev/ID from the configured remote and local checkout, then release our lease;
                            repeat by ID after any refusal/partial failure, even when the local branch is absent
   claim --id ID --points N claim a waiting story (see "Story claims" below)
@@ -42,6 +46,15 @@ Subcommands
                            line each; read-only. P (e.g. story/) limits it to leases under refs/leases/P
   pen take|renew|release|status|sync
                            the pen: one data writer's Mac at a time writes the protected paths (see "The pen")
+  batch claim|renew|release|status
+                           the batch-run lease: one poller on any machine runs each full test suite for a base commit
+                           (see "Batch runs")
+  thread claim|release|status
+                           the thread lease: one poller at a time works a dev_mail thread addressed to `any`
+                           (see "Thread leases")
+  poller claim|release|status NAME
+                           the poller lease: a poller's name is held by one poller at a time (see "Poller names")
+  --poller NAME            (before the subcommand) act as the poller NAME: sets $SCAFFOLD_POLLER for this process
   guard                    offline: exit 0 when this machine may write the protected paths, else exit 2 with the reason
                            (see "Protected paths and the merge check")
 
@@ -67,30 +80,52 @@ Settings: top-level keys of <project>/.claude/scaffolding.json (the record test_
                            pen's lease ref (default refs/leases/pen; a lease ref, and not under refs/leases/story/).
                            Without `protected`, none of the pen or merge-check rules apply.
 
-Extension: <project>/_tools/scaffold_ext.py, optional
+Extensions: <project>/_tools/ext/scaffold_git/<name>.py, optional, loaded by _tools/kit_ext.py (the shared loader; see
+project-scaffolding references/extensions.md). Enable one by listing its name in .claude/scaffolding.json
+`extensions.scaffold_git` (["name", ...] or {"name": {config}}; the module sees the config as CONFIG). A kit plugin of the
+same name wins; a file that is not listed does not load. Every hook is a safety gate and fails closed: an extension that
+fails to import, raises (or exits), or answers with the wrong shape makes the command refuse, naming the error (never a
+traceback), and one stderr line `extension scaffold_git/<name> skipped: <Kind>: <message>` says so once per process. With
+several extensions, each is asked and the answers are combined as below. A hook an extension does not define is no answer.
+(post_merge is the one hook that is not a gate: it fails open, as described under it.)
   def commit_lock(root) -> ("held", detail) | ("free", detail)
       Whether something in the project is mid-write, so that a commit would capture half-finished files (the corpus's
-      apply lock). Held: commit, pull and merge refuse (exit 2) and say why. ("free", "") is no lock. ("free", detail)
-      with a non-empty detail is no lock either, and commit says it first as `NOTE <detail>` (the corpus uses it for a
-      stale apply lock it is proceeding past). The file is loaded by path with importlib,
-      so _tools is never put on sys.path for it; an extension that needs its siblings adds the path itself. An
-      extension that raises, or answers with anything but those two shapes, is reported as a refusal naming the
-      error, never as a traceback. No file, or no commit_lock in it: no lock.
+      apply lock). Held (by any extension; the details are joined with "; "): commit, pull, refresh and merge refuse
+      (exit 2) and say why. ("free", "") is no lock. ("free", detail) with a non-empty detail is no lock either, and commit
+      says it first as `NOTE <detail>` (the corpus uses it for a stale apply lock it is proceeding past). The file is loaded
+      by path with importlib, so _tools is never put on sys.path for it; an extension that needs its siblings adds the path
+      itself. No extension, or none with a commit_lock: no lock.
   def commit_lock_owner(root) -> int pid | None
       Optional; the pid of the process that holds the lock commit_lock reports as held. Only the library's
       commit_paths(..., own_lock=True) asks for it (there is no command-line flag): when the lock is held and
       commit_lock_owner(root) == os.getpid(), the commit goes ahead, because the caller holds the lock across its own
-      write and this commit. Any other holder still refuses, as does an extension with no commit_lock_owner, one that
-      returns None, and one that raises or returns something that is not an int (that error is named in the refusal,
-      never a traceback).
+      write and this commit. Every extension that says held must name this process as its owner. Any other holder still refuses, as does an
+      extension with no commit_lock_owner, one that returns None, and one that raises or returns something that is not an
+      int (that error is named in the refusal, never a traceback).
   def pre_merge_checks(root, branch) -> list of refusal strings | [] | None
       Extra refusals for `merge --branch dev/ID`, asked after this tool's own checks and before it merges, only in
-      team mode with protected paths. Any string refuses (exit 2) and is said. An extension that raises, or answers with
-      anything but a list of strings, is reported as a refusal naming the error. No pre_merge_checks in it: none.
+      team mode with protected paths. Any string refuses (exit 2) and is said; the lists of several extensions are
+      concatenated. An extension that raises, or answers with anything but a list of strings, is reported as a refusal
+      naming the error. No pre_merge_checks in it: none.
+  def claim(root, story_id, points) -> list of refusal strings | [] | None
+      Extra refusals for `claim <story id> --points N`, asked after this tool's own argument checks and before it pulls, takes
+      the lease or moves the story (SCAF-72). Any string refuses (exit 2) and is said, so nothing is claimed; the lists of
+      several extensions are concatenated. Fails closed like pre_merge_checks: an extension that raises, or answers with
+      anything but a list of strings, is reported as a refusal naming the error.
+  def post_merge(root, branch, base, sha) -> ignored
+      Called once for each extension after `merge --branch dev/ID` has merged (sha is the merge commit's full id). Fail-open:
+      the merge already happened, so the answer is ignored and an extension that fails is only warned about (one stderr line
+      and a NOTE in the merge's message); the merge stays merged and exits 0.
+  The old single file <project>/_tools/scaffold_ext.py still works unchanged, loaded as if it were an enabled extension
+  named scaffold_ext (no record entry needed; an extension of that name listed in the record, or a kit plugin of that name,
+  replaces it). Using it prints on stderr: "_tools/scaffold_ext.py: move it to _tools/ext/scaffold_git/scaffold_ext.py and
+  list it in .claude/scaffolding.json extensions.scaffold_git". A project whose extensions are present but whose
+  _tools/kit_ext.py is missing is refused with that reason.
 
 One command at a time per checkout
 ----------------------------------
-pull, merge, claim, claim-release, commit, drop-branch, worktree and the pen's take, renew, release and sync each hold a
+pull, refresh, merge, claim, claim-release, commit, drop-branch, worktree, the pen's take, renew, release and sync and batch
+claim, renew and release each hold a
 mutex for their whole run: fcntl.flock on `scaffold-git.mutex` in the shared checkout's git common dir (so every worktree
 of the repository shares it; the name does not end `.lock`, so no sweep touches it). A command that finds it held retries
 for up to 30 seconds, then exits 2 "another scaffold_git.py command is running in <root>". It is re-entrant within one
@@ -141,7 +176,7 @@ Clients
 -------
 Two Macs may share one member login. Each clone has an id, `git config scaffold.clientId` in the shared checkout's
 config (client_id(root); made as uuid4().hex[:12] and written there the first time), and every lease (pen and story)
-carries it as "client". A lease is ours when the login and the client both match; a lease with our login and another
+carries it as "client". A lease is ours when the login and the client both match (and, see "Poller names", the poller is compatible); a lease with our login and another
 client is refused ("TAKEN by <login> on <host> (another clone of the same member)" for a claim, held-by-other for the
 pen). A lease with no "client" (written by an older tool such as the corpus's corpus_git.py) is ours when the login and
 the host (socket.gethostname()) match, and another clone otherwise. The guard also checks the mirror's "client" against
@@ -177,7 +212,7 @@ Protected paths and the merge check
                  protected path, refuse (exit 2) unless the claimer is in data_writers, naming the first 5 files, the label
                  and the claimer. With two or more data_writers the merging Mac must also pass data_writer_problem(root),
                  that is hold the pen; refused otherwise, with that reason.
-               - then scaffold_ext.pre_merge_checks(root, branch), if defined, may refuse too (protected paths only).
+               - then the extensions' pre_merge_checks(root, branch), if defined, may refuse too (protected paths only).
                This holds for any harness, with no project-specific guard. Path matching ignores case and Unicode
                normalisation, so a checkout on a case-insensitive disk cannot slip past it.
 Without a team block, merge is as before; with a team block but no protected paths only the team-block rule applies.
@@ -204,6 +239,104 @@ push an arbitrary ref.
                decided from <remote>/<base> after a fetch (list-tree), never from the local working tree, which may be
                stale; if the fetch fails it refuses (3) rather than guess
 
+Batch runs
+----------
+Several dev pollers, on any machines, may each finish a story and want the project's full test suite run; one should run it
+and the others reuse its result. The batch-run lease is the lock: refs/leases/batch/<suite> on the remote, where <suite>
+names the suite (letters, digits, `.`, `_`, `-`). It is per suite, not per base commit: two pollers that pulled at different
+moments compute different base commits, so a lease per base would still let both run. It is the same parentless empty-tree
+commit as the pen and a story claim, whose message is JSON {"login","host","client","base","suite","taken","expires"}, written
+only by compare-and-swap pushes. `base` is the full commit id the holder runs the suite against: recorded and shown, never
+part of the ref. The lease expires: a holder that died stops blocking everyone once its TTL has passed. It is never
+restricted to the team owner or to data writers: any member, or a single-player clone with a remote, may hold one. `login`
+is the member's login in team mode, else git's user.email (or `local`). A lease is ours when login and client both match,
+as for the pen.
+  batch claim --base SHA --suite NAME --ttl SECONDS
+               create the lease (create-only push). Held by someone else and unexpired (for any base): refused (2) with
+               `TAKEN batch <suite> @<base8> by <login> on <host> until <expires>` (<base8> is the holder's base). Expired
+               (or its message is not readable): replaced by a compare-and-swap against its commit, and the answer ends
+               `(TAKEN OVER expired lease of <login>)`. Already ours: renewed, with the new base. Done: `CLAIMED batch
+               <suite> @<base8> until <expires>` (exit 0). Losing the race to another live holder is exit 2; a push git
+               reports as failed that nevertheless landed is done. SHA must be a full lowercase hex commit id that exists
+               in this clone (else 2); SECONDS is 60 to 86400.
+  batch renew  --suite NAME --ttl SECONDS [--base SHA]
+               extend our own lease from now (compare-and-swap against its commit), keeping its base unless --base gives a
+               new one: `RENEWED batch ...`. 2 when the lease is not ours or gone (`the batch lease is no longer ours
+               (...)`), 3 when git failed.
+  batch release --suite NAME [--base SHA]
+               delete our own lease; 0 also when it is already gone; 2 when it is someone else's (expired or not). --base is
+               accepted and checked for form, nothing more.
+  batch status [--suite NAME]
+               read-only; one line per batch lease, tab-separated: suite, base, login, host, expires, `live` or `expired`;
+               `none` when there are none.
+Without a remote (no remote of that name is configured), claim, renew and release exit 0 with `BATCH lease not used: no
+remote` and write nothing, and status prints `none`: one clone cannot race itself. Library: batch_claim, batch_renew,
+batch_release, batch_status (root, suite, ... , now=None) returning (rc, message), and batch_ref(suite).
+
+Thread leases
+-------------
+A dev_mail thread addressed to `any` member's poller must be worked by exactly one poller. The thread lease is the lock:
+refs/leases/thread/<id> on the remote, where <id> is the thread's id (`MSG-YYYY-MM-DD-NNN`, or with a 2 to 4 letter
+initials part, `MSG-YYYY-MM-DD-AB-NNN`; anything else is refused, 2). It is built exactly as the batch lease: the same
+parentless empty-tree commit, whose message is JSON {"login","host","client","thread","taken","expires"}, written only by
+compare-and-swap pushes; it expires, so a holder that died stops blocking everyone once its TTL has passed; any member, or
+a single-player clone with a remote, may hold one. `login` is the member's login in team mode, else git's user.email (or
+`local`), the same rule as the batch lease. A lease is ours when login and client both match.
+  thread claim --id ID --ttl SECONDS
+               create the lease (create-only push). Held by someone else and unexpired: refused (2) with `TAKEN thread
+               <id> by <login> on <host> until <expires>`. Expired: replaced by a compare-and-swap against its commit, and
+               the answer ends `(TAKEN OVER expired lease of <login>)`. Already ours: renewed. Done: `CLAIMED thread <id>
+               until <expires>` (exit 0). Losing the race to another live holder is exit 2; a push git reports as failed
+               that nevertheless landed is done. SECONDS is 60 to 86400. Git failed: 3.
+  thread release --id ID
+               delete our own lease: `RELEASED thread <id>` (exit 0; also when it is already gone, `RELEASED thread <id>:
+               no lease`); 2 when it is someone else's (expired or not); 3 when git failed.
+  thread status [--id ID]
+               read-only; one line per thread lease, tab-separated: id, login, host, expires, `live` or `expired`; `none`
+               when there are none.
+Without a remote, claim and release exit 0 with `THREAD lease not used: no remote` and write nothing, and status prints
+`none`. Library: thread_claim(root, tid, ttl, now=None), thread_release(root, tid, now=None) returning (rc, message);
+thread_holder(root, tid, now=None) returning (rc, message, holder), holder None when there is no lease, else a dict with
+login, host, expires, client, `live` (expires is in the future) and `ours` (lease_ours); read-only. thread_ref(tid).
+The per-machine file .claude/mail-read.json (written by dev_mail.py) is in LOCAL_FILES: never committed.
+
+Poller names
+------------
+One member login can run several pollers (Claude and Codex, two clones, two sessions in one checkout). A poller names
+itself: `--poller NAME` before the subcommand, or $SCAFFOLD_POLLER=NAME (the flag wins and sets the variable for the
+process, so dev_mail.py, which loads this file as a module, sees it too). A name is a lowercase letter then 1 to 15
+lowercase letters or digits (`^[a-z][a-z0-9]{1,15}$`); an unset or empty one means no name (poller_name() is None); any
+other value is refused, exit 2. Every lease this tool writes then carries "poller": NAME (lease_commit stamps it), and a
+lease is ours when login and client match and the poller is compatible: the lease has no "poller" (older tools, or a call
+without a name), or the caller has no name, or the two are equal. So an unnamed caller, or a lease written before 1.8.0,
+keeps the old rule, and two named pollers of one login in one clone tell each other's leases apart. A story claim also
+writes `claimed_poller: NAME` after `claimed_by:` in the story (`claimed_by:` stays the login: permissions are per
+person); an unnamed claim removes a stale `claimed_poller:` line. Thread ids may carry the name: `MSG-YYYY-MM-DD[-AB]-name-NNN`.
+The poller lease is the name's uniqueness check: refs/leases/poller/<login>-<name> (the login with anything outside
+letters, digits and . _ - turned into _, as a single-player login is an email address), a parentless empty-tree commit
+like the thread lease, whose message is JSON {"login","host","client","harness","poller","taken","expires"}. harness is
+$SCAFFOLDING_HARNESS (lower case, letters, digits . _ -), else `claude` when CLAUDECODE=1, else `codex` when any variable
+starts with CODEX_, else `unknown`.
+  poller claim NAME [--ttl SECONDS]
+               no lease, or an expired one (anyone's): take it, `CLAIMED poller <login>-<name> until <expires>` (with
+               ` (TAKEN OVER expired lease of <login>)` when it was someone else's). A live lease of the same login, clone
+               and harness: renewed, `taken` kept, `RESUMED poller <login>-<name> until <expires>`. Any other live lease:
+               refused (2), `TAKEN poller <login>-<name> by <host> (<harness>) until <expires>: pick another name`.
+               SECONDS is 60 to 604800 (POLLER_TTL_MIN, POLLER_TTL_MAX); default 43200 (12 hours: longer than any gap
+               between a live poller's passes, so a running poller never loses its name; expiry only frees the name for
+               another poller of that login and never refuses work). Team mode needs a member login. Git failed: 3.
+  poller release NAME
+               delete our own lease (login and clone match): `RELEASED poller <login>-<name>` (also when it is already
+               gone, `: no lease`); 2 when it is someone else's; 3 when git failed.
+  poller status NAME
+               read-only; one tab-separated line: ref name, login, host, harness, expires, `live` or `expired`; `none`.
+Without a remote: claim and release exit 0 with `POLLER <name> (no remote: no lease)`, status prints `none`. Library:
+poller_name(), poller_claim(root, name, ttl=43200, now=None), poller_release(root, name, now=None), poller_status(root,
+name) returning (rc, message); poller_ref(login, name). poller_list(root, name=None, now=None) returns
+(rc, message, holders) for live peers, excluding our name when given; no remote returns a message and an empty list.
+`leases` adds a fifth column, the poller, whenever any listed
+lease has one.
+
 Why this file exists
 --------------------
 Some mounts (OneDrive, Box) refuse unlink ("Operation not permitted") but permit rename. git tolerates a failed
@@ -219,6 +352,11 @@ open). The rule:
     sweeps that one lock, only if it is older than the minimum age, and is retried once;
   - the `sweep` command always sweeps the locks older than the minimum age.
   The minimum age is the record's number when "sweep_locks" is one, else 10 minutes.
+Cowork's VM mounts the checkout under /sessions/<vm>/mnt/ with the same refusal, and there even a successful git call
+leaks a lock it created (index.lock, HEAD.lock, a next-index-*.lock, objects/maintenance.lock). So when in_cowork_vm(root)
+git() notes which of those exist before the call and, after a call that succeeded, moves aside at once (no age check)
+each one that was absent before and is zero bytes or a next-index-*.lock. A lock that was there before the call keeps
+the age rule above. Every read-only call passes --no-optional-locks, so a read does not refresh the index and leak one.
 
 Route every dev-inbox write through this module, so one place decides the base branch, the remote, the identity check,
 the size guard and the lock.
@@ -227,7 +365,7 @@ Exit codes
   0  done, or nothing to do (a claim whose push is pending is 0, and says so)
   2  refused: lock held, no repo-local identity, size guard tripped, wrong branch or checkout, bad settings or arguments,
      a bad team block, no team member on this machine, a story TAKEN by someone else, a lease ref outside refs/leases/, the pen held by
-     someone else, a merge that touches protected paths without a data writer's claim (or without the pen, with several writers),
+     someone else, a batch lease held by someone else or no longer ours, a bad batch --base, --suite or --ttl, a merge that touches protected paths without a data writer's claim (or without the pen, with several writers),
      a merge that changes the team block without the owner's claim, a merge already in progress, another scaffold_git.py
      command holding the checkout's mutex for 30 seconds, an argument starting with `-`, a refusal from pre_merge_checks
   3  git itself failed (including a lease push lost for a reason other than another member's lease; claim-release when
@@ -235,8 +373,8 @@ Exit codes
 Cleanup may return non-zero after removing a remote ref or local resource; its message identifies partial cleanup.
 Retry drop-branch by ID. Other refused writes leave uncommitted work visible for a human.
 
-Stdlib only. No network except fetch, push, pull, drop-branch and the lease commands (claim, claim-release, leases,
-pen); guard never touches the network.
+Stdlib only. No network except fetch, push, pull, refresh's team ownership check, drop-branch and the lease commands (claim, claim-release, leases,
+pen, batch); guard never touches the network.
 Session-agnostic: the project root is derived from this file's
 location (<root>/_tools/scaffold_git.py) unless --root is given.
 """
@@ -293,12 +431,40 @@ SCAFFOLDING_RECORD = ".claude/scaffolding.json"
 STALE_LOCK_SECS = 600               # a git lockfile younger than this may belong to a command that is running
 PEN_SKEW_SECS = 300                 # the guard treats the pen as expired this long before its expiry (clock skew)
 LOCAL_FILES = (".claude/member.json", ".claude/pen.json", ".claude/pen.json.released", ".claude/pen-wanted.json",
-               ".claude/jira-sync.json")      # per-machine files; never committed
+               ".claude/jira-sync.json", ".claude/mail-read.json")      # per-machine files; never committed
 CLONE_NOTE = " (another clone of the same member)"
+BATCH_ROOT = LEASE_ROOT + "batch/"    # refs/leases/batch/<suite>
+BATCH_TTL_MIN, BATCH_TTL_MAX = 60, 86400
+BATCH_UNUSED = "BATCH lease not used: no remote"
+THREAD_ROOT = LEASE_ROOT + "thread/"  # refs/leases/thread/<id>
+THREAD_TTL_MIN, THREAD_TTL_MAX = 60, 86400
+THREAD_UNUSED = "THREAD lease not used: no remote"
+THREAD_ID = re.compile(r"^MSG-\d{4}-\d{2}-\d{2}(?:-[A-Z]{2,4})?(?:-[a-z][a-z0-9]{1,15})?-\d{3}$")
+POLLER_NAME = re.compile(r"^[a-z][a-z0-9]{1,15}$")     # lowercase keeps a name apart from a member prefix (2 to 4 capitals) in ids
+POLLER_ENV = "SCAFFOLD_POLLER"
+POLLER_ROOT = LEASE_ROOT + "poller/"  # refs/leases/poller/<login>-<name>
+# 12 hours by default: longer than any gap between a live poller's passes, so a running poller never loses its name. Expiry
+# only frees the name for another poller of the same login; it never refuses or drops work. The bounds are sanity checks
+# on --ttl (a minute to a week), not limits on what a poller may do.
+POLLER_TTL_DEFAULT, POLLER_TTL_MIN, POLLER_TTL_MAX = 43200, 60, 7 * 86400
+POLLER_UNUSED = "no remote: no lease"
+HEX_SHA = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 
 
 class SettingsError(Exception):
-    """A malformed value in the record's base_branch, remote or team block."""
+    """A malformed value in the record's base_branch, remote or team block, or in $SCAFFOLD_POLLER."""
+
+
+def poller_name():
+    """This process's poller name: $SCAFFOLD_POLLER (the --poller flag sets it), or None when unset or empty. Raises
+    SettingsError for a value that is not a lowercase letter then 1 to 15 lowercase letters or digits."""
+    raw = os.environ.get(POLLER_ENV, "").strip()
+    if not raw:
+        return None
+    if not POLLER_NAME.match(raw):
+        raise SettingsError("%s %r is not a poller name: a lowercase letter, then 1 to 15 lowercase letters or digits "
+                            "(e.g. imhotep)" % (POLLER_ENV, raw))
+    return raw
 
 
 def project_root(override=None):
@@ -321,6 +487,18 @@ def is_repo(root):
 
 def is_linked_worktree(root):
     return os.path.isfile(os.path.join(root, ".git"))
+
+
+VM_MOUNT_RE = re.compile(r"^/sessions/[^/]+/mnt(/|$)")      # where Cowork's VM mounts a folder; a path rule, never a hostname
+OWN_LOCK_TEMP = re.compile(r"^next-index-.*\.lock$")         # git's temporary index, left behind by a failed unlink
+
+
+def in_cowork_vm(path):
+    """True when path resolves under /sessions/<vm>/mnt/, the Cowork VM's mount, which refuses unlink."""
+    try:
+        return bool(VM_MOUNT_RE.match(os.path.realpath(path)))
+    except (OSError, ValueError, TypeError):
+        return False
 
 
 def _lock_is_stale(path, min_age):
@@ -440,16 +618,76 @@ def _sweep_failed_lock(root, err):
     return _move_aside(path, os.path.join(gitdir, "_stale"), os.path.relpath(path, gitdir))
 
 
+def _git_dirs(root):
+    """(gitdir, common dir) of the checkout at root: both root/.git for a main checkout; for a linked worktree (.git is a
+    file "gitdir: X") X and the directory X/commondir names. (None, None) when root is not a checkout."""
+    dot = os.path.join(root, ".git")
+    if os.path.isdir(dot):
+        return dot, dot
+    try:
+        with open(dot, encoding="utf-8") as f:
+            text = f.read().strip()
+    except OSError:
+        return None, None
+    if not text.startswith("gitdir:"):
+        return None, None
+    gitdir = os.path.normpath(os.path.join(root, text[len("gitdir:"):].strip()))
+    common = gitdir
+    try:
+        with open(os.path.join(gitdir, "commondir"), encoding="utf-8") as f:
+            common = os.path.normpath(os.path.join(gitdir, f.read().strip()))
+    except OSError:
+        pass
+    return gitdir, common
+
+
+def _lock_candidates(root):
+    """{lock path: the .git directory holding it} for the lock files a git call from the VM can leak."""
+    gitdir, common = _git_dirs(root)
+    found = {}
+    if gitdir is None:
+        return found
+    for d in {gitdir, common}:
+        names = ["index.lock", "HEAD.lock"]
+        try:
+            names += [n for n in os.listdir(d) if OWN_LOCK_TEMP.match(n)]
+        except OSError:
+            pass
+        for n in names:
+            found[os.path.join(d, n)] = d
+    found[os.path.join(common, "objects", "maintenance.lock")] = common
+    return {p: d for p, d in found.items() if os.path.lexists(p)}
+
+
+def _clear_own_locks(before, root):
+    """After a git call from the VM that succeeded: move aside every candidate lock that is new since `before` and is
+    zero bytes or a next-index-*.lock. No age check: the call that made it has finished."""
+    for path, d in _lock_candidates(root).items():
+        if path in before:
+            continue
+        try:
+            empty = os.stat(path).st_size == 0
+        except OSError:
+            continue
+        if empty or OWN_LOCK_TEMP.match(os.path.basename(path)):
+            _move_aside(path, os.path.join(d, "_stale"), os.path.relpath(path, d))
+
+
 def git(root, args, capture=True, input=None):
     """Run git in root. Returns (rc, out, err). With "sweep_locks" true (or a number of seconds) in the record, stale
     locks (older than lock_min_age) are swept before and after. Either way, a call that fails on "Unable to create '...lock': File exists" sweeps that one
-    lock if it is stale, and is retried once."""
+    lock if it is stale, and is retried once. From the Cowork VM (in_cowork_vm), a call that succeeded also moves aside
+    at once the zero-byte or next-index-*.lock locks it created (see "Why this file exists")."""
     sweeping = _sweeping_on(root)
     if sweeping:
         sweep(root)
+    vm = in_cowork_vm(root)
+    before = set(_lock_candidates(root)) if vm else ()
     p = subprocess.run(["git", "-C", root] + args, capture_output=capture, text=True, input=input)
     if p.returncode != 0 and _sweep_failed_lock(root, p.stderr):
         p = subprocess.run(["git", "-C", root] + args, capture_output=capture, text=True, input=input)
+    if vm and p.returncode == 0:
+        _clear_own_locks(before, root)
     if sweeping:
         sweep(root)
     return p.returncode, (p.stdout or ""), (p.stderr or "")
@@ -475,7 +713,7 @@ _mutex_held = threading.local()      # per thread: mutex file -> how many times 
 def _mutex_path(root):
     """The mutex file in the shared checkout's git common dir (one per repository, whichever worktree root is), or None
     when git cannot say."""
-    rc, out, _ = git(root, ["rev-parse", "--git-common-dir"])
+    rc, out, _ = git(root, ["--no-optional-locks", "rev-parse", "--git-common-dir"])
     if rc != 0 or not out.strip():
         return None
     common = os.path.realpath(os.path.join(root, out.strip()))
@@ -544,7 +782,7 @@ def _serialised(fn):
 
 def shared_checkout(root):
     """The folder of the main checkout, from any worktree of it; root itself when git cannot say."""
-    rc, out, _ = git(root, ["rev-parse", "--git-common-dir"])
+    rc, out, _ = git(root, ["--no-optional-locks", "rev-parse", "--git-common-dir"])
     if rc != 0 or not out.strip():
         return root
     return os.path.dirname(os.path.normpath(os.path.join(root, out.strip())))
@@ -666,7 +904,7 @@ def ensure_ignored(root, names=LOCAL_FILES):
     keeping what is there; creates the file if absent. Idempotent, best effort (a read-only .git is left alone). Returns
     True when every name is covered afterwards."""
     try:
-        rc, out, _ = git(root, ["rev-parse", "--git-path", "info/exclude"])    # the common dir's, from any worktree
+        rc, out, _ = git(root, ["--no-optional-locks", "rev-parse", "--git-path", "info/exclude"])    # the common dir's, from any worktree
         if rc != 0 or not out.strip():
             return False
         path = os.path.join(root, out.strip())
@@ -690,7 +928,7 @@ def client_id(root):
     """This clone's id: `git config scaffold.clientId` of the shared checkout, made (uuid4().hex[:12]) and written there
     the first time. Two Macs with one member login differ by it, so a lease says which clone holds it."""
     shared = shared_checkout(root)
-    rc, out, _ = git(shared, ["config", "--local", "--get", "scaffold.clientId"])
+    rc, out, _ = git(shared, ["--no-optional-locks", "config", "--local", "--get", "scaffold.clientId"])
     if rc == 0 and out.strip():
         return out.strip()
     cid = uuid.uuid4().hex[:12]
@@ -698,9 +936,9 @@ def client_id(root):
     return cid
 
 
-def lease_ours(root, holder, login):
-    """Whether a lease (its JSON plus "sha") is this clone's: the same login and the same client. A lease with no
-    `client` field (written by an older tool) is ours when the login and the host (socket.gethostname()) match."""
+def _same_clone(root, holder, login):
+    """The same login and the same client. A lease with no `client` field (written by an older tool) is ours when the
+    login and the host (socket.gethostname()) match."""
     if not holder or not login or holder.get("login") != login:
         return False
     client = holder.get("client")
@@ -709,72 +947,195 @@ def lease_ours(root, holder, login):
     return holder.get("host") == socket.gethostname()
 
 
+def lease_ours(root, holder, login):
+    """Whether a lease (its JSON plus "sha") is this poller's: the same login and the same client (see _same_clone), and a
+    compatible poller: the lease has no `poller` (written by an older tool, or by a call with no name), or this process has
+    no poller name (poller_name() is None), or the two are equal. Forgiving by design: an unnamed caller, or a lease written
+    before 1.8.0, keeps the old rule, while two named pollers of one login in one clone are told apart. Raises
+    SettingsError for a bad $SCAFFOLD_POLLER."""
+    if not _same_clone(root, holder, login):
+        return False
+    theirs, mine = holder.get("poller"), poller_name()
+    return not theirs or mine is None or theirs == mine
+
+
 def _same_member(holder, login):
     """The note to add when a lease names our login but is not ours (so it is another clone of the same member)."""
     return CLONE_NOTE if holder and login and holder.get("login") == login else ""
 
 
-# ---------------------------------------------------------------- the extension point
+# ---------------------------------------------------------------- the extension point (kit_ext.py hook points, SCAF-67)
 
-def _load_ext(root):
-    """<root>/_tools/scaffold_ext.py as a module, or None when there is no such file. Loaded by path; sys.path is not
-    touched. Raises whatever the file raises at import."""
-    path = os.path.join(root, "_tools", "scaffold_ext.py")
-    if not os.path.isfile(path):
+_LEGACY_EXT_NOTICE = ("_tools/scaffold_ext.py: move it to _tools/ext/scaffold_git/scaffold_ext.py and list it in "
+                      ".claude/scaffolding.json extensions.scaffold_git")
+_KIT_EXT = []
+_KIT_EXT_ERROR = []
+
+
+def _kit_ext():
+    """The shared loader kit_ext.py next to this file, loaded by path (sys.path is not touched), or None when it is absent
+    or broken (a vendored file that fails to import, or that lacks what this tool calls; why is in _KIT_EXT_ERROR)."""
+    if not _KIT_EXT:
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kit_ext.py")
+        mod, error = None, ""
+        if os.path.isfile(path):
+            try:
+                spec = importlib.util.spec_from_file_location("kit_ext_for_scaffold_git", path)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                for needed in ("HookPoint", "run", "forget"):
+                    if not hasattr(mod, needed):
+                        raise AttributeError("no %s" % needed)
+            except (Exception, SystemExit) as e:
+                mod, error = None, "%s: %s" % (type(e).__name__, " ".join(str(e).split()))
+        _KIT_EXT.append(mod)
+        _KIT_EXT_ERROR.append(error)
+    return _KIT_EXT[0]
+
+
+def _check_commit_lock(answer):
+    if (isinstance(answer, (tuple, list)) and len(answer) == 2 and answer[0] in ("held", "free")
+            and isinstance(answer[1], str)):
         return None
-    spec = importlib.util.spec_from_file_location("scaffold_ext", path)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    return "not ('held', detail) or ('free', detail)"
+
+
+def _check_owner(answer):
+    if answer is None or (isinstance(answer, int) and not isinstance(answer, bool)):
+        return None
+    return "not an int pid or None"
+
+
+def _check_pre_merge(answer):
+    if answer is None or (isinstance(answer, (list, tuple)) and all(isinstance(a, str) for a in answer)):
+        return None
+    return "not a list of strings"
+
+
+def _hook_points():
+    ke = _kit_ext()
+    if ke is None:
+        return None
+    legacy = ("scaffold_ext", "_tools/scaffold_ext.py", _LEGACY_EXT_NOTICE)
+    # A safety gate: a failing extension refuses (on_error="refuse"), as the single scaffold_ext.py always did.
+    try:
+        return _build_hook_points(ke, legacy)
+    except Exception as e:      # a vendored kit_ext.py too old for this tool: the same named refusal as a missing one
+        _KIT_EXT_ERROR[:] = ["%s: %s" % (type(e).__name__, " ".join(str(e).split()))]
+        return None
+
+
+def _build_hook_points(ke, legacy):
+    return {
+        "commit_lock": ke.HookPoint("scaffold_git", "commit_lock", ("root",), _check_commit_lock, "refuse", legacy=legacy,
+                                    doc="('held', detail) | ('free', detail): is something mid-write"),
+        "commit_lock_owner": ke.HookPoint("scaffold_git", "commit_lock_owner", ("root",), _check_owner, "refuse",
+                                          legacy=legacy, doc="pid of the process holding the lock, or None"),
+        "pre_merge_checks": ke.HookPoint("scaffold_git", "pre_merge_checks", ("root", "branch"), _check_pre_merge,
+                                         "refuse", legacy=legacy, doc="refusal strings for merge --branch, [] or None"),
+        "claim": ke.HookPoint("scaffold_git", "claim", ("root", "story_id", "points"), _check_pre_merge,
+                              "refuse", legacy=legacy, doc="refusal strings for claim, [] or None (SCAF-72)"),
+        "post_merge": ke.HookPoint("scaffold_git", "post_merge", ("root", "branch", "base", "sha"), None,
+                                   "skip", legacy=legacy, doc="called after a successful merge; the result is ignored (SCAF-72)"),
+    }
+
+
+def _ext_run(root, hook_name, *args):
+    """(RunResult, None) from the kit_ext hook point, or (None, problem) when the extensions cannot be consulted: kit_ext.py
+    missing while the project has extensions of its own (a gate that cannot be consulted refuses), or its own failure.
+    No kit_ext.py and no extension files: (an empty list, None), as no extension."""
+    points = _hook_points()
+    if points is None:
+        has_any = (os.path.isfile(os.path.join(root, "_tools", "scaffold_ext.py"))
+                   or os.path.isdir(os.path.join(root, "_tools", "ext", "scaffold_git")))
+        if has_any:
+            why = _KIT_EXT_ERROR[0] if _KIT_EXT_ERROR else ""
+            return None, ("scaffold_git extensions need _tools/kit_ext.py next to scaffold_git.py, which %s"
+                          % ("could not be loaded (%s)" % why if why else "is missing"))
+        return [], None
+    ke = _kit_ext()
+    ke.forget(root, "scaffold_git")      # judge every call afresh: a gate must not stay refused (or open) on an old answer
+    return ke.run(root, points[hook_name], *args), None
+
+
+def _ext_failure_text(failure):
+    """The refusal text for a failed extension: names the legacy file as before, else extension scaffold_git/<name>."""
+    if failure.kind == "Record":
+        return "the extension record is unreadable: %s" % failure.message
+    label = "_tools/scaffold_ext.py" if failure.name == "scaffold_ext" else "extension scaffold_git/%s" % failure.name
+    if failure.kind == "BadResult":
+        return "%s %s" % (label, failure.message)
+    if failure.kind in ("NotFound", "MissingHook"):
+        return "%s failed: %s: %s" % (label, failure.kind, failure.message)
+    where = "%s " % failure.hook if failure.hook == "commit_lock_owner" else ""
+    return "%s %sfailed: %s: %s" % (label, where, failure.kind, failure.raw)
 
 
 def commit_lock_state(root):
-    """('free'|'held'|'error', detail) from the extension's commit_lock(root). 'error' means the extension failed or
-    answered badly; detail names why."""
-    try:
-        ext = _load_ext(root)
-        fn = getattr(ext, "commit_lock", None) if ext is not None else None
-        if fn is None:
-            return "free", ""
-        answer = fn(root)
-    except (Exception, SystemExit) as e:
-        return "error", "_tools/scaffold_ext.py failed: %s: %s" % (type(e).__name__, e)
-    if (isinstance(answer, (tuple, list)) and len(answer) == 2 and answer[0] in ("held", "free")
-            and isinstance(answer[1], str)):
-        return answer[0], answer[1]
-    return "error", ("_tools/scaffold_ext.py commit_lock returned %r, not ('held', detail) or ('free', detail)"
-                     % (answer,))
+    """('free'|'held'|'error', detail) from the extensions' commit_lock(root). 'error' means an extension failed or
+    answered badly; detail names why. Several extensions: held if any says held (details joined by '; ')."""
+    res, problem = _ext_run(root, "commit_lock", root)
+    if problem:
+        return "error", problem
+    if getattr(res, "failures", None):
+        return "error", _ext_failure_text(res.failures[0])
+    answers = [a for _, a in res]
+    held = [a[1] for a in answers if a[0] == "held"]
+    if held:
+        return "held", "; ".join(held)
+    return "free", "; ".join(a[1] for a in answers if a[1])
+
+
+def _commit_lock_answers(root):
+    """([(extension name, ('held'|'free', detail))], problem): each extension's own commit_lock answer."""
+    res, problem = _ext_run(root, "commit_lock", root)
+    if problem:
+        return [], problem
+    if getattr(res, "failures", None):
+        return [], _ext_failure_text(res.failures[0])
+    return list(res), ""
+
+
+def _commit_lock_owners(root):
+    """({extension name: pid or None}, problem): each extension's own commit_lock_owner answer."""
+    res, problem = _ext_run(root, "commit_lock_owner", root)
+    if problem:
+        return {}, problem
+    if getattr(res, "failures", None):
+        return {}, _ext_failure_text(res.failures[0])
+    return dict(res), ""
 
 
 def commit_lock_owner_pid(root):
-    """(pid, problem) from the extension's optional commit_lock_owner(root). pid is None when the extension has no
-    commit_lock_owner or it answers None; problem is '' unless the extension failed or answered with something that is
-    not an int (a bool is not one), in which case it names why."""
-    try:
-        ext = _load_ext(root)
-        fn = getattr(ext, "commit_lock_owner", None) if ext is not None else None
-        if fn is None:
-            return None, ""
-        answer = fn(root)
-    except (Exception, SystemExit) as e:
-        return None, "_tools/scaffold_ext.py commit_lock_owner failed: %s: %s" % (type(e).__name__, e)
-    if answer is None:
-        return None, ""
-    if isinstance(answer, int) and not isinstance(answer, bool):
-        return answer, ""
-    return None, "_tools/scaffold_ext.py commit_lock_owner returned %r, not an int pid or None" % (answer,)
+    """(pid, problem) from the extensions' optional commit_lock_owner(root). pid is the first non-None answer, None when no
+    extension has commit_lock_owner or all answer None; problem is '' unless an extension failed or answered with something
+    that is not an int (a bool is not one), in which case it names why. (lock_check's own_lock does not use this: it matches each
+    extension's owner answer to that extension's lock.)"""
+    res, problem = _ext_run(root, "commit_lock_owner", root)
+    if problem:
+        return None, problem
+    if getattr(res, "failures", None):
+        return None, _ext_failure_text(res.failures[0])
+    for _, answer in res:
+        if answer is not None:
+            return answer, ""
+    return None, ""
 
 
 def lock_check(root, what, own_lock=False):
     """(refusal, note) for `what` (commit, pull, merge): refusal is None when it may go ahead, else the text; note is
-    the detail of a ('free', detail) answer, '' otherwise. With own_lock, a lock the extension's commit_lock_owner names
-    as this process is not a reason to refuse; any other holder, or an owner that cannot be told, still is."""
+    the detail of a ('free', detail) answer, '' otherwise. With own_lock, a held lock is not a reason to refuse only when
+    every extension that says held also names this process as the owner in its own commit_lock_owner; any other holder, an
+    extension with no owner answer, or an owner that cannot be told, still refuses."""
     state, detail = commit_lock_state(root)
     if state == "held":
         extra = ""
         if own_lock:
-            pid, problem = commit_lock_owner_pid(root)
-            if pid is not None and pid == os.getpid():
+            # Every extension that says held must name this process as its owner: one extension's own pid never
+            # lets the commit past another extension's lock.
+            holders = [n for n, a in _commit_lock_answers(root)[0] if a[0] == "held"]
+            owners, problem = _commit_lock_owners(root)
+            if holders and not problem and all(owners.get(n) == os.getpid() for n in holders):
                 return None, ""
             extra = "; " + problem if problem else ""
         return ("the project's commit lock is held (%s)%s; a write is in flight, so %s is refused"
@@ -816,7 +1177,7 @@ def list_tree(root, ref, prefix):
     """The file paths under prefix in ref (e.g. origin/main), read from the object store only. BadArgument for a ref or
     prefix that starts with '-'."""
     _no_option(ref=ref, prefix=prefix)
-    rc, o, e = git(root, ["ls-tree", "-r", "--name-only", ref, "--", prefix])
+    rc, o, e = git(root, ["--no-optional-locks", "ls-tree", "-r", "--name-only", ref, "--", prefix])
     if rc != 0:
         raise RuntimeError("git ls-tree %s failed: %s" % (ref, (e or o).strip()[:300]))
     return [l for l in o.splitlines() if l]
@@ -825,17 +1186,18 @@ def list_tree(root, ref, prefix):
 def show(root, ref, path):
     """The text of path in ref, read from the object store only. BadArgument for a ref or path that starts with '-'."""
     _no_option(ref=ref, path=path)
-    rc, o, e = git(root, ["show", "%s:%s" % (ref, path)])
+    rc, o, e = git(root, ["--no-optional-locks", "show", "%s:%s" % (ref, path)])
     if rc != 0:
         raise RuntimeError("git show %s:%s failed: %s" % (ref, path, (e or o).strip()[:300]))
     return o
 
 
-def changed_files(root, base, head):
+def changed_files(root, base, head, paths=None):
     """The paths that differ between base and head: what head's branch changed since it left base (three-dot).
-    BadArgument for a base or head that starts with '-'."""
+    Optional paths are Git pathspecs, separated from options. BadArgument for a base or head that starts with '-'."""
     _no_option(base=base, head=head)
-    rc, o, e = git(root, ["diff", "--name-only", "-z", "--no-renames", "%s...%s" % (base, head)])
+    rc, o, e = git(root, ["--no-optional-locks", "diff", "--name-only", "-z", "--no-renames",
+                        "%s...%s" % (base, head), "--"] + list(paths or []))
     if rc != 0:
         raise RuntimeError("git diff %s...%s failed: %s" % (base, head, (e or o).strip()[:300]))
     return [p for p in o.split("\0") if p]            # -z: names as they are, never quoted; no renames: both sides
@@ -843,24 +1205,29 @@ def changed_files(root, base, head):
 
 def current_branch(root):
     """The checked-out branch's name ('HEAD' when detached)."""
-    rc, o, e = git(root, ["rev-parse", "--abbrev-ref", "HEAD"])
+    rc, o, e = git(root, ["--no-optional-locks", "symbolic-ref", "--quiet", "HEAD"])
+    if rc == 1:
+        return "HEAD"
     if rc != 0:
-        raise RuntimeError("git rev-parse failed: %s" % (e or o).strip()[:300])
-    return o.strip()
+        raise RuntimeError("git symbolic-ref failed: %s" % (e or o).strip()[:300])
+    ref = o.strip()
+    if not ref.startswith("refs/heads/"):
+        raise RuntimeError("HEAD points outside refs/heads: %s" % ref[:300])
+    return ref[len("refs/heads/"):]
 
 
 def identity(root):
-    rc1, name, _ = git(root, ["config", "--local", "--get", "user.name"])
-    rc2, mail, _ = git(root, ["config", "--local", "--get", "user.email"])
+    rc1, name, _ = git(root, ["--no-optional-locks", "config", "--local", "--get", "user.name"])
+    rc2, mail, _ = git(root, ["--no-optional-locks", "config", "--local", "--get", "user.email"])
     return (name.strip() if rc1 == 0 else ""), (mail.strip() if rc2 == 0 else "")
 
 
 def _branch_exists(root, branch):
-    return git(root, ["show-ref", "--verify", "--quiet", "refs/heads/" + branch])[0] == 0
+    return git(root, ["--no-optional-locks", "show-ref", "--verify", "--quiet", "refs/heads/" + branch])[0] == 0
 
 
 def _merged_into(root, branch, base):
-    return git(root, ["merge-base", "--is-ancestor", branch, base])[0] == 0
+    return git(root, ["--no-optional-locks", "merge-base", "--is-ancestor", branch, base])[0] == 0
 
 
 def _spec(paths):
@@ -869,7 +1236,7 @@ def _spec(paths):
 
 
 def staged_paths(root, paths=None):
-    rc, out, _ = git(root, ["diff", "--cached", "--name-only", "-z"] + _spec(paths))
+    rc, out, _ = git(root, ["--no-optional-locks", "diff", "--cached", "--name-only", "-z"] + _spec(paths))
     if rc != 0:
         return []
     return [p for p in out.split("\0") if p]
@@ -881,8 +1248,8 @@ def known_paths(root, paths):
     files)."""
     keep = []
     for p in paths:
-        rc1, cur, _ = git(root, ["ls-files", "--cached", "--others", "--exclude-standard", "--", p])
-        rc2, old, _ = git(root, ["ls-tree", "-r", "--name-only", "HEAD", "--", p])   # fails before a first commit
+        rc1, cur, _ = git(root, ["--no-optional-locks", "ls-files", "--cached", "--others", "--exclude-standard", "--", p])
+        rc2, old, _ = git(root, ["--no-optional-locks", "ls-tree", "-r", "--name-only", "HEAD", "--", p])   # fails before a first commit
         if (rc1 == 0 and cur.strip()) or (rc2 == 0 and old.strip()):
             keep.append(p)
     return keep
@@ -893,7 +1260,7 @@ def status_lines(root, paths=None):
     given. Read-only; raises RuntimeError."""
     if not is_repo(root):
         raise RuntimeError("%s is not a git repository" % root)
-    rc, out, err = git(root, ["status", "--porcelain", "--untracked-files=all"] + _spec(paths))
+    rc, out, err = git(root, ["--no-optional-locks", "status", "--porcelain", "--untracked-files=all"] + _spec(paths))
     if rc != 0:
         raise RuntimeError("git status failed: %s" % err.strip()[:500])
     return [l for l in out.splitlines() if l.strip()]
@@ -913,7 +1280,7 @@ def dirty_entries(root, paths=None):
     RuntimeError on a folder that is not a repository or when git fails."""
     if not is_repo(root):
         raise RuntimeError("%s is not a git repository" % root)
-    rc, out, err = git(root, ["status", "--porcelain", "-z", "-b", "--untracked-files=all"] + _spec(paths))
+    rc, out, err = git(root, ["--no-optional-locks", "status", "--porcelain", "-z", "-b", "--untracked-files=all"] + _spec(paths))
     if rc != 0:
         raise RuntimeError("git status failed: %s" % err.strip()[:500])
     parts = out.split("\0")
@@ -980,7 +1347,7 @@ def commit_paths(root, message, paths=None, own_lock=False, dry_run=False, log=N
     if rc != 0:
         return 3, "ERR git add failed: %s" % err.strip()[:500]
 
-    rc, _, _ = git(root, ["diff", "--cached", "--quiet"] + _spec(only))
+    rc, _, _ = git(root, ["--no-optional-locks", "diff", "--cached", "--quiet"] + _spec(only))
     if rc == 0:
         return 0, ("NOCHANGES nothing staged -- working tree already matches HEAD"
                    + (" under %s" % " ".join(only) if only else ""))
@@ -1020,7 +1387,7 @@ def commit_paths(root, message, paths=None, own_lock=False, dry_run=False, log=N
     rc, out, err = git(root, ["commit", "-q", "-m", message] + _spec(only))   # others' staged work stays staged
     if rc != 0:
         return 3, "ERR git commit failed: %s" % (err.strip() or out.strip())[:500]
-    rc, sha, _ = git(root, ["rev-parse", "--short", "HEAD"])
+    rc, sha, _ = git(root, ["--no-optional-locks", "rev-parse", "--short", "HEAD"])
     return 0, "COMMITTED %s  %d files  %d bytes" % (sha.strip(), len(staged), total)
 
 
@@ -1030,7 +1397,7 @@ def _remote_matches_base(root, base):
     """Whether the remote's base branch, freshly fetched, is the local one."""
     if fetch(root, base)[0] != 0:
         return False
-    rc, o, _ = git(root, ["rev-parse", base, "%s/%s" % (remote_name(root), base)])
+    rc, o, _ = git(root, ["--no-optional-locks", "rev-parse", base, "%s/%s" % (remote_name(root), base)])
     shas = o.split()
     return rc == 0 and len(shas) == 2 and shas[0] == shas[1]
 
@@ -1044,7 +1411,7 @@ def push(root):
     if rc != 0 and "couldn't find remote ref" not in msg:
         return 3, "fetching %s/%s failed: %s" % (remote, base, msg[:300])
     if remote_known:
-        rc, o, e = git(root, ["log", "--oneline", "%s..%s/%s" % (base, remote, base)])
+        rc, o, e = git(root, ["--no-optional-locks", "log", "--oneline", "%s..%s/%s" % (base, remote, base)])
         if rc != 0:
             return 3, "git log failed: %s" % (e or o).strip()[:300]
         ahead = [l for l in o.splitlines() if l]
@@ -1056,10 +1423,10 @@ def push(root):
         # git can exit non-zero after the remote has taken the commits, e.g. when another writer pushes the same
         # branch at the same moment. Only the remote's branch says whether the push happened.
         if _remote_matches_base(root, base):
-            rc2, o2, _ = git(root, ["rev-parse", "--short", base])
+            rc2, o2, _ = git(root, ["--no-optional-locks", "rev-parse", "--short", base])
             return 0, "PUSHED %s %s (git exited %d, but %s's %s already matches)" % (base, o2.strip(), rc, remote, base)
         return 3, "git push failed: %s" % _git_error(e or o)
-    rc, o, e = git(root, ["rev-parse", "--short", base])
+    rc, o, e = git(root, ["--no-optional-locks", "rev-parse", "--short", base])
     return 0, "PUSHED %s %s" % (base, o.strip())
 
 
@@ -1068,7 +1435,7 @@ def _publish_refusal(root, base, prefix, branch, extra_files):
     if branch == base:
         return "refusing to publish to %s: it is the base branch, which must never be replaced" % branch
     if (not isinstance(branch, str) or not branch or branch.startswith(("-", "dev/"))
-            or git(root, ["check-ref-format", "--branch", branch])[0] != 0):
+            or git(root, ["--no-optional-locks", "check-ref-format", "--branch", branch])[0] != 0):
         return "%r is not a usable publish branch (it must be a valid branch name, not start with '-' or 'dev/')" % (
             branch,)
     if (not isinstance(prefix, str) or not prefix.strip("/") or prefix.startswith(("/", "-")) or ".." in prefix
@@ -1100,10 +1467,10 @@ def publish_tree(root, prefix, branch, extra_files=(".nojekyll",)):
     if refusal:
         return 2, refusal
     src = prefix.strip("/")
-    rc, o, e = git(root, ["rev-parse", "--verify", "-q", "refs/heads/%s:%s" % (base, src)])
-    if rc != 0 or git(root, ["cat-file", "-t", o.strip()])[1].strip() != "tree":
+    rc, o, e = git(root, ["--no-optional-locks", "rev-parse", "--verify", "-q", "refs/heads/%s:%s" % (base, src)])
+    if rc != 0 or git(root, ["--no-optional-locks", "cat-file", "-t", o.strip()])[1].strip() != "tree":
         return 3, "%s has no %s/ committed" % (base, src)
-    rc, listing, e = git(root, ["ls-tree", o.strip()])
+    rc, listing, e = git(root, ["--no-optional-locks", "ls-tree", o.strip()])
     if rc != 0:
         return 3, "git ls-tree failed: %s" % _git_error(e or listing)
     rc, blob, e = git(root, ["hash-object", "-w", "-t", "blob", "--stdin"], input="")      # the empty file
@@ -1119,10 +1486,10 @@ def publish_tree(root, prefix, branch, extra_files=(".nojekyll",)):
     if rc != 0 and "couldn't find remote ref" not in msg:
         return 3, "fetching %s/%s failed: %s" % (remote, branch, msg[:300])
     if rc == 0:
-        rc, old, _ = git(root, ["rev-parse", "--verify", "-q", "%s/%s^{tree}" % (remote, branch)])
+        rc, old, _ = git(root, ["--no-optional-locks", "rev-parse", "--verify", "-q", "%s/%s^{tree}" % (remote, branch)])
         if rc == 0 and old.strip() == tree:
             return 0, "UNCHANGED %s" % branch
-    rc, short, e = git(root, ["rev-parse", "--short", "refs/heads/" + base])
+    rc, short, e = git(root, ["--no-optional-locks", "rev-parse", "--short", "refs/heads/" + base])
     rc, commit, e = git(root, ["commit-tree", tree, "-m", "publish %s/ from %s %s" % (src, base, short.strip())])
     if rc != 0:
         return 3, "git commit-tree failed: %s" % _git_error(e or commit)
@@ -1130,7 +1497,7 @@ def publish_tree(root, prefix, branch, extra_files=(".nojekyll",)):
     rc, o, e = git(root, ["push", "--quiet", "--force", remote, "%s:refs/heads/%s" % (commit, branch)])
     if rc != 0:
         return 3, "git push failed: %s" % _git_error(e or o)
-    rc, short, _ = git(root, ["rev-parse", "--short", commit])
+    rc, short, _ = git(root, ["--no-optional-locks", "rev-parse", "--short", commit])
     return 0, "PUBLISHED %s %s" % (branch, short.strip())
 
 
@@ -1157,9 +1524,9 @@ def bundle(root, out):
 def _merge_failure(root, e, o, theirs=None):
     """After a failed merge: abort it and say what conflicted, or git's own error. Only our own merge is aborted: when
     MERGE_HEAD is not the commit we tried to merge (someone started theirs in between), it is left alone."""
-    rc2, conflicts, _ = git(root, ["diff", "--name-only", "--diff-filter=U"])
-    rc_m, head, _ = git(root, ["rev-parse", "-q", "--verify", "MERGE_HEAD"])
-    rc_t, want, _ = git(root, ["rev-parse", "-q", "--verify", theirs + "^{commit}"]) if theirs else (1, "", "")
+    rc2, conflicts, _ = git(root, ["--no-optional-locks", "diff", "--name-only", "--diff-filter=U"])
+    rc_m, head, _ = git(root, ["--no-optional-locks", "rev-parse", "-q", "--verify", "MERGE_HEAD"])
+    rc_t, want, _ = git(root, ["--no-optional-locks", "rev-parse", "-q", "--verify", theirs + "^{commit}"]) if theirs else (1, "", "")
     if rc_m == 0 and (theirs is None or (rc_t == 0 and head.strip() == want.strip())):
         git(root, ["merge", "--abort"])
     return ("conflicts in %s" % ", ".join(conflicts.split()[:8])) if conflicts.strip() else _git_error(e or o)
@@ -1168,7 +1535,7 @@ def _merge_failure(root, e, o, theirs=None):
 def _merge_in_progress(root):
     """A refusal when a merge is already under way in root (MERGE_HEAD exists), else None. Whoever is mid-merge is
     resolving it by hand; a command here would abort it or build on it."""
-    if git(root, ["rev-parse", "-q", "--verify", "MERGE_HEAD"])[0] == 0:
+    if git(root, ["--no-optional-locks", "rev-parse", "-q", "--verify", "MERGE_HEAD"])[0] == 0:
         return "a merge is already in progress in %s; finish or abort it first" % root
     return None
 
@@ -1206,13 +1573,13 @@ def pull(root):
     theirs = "%s/%s" % (remote, base)
 
     def short(ref):
-        return git(root, ["rev-parse", "--short", ref])[1].strip()
-    rc, o, e = git(root, ["merge-base", "--is-ancestor", theirs, base])
+        return git(root, ["--no-optional-locks", "rev-parse", "--short", ref])[1].strip()
+    rc, o, e = git(root, ["--no-optional-locks", "merge-base", "--is-ancestor", theirs, base])
     if rc == 0:
         return 0, "UP TO DATE %s %s" % (base, short(base))
     if rc != 1:
         return 3, "git merge-base failed: %s" % _git_error(e or o)
-    rc, o, e = git(root, ["merge-base", "--is-ancestor", base, theirs])
+    rc, o, e = git(root, ["--no-optional-locks", "merge-base", "--is-ancestor", base, theirs])
     if rc == 0:
         rc, o, e = git(root, ["merge", "--ff-only", "-q", theirs])
         if rc == 0:
@@ -1260,9 +1627,84 @@ def worktree_add(root, story_id):
 
 
 @_serialised
+def refresh_branch(root, story_id):
+    """Bring the local base into an existing clean dev/<id> worktree, without touching the shared index or HEAD.
+    Run from the shared checkout after pull. Returns 0 up to date/refreshed, 2 refused, 3 git failed or conflicted.
+    A conflicting merge started here is aborted; an existing human merge is never touched."""
+    if not DEV_ID.match(story_id or ""):
+        return 2, "story id %r is not usable as a branch name" % story_id
+    base = base_branch(root)
+    refusal = _shared_checkout_guard(root, base, "refresh") or _merge_in_progress(root)
+    if refusal:
+        return 2, refusal
+    branch, path = _dev_branch(story_id), worktree_path(root, story_id)
+    if not _branch_exists(root, branch):
+        return 2, "branch %s does not exist" % branch
+    if not is_linked_worktree(path) or os.path.realpath(shared_checkout(path)) != os.path.realpath(root):
+        return 2, "%s is not a linked worktree of this shared checkout" % path
+    refusal = _merge_in_progress(path)
+    if refusal:
+        return 2, refusal
+    refusal = lock_refusal(root, "the refresh") or lock_refusal(path, "the refresh")
+    if refusal:
+        return 2, refusal
+    try:
+        cur, entries = dirty_entries(path)
+    except RuntimeError as e:
+        return 3, str(e)
+    if cur != branch:
+        return 2, "%s has %r checked out; refresh needs %s" % (path, cur, branch)
+    if entries:
+        return 2, "%s has uncommitted changes; commit or preserve them before refresh" % path
+    name, mail = identity(path)
+    if not name or not mail:
+        return 2, "no repo-local git identity in .git/config"
+    try:
+        if team_block(root) is not None:
+            me = member_login(root)
+            if not me:
+                return 2, "no team member on this machine; refresh is refused"
+            rc, msg, who = story_claimer(root, branch, base)
+            if rc != 0:
+                return rc, "cannot tell who claimed %s: %s" % (branch, msg)
+            if who != me:
+                return 2, "%s is claimed by %s, not %s; refresh is refused" % (branch, who or "unknown", me)
+    except SettingsError as e:
+        return 2, "%s; the refresh is refused" % e
+    # Pin the source commit so error recovery cannot abort a different merge if the base moves outside this tool.
+    rc, theirs, e = git(root, ["--no-optional-locks", "rev-parse", "--verify", "refs/heads/" + base + "^{commit}"])
+    if rc != 0:
+        return 3, "cannot resolve %s: %s" % (base, _git_error(e or theirs))
+    theirs = theirs.strip()
+    rc, o, e = git(path, ["--no-optional-locks", "merge-base", "--is-ancestor", theirs, "HEAD"])
+    if rc == 0:
+        return 0, "UP TO DATE %s with %s %s" % (branch, base, theirs[:8])
+    if rc != 1:
+        return 3, "git merge-base failed: %s" % _git_error(e or o)
+    rc, o, e = git(path, ["--no-optional-locks", "merge-base", "--is-ancestor", "HEAD", theirs])
+    if rc == 0:
+        args = ["merge", "--ff-only", "-q", theirs]
+        result = "FAST-FORWARDED"
+    elif rc == 1:
+        args = ["merge", "--no-ff", "-q", "-m", "Merge %s into %s\n\n%s" % (base, branch, ATTRIBUTION), theirs]
+        result = "REFRESHED"
+    else:
+        return 3, "git merge-base failed: %s" % _git_error(e or o)
+    rc, o, e = git(path, args)
+    if rc != 0:
+        what = _merge_failure(path, e, o, theirs)
+        if _merge_in_progress(path):
+            return 3, "refresh of %s failed (%s); could not abort automatically, inspect %s" % (branch, what, path)
+        return 3, "refresh of %s failed (%s); aborted, %s is as it was" % (branch, what, branch)
+    rc, sha, _ = git(path, ["--no-optional-locks", "rev-parse", "--short", "HEAD"])
+    return 0, "%s %s from %s %s at %s" % (result, branch, base, theirs[:8], sha.strip())
+
+
+@_serialised
 def merge_branch(root, branch):
     """Merge a dev/ branch into the base branch (a merge commit) in the shared checkout. Returns (rc, message):
-    0 merged, 2 refused, 3 git failed or conflicted (the merge is aborted, so the base branch is as it was)."""
+    0 merged, 2 refused, 3 git failed or conflicted (the merge is aborted, so the base branch is as it was). A branch
+    that deletes or changes a recorded migration reference is refused before parity sign-off (reference_refusal)."""
     if not branch.startswith("dev/") or not DEV_ID.match(branch[4:]):
         return 2, "only dev/<id> branches are merged here, not %r" % branch
     base = base_branch(root)
@@ -1282,12 +1724,20 @@ def merge_branch(root, branch):
     refusal = merge_refusal(root, branch, base)
     if refusal:
         return refusal
+    refusal, notes = reference_refusal(root, branch, base)
+    if refusal:
+        return refusal
     rc, o, e = git(root, ["merge", "--no-ff", "-q", "-m", "Merge %s\n\n%s" % (branch, ATTRIBUTION), branch])
     if rc != 0:
         what = _merge_failure(root, e, o, branch)
         return 3, "merge of %s failed (%s); aborted, %s is as it was" % (branch, what, base)
-    rc, sha, _ = git(root, ["rev-parse", "--short", "HEAD"])
-    return 0, "MERGED %s into %s at %s" % (branch, base, sha.strip())
+    rc, sha, _ = git(root, ["--no-optional-locks", "rev-parse", "--short", "HEAD"])
+    rc, full, _ = git(root, ["--no-optional-locks", "rev-parse", "HEAD"])
+    if rc == 0 and full.strip():
+        notes = list(notes) + post_merge_notes(root, branch, base, full.strip())  # fail-open: the merge already happened
+    else:
+        notes = list(notes) + ["post_merge extensions not run: the merge commit's sha could not be read"]
+    return 0, "MERGED %s into %s at %s" % (branch, base, sha.strip()) + "".join("\nNOTE: " + n for n in notes)
 
 
 _DROP_PUSH_HOOK = r'''import os, shlex, subprocess, sys
@@ -1343,12 +1793,12 @@ def _drop_remote_branch(root, branch, base, remote):
                          tip, published_base])
     if rc != 0:
         return 3, "fetching exact cleanup tips failed: %s" % _git_error(e or o)
-    rc, o, e = git(root, ["merge-base", "--is-ancestor", tip, published_base])
+    rc, o, e = git(root, ["--no-optional-locks", "merge-base", "--is-ancestor", tip, published_base])
     if rc == 1:
         return 2, "live %s is not merged into published %s/%s; it is preserved" % (branch, remote, base)
     if rc != 0:
         return 3, "checking published ancestry failed: %s" % _git_error(e or o)
-    rc, hook, e = git(root, ["rev-parse", "--git-path", "hooks/pre-push"])
+    rc, hook, e = git(root, ["--no-optional-locks", "rev-parse", "--git-path", "hooks/pre-push"])
     if rc != 0:
         return 3, "finding the existing pre-push hook failed: %s" % _git_error(e or hook)
     hook = os.path.abspath(os.path.join(root, hook.strip()))
@@ -1484,7 +1934,7 @@ def _lease_holder(root, remote, ref, sha):
     rc, o, e = git(root, ["fetch", "--quiet", remote, ref])               # the commit object only, into FETCH_HEAD
     if rc != 0:
         return 3, "fetching %s failed: %s" % (ref, _git_error(e or o)), None
-    rc, o, e = git(root, ["show", "-s", "--format=%B", sha])
+    rc, o, e = git(root, ["--no-optional-locks", "show", "-s", "--format=%B", sha])
     if rc != 0:
         return 3, "git show %s failed: %s" % (sha[:8], _git_error(e or o)), None
     return 0, "", dict(_lease_json(o), sha=sha)
@@ -1523,7 +1973,11 @@ def lease_read(root, ref):
 
 
 def lease_commit(root, rec):
-    """A parentless commit of the empty tree whose message is the lease's JSON. Returns (rc, message, sha)."""
+    """A parentless commit of the empty tree whose message is the lease's JSON, with "poller" added when this process
+    has a poller name and the record names none. Returns (rc, message, sha). SettingsError for a bad $SCAFFOLD_POLLER."""
+    name = poller_name()
+    if name and "poller" not in rec:
+        rec = dict(rec, poller=name)
     rc, tree, e = git(root, ["mktree"], input="")                          # the empty tree
     if rc != 0:
         return 3, "git mktree failed: %s" % _git_error(e or tree), None
@@ -1566,7 +2020,7 @@ def lease_list(root, prefix=""):
         return 3, "fetching the leases failed: %s" % _git_error(e or o), []
     out = []
     for ref, sha in found:
-        rc, o, e = git(root, ["show", "-s", "--format=%B", sha])
+        rc, o, e = git(root, ["--no-optional-locks", "show", "-s", "--format=%B", sha])
         if rc != 0:
             return 3, "git show %s failed: %s" % (sha[:8], _git_error(e or o)), []
         out.append(dict(_lease_json(o), sha=sha, ref=ref))
@@ -1600,8 +2054,13 @@ def _field(text, key):
 
 def _claimed_text(text, points, login):
     """The story's text with `story_points:` (only when absent) and, in team mode, `claimed_by: <login>` added after its
-    `requested:` line (else `id:`). A `claimed_by:` the story already carries (a re-queued story) is replaced, never kept."""
+    `requested:` line (else `id:`). A `claimed_by:` the story already carries (a re-queued story) is replaced, never kept.
+    With a poller name set, `claimed_poller: <name>` follows `claimed_by:` (or `requested:`/`id:` when there is no login);
+    a `claimed_poller:` a re-queued story carries is always dropped first, so an unnamed claim leaves no stale one."""
+    name = poller_name()
     lines = text.split("\n")
+    header = next((i for i, l in enumerate(lines) if l.startswith("## Result")), len(lines))
+    lines = [l for i, l in enumerate(lines) if not (i < header and re.match(r"claimed_poller:", l))]
     header = next((i for i, l in enumerate(lines) if l.startswith("## Result")), len(lines))
     add = [] if _field(text, "story_points") is not None else ["story_points: %d" % points]
     harness = re.sub(r"[^a-z0-9._-]", "", os.environ.get("SCAFFOLDING_HARNESS", "").strip().lower())[:64]
@@ -1612,12 +2071,20 @@ def _claimed_text(text, points, login):
             add.append("agent: %s" % harness)
         else:
             lines[old] = "agent: %s" % harness
+    in_place = False
     if login:
         old = next((i for i, l in enumerate(lines[:header]) if re.match(r"claimed_by:", l)), None)
         if old is None:
             add.append("claimed_by: %s" % login)
         else:
             lines[old] = "claimed_by: %s" % login
+            in_place = True
+    if name:
+        if in_place:
+            lines.insert(next(i for i, l in enumerate(lines[:header]) if re.match(r"claimed_by:", l)) + 1,
+                         "claimed_poller: %s" % name)
+        else:
+            add.append("claimed_poller: %s" % name)               # after claimed_by: in the added block
     if add:
         at = next((i for i, l in enumerate(lines) if l.startswith("requested:")),
                   next((i for i, l in enumerate(lines) if l.startswith("id:")), -1))
@@ -1642,7 +2109,7 @@ def _commit_two(root, message, paths):
     if rc != 0:
         git(root, ["reset", "-q", "--"] + paths)
         return 3, "git commit failed: %s" % _git_error(e or o)
-    return 0, git(root, ["rev-parse", "--short", "HEAD"])[1].strip()
+    return 0, git(root, ["--no-optional-locks", "rev-parse", "--short", "HEAD"])[1].strip()
 
 
 @_serialised
@@ -1655,6 +2122,8 @@ def claim(root, story_id, points, now=None):
         return 2, "%r is not a story id" % story_id
     if points not in POINTS:
         return 2, "story points must be one of %s, not %r" % (", ".join(map(str, POINTS)), points)
+    if points == 21:   # 21 = too big to build as one story; Russell 2026-11-24
+        return 2, "21 points: split this story into stories of 13 or less before claiming (dev-inbox triage)"
     team = team_block(root)
     login = member_login(root) if team else None
     if team and not login:
@@ -1662,6 +2131,11 @@ def claim(root, story_id, points, now=None):
     refusal = _merge_in_progress(root)
     if refusal:
         return 2, refusal
+    state, texts = claim_refusals(root, story_id, points)       # extensions may add refusals (SCAF-72); fail-closed
+    if state == "error":
+        return 2, "%s; %s is not claimed" % (texts[0], story_id)
+    if texts:
+        return 2, "%s is not claimed: %s" % (story_id, "; ".join(texts))
     rc, msg = pull(root)
     if rc != 0:
         return rc, "not claimed, the pull failed: %s" % msg
@@ -2148,9 +2622,9 @@ def pen_release(root, now=None):
     base, remote = base_branch(root), remote_name(root)
     rc, msg = fetch(root, base)
     if rc == 0:
-        rc, o, e = git(root, ["rev-list", "--count", "%s/%s..%s" % (remote, base, base)])
+        rc, o, e = git(root, ["--no-optional-locks", "rev-list", "--count", "%s/%s..%s" % (remote, base, base)])
     elif "couldn't find remote ref" in msg:
-        rc, o, e = git(root, ["rev-list", "--count", base])
+        rc, o, e = git(root, ["--no-optional-locks", "rev-list", "--count", base])
     else:
         return keep((3, "fetching %s/%s failed: %s" % (remote, base, msg[:300])))
     if rc != 0:
@@ -2206,12 +2680,562 @@ def pen_sync(root, now=None):
     return 0, "pen idle: not held, not wanted (%s)" % _pen_describe(h, now)
 
 
+# ---------------------------------------------------------------- batch runs
+
+def _batch_base_error(base):
+    return None if isinstance(base, str) and HEX_SHA.fullmatch(base) else (
+        "--base must be a full lowercase commit id (40 or 64 hex digits), not %r" % (base,))
+
+
+def batch_ref(suite):
+    """refs/leases/batch/<suite>; raises ValueError for a suite that is not a usable lease path part."""
+    if not isinstance(suite, str) or not LEASE_PART.match(suite) or len(suite) > 64 or ".." in suite \
+            or suite.endswith(".lock"):
+        raise ValueError("--suite %r is not usable: letters, digits and . _ - only, starting with a letter or digit, "
+                         "64 characters at most" % (suite,))
+    return BATCH_ROOT + suite
+
+
+def _batch_login(root):
+    """(login, None), or (None, message): the team member's login in team mode, else git's user.email, else `local`."""
+    if team_block(root):
+        login = member_login(root)
+        return (login, None) if login else (None, "this machine has no team member set (dev_mail.py team --me <login>)")
+    rc, out, _ = git(root, ["--no-optional-locks", "config", "user.email"])
+    return (out.strip() if rc == 0 and out.strip() else "local"), None
+
+
+def _batch_has_remote(root):
+    rc, _, _ = git(root, ["--no-optional-locks", "remote", "get-url", remote_name(root)])
+    return rc == 0
+
+
+def _batch_setup(root, suite, base=None, ttl=None, need_base=False):
+    """(ctx, None) for a batch command that goes ahead, else (None, (rc, message)): 2 for a bad --base, --suite or
+    --ttl (or a bad record), 0 BATCH lease not used when there is no remote. A base is checked for form when given, and
+    must be a commit of this clone when need_base. ctx: ref, base, suite, login."""
+    try:
+        ref = batch_ref(suite)
+    except ValueError as e:
+        return None, (2, str(e))
+    if base is not None or need_base:
+        bad = _batch_base_error(base)
+        if bad:
+            return None, (2, bad)
+    if ttl is not None and (isinstance(ttl, bool) or not isinstance(ttl, int)
+                            or not BATCH_TTL_MIN <= ttl <= BATCH_TTL_MAX):
+        return None, (2, "--ttl must be a whole number of seconds from %d to %d, not %r" % (BATCH_TTL_MIN, BATCH_TTL_MAX, ttl))
+    if need_base:
+        rc, out, _ = git(root, ["--no-optional-locks", "rev-parse", "--verify", "--quiet", base + "^{commit}"])
+        if rc != 0 or out.strip() != base:
+            return None, (2, "--base %s is not a commit in this clone; fetch it first" % base[:12])
+    try:
+        login, bad = _batch_login(root)
+        if bad:
+            return None, (2, bad)
+        if not _batch_has_remote(root):
+            return None, (0, BATCH_UNUSED)
+    except SettingsError as e:
+        return None, (2, str(e))
+    return {"ref": ref, "base": base, "suite": suite, "login": login}, None
+
+
+def _batch_label(suite, base):
+    return "batch %s @%s" % (suite, base[:8]) if isinstance(base, str) and base else "batch %s" % suite
+
+
+def _batch_describe(h, now):
+    return "%s on %s until %s%s" % (h["login"], h.get("host", "?"), h["expires"], "" if h["exp"] > now else " (expired)")
+
+
+def _batch_taken(ctx, h):
+    return "TAKEN %s by %s on %s until %s" % (_batch_label(ctx["suite"], h.get("base")), h["login"], h.get("host", "?"),
+                                              h["expires"])
+
+
+def _batch_not_ours(h, now):
+    return "the batch lease is no longer ours (%s)" % (_batch_describe(h, now) if h else "none")
+
+
+def _batch_lease_commit(root, ctx, taken, now, ttl):
+    rec = {"login": ctx["login"], "host": socket.gethostname(), "client": client_id(root), "base": ctx["base"],
+           "suite": ctx["suite"], "taken": iso(taken), "expires": iso(now + ttl)}
+    rc, msg, sha = lease_commit(root, rec)
+    return (rc, msg, None) if rc != 0 else (0, "", dict(rec, sha=sha))
+
+
+@_serialised
+def batch_claim(root, base, suite, ttl, now=None):
+    """Claim the batch-run lease of `suite` for ttl seconds, recording `base` (the commit the suite runs against): create
+    it, replace it when expired, or renew it when already ours. Returns (rc, message): 0 CLAIMED, 2 refused (TAKEN by a
+    live holder, whatever its base; bad arguments), 3 git failed."""
+    ctx, early = _batch_setup(root, suite, base, ttl, need_base=True)
+    if early:
+        return early
+    now, login, ref = _now(now), ctx["login"], ctx["ref"]
+    rc, msg, h = pen_read(root, ref)
+    if rc != 0:
+        return rc, msg
+    note = ""
+    if h and not lease_ours(root, h, login):
+        if h["exp"] > now:
+            return 2, _batch_taken(ctx, h)
+        note = " (TAKEN OVER expired lease of %s)" % h["login"]
+    taken = (parse_iso(h.get("taken")) or now) if h and not note else now
+    rc, msg, new = _batch_lease_commit(root, ctx, taken, now, ttl)
+    if rc != 0:
+        return rc, msg
+    rc, msg = lease_push(root, ref, new["sha"], h["sha"] if h else "")
+    if rc != 0:
+        rc2, _, h2 = pen_read(root, ref)
+        if rc2 == 0 and h2 and h2["sha"] == new["sha"]:
+            pass                                                # git said failed, but our lease is on the remote
+        elif rc2 == 0 and h2 and not lease_ours(root, h2, login) and h2["exp"] > now:
+            return 2, _batch_taken(ctx, h2)
+        else:
+            return 3, "git push of the batch lease failed: %s" % msg
+    return 0, "CLAIMED %s until %s%s" % (_batch_label(suite, base), new["expires"], note)
+
+
+def _batch_lost(root, ctx, now, msg, sha=None):
+    """A renew or release whose compare-and-swap push failed. Returns (rc, message, landed): landed True when the
+    remote already shows what the push meant to write (the lease commit `sha`, or no lease at all when sha is None);
+    else rc 2 when the lease is no longer ours, 3 when git failed."""
+    rc, _, h = pen_read(root, ctx["ref"])
+    if rc == 0 and (h["sha"] if h else None) == sha:
+        return 0, "", True
+    if rc == 0 and not lease_ours(root, h, ctx["login"]):
+        return 2, _batch_not_ours(h, now), False
+    return 3, "git push of the batch lease failed: %s" % msg, False
+
+
+@_serialised
+def batch_renew(root, suite, ttl, base=None, now=None):
+    """Extend our own batch lease of `suite` to ttl seconds from now, keeping its base unless `base` names a new one.
+    Returns (rc, message): 0 RENEWED, 2 refused (not ours, gone, bad arguments), 3 git failed."""
+    ctx, early = _batch_setup(root, suite, base, ttl, need_base=base is not None)
+    if early:
+        return early
+    now, login, ref = _now(now), ctx["login"], ctx["ref"]
+    rc, msg, h = pen_read(root, ref)
+    if rc != 0:
+        return rc, msg
+    if not lease_ours(root, h, login):
+        return 2, _batch_not_ours(h, now)
+    ctx["base"] = base or h.get("base")
+    rc, msg, new = _batch_lease_commit(root, ctx, parse_iso(h.get("taken")) or now, now, ttl)
+    if rc != 0:
+        return rc, msg
+    rc, msg = lease_push(root, ref, new["sha"], h["sha"])
+    if rc != 0:
+        rc, msg, landed = _batch_lost(root, ctx, now, msg, new["sha"])
+        if not landed:
+            return rc, msg
+    return 0, "RENEWED %s until %s" % (_batch_label(suite, ctx["base"]), new["expires"])
+
+
+@_serialised
+def batch_release(root, suite, base=None, now=None):
+    """Delete our own batch lease of `suite`. Returns (rc, message): 0 released (also when it is already gone), 2 refused
+    (someone else's, bad arguments), 3 git failed."""
+    ctx, early = _batch_setup(root, suite, base)
+    if early:
+        return early
+    now, login, ref = _now(now), ctx["login"], ctx["ref"]
+    rc, msg, h = pen_read(root, ref)
+    if rc != 0:
+        return rc, msg
+    if not h:
+        return 0, "RELEASED %s: no lease" % _batch_label(suite, None)
+    if not lease_ours(root, h, login):
+        return 2, "the batch lease is not ours (%s); nothing to release" % _batch_describe(h, now)
+    rc, msg = lease_push(root, ref, None, h["sha"])
+    if rc != 0:
+        rc, msg, landed = _batch_lost(root, ctx, now, msg, None)
+        if not landed:
+            return rc, msg
+    return 0, "RELEASED %s" % _batch_label(suite, h.get("base"))
+
+
+def batch_status(root, suite=None, now=None):
+    """Read-only. Returns (rc, message): 0 with one tab-separated line per batch lease (suite, base, login, host,
+    expires, live|expired), or `none`; 2 for a bad --suite; 3 git failed. A project with no remote has none."""
+    if suite is not None and not (isinstance(suite, str) and LEASE_PART.match(suite)):
+        return 2, "--suite %r is not usable" % (suite,)
+    try:
+        if not _batch_has_remote(root):
+            return 0, "none"
+    except SettingsError as e:
+        return 2, str(e)
+    now = _now(now)
+    rc, msg, found = lease_list(root, "batch/")
+    if rc != 0:
+        return rc, msg
+    lines = []
+    for h in found:
+        name = h["ref"][len(BATCH_ROOT):]
+        if "/" in name or (suite and name != suite):
+            continue
+        exp = parse_iso(h.get("expires")) or 0
+        lines.append("\t".join([name] + [str(h.get(k) or "-") for k in ("base", "login", "host", "expires")]
+                               + ["live" if exp > now else "expired"]))
+    return 0, "\n".join(lines) or "none"
+
+
+# ---------------------------------------------------------------- thread leases
+
+def thread_ref(tid):
+    """refs/leases/thread/<id>; raises ValueError for an id that is not a dev_mail thread id."""
+    if not isinstance(tid, str) or not THREAD_ID.match(tid):
+        raise ValueError("--id %r is not a thread id (MSG-YYYY-MM-DD[-AB][-name]-NNN)" % (tid,))
+    return THREAD_ROOT + tid
+
+
+def _thread_setup(root, tid, ttl=None):
+    """(ctx, None) for a thread command that goes ahead, else (None, (rc, message)): 2 for a bad --id or --ttl (or a bad
+    record), 0 THREAD lease not used when there is no remote. ctx: ref, thread, login."""
+    try:
+        ref = thread_ref(tid)
+    except ValueError as e:
+        return None, (2, str(e))
+    if ttl is not None and (isinstance(ttl, bool) or not isinstance(ttl, int)
+                            or not THREAD_TTL_MIN <= ttl <= THREAD_TTL_MAX):
+        return None, (2, "--ttl must be a whole number of seconds from %d to %d, not %r" % (THREAD_TTL_MIN, THREAD_TTL_MAX, ttl))
+    try:
+        login, bad = _batch_login(root)
+        if bad:
+            return None, (2, bad)
+        if not _batch_has_remote(root):
+            return None, (0, THREAD_UNUSED)
+    except SettingsError as e:
+        return None, (2, str(e))
+    return {"ref": ref, "thread": tid, "login": login}, None
+
+
+def _thread_taken(ctx, h):
+    return "TAKEN thread %s by %s on %s until %s" % (ctx["thread"], h["login"], h.get("host", "?"), h["expires"])
+
+
+def _thread_lease_commit(root, ctx, taken, now, ttl):
+    rec = {"login": ctx["login"], "host": socket.gethostname(), "client": client_id(root), "thread": ctx["thread"],
+           "taken": iso(taken), "expires": iso(now + ttl)}
+    rc, msg, sha = lease_commit(root, rec)
+    return (rc, msg, None) if rc != 0 else (0, "", dict(rec, sha=sha))
+
+
+@_serialised
+def thread_claim(root, tid, ttl, now=None):
+    """Claim the lease of thread `tid` for ttl seconds: create it, replace it when expired, or renew it when already
+    ours. Returns (rc, message): 0 CLAIMED, 2 refused (TAKEN by a live holder; bad arguments), 3 git failed."""
+    ctx, early = _thread_setup(root, tid, ttl)
+    if early:
+        return early
+    now, login, ref = _now(now), ctx["login"], ctx["ref"]
+    rc, msg, h = pen_read(root, ref)
+    if rc != 0:
+        return rc, msg
+    note = ""
+    if h and not lease_ours(root, h, login):
+        if h["exp"] > now:
+            return 2, _thread_taken(ctx, h)
+        note = " (TAKEN OVER expired lease of %s)" % h["login"]
+    taken = (parse_iso(h.get("taken")) or now) if h and not note else now
+    rc, msg, new = _thread_lease_commit(root, ctx, taken, now, ttl)
+    if rc != 0:
+        return rc, msg
+    rc, msg = lease_push(root, ref, new["sha"], h["sha"] if h else "")
+    if rc != 0:
+        rc2, _, h2 = pen_read(root, ref)
+        if rc2 == 0 and h2 and h2["sha"] == new["sha"]:
+            pass                                                # git said failed, but our lease is on the remote
+        elif rc2 == 0 and h2 and not lease_ours(root, h2, login) and h2["exp"] > now:
+            return 2, _thread_taken(ctx, h2)
+        else:
+            return 3, "git push of the thread lease failed: %s" % msg
+    return 0, "CLAIMED thread %s until %s%s" % (tid, new["expires"], note)
+
+
+@_serialised
+def thread_release(root, tid, now=None):
+    """Delete our own lease of thread `tid`. Returns (rc, message): 0 released (also when it is already gone), 2 refused
+    (someone else's, bad arguments), 3 git failed."""
+    ctx, early = _thread_setup(root, tid)
+    if early:
+        return early
+    now, login, ref = _now(now), ctx["login"], ctx["ref"]
+    rc, msg, h = pen_read(root, ref)
+    if rc != 0:
+        return rc, msg
+    if not h:
+        return 0, "RELEASED thread %s: no lease" % tid
+    if not lease_ours(root, h, login):
+        return 2, "the thread lease is not ours (%s); nothing to release" % _batch_describe(h, now)
+    rc, msg = lease_push(root, ref, None, h["sha"])
+    if rc != 0:
+        rc2, _, h2 = pen_read(root, ref)
+        if rc2 == 0 and not h2:
+            pass                                                # git said failed, but the lease is gone
+        elif rc2 == 0 and not lease_ours(root, h2, login):
+            return 2, "the thread lease is no longer ours (%s)" % _batch_describe(h2, now)
+        else:
+            return 3, "git push of the thread lease failed: %s" % msg
+    return 0, "RELEASED thread %s" % tid
+
+
+def thread_holder(root, tid, now=None):
+    """Read-only. Returns (rc, message, holder): holder None when the thread has no lease, else a dict with login, host,
+    expires, client, `live` (expires is in the future) and `ours` (this clone's). 2 for a bad id; 3 git failed. A project
+    with no remote has no leases: (0, THREAD_UNUSED, None)."""
+    ctx, early = _thread_setup(root, tid)
+    if early:
+        return early[0], early[1], None
+    now = _now(now)
+    rc, msg, h = pen_read(root, ctx["ref"])
+    if rc != 0:
+        return rc, msg, None
+    if not h:
+        return 0, "none", None
+    return 0, "", {"login": h["login"], "host": h.get("host", "?"), "expires": h["expires"], "client": h.get("client"),
+                   "live": h["exp"] > now, "ours": lease_ours(root, h, ctx["login"])}
+
+
+def thread_holders(root, now=None):
+    """Read-only: every thread lease in one remote read. Returns (rc, message, {id: holder}); each holder as thread_holder
+    gives it (login, host, expires, client, live, ours). No remote: (0, THREAD_UNUSED, {})."""
+    try:
+        login, bad = _batch_login(root)
+        if bad:
+            return 2, bad, {}
+        if not _batch_has_remote(root):
+            return 0, THREAD_UNUSED, {}
+    except SettingsError as e:
+        return 2, str(e), {}
+    now = _now(now)
+    rc, msg, found = lease_list(root, "thread/")
+    if rc != 0:
+        return rc, msg, {}
+    out = {}
+    for h in found:
+        name = h["ref"][len(THREAD_ROOT):]
+        if "/" in name or "login" not in h:
+            continue
+        exp = parse_iso(h.get("expires")) or 0
+        out[name] = {"login": h["login"], "host": h.get("host", "?"), "expires": h.get("expires", "?"),
+                     "client": h.get("client"), "live": exp > now, "ours": lease_ours(root, h, login)}
+    return 0, "", out
+
+
+def thread_status(root, tid=None, now=None):
+    """Read-only. Returns (rc, message): 0 with one tab-separated line per thread lease (id, login, host, expires,
+    live|expired), or `none`; 2 for a bad --id; 3 git failed. A project with no remote has none."""
+    if tid is not None:
+        try:
+            thread_ref(tid)
+        except ValueError as e:
+            return 2, str(e)
+    try:
+        if not _batch_has_remote(root):
+            return 0, "none"
+    except SettingsError as e:
+        return 2, str(e)
+    now = _now(now)
+    rc, msg, found = lease_list(root, "thread/")
+    if rc != 0:
+        return rc, msg
+    lines = []
+    for h in found:
+        name = h["ref"][len(THREAD_ROOT):]
+        if "/" in name or (tid and name != tid):
+            continue
+        exp = parse_iso(h.get("expires")) or 0
+        lines.append("\t".join([name] + [str(h.get(k) or "-") for k in ("login", "host", "expires")]
+                               + ["live" if exp > now else "expired"]))
+    return 0, "\n".join(lines) or "none"
+
+
+# ---------------------------------------------------------------- poller leases
+
+def poller_ref(login, name):
+    """refs/leases/poller/<login>-<name>; raises ValueError for a name that is not a poller name. A login that is not a
+    usable lease path part (a single-player email address) has its other characters turned into `_`."""
+    if not isinstance(name, str) or not POLLER_NAME.match(name):
+        raise ValueError("poller name %r is not usable: a lowercase letter, then 1 to 15 lowercase letters or digits "
+                         "(e.g. imhotep)" % (name,))
+    part = re.sub(r"\.{2,}", "_", re.sub(r"[^A-Za-z0-9._-]", "_", str(login or "")))
+    if not part or not part[0].isalnum():
+        part = "u" + part
+    return "%s%s-%s" % (POLLER_ROOT, part, name)
+
+
+def _harness():
+    """Which agent harness this process runs under: $SCAFFOLDING_HARNESS (as a story claim writes `agent:`), else `claude`
+    when CLAUDECODE=1, else `codex` when any variable starts with CODEX_, else `unknown`."""
+    h = re.sub(r"[^a-z0-9._-]", "", os.environ.get("SCAFFOLDING_HARNESS", "").strip().lower())[:64]
+    h = {"claude": "claude-code"}.get(h, h)
+    if h:
+        return h
+    if os.environ.get("CLAUDECODE") == "1":
+        return "claude"
+    if any(k.startswith("CODEX_") for k in os.environ):
+        return "codex"
+    return "unknown"
+
+
+def _poller_setup(root, name, ttl=None):
+    """(ctx, None) for a poller command that goes ahead, else (None, (rc, message)): 2 for a bad name, --ttl or record,
+    0 `POLLER <name> (no remote: no lease)` when there is no remote. ctx: ref, name, login, label."""
+    try:
+        login, bad = _batch_login(root)
+        if bad:
+            return None, (2, bad)
+        ref = poller_ref(login, name)
+        if ttl is not None and (isinstance(ttl, bool) or not isinstance(ttl, int)
+                                or not POLLER_TTL_MIN <= ttl <= POLLER_TTL_MAX):
+            return None, (2, "--ttl must be a whole number of seconds from %d to %d, not %r"
+                          % (POLLER_TTL_MIN, POLLER_TTL_MAX, ttl))
+        if not _batch_has_remote(root):
+            return None, (0, "POLLER %s (%s)" % (name, POLLER_UNUSED))
+    except ValueError as e:
+        return None, (2, str(e))
+    except SettingsError as e:
+        return None, (2, str(e))
+    return {"ref": ref, "name": name, "login": login, "label": "%s-%s" % (login, name)}, None
+
+
+def _poller_taken(ctx, h):
+    return "TAKEN poller %s by %s (%s) until %s: pick another name" % (
+        ctx["label"], h.get("host", "?"), h.get("harness", "?"), h.get("expires", "?"))
+
+
+def _poller_lease_commit(root, ctx, taken, now, ttl):
+    rec = {"login": ctx["login"], "host": socket.gethostname(), "client": client_id(root), "harness": _harness(),
+           "poller": ctx["name"], "taken": iso(taken), "expires": iso(now + ttl)}
+    rc, msg, sha = lease_commit(root, rec)
+    return (rc, msg, None) if rc != 0 else (0, "", dict(rec, sha=sha))
+
+
+def _poller_resumable(root, h, ctx):
+    """A lease of the same login, clone and harness: this poller's own name coming back."""
+    return _same_clone(root, h, ctx["login"]) and h.get("harness") == _harness()
+
+
+@_serialised
+def poller_claim(root, name, ttl=POLLER_TTL_DEFAULT, now=None):
+    """Take the name `name` for this login: refs/leases/poller/<login>-<name>, for ttl seconds. No lease, or an expired
+    one (anyone's): create or take over, `CLAIMED poller <login>-<name> until <expires>` (+ ` (TAKEN OVER expired lease of
+    <login>)` when it was someone else's). A live lease of the same login, clone and harness is renewed, keeping `taken`:
+    `RESUMED poller ...`. Any other live lease is refused: (2, `TAKEN poller ... : pick another name`). Returns (rc,
+    message): 0 done (also `POLLER <name> (no remote: no lease)`), 2 refused, 3 git failed."""
+    ctx, early = _poller_setup(root, name, ttl)
+    if early:
+        return early
+    now, ref = _now(now), ctx["ref"]
+    rc, msg, h = pen_read(root, ref)
+    if rc != 0:
+        return rc, msg
+    note, resumed = "", False
+    if h and h["exp"] > now:
+        if not _poller_resumable(root, h, ctx):
+            return 2, _poller_taken(ctx, h)
+        resumed = True
+    elif h and not _same_clone(root, h, ctx["login"]):
+        note = " (TAKEN OVER expired lease of %s)" % h["login"]
+    taken = (parse_iso(h.get("taken")) or now) if resumed else now
+    rc, msg, new = _poller_lease_commit(root, ctx, taken, now, ttl)
+    if rc != 0:
+        return rc, msg
+    rc, msg = lease_push(root, ref, new["sha"], h["sha"] if h else "")
+    if rc != 0:
+        rc2, _, h2 = pen_read(root, ref)
+        if rc2 == 0 and h2 and h2["sha"] == new["sha"]:
+            pass                                                # git said failed, but our lease is on the remote
+        elif rc2 == 0 and h2 and h2["exp"] > now and not _poller_resumable(root, h2, ctx):
+            return 2, _poller_taken(ctx, h2)
+        else:
+            return 3, "git push of the poller lease failed: %s" % msg
+    return 0, "%s poller %s until %s%s" % ("RESUMED" if resumed else "CLAIMED", ctx["label"], new["expires"], note)
+
+
+@_serialised
+def poller_release(root, name, now=None):
+    """Delete our own lease of the name `name` (same login and clone). Returns (rc, message): 0 released (also when it is
+    already gone), 2 refused (someone else's, bad name), 3 git failed."""
+    ctx, early = _poller_setup(root, name)
+    if early:
+        return early
+    now, ref = _now(now), ctx["ref"]
+    rc, msg, h = pen_read(root, ref)
+    if rc != 0:
+        return rc, msg
+    if not h:
+        return 0, "RELEASED poller %s: no lease" % ctx["label"]
+    if not _same_clone(root, h, ctx["login"]):
+        return 2, "the poller lease is not ours (%s); nothing to release" % _batch_describe(h, now)
+    rc, msg = lease_push(root, ref, None, h["sha"])
+    if rc != 0:
+        rc2, _, h2 = pen_read(root, ref)
+        if rc2 == 0 and not h2:
+            pass                                                # git said failed, but the lease is gone
+        elif rc2 == 0 and not _same_clone(root, h2, ctx["login"]):
+            return 2, "the poller lease is no longer ours (%s)" % _batch_describe(h2, now)
+        else:
+            return 3, "git push of the poller lease failed: %s" % msg
+    return 0, "RELEASED poller %s" % ctx["label"]
+
+
+def poller_status(root, name, now=None):
+    """Read-only. Returns (rc, message): 0 with one tab-separated line (<login>-<name>, login, host, harness, expires,
+    live|expired) or `none`; 2 for a bad name; 3 git failed. A project with no remote has none."""
+    ctx, early = _poller_setup(root, name)
+    if early:
+        return (0, "none") if early[0] == 0 else early
+    now = _now(now)
+    rc, msg, h = pen_read(root, ctx["ref"])
+    if rc != 0:
+        return rc, msg
+    if not h:
+        return 0, "none"
+    return 0, "\t".join([ctx["label"]] + [str(h.get(k) or "-") for k in ("login", "host", "harness", "expires")]
+                        + ["live" if h["exp"] > now else "expired"])
+
+
+def poller_list(root, name=None, now=None):
+    """(rc, message, holders) for live pollers on this remote, omitting our own lease when name is given.
+    Read-only apart from fetching lease objects; no remote is reported explicitly rather than claiming no peers exist."""
+    try:
+        login, bad = _batch_login(root)
+        if bad:
+            return 2, bad, []
+        own = poller_ref(login, name) if name is not None else None
+        if not _batch_has_remote(root):
+            return 0, POLLER_UNUSED, []
+    except (ValueError, SettingsError) as e:
+        return 2, str(e), []
+    rc, msg, holders = lease_list(root, "poller/")
+    if rc != 0:
+        return rc, msg, []
+    now, peers = _now(now), []
+    for h in holders:
+        expiry = parse_iso(h.get("expires"))
+        if h.get("ref") == own or expiry is None or expiry <= now:
+            continue
+        if not isinstance(h.get("login"), str) or not h["login"]:
+            continue
+        try:
+            if h.get("ref") != poller_ref(h["login"], h.get("poller")):
+                continue
+        except ValueError:
+            continue
+        peers.append(h)
+    return 0, "", sorted(peers, key=lambda h: h["ref"])
+
+
 # ---------------------------------------------------------------- the merge check
 
 def _base_story_text(root, base, story_id):
     """The story's file as the base branch holds it (_dev/in-progress/<id>.md), or None. Never the branch being merged:
     its author can write anything into its own copy."""
-    rc, o, _ = git(root, ["show", "%s:%s%s.md" % (base, WIP, story_id)])
+    rc, o, _ = git(root, ["--no-optional-locks", "show", "%s:%s%s.md" % (base, WIP, story_id)])
     return o if rc == 0 else None
 
 
@@ -2235,7 +3259,7 @@ def story_claimer(root, branch, base):
 def _team_value_at(root, ref):
     """The `team` value of .claude/scaffolding.json as `ref` holds it: None when the file or the key is absent, a
     marker string when the file is not JSON, so that an unreadable file differs from a readable one."""
-    rc, o, _ = git(root, ["show", "%s:%s" % (ref, SCAFFOLDING_RECORD)])
+    rc, o, _ = git(root, ["--no-optional-locks", "show", "%s:%s" % (ref, SCAFFOLDING_RECORD)])
     if rc != 0:
         return None
     try:
@@ -2245,22 +3269,35 @@ def _team_value_at(root, ref):
     return rec.get("team") if isinstance(rec, dict) else None
 
 
+def _refusals(root, hook_name, *args):
+    """('ok'|'refused'|'error', [text]) from a refusal-list hook: each extension answers a list of refusal strings
+    (empty or None: none), concatenated over several extensions. 'error' means an extension failed or answered badly."""
+    res, problem = _ext_run(root, hook_name, root, *args)
+    if problem:
+        return "error", [problem]
+    if getattr(res, "failures", None):
+        return "error", [_ext_failure_text(res.failures[0])]
+    texts = [t for _, answer in res for t in (answer or [])]
+    return ("refused", texts) if texts else ("ok", [])
+
+
 def pre_merge_refusals(root, branch):
-    """('ok'|'refused'|'error', [text]) from the extension's pre_merge_checks(root, branch): a list of refusal strings
-    (empty or None: none). 'error' means the extension failed or answered badly."""
-    try:
-        ext = _load_ext(root)
-        fn = getattr(ext, "pre_merge_checks", None) if ext is not None else None
-        if fn is None:
-            return "ok", []
-        answer = fn(root, branch)
-    except (Exception, SystemExit) as e:
-        return "error", ["_tools/scaffold_ext.py failed: %s: %s" % (type(e).__name__, e)]
-    if answer is None:
-        return "ok", []
-    if not isinstance(answer, (list, tuple)) or not all(isinstance(a, str) for a in answer):
-        return "error", ["_tools/scaffold_ext.py pre_merge_checks returned %r, not a list of strings" % (answer,)]
-    return ("refused", list(answer)) if answer else ("ok", [])
+    """('ok'|'refused'|'error', [text]) from the extensions' pre_merge_checks(root, branch)."""
+    return _refusals(root, "pre_merge_checks", branch)
+
+
+def claim_refusals(root, story_id, points):
+    """('ok'|'refused'|'error', [text]) from the extensions' claim(root, story_id, points) (SCAF-72)."""
+    return _refusals(root, "claim", story_id, points)
+
+
+def post_merge_notes(root, branch, base, sha):
+    """Lines to add to a merge's message: one NOTE per extension whose post_merge(root, branch, base, sha) failed. The answers
+    are ignored and the merge stays merged: this hook is fail-open (SCAF-72)."""
+    res, problem = _ext_run(root, "post_merge", root, branch, base, sha)
+    if problem:
+        return ["post_merge extensions not run: %s" % problem]
+    return ["post_merge: %s" % _ext_failure_text(f) for f in getattr(res, "failures", [])]
 
 
 def merge_refusal(root, branch, base):
@@ -2286,7 +3323,7 @@ def merge_refusal(root, branch, base):
             claimed.append(story_claimer(root, branch, base))
         return claimed[0]
 
-    rc, mb, e = git(root, ["merge-base", base, branch])           # where the branch left the base: a team change made on
+    rc, mb, e = git(root, ["--no-optional-locks", "merge-base", base, branch])           # where the branch left the base: a team change made on
     if rc != 0 or not mb.strip():                                   # the base since then is not the branch's change
         return 3, "git merge-base %s %s failed: %s" % (base, branch, _git_error(e or mb))
     if _team_value_at(root, mb.strip()) != _team_value_at(root, branch):
@@ -2325,6 +3362,107 @@ def merge_refusal(root, branch, base):
         if texts:
             return 2, "%s is not merged: %s" % (branch, "; ".join(texts))
     return None
+
+
+# ---------------------------------------------------------------- the migration reference guard (SCAF-43)
+
+def _real_date(v):
+    """Whether v is an ISO date string that datetime.date.fromisoformat accepts: a real calendar day."""
+    try:
+        datetime.date.fromisoformat(v)
+    except (ValueError, TypeError):
+        return False
+    return True
+
+
+def _string_list(v):
+    """Whether v is a list of non-empty strings."""
+    return isinstance(v, list) and all(isinstance(s, str) and s for s in v)
+
+
+def _signed_off(v):
+    """Whether a screen of the migration record is signed off: its `signed_off` has a non-empty `by` and `source` and a
+    real `date`. Anything else, a bare name or a missing source included, is not a sign-off."""
+    so = v.get("signed_off") if isinstance(v, dict) else None
+    if not isinstance(so, dict):
+        return False
+    by, source = so.get("by"), so.get("source")
+    return (isinstance(by, str) and bool(by.strip()) and isinstance(source, str) and bool(source.strip())
+            and _real_date(so.get("date")))
+
+
+def _valid_decision(d):
+    """Whether a retirement decision counts: a non-empty `by`, `reason` and `source`, a real `date`, and `paths`, a
+    non-empty list of paths. Anything else is no decision at all."""
+    if not isinstance(d, dict):
+        return False
+    if not all(isinstance(d.get(k), str) and d[k] for k in ("by", "reason", "source")):
+        return False
+    return _real_date(d.get("date")) and _string_list(d.get("paths")) and bool(d["paths"])
+
+
+def reference_refusal(root, branch, base):
+    """(refusal, notes) for `merge --branch`: refusal is None or (rc, text), notes a list of strings for the MERGED
+    line. The migration record is read as `base` holds it, never from `branch`, so a branch can't sign itself off.
+    A migration whose reference the branch removes (a file deleted under reference.paths) or changes (any change to a
+    file under reference.deploy) is refused until every screen is signed off, or a retirement decision covers each such
+    file. A reference that isn't a list of strings can't be checked, so it is a note, not a refusal."""
+    rc, o, _ = git(root, ["--no-optional-locks", "show", "%s:%s" % (base, SCAFFOLDING_RECORD)])
+    if rc != 0:
+        return None, []
+    try:
+        rec = json.loads(o)
+    except ValueError:
+        return None, []
+    migrations = rec.get("migrations") if isinstance(rec, dict) else None
+    if not isinstance(migrations, dict):
+        return None, []
+    notes = []
+    for mid, m in migrations.items():
+        ref = m.get("reference") if isinstance(m, dict) else None
+        if not isinstance(ref, dict):
+            continue
+        paths, deploy = ref.get("paths", []), ref.get("deploy", [])
+        if not (_string_list(paths) and _string_list(deploy)):
+            notes.append("migrations.%s: reference.paths/deploy is not a list of strings, so the reference guard could "
+                         "not check it" % mid)
+            continue
+        if not paths and not deploy:
+            continue
+        rc, o, e = git(root, ["--no-optional-locks", "diff", "--name-status", "-z", "--no-renames",
+                              "%s...%s" % (base, branch)])
+        if rc != 0:
+            return (3, "git diff %s...%s failed: %s" % (base, branch, _git_error(e or o))), []
+        toks = o.split("\0")                                    # -z: each changed file is its status, then its path
+        hits = []
+        for i in range(0, len(toks) - 1, 2):
+            status, path = toks[i], toks[i + 1]
+            if (status == "D" and under_protected(path, paths)) or under_protected(path, deploy):
+                hits.append(path)
+        if not hits:
+            continue
+        screens = m.get("screens")
+        if isinstance(screens, dict) and screens:
+            unsigned = sorted(name for name, v in screens.items() if not _signed_off(v))
+            if not unsigned:
+                continue
+            waiting = "waiting for " + ", ".join(unsigned)
+        else:
+            waiting = "no screens are recorded in migrations.%s.screens" % mid
+        decisions = m.get("retirement_decisions")
+        covers = [d["paths"] for d in (decisions if isinstance(decisions, list) else []) if _valid_decision(d)]
+        uncovered = [h for h in hits if not any(under_protected(h, p) for p in covers)]
+        if not uncovered:
+            continue
+        files = "%s%s" % (", ".join(uncovered[:5]), " and %d more" % (len(uncovered) - 5) if len(uncovered) > 5 else "")
+        text = ("%s is not merged: it removes or changes the running reference of migration %s (%s), and parity is not "
+                "signed off: %s. The reference stays runnable until every screen is signed off (migrations.%s.screens, "
+                "from the parity ledger) or a human collaborator records a retirement decision covering these paths "
+                "(migrations.%s.retirement_decisions); see the backlog skill's references/migration-parity.md. Why: "
+                "GCSP lost its reference before anyone compared against it (cause 6)."
+                % (branch, mid, files, waiting, mid, mid))
+        return (2, text), notes
+    return None, notes
 
 
 # ---------------------------------------------------------------- command line
@@ -2408,7 +3546,7 @@ def cmd_show(args):
 
 def cmd_diff(args):
     try:
-        for p in changed_files(project_root(args.root), args.base, args.head):
+        for p in changed_files(project_root(args.root), args.base, args.head, args.paths):
             print(p)
     except BadArgument as e:
         return _refused(e)
@@ -2442,6 +3580,10 @@ def cmd_merge(args):
     return _report(merge_branch(project_root(args.root), args.branch))
 
 
+def cmd_refresh(args):
+    return _report(refresh_branch(project_root(args.root), args.id))
+
+
 def cmd_drop_branch(args):
     return _report(drop_branch(project_root(args.root), args.id))
 
@@ -2459,8 +3601,10 @@ def cmd_leases(args):
     if rc != 0:
         print("ERR %s" % msg, file=sys.stderr)
         return rc
+    named = any(h.get("poller") for h in found)               # a fifth column, the poller, once any lease has one
     for h in found:
-        print("\t".join([h["ref"][len(LEASE_ROOT):]] + [str(h.get(k) or "-") for k in ("login", "host", "taken")]))
+        print("\t".join([h["ref"][len(LEASE_ROOT):]] + [str(h.get(k) or "-") for k in ("login", "host", "taken")
+                                                         ] + ([str(h.get("poller") or "-")] if named else [])))
     return 0
 
 
@@ -2490,6 +3634,7 @@ def _core_commands(sub):
     df = sub.add_parser("diff", help="list the files HEAD changed since it left BASE (three-dot diff); read-only")
     df.add_argument("base")
     df.add_argument("head")
+    df.add_argument("paths", nargs="*", metavar="P", help="optional Git pathspecs (use -- before paths)")
     df.set_defaults(func=cmd_diff)
     sub.add_parser("push", help="push the base branch to the remote; refuses if the remote has commits it lacks"
                    ).set_defaults(func=cmd_push)
@@ -2508,6 +3653,9 @@ def _core_commands(sub):
     wt = sub.add_parser("worktree", help="new worktree .claude/worktrees/ID on a new branch dev/ID from the base branch")
     wt.add_argument("--id", required=True)
     wt.set_defaults(func=cmd_worktree)
+    rf = sub.add_parser("refresh", help="bring the local base into a clean dev/ID worktree; aborts its own conflict")
+    rf.add_argument("--id", required=True)
+    rf.set_defaults(func=cmd_refresh)
     mg = sub.add_parser("merge", help="merge a dev/ID branch into the base branch (shared checkout); aborts on conflict")
     mg.add_argument("--branch", required=True)
     mg.set_defaults(func=cmd_merge)
@@ -2556,15 +3704,95 @@ def _pen_commands(sub):
     gd.set_defaults(func=cmd_guard)
 
 
+def cmd_batch(args):
+    root = project_root(args.root)
+    if args.batch_cmd == "claim":
+        return _report(batch_claim(root, args.base, args.suite, args.ttl))
+    if args.batch_cmd == "renew":
+        return _report(batch_renew(root, args.suite, args.ttl, args.base))
+    if args.batch_cmd == "release":
+        return _report(batch_release(root, args.suite, args.base))
+    return _report(batch_status(root, args.suite))
+
+
+def _batch_commands(sub):
+    bt = sub.add_parser("batch", help="the batch-run lease: one poller at a time runs a full test suite "
+                                      "(claim, renew, release, status)")
+    bsub = bt.add_subparsers(dest="batch_cmd", required=True)
+    for name, text in (("claim", "take (or renew, or take over when expired) the suite's lease"),
+                       ("renew", "extend our own lease"),
+                       ("release", "delete our own lease"),
+                       ("status", "list the batch leases (read-only)")):
+        p = bsub.add_parser(name, help=text)
+        p.add_argument("--suite", required=name != "status", metavar="NAME")
+        if name != "status":
+            p.add_argument("--base", required=name == "claim", metavar="SHA",
+                           help="the full commit id the suite runs against (recorded, not part of the lease's name)")
+        if name in ("claim", "renew"):
+            p.add_argument("--ttl", required=True, type=int, metavar="SECONDS", help="60 to 86400")
+    bt.set_defaults(func=cmd_batch)
+
+
+def cmd_thread(args):
+    root = project_root(args.root)
+    if args.thread_cmd == "claim":
+        return _report(thread_claim(root, args.id, args.ttl))
+    if args.thread_cmd == "release":
+        return _report(thread_release(root, args.id))
+    return _report(thread_status(root, args.id))
+
+
+def _thread_commands(sub):
+    th = sub.add_parser("thread", help="the thread lease: one poller at a time works a dev_mail thread addressed to "
+                                       "`any` (claim, release, status)")
+    tsub = th.add_subparsers(dest="thread_cmd", required=True)
+    for name, text in (("claim", "take (or renew, or take over when expired) the thread's lease"),
+                       ("release", "delete our own lease"),
+                       ("status", "list the thread leases (read-only)")):
+        p = tsub.add_parser(name, help=text)
+        p.add_argument("--id", required=name != "status", metavar="ID", help="the thread id, e.g. MSG-2026-11-18-001")
+        if name == "claim":
+            p.add_argument("--ttl", required=True, type=int, metavar="SECONDS", help="60 to 86400")
+    th.set_defaults(func=cmd_thread)
+
+
+def cmd_poller(args):
+    root = project_root(args.root)
+    if args.poller_cmd == "claim":
+        return _report(poller_claim(root, args.name, args.ttl))
+    if args.poller_cmd == "release":
+        return _report(poller_release(root, args.name))
+    return _report(poller_status(root, args.name))
+
+
+def _poller_commands(sub):
+    pl = sub.add_parser("poller", help="the poller lease: a poller's name is held by one poller at a time "
+                                       "(claim, release, status)")
+    psub = pl.add_subparsers(dest="poller_cmd", required=True)
+    for name, text in (("claim", "take (or resume, or take over when expired) the name's lease"),
+                       ("release", "delete our own lease"),
+                       ("status", "show the name's lease (read-only)")):
+        p = psub.add_parser(name, help=text)
+        p.add_argument("name", metavar="NAME", help="a lowercase letter, then 1 to 15 lowercase letters or digits")
+        if name == "claim":
+            p.add_argument("--ttl", type=int, default=POLLER_TTL_DEFAULT, metavar="SECONDS",
+                           help="%d to %d (default %d)" % (POLLER_TTL_MIN, POLLER_TTL_MAX, POLLER_TTL_DEFAULT))
+    pl.set_defaults(func=cmd_poller)
+
+
 # Each registrar adds its subparsers to `sub`. Later groups of commands (claims and leases, the pen) append theirs
 # here instead of editing build_parser.
-COMMAND_GROUPS = [_core_commands, _lease_commands, _pen_commands]
+COMMAND_GROUPS = [_core_commands, _lease_commands, _pen_commands, _batch_commands, _thread_commands,
+                  _poller_commands]
 
 
 def build_parser():
     ap = argparse.ArgumentParser(description="Mount-safe git operations for a scaffolded project's dev inbox.")
     ap.add_argument("--root", help="project root (default: derived from this file's location)")
     ap.add_argument("--version", action="version", version="scaffold_git.py " + VERSION)
+    ap.add_argument("--poller", metavar="NAME",
+                    help="act as this poller (a lowercase letter, then 1 to 15 lowercase letters or digits); sets "
+                         "$%s for this process and wins over it" % POLLER_ENV)
     sub = ap.add_subparsers(dest="cmd", required=True)
     for group in COMMAND_GROUPS:
         group(sub)
@@ -2574,6 +3802,12 @@ def build_parser():
 def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
+        if args.poller is not None:                            # the flag wins over an existing $SCAFFOLD_POLLER
+            if args.poller and not POLLER_NAME.match(args.poller):
+                raise SettingsError("--poller %r is not a poller name: a lowercase letter, then 1 to 15 lowercase "
+                                    "letters or digits (e.g. imhotep)" % args.poller)
+            os.environ[POLLER_ENV] = args.poller
+        poller_name()                                          # a bad $SCAFFOLD_POLLER is refused whatever the command
         sweep_locks(project_root(args.root))                  # a bad "sweep_locks" is refused whatever the command
         return args.func(args)
     except SettingsError as e:

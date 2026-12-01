@@ -1,27 +1,61 @@
 #!/usr/bin/env python3
-"""dev_mail.py: the two-way dev mailbox between Cowork and Claude Code for this project, and the guard that stops
-it looping (the rules for Cowork are in the managed `dev-inbox` skill).
+VERSION = "1.21.0"
+"""dev_mail.py: the dev mailbox between Cowork and Claude Code, and between the pollers of a team, for this project, and the
+guard that stops it looping (the rules for Cowork are in the managed `dev-inbox` skill).
 
 Cowork -> Code: a user story in _dev/code-inbox/ (written by Cowork).
-Code -> Cowork: a thread in _dev/cowork-inbox/MSG-<date>-<nnn>.md (MSG-<date>-<PFX>-<nnn> in team mode), opened by this tool. Two kinds:
-  question  Code needs a clarification to build a story. Cowork answers in the same file.
-  job       a follow-on for Cowork once a story is built ("the route is done, now load all the data").
+Everything else is a thread in _dev/cowork-inbox/MSG-<date>-<nnn>.md (MSG-<date>-<PFX>-<nnn> in team mode), opened and moved only by
+this tool. One route for every message: a poller asks a peer, tells all its peers, hands work over, or asks Cowork, the same way.
+Header fields: id, kind, to, from, topic, story, chain, depth, status, opened, needs, counter_questions_used, acks, tried_by, lease,
+spawned, subject, closed (a thread written before 1.12.0 has no `to`/`from`/`topic`: it reads as to any, from the id's owner,
+technical).
+  kind   question  needs an answer (a reply format is required)
+         job       needs doing ("the route is done, now load all the data")
+         note      needs only an acknowledgement (`ack`); the only kind that may go to `all`
+  to     <login>   that member's poller only; nobody else may ack, claim or answer it
+         any       every poller but the one that opened the thread (1.17.0: another poller of the opener's own login counts, told apart
+                   by its actor `<login>-<name>`, the first turn's `from:`; an unnamed process of the opener's login cannot be told
+                   apart from the opener, so it is not offered the thread). The first to `ack` takes the thread lease (the git
+                   tool's thread_claim), so one works it. A `job` on `any` is different: EVERY poller may take it, the opener's own
+                   too, so a lone poller finds its own jobs in its `inbox` on a later pass (the lease stops two doing one).
+         all       every other member's poller (notes only): it closes when the last of them has acked
+         cowork    RETIRED 2026-11-23: `open --to cowork` is refused, because no poller ever claimed a `cowork` thread and the
+                   owner's overnight job sat. A thread written with `to: cowork`, or with no `to`, reads as `any`, unchanged on disk.
+  topic  technical (default; the poller answers itself) | business (the poller hands it to the business-analyst agent)
+  status awaiting-reply (the addressee's turn) | awaiting-opener (a counter-question came back) | answered | closed.
+         The older awaiting-cowork and awaiting-code read as the first two; every write uses the new names.
+A question or job may have `--story none` (its chain is the thread id and its depth 0; the per-story limits do not apply).
+Who may do what (team mode; single-player lets every command through): the opener (the thread's `from` login) closes, withdraws and
+answers a counter-question (`--as opener`, alias `code`); the addressee (`--as addressee`, alias `cowork`: the named login, the lease
+holder on `any`, any other member on `all`) acks, answers, declines, counter-questions once or throws back. A throw-back (only on
+`any`) releases the lease, adds the thrower's ACTOR to `tried_by` and returns the thread to awaiting-reply; the thrower's inbox no
+longer offers it (its login's other pollers still see it; an old login-only `tried_by` entry hides it from every poller of that
+login). The opener's inbox shows `ALERT <id> nobody could do it` when no one has acked and every member login that may take the
+thread (every other member, or every member for a job; with no such member, any throw-back at all) has had a poller throw it back.
+Single-player (no `team` block): `inbox` also offers an `any` thread to a named poller that did not open it (a job to every poller),
+and `ack` takes the thread lease when the project has a remote and the git tool has thread_claim.
+Every write (open, ack, reply, close, spawn-story) then commits its paths and pushes them through the project's git tool
+(commit_paths, push; on a refused push, pull and push once more) when the project has a remote and this is not Cowork's VM; any
+failure prints `NOTE not pushed: ...` on stderr and the command still succeeds. A git tool without thread leases means no lease
+(`NOTE` says so).
 Cowork may spawn a user story from a thread it is working (a bug the job surfaced); the tool stamps it.
 
 Every post goes through this tool, and the tool enforces the limits in _config/dev-mail.json, so neither side can
 loop the other by choice or by mistake. The limits (change a number there to change the rule, no code):
   max_question_rounds_per_story         question threads one story may open (a round = one question and its answer)
-  max_counter_questions_per_question    times Cowork's reply may ask back; terse, and it must say the reply format
+  max_counter_questions_per_question    times the addressee's reply may ask back; terse, and it must say the reply format
   max_counter_question_chars            the length cap on a counter-question
   max_body_chars                        the length cap on every other turn
   max_jobs_per_story                    follow-on jobs one story may open
   max_chain_depth                       root story 0, a job from it 1, a story spawned from that job 2. Deeper is refused
   max_stories_spawned_per_thread        stories Cowork may spawn from one thread
-  max_open_threads                      threads open at once, over the whole mailbox
   max_posts_per_day                     threads opened plus stories spawned in one day, a backstop
   stale_after_days                      `list` flags a thread older than this, so a poller that isn't running shows
-Structural rules (not numbers): only a person starts a chain; one open question per story; a reply from Code is an
-answer and never a question; a thread has one status that moves forward; a refusal is final, not retried (the
+  ack_alert_hours (optional, 24)        an unacknowledged thread older than this is an ALERT in its opener's `inbox`
+  thread_lease_minutes (optional, 240)  how long `ack` holds the thread lease on an `any` thread
+  (max_open_threads and max_chats_per_day are gone: a config that still has them loads, and the keys are ignored.)
+Structural rules (not numbers): only a person starts a chain; one open question per story; an addressee's reply is an
+answer and never a question after its one counter-question; a thread has one status that moves forward; a refusal is final, not retried (the
 caller records it under "for <owner>" in the story's result block; the owner is `inbox.owner` in .claude/scaffolding.json).
 Story fields (stories dated 2026-10-27 or later): a story carries `epic: none | B-<nnn>` (an item in backlog/), `priority: P<1-5>`
 with `priority_reason: <rubric line>`, `size: XS|S|M|L|XL` and `depends_on: none | <story ids, comma separated>` (conditions that
@@ -36,9 +70,9 @@ a prefix is "" for at most one member (the owner, who keeps unprefixed ids) or 2
 Macs may change the model (the old string `data_writer` still reads as a one-item list; an empty list means nobody); with two or more they
 take turns holding the pen (scaffold_git.py pen; `team` prints its state, read through the project's git tool). `owner` defaults to the empty-prefix member, else the first member listed, and alone may
 `team --grant-writer LOGIN` / `--revoke-writer LOGIN`, which rewrite `data_writers` in scaffolding.json (commit and push it after). The git-ignored .claude/member.json ({"login": ...}) says which
-member this machine is (`team --me LOGIN` writes it). Ids then carry the minter's prefix (DEV-<date>-GC-<nnn>, MSG-<date>-GC-<nnn>),
+member this machine is (`team --me LOGIN` writes it). Ids then carry the minter's prefix (DEV-<date>-GC-<nnn>, MSG-<date>-GC-<nnn>; a poller's name follows it, see Poller names),
 numbered among that prefix's ids only, so two machines never mint the same id. A story or thread belongs to the member whose prefix its
-id carries (unprefixed: the owner); `list` shows only your own threads; `check-story` wants the owner member's name on the
+id carries (unprefixed: the owner); `list --for code` shows only your own threads (`from` your login) and `inbox` what is waiting on you; `check-story` wants the owner member's name on the
 `requested:` line. The story queue is shared (Russell, 2026-10-28): `queue` shows every member's waiting stories, and a claim takes a
 lease on origin (scaffold_git.py claim), so the first Mac to claim a story builds it. A claimed story belongs to its `claimed_by:` member
 (claimer_of), else the id's. A story with `needs: data-writer` is left out of the queue on a Mac that is not a data writer.
@@ -60,21 +94,53 @@ read; no story is rewritten.
 A story that names a backlog item in `requested:` (or as `priority_reason: from B-<nnn>`) must carry that item as its `epic:`, or the
 check refuses it. `epics` reads which stories belong to which backlog item (story_epic) and keeps each item's status in step.
 
-Commands (exit 0 done, 1 error, 2 refused by a limit):
+Poller names (1.13.0; Russell, 2026-11-19; docs/design/2026-11-19-poller-names.md). A member login is a person, and a person can run
+several pollers (Claude and Codex, two sessions). A poller picks a short name (a lowercase letter, then 1 to 15 lowercase letters or
+digits) and gives it as the top-level `--poller NAME` (before the subcommand) or as $SCAFFOLD_POLLER; the flag wins and is exported, so
+the git tool sees it too. `poller start NAME` takes the name's lease through the git tool (poller_claim, in team mode or with a remote):
+CLAIMED, RESUMED (the same login, clone and harness coming back) or TAKEN (exit 2: pick another name); `poller stop NAME` releases it,
+`poller status NAME` reads it. `inbox` renews the lease once per call and never fails on it. A poller is `<login>-<name>`: the ACTOR.
+  Ids carry the name after the member prefix: MSG-<date>[-<PFX>][-<name>]-<nnn>, DEV-... the same (MSG-2026-11-19-imhotep-001, DEV-2026-11-19-GC-chad-002),
+  numbered among ids with that exact prefix and name only. Old ids parse; the owner of an id comes from its capital prefix and the name is ignored.
+  The ACTOR (`<login>-<name>`, else the login) is what a turn's `from:`, an `acks:` entry, the `lease:` line, a chat's `from:` and file name,
+  chat read marks (.claude/mail-read.json) and the mail commit message record. The LOGIN (the person) stays what every permission check
+  uses (who is the addressee, the opener, who threw a thread back) and what the thread header's `from:`/`to:`/`tried_by:` hold, so either
+  poller of one login may answer, close or throw back a thread. An `all` note closes when every addressee login has acked through any of
+  its pollers (an ack key `X` or `X-<name>` counts as X; the longest member login matches first, since logins may hold hyphens).
+  Without a name everything works as in 1.12; in team mode `inbox` and every write print `NOTE no poller name: ...` on stderr, once.
+
+Commands (exit 0 done, 1 error, 2 refused by a limit or by who may do it):
   limits                                          print the limits
   budget --story ID                               what ID may still open
-  list --for code|cowork                          threads waiting on that side; `NOTHING` when none
+  inbox                                           the one call a poller makes every session and every pass: for this machine's member,
+        `REPLY <id> <kind> <topic> to=<to> from=<login> | <subject>` (waiting on you), `ANSWERED ...` and `COUNTER ...` (your own
+        threads to close or answer back), `ALERT <id> <why> | <subject>` (your own, unacknowledged past ack_alert_hours or thrown back
+        by everyone); `NOTHING` when there is none. A business REPLY carries `business` so it goes to the business-analyst.
+  list --for code|cowork                          code: your own threads waiting on you (opener side); cowork (the address is retired:
+        a first `NOTE ...` line says so): the `any` threads awaiting a reply plus anything addressed to this member, read-only;
+        `NOTHING` when none
   show THREAD
-  open --kind question|job --story ID --subject S (--body T | --body-file F|-) [--reply-format R] [--after-merge]   (Code)
-        --after-merge (jobs): Cowork's list hides the job until the story is in done/ (the route is on master)
-  reply THREAD --as cowork|code --type answer|cannot-answer|counter-question|done|declined
-        (--body T | --body-file F|-) [--reply-format R]
-  close THREAD [--withdraw]                       (Code) file an answered thread; --withdraw drops one still waiting
+  chat [--to LOGIN|all] (--body T | --body-file F|-)   banter for the other pollers, one file in _dev/chat/<yyyy-mm>/, committed and
+        pushed; never an instruction. `chat --read` prints unread chat (to you or
+        all, from others) and marks it read in the git-ignored .claude/mail-read.json; `inbox` lists it as `CHAT <name> ...`
+  open --kind question|job|note --story ID|none [--to LOGIN|any|all] [--topic business|technical] --subject S
+        (--body T | --body-file F|-) [--reply-format R] [--after-merge]   (default: --to any --topic technical)
+        --after-merge (jobs): the addressee's list hides the job until the story is in done/ (the route is on master)
+  ack THREAD                                      the addressee records it has read the thread (`acks:`); on `any` it takes the thread
+        lease (TAKEN, exit 2, when another holds it live); on `all` the last member's ack closes the note
+  reply THREAD --as addressee|opener --type answer|cannot-answer|counter-question|done|declined|throw-back
+        (--body T | --body-file F|-) [--reply-format R]     (--as cowork = addressee, --as code = opener)
+  close THREAD [--withdraw]                       the opener's alone: file an answered thread; --withdraw drops one still waiting
   spawn-story --thread THREAD --file DRAFT.md     (Cowork) write a stamped story into _dev/code-inbox/
   check-story ID                                  verify a story before building it (Code, at claim): its lineage (who asked),
-        a ui story's `ui:` line (when the components piece or inbox.require_ui is on), and for new stories the epic, priority, size, depends_on, title and expedite lines; XL is a warning
+        a ui story's `ui:` line (when the components piece or inbox.require_ui is on), and for new stories the epic, priority, size, depends_on, title and expedite lines; XL is a warning,
+        and so is a parity criterion with no screen, state, scenario or viewport (1.14.0), and a story with no `adoption:` line (build vs adopt, 1.21.0; the adoption kit plugin). The ui, security and parity checks are
+        kit plugins (plugins/dev_mail/, 1.20.0, SCAF-72) and a project may add checks (_tools/ext/dev_mail/; extensions.md): they only add
   queue [--stats]                                 the waiting stories in claim order, then `held` lines and ALERT lines; `NOTHING`
         when none is ready; --stats adds the counts and how well sizes matched story points
+        a migration's retirement story (retires: <id>) is held until parity sign-off covers every screen (1.15.0)
+        a migration's screen-port story (ports_screen: <id>, <screen>) other than the first screen is held until that first
+        screen's early parity review is signed off (1.16.0)
   epics [--id B-nnn|KEY] [--sync] [--json]        per backlog item: its stories (done, open, rejected), the things it waits on (its
         `waits_on` header) and what its status should be (`ok`, `set In Progress`, `set In Review`, `awaiting review`, `waiting on <entries>`); --sync
         writes status, status_changed and status_note (and drops waits_on once the item goes In Review) in backlog/; without it
@@ -85,6 +151,8 @@ Commands (exit 0 done, 1 error, 2 refused by a limit):
   team [--me LOGIN]                               team mode: print the members and who owns each in-progress story (`mode single` when
         off); --me writes .claude/member.json to say which member this machine is and keeps it out of git
         (the git tool's ensure_ignored, else a line in .git/info/exclude)
+  poller start|stop|status NAME                   take, release or read the poller lease of NAME (see Poller names); TAKEN exits 2
+  poller list                                     list live peers on this remote; --poller NAME omits our own lease; NOTHING when none
   version                                         print the version of this tool
 
 waits_on (backlog header): `; `-separated entries, each `action:<id>` (a model action object), `MSG-...` (a thread), `DEV-...` (a
@@ -101,22 +169,30 @@ project is imported.
 
 Run it from any checkout or worktree: the root is the project, found from this file's location (<root>/_tools/dev_mail.py).
 """
-import argparse, datetime, glob, hashlib, importlib.util, json, os, re, subprocess, sys
+import argparse, datetime, fnmatch, glob, hashlib, importlib.util, json, os, re, subprocess, sys
 
-VERSION = "1.11.0"
 
 CONFIG_REL = os.path.join("_config", "dev-mail.json")
 LIMIT_MIN = {
     "max_question_rounds_per_story": 0, "max_counter_questions_per_question": 0, "max_counter_question_chars": 1,
     "max_body_chars": 1, "max_jobs_per_story": 0, "max_chain_depth": 0, "max_stories_spawned_per_thread": 0,
-    "max_open_threads": 1, "max_posts_per_day": 1, "stale_after_days": 1,
+    "max_posts_per_day": 1, "stale_after_days": 1,
 }
+OPTIONAL_LIMITS = {"ack_alert_hours": (24, 1), "thread_lease_minutes": (240, 1)}   # key: (default, minimum)
+# Gone, and dropped when a config still has them: max_open_threads in 1.12.0, max_chats_per_day in 1.12.1. Neither was
+# chosen by the owner, and both refused work (ruled 2026-11-18 and 2026-11-19).
+IGNORED_KEYS = ("max_open_threads", "max_chats_per_day")
 STORY_FIELDS = ["title", "kind", "design_impact", "requested", "goal", "acceptance", "files_or_areas", "decided",
                 "out_of_scope", "validate"]
-HEAD_ORDER = ["id", "kind", "story", "chain", "depth", "status", "opened", "needs", "counter_questions_used", "spawned",
-              "subject", "closed"]
-COWORK_TYPES = {"question": ("answer", "cannot-answer", "counter-question"), "job": ("done", "declined")}
-STORY_RE = re.compile(r"^DEV-\d{4}-\d{2}-\d{2}(?:-[A-Z]{2,4})?-\d{3}$")
+HEAD_ORDER = ["id", "kind", "to", "from", "topic", "story", "chain", "depth", "status", "opened", "needs", "counter_questions_used",
+              "acks", "tried_by", "lease", "spawned", "subject", "closed"]
+KINDS = ("question", "job", "note")
+ADDRESSEE_TYPES = {"question": ("answer", "cannot-answer", "counter-question"), "job": ("done", "declined"), "note": ("answer",)}
+TOPICS = ("technical", "business")
+ROLES = {"addressee": "addressee", "cowork": "addressee", "opener": "opener", "code": "opener"}   # --as, with the old names as aliases
+STATUS_NAMES = {"awaiting-cowork": "awaiting-reply", "awaiting-code": "awaiting-opener"}          # read as; every write uses the right-hand names
+THREAD_UNUSED = "THREAD lease not used"    # the start of the git tool's answer when the project has no remote (no thread leases)
+STORY_RE = re.compile(r"^DEV-\d{4}-\d{2}-\d{2}(?:-[A-Z]{2,4})?(?:-[a-z][a-z0-9]{1,15})?-\d{3}$")
 PRIORITY_FROM = "2026-10-27"   # stories with ids dated before this carry no priority/size/depends_on rules
 FIELDS_FROM = "2026-10-27"     # from this day a story keeps epic, priority, priority_reason, depends_on and title to one form each;
                                # ids dated earlier keep the older forms (combined `priority: P3, default`, depends_on with text, no epic)
@@ -124,10 +200,14 @@ SIZES = ("XS", "S", "M", "L", "XL")
 SIZE_BANDS = {"XS": (1, 2), "S": (3, 3), "M": (5, 5), "L": (8, 8), "XL": (13, None)}   # story points each size means
 AGE_DAYS = 7                   # a waiting story rises one priority level per 7 full days, never above P1
 DEFAULT_PRIORITY, DEFAULT_SIZE = 3, "M"   # what the queue reads for a story with no (valid) line
-ID = r"DEV-\d{4}-\d{2}-\d{2}(?:-[A-Z]{2,4})?-\d{3}"       # STORY_RE is this anchored; use ID inside other patterns (the optional part is a team member's prefix)
+ID = r"DEV-\d{4}-\d{2}-\d{2}(?:-[A-Z]{2,4})?(?:-[a-z][a-z0-9]{1,15})?-\d{3}"   # STORY_RE is this anchored; use ID inside other patterns (the optional parts are a team member's prefix and a poller name)
 CLOSED_REJECTED_RE = re.compile(r"^\d{4}-\d{2}-\d{2}\s*[,;:]?\s*rejected\b", re.I)   # the dev board's rule for a rejected story
-THREAD_RE = re.compile(r"^MSG-\d{4}-\d{2}-\d{2}(?:-[A-Z]{2,4})?-\d{3}$")
-ID_PREFIX_RE = re.compile(r"^(?:DEV|MSG)-\d{4}-\d{2}-\d{2}-(?:([A-Z]{2,4})-)?\d{3}$")
+THREAD_RE = re.compile(r"^MSG-\d{4}-\d{2}-\d{2}(?:-[A-Z]{2,4})?(?:-[a-z][a-z0-9]{1,15})?-\d{3}$")
+ID_POLLER_RE = re.compile(r"^MSG-\d{4}-\d{2}-\d{2}(?:-[A-Z]{2,4})?-([a-z][a-z0-9]{1,15})-\d{3}$")   # a thread id that carries its opener's poller name
+ID_PREFIX_RE = re.compile(r"^(?:DEV|MSG)-\d{4}-\d{2}-\d{2}-(?:([A-Z]{2,4})-)?(?:[a-z][a-z0-9]{1,15}-)?\d{3}$")   # the poller name is ignored: the owner comes from the capital prefix
+POLLER_NAME = re.compile(r"^[a-z][a-z0-9]{1,15}$")     # same rule as scaffold_git.py: lowercase keeps a name apart from a member prefix
+POLLER_ENV = "SCAFFOLD_POLLER"
+COWORK_RETIRED_NOTE = "NOTE the Cowork address was retired on 2026-11-23: pollers take every thread (dev-inbox code-poller step A)"
 
 
 class MailError(Exception):
@@ -146,6 +226,18 @@ class TeamRefused(Refused):
     """A team-config change this machine may not make: refused (exit 2), but not a limit, so no "record it for the owner" line."""
 
 
+def poller_name():
+    """This process's poller name: $SCAFFOLD_POLLER (the --poller flag sets it), or None when unset or empty. Mirrors
+    scaffold_git.poller_name (this tool must work without that file); a bad value is a MailError."""
+    raw = os.environ.get(POLLER_ENV, "").strip()
+    if not raw:
+        return None
+    if not POLLER_NAME.match(raw):
+        raise MailError(f"{POLLER_ENV} {raw!r} is not a poller name: a lowercase letter, then 1 to 15 lowercase letters or digits "
+                        "(e.g. imhotep)")
+    return raw
+
+
 def default_root():
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     marker = os.sep + os.path.join(".claude", "worktrees") + os.sep
@@ -158,10 +250,13 @@ def load_config(path):
             cfg = json.load(f)
     except FileNotFoundError:
         raise MailError(f"{path} is missing: it holds the mailbox limits")
-    bad = sorted(set(cfg) ^ set(LIMIT_MIN))
+    cfg = {k: v for k, v in cfg.items() if k not in IGNORED_KEYS}
+    bad = sorted((set(cfg) - set(LIMIT_MIN) - set(OPTIONAL_LIMITS)) | (set(LIMIT_MIN) - set(cfg)))
     if bad:
         raise MailError(f"{path}: unknown or missing keys {bad}")
-    for k, lo in LIMIT_MIN.items():
+    for k, (default, _) in OPTIONAL_LIMITS.items():
+        cfg.setdefault(k, default)
+    for k, lo in dict(LIMIT_MIN, **{k: lo for k, (_, lo) in OPTIONAL_LIMITS.items()}).items():
         if not isinstance(cfg[k], int) or isinstance(cfg[k], bool) or cfg[k] < lo:
             raise MailError(f"{path}: {k} must be a whole number >= {lo}")
     return cfg
@@ -252,58 +347,167 @@ def story_header(text):
     return {m.group(1): m.group(2).strip() for m in re.finditer(r"(?m)^(id|origin|chain|depth|spawned):[ \t]*(.*)$", top)}
 
 
-# A UI story names the kit components it uses (the project's COMPONENTS.md, see the component-kit skill), so the build
-# reuses them rather than building its own: `ui:` lists the kit's components, and any new one as
-# "new: <name>, because <why none fits>". A story needs the line only when the project has the components piece on
-# (`pieces.components` is "on" in .claude/scaffolding.json), or sets `inbox.require_ui: true` there because its kit lives
-# in another repo (a site the project's stories build); a line that is there is checked either way. Stories written
-# before the field existed (ids dated before UI_FROM) are left as they were; their story-lead still makes the component
-# plan the poller brief's component-plan step asks for.
-UI_KINDS = ("ui", "dashboard")   # `dashboard` is the older name for kind `ui`
-UI_FROM = "2026-10-26"
+# ---------------------------------------------------------------- the story-check hook point (kit_ext.py, SCAF-72)
+# The kit's own ui, security and parity checks are default plugins (plugins/dev_mail/<name>.py, ALWAYS_ON), loaded by the
+# shared loader kit_ext.py: found next to this file in a project (_tools/kit_ext.py, _tools/plugins/), or in the kit at
+# plugin/project/_tools/ (this file is plugin/skills/dev-inbox/scripts/). A project adds checks as extensions
+# (_tools/ext/dev_mail/<name>.py, listed in .claude/scaffolding.json extensions.dev_mail); they only ADD problems and
+# warnings. The core checks (field_problems and the rest) always run, and an extension cannot shadow a kit plugin. ui and
+# security are gates: when kit_ext.py or either plugin is missing or broken, check-story reports that as a problem, so a
+# story is never passed unchecked; parity only warns, so a missing parity plugin is a warning.
+KIT_CHECKS = ("security", "ui")       # check-story problems; a plugin that cannot run is itself a problem
+KIT_WARNINGS = ("parity", "adoption")  # check-story warnings
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_KIT_EXT = []
+_HOOKS = {}
 
 
-def components_on(root):
-    """True if <root>/.claude/scaffolding.json has pieces.components == "on"; False if off, unset, or the file or JSON is bad."""
-    try:
-        with open(os.path.join(root, ".claude", "scaffolding.json"), encoding="utf-8") as f:
-            return json.load(f)["pieces"]["components"] == "on"
-    except (OSError, ValueError, KeyError, TypeError):
-        return False
+class KitCheckUnavailable(MailError):
+    pass
+
+
+def _kit_ext():
+    """(kit_ext module, '') or (None, why): kit_ext.py beside this file (a project's _tools/), else the kit's
+    plugin/project/_tools/kit_ext.py. Loaded by path; sys.path is not touched."""
+    if not _KIT_EXT:
+        mod, why = None, "is missing (looked beside dev_mail.py and in plugin/project/_tools/)"
+        for path in (os.path.join(_HERE, "kit_ext.py"),
+                     os.path.normpath(os.path.join(_HERE, "..", "..", "..", "project", "_tools", "kit_ext.py"))):
+            if not os.path.isfile(path):
+                continue
+            try:
+                spec = importlib.util.spec_from_file_location("kit_ext_for_dev_mail", path)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                for needed in ("HookPoint", "run", "plan", "load"):
+                    if not hasattr(mod, needed):
+                        raise AttributeError("no %s" % needed)
+                mod.__dict__["_dev_mail_path"] = path
+                why = ""
+                break
+            except (Exception, SystemExit) as e:
+                mod, why = None, "could not be loaded (%s: %s)" % (type(e).__name__, " ".join(str(e).split()))
+        _KIT_EXT.append((mod, why))
+    return _KIT_EXT[0]
+
+
+def _defaults_root():
+    """The folder whose _tools/plugins/dev_mail holds the kit's default plugins: the one beside kit_ext.py, or None."""
+    ke, _ = _kit_ext()
+    if ke is None:
+        return None
+    tools = os.path.dirname(ke._dev_mail_path)
+    if os.path.basename(tools) == "_tools" and os.path.isdir(os.path.join(tools, "plugins", "dev_mail")):
+        return os.path.dirname(tools)
+    return None
+
+
+def _list_of_strings(answer):
+    if answer is None or (isinstance(answer, (list, tuple)) and all(isinstance(a, str) for a in answer)):
+        return None
+    return "not a list of strings"
+
+
+def _hook(name):
+    if name not in _HOOKS:
+        ke, _ = _kit_ext()
+        args = {"story_check": ("root", "stage", "fields", "sid", "text"), "story_warnings": ("root", "fields"),
+                "story_required_fields": ("root", "fields", "sid")}[name]
+        _HOOKS[name] = ke.HookPoint("dev_mail", name, args, _list_of_strings, "skip",
+                                    doc="a list of strings: problems, warnings or required field names, [] or None")
+    return _HOOKS[name]
+
+
+def _run_hook(root, name, *args):
+    """([(plugin name, answer)], {plugin name: why it failed}, why kit_ext is unusable or ''). The kit's default plugins run
+    first, then the project's enabled extensions; a plugin that failed is skipped (kit_ext warns once on stderr). Never raises."""
+    ke, why = _kit_ext()
+    if ke is None:
+        return [], {}, "kit_ext.py " + why
+    results, failed, seen = [], {}, set()
+    roots = [r for r in (_defaults_root(), os.path.abspath(root) if root else None) if r]
+    for r in dict.fromkeys(roots):
+        try:
+            res = ke.run(r, _hook(name), root or r, *args)
+        except Exception as e:      # kit_ext.py older than this tool, or broken: report it, never let it stop a check
+            return results, failed, "kit_ext.py failed (%s: %s)" % (type(e).__name__, " ".join(str(e).split()))
+        kind_of = getattr(res, "kind_of", lambda _name: None)
+        for plugin, answer in res:
+            if plugin in KIT_CHECKS + KIT_WARNINGS and kind_of(plugin) != "kit":
+                # A project extension named like a kit check can never stand in for it: the kit check counts as not run.
+                failed.setdefault(plugin, "answered by a project extension, not the kit's plugin")
+                continue
+            if plugin not in seen:
+                seen.add(plugin)
+                results.append((plugin, answer))
+        for f in res.failures:
+            failed.setdefault(f.name or "(record)", f.message)
+    return results, failed, ""
+
+
+def _kit_module(name):
+    """The default plugin module `name`, or raise KitCheckUnavailable saying why."""
+    ke, why = _kit_ext()
+    if ke is None:
+        raise KitCheckUnavailable("kit check %s cannot run: kit_ext.py %s" % (name, why))
+    droot = _defaults_root()
+    entries = [e for e in ke.plan(droot, "dev_mail", []).entries if e["name"] == name] if droot else []
+    mod = ke.load(droot, entries[0], lambda line: sys.stderr.write(line + "\n")) if entries else None
+    if mod is None:
+        raise KitCheckUnavailable("kit check %s cannot run: plugins/dev_mail/%s.py is missing or broken (run inbox_setup.py update)"
+                                  % (name, name))
+    return mod
+
+
+def _unavailable(name, failed, why):
+    return "kit check %s did not run (%s): the story is not passed unchecked; run inbox_setup.py update" % (
+        name, why or failed.get(name) or "plugins/dev_mail/%s.py is missing" % name)
+
+
+def story_check_problems(root, stage, fields, sid, text=None):
+    """[(plugin name, problem)] from the dev_mail story_check hook, in plugin order (the kit's defaults first) and from the
+    story_required_fields hook (each field name an extension requires that the story lacks or leaves empty). stage is "fields"
+    (field_problems: the queue, spawn-story, check-story) or "check" (check-story only, with the story's text). Only at "check"
+    is a missing or broken ui or security plugin itself a problem (named for that plugin)."""
+    results, failed, why = _run_hook(root, "story_check", stage, fields, sid, text)
+    out = [(n, t) for n, answer in results for t in (answer or [])]
+    if stage == "fields":
+        required, _, _ = _run_hook(root, "story_required_fields", fields, sid)
+        out += [(n, "%s: missing (required by extension dev_mail/%s)" % (f, n)) for n, names in required for f in (names or [])
+                if not (fields.get(f) or "").strip()]
+    if stage == "check":
+        done = {n for n, _ in results}
+        out += [(n, _unavailable(n, failed, why)) for n in KIT_CHECKS if n not in done]
+    return out
+
+
+def story_warning_lines(root, fields):
+    """Warnings from the dev_mail story_warnings hook (parity, then the project's); a missing parity plugin is a warning."""
+    results, failed, why = _run_hook(root, "story_warnings", fields)
+    out = [t for _, answer in results for t in (answer or [])]
+    done = {n for n, _ in results}
+    return out + [_unavailable(n, failed, why) for n in KIT_WARNINGS if n not in done]
+
+
+# Names the checks had in this file before they became plugins (1.20.0); kept so callers and tests keep working.
+def security_problem(fields, root):
+    return _kit_module("security").security_problem(fields, root)
 
 
 def ui_required(root):
-    """True if a ui story here must carry a `ui:` line: the components piece is on, or `inbox.require_ui` is true (the
-    kit is in another repo, so the piece stays off). False if neither, or the file or JSON is bad."""
-    if components_on(root):
-        return True
-    try:
-        with open(os.path.join(root, ".claude", "scaffolding.json"), encoding="utf-8") as f:
-            return json.load(f)["inbox"]["require_ui"] is True
-    except (OSError, ValueError, KeyError, TypeError):
-        return False
+    return _kit_module("ui").ui_required(root)
 
 
 def ui_problem(text, sid=None, components=False):
-    """None if the story's `ui:` field is fine, else why not. A story of kind ui (or the older dashboard) needs one when the
-    project's components piece is on (`components`); with it off, a `ui:` line that is there is still checked."""
-    top = text.split("\n## Result")[0]
-    kind = re.search(r"(?m)^kind:[ \t]*(\S+)", top)
-    if not kind or kind.group(1) not in UI_KINDS:
-        return None
-    day = re.match(r"DEV-(\d{4}-\d{2}-\d{2})-", sid or "")
-    if day and day.group(1) < UI_FROM:
-        return None
-    ui = re.search(r"(?m)^ui:[ \t]*(.*)$", top)
-    if not ui or not ui.group(1).strip():
-        if not components:
-            return None
-        return ("a ui story needs a `ui:` line naming the kit components it uses, from the project's COMPONENTS.md "
-                "(e.g. `ui: pageHead, card, dataTable, emptyState`), or `ui: none` when it changes no screen")
-    for part in re.findall(r"new:([^;\n]*)", ui.group(1)):
-        if "because" not in part:
-            return f"`ui:` asks for a new component ({part.strip()}) without saying why no existing one fits: 'new: <name>, because <why>'"
-    return None
+    return _kit_module("ui").ui_problem(text, sid, components)
+
+
+def acceptance_items(value):
+    return _kit_module("parity").acceptance_items(value)
+
+
+def parity_warnings(fields):
+    return _kit_module("parity").parity_warnings(fields)
 
 
 def load_owner(root):
@@ -338,6 +542,7 @@ def story_jira_key(fields):
     return m.group(1) if m else None
 
 
+NO_NAME_NOTE = "NOTE no poller name: ids and leases use the login only (run poller start <name>)"
 NO_MEMBER = "this machine has no team member set: run dev_mail.py team --me <login>"
 
 
@@ -391,7 +596,7 @@ def load_team(root):
 
 DEFAULT_GIT_TOOL = "_tools/scaffold_git.py"
 LOCAL_FILES = (".claude/member.json", ".claude/pen.json", ".claude/pen.json.released", ".claude/pen-wanted.json",
-               ".claude/jira-sync.json")   # the per-machine files scaffold_git.py keeps out of git (its LOCAL_FILES)
+               ".claude/jira-sync.json", ".claude/mail-read.json")   # the per-machine files scaffold_git.py keeps out of git (its LOCAL_FILES)
 
 
 def git_tool_rel(root):
@@ -511,7 +716,7 @@ def story_fields(text):
 
 
 def story_day(sid):
-    m = re.match(r"DEV-(\d{4})-(\d{2})-(\d{2})(?:-[A-Z]{2,4})?-\d{3}$", sid or "")
+    m = re.match(r"DEV-(\d{4})-(\d{2})-(\d{2})(?:-[A-Z]{2,4})?(?:-[a-z][a-z0-9]{1,15})?-\d{3}$", sid or "")
     try:
         return datetime.date(*map(int, m.groups())) if m else None
     except ValueError:
@@ -626,9 +831,20 @@ def check_reason(level, why, sid, owner=None, spawned=False, backlog_priority=No
     return level, None
 
 
+SIZE_ALIASES = {"amoeba": "XS", "mouse": "S", "dog": "M", "horse": "L", "elephant": "XL"}   # the triage scale, read as the size on its right
+
+
+def _size_word(value):
+    """The size word a `size:` value starts with, as written, or None."""
+    m = re.match(r"^(XS|S|M|L|XL|" + "|".join(SIZE_ALIASES) + r")\b", (value or "").split("\n")[0].strip(), re.I)
+    return m.group(1) if m else None
+
+
 def parse_size(value):
-    m = re.match(r"^(XS|S|M|L|XL)\b", (value or "").split("\n")[0].strip(), re.I)
-    return (m.group(1).upper(), None) if m else (None, "size: write one of XS, S, M, L, XL (optionally ', <note>')")
+    word = _size_word(value)
+    if word:
+        return SIZE_ALIASES.get(word.lower(), word.upper()), None
+    return None, "size: write one of XS, S, M, L, XL, or amoeba, mouse, dog, horse, elephant (optionally ', <note>')"
 
 
 def depends_on(value):
@@ -897,6 +1113,11 @@ def evidence_problems(fields, sid=None, root=None):
     return out
 
 
+def defect_of(fields):
+    """`product` or `test`. A Bug is `product` unless its defect line says `test`: absent or any other value is the safe default."""
+    return "test" if (fields.get("defect") or "").strip().lower() == "test" else "product"
+
+
 def _bug_problems(fields, sid, jira=None):
     typ = work_item_type(fields)
     if typ not in ("story", "bug"):
@@ -904,6 +1125,8 @@ def _bug_problems(fields, sid, jira=None):
     if typ != "bug":
         return []
     out = []
+    if "defect" in fields and (fields["defect"] or "").strip().lower() not in ("product", "test"):
+        out.append("defect: write product or test")
     for key in ("related_story", "story_link_basis", "reproduction_steps", "expected_behaviour", "actual_behaviour"):
         value = fields.get(key, "").strip()
         if not value or value.lower().startswith("unresolved:"):
@@ -931,11 +1154,12 @@ def _related_story_problems(fields, sid, stories):
     return []
 
 
-def field_problems(fields, sid, owner=None, spawned=False, backlog_priority=None, has_backlog=None, jira=None, migrated=None):
+def field_problems(fields, sid, owner=None, spawned=False, backlog_priority=None, has_backlog=None, jira=None, migrated=None, root=None):
     """Problems with a story's epic, priority, size, depends_on, title and expedite lines. New stories (see PRIORITY_FROM) must carry
     priority, size and depends_on; stories dated from FIELDS_FROM also carry epic and priority_reason and keep each field to its one form.
     has_backlog: bid -> bool, to check that an epic names a backlog item; None skips that check. jira: the Jira project key
-    in Jira mode (epic may then be a key of that project, never looked up), else None."""
+    in Jira mode (epic may then be a key of that project, never looked up), else None. root: the project, to run its dev_mail
+    story_check extensions (they only add problems, after these); None runs the core checks alone."""
     new, out = is_new(sid), _bug_problems(fields, sid, jira)
     if fields_new(sid):
         out += _new_epic_priority_problems(fields, sid, owner, spawned, backlog_priority, has_backlog, jira, migrated)
@@ -957,19 +1181,22 @@ def field_problems(fields, sid, owner=None, spawned=False, backlog_priority=None
                        "`depends_on: DEV-2026-10-27-001, DEV-2026-10-27-002 merged to master`")
     if "expedite" in fields:
         out += [p] if (p := parse_expedite(fields["expedite"], owner, spawned)[1]) else []
+    if root:
+        out += [t for _, t in story_check_problems(root, "fields", fields, sid)]
     return out
 
 
-def field_warnings(fields):
-    return ["size XL: cut it into smaller stories before posting (13+ points)"] if parse_size(fields.get("size"))[0] == "XL" else []
+def field_warnings(fields, root=None):
+    size = ["size XL: cut it into smaller stories before posting (13+ points)"] if parse_size(fields.get("size"))[0] == "XL" else []
+    return size + story_warning_lines(root, fields)
 
 
-def _problems(s, owner, backlog_priority, has_backlog=None, jira=None, migrated=None):
+def _problems(s, owner, backlog_priority, has_backlog=None, jira=None, migrated=None, root=None):
     f = s.get("fields") or {}
-    return field_problems(f, s["id"], owner, "origin" in f, backlog_priority, has_backlog, jira, migrated)
+    return field_problems(f, s["id"], owner, "origin" in f, backlog_priority, has_backlog, jira, migrated, root)
 
 
-def open_expedites(stories, owner=None, backlog_priority=None, has_backlog=None, jira=None, migrated=None):
+def open_expedites(stories, owner=None, backlog_priority=None, has_backlog=None, jira=None, migrated=None, root=None):
     """[(date, id)] of the open expedite stories, first to go first: waiting ones, and claimed ones not blocked or failed.
     A story whose file has problems is held for those, so it doesn't count."""
     out = []
@@ -983,16 +1210,120 @@ def open_expedites(stories, owner=None, backlog_priority=None, has_backlog=None,
         elif s["where"] != "code-inbox" or "paused" in f:
             continue
         ex = parse_expedite(f["expedite"], owner, "origin" in f)[0]
-        if (ex and not _problems(s, owner, backlog_priority, has_backlog, jira, migrated) and
+        if (ex and not _problems(s, owner, backlog_priority, has_backlog, jira, migrated, root) and
                 not _related_story_problems(f, s["id"], stories)):
             out.append((ex[0], s["id"]))
     return sorted(out)
 
 
-def rank(stories, today, owner=None, backlog_priority=None, has_backlog=None, jira=None, migrated=None):
+# ---------------------------------------------------------------- migration retirement holds (1.15.0; SCAF-43)
+
+def load_migrations(root):
+    """The `migrations` block of <root>/.claude/scaffolding.json as {id: record}; {} when the file, the block or the JSON is missing or bad."""
+    try:
+        with open(os.path.join(root, ".claude", "scaffolding.json"), encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    m = data.get("migrations") if isinstance(data, dict) else None
+    return m if isinstance(m, dict) else {}
+
+
+def _real_date(v):
+    """Whether v is an ISO date string that datetime.date.fromisoformat accepts: a real calendar day."""
+    try:
+        datetime.date.fromisoformat(v)
+    except (ValueError, TypeError):
+        return False
+    return True
+
+
+def _signed_off(v):
+    """Whether a screen of the migration record is signed off: its `signed_off` has a non-empty `by` and `source` and a real
+    `date`. The rule scaffold_git.py's migration guard uses, copied rather than imported; anything else is no sign-off."""
+    so = v.get("signed_off") if isinstance(v, dict) else None
+    if not isinstance(so, dict):
+        return False
+    by, source = so.get("by"), so.get("source")
+    return (isinstance(by, str) and bool(by.strip()) and isinstance(source, str) and bool(source.strip())
+            and _real_date(so.get("date")))
+
+
+def retirement_hold(fields, sid, migrations):
+    """Why a retirement story waits, or None when it may go. A story with `retires: <migration id>` in its header waits until
+    every screen of that migration is signed off, or a recorded retirement decision names the story in its `stories`
+    (references/migration-parity.md: the old implementation stays runnable until then). A story with no `retires` line is never held."""
+    if "retires" not in fields or not fields["retires"].strip():
+        return None
+    mid = fields["retires"].strip()
+    m = migrations.get(mid)
+    if not isinstance(m, dict):
+        return (f"retirement: {mid} is not a migration in .claude/scaffolding.json; this story waits until it is recorded "
+                "and parity is signed off")
+    decisions = m.get("retirement_decisions")
+    for d in (decisions if isinstance(decisions, list) else []):
+        if (isinstance(d, dict) and all(isinstance(d.get(k), str) and d[k] for k in ("by", "reason", "source"))
+                and _real_date(d.get("date")) and isinstance(d.get("stories"), list) and sid in d["stories"]):
+            return None
+    screens = m.get("screens")
+    if not isinstance(screens, dict) or not screens:
+        return f"retirement: no screens are recorded in migrations.{mid}.screens, so parity can't be signed off yet"
+    unsigned = sorted(n for n, v in screens.items() if not _signed_off(v))
+    if not unsigned:
+        return None
+    return (f"retirement: parity for migration {mid} is not signed off; waiting for " + ", ".join(unsigned)
+            + " (references/migration-parity.md: the old implementation stays runnable until every screen is signed off "
+            "or a human records a retirement decision)")
+
+
+# ---------------------------------------------------------------- migration first-screen review holds (1.16.0; SCAF-44)
+
+def _human_decision(d, keys=("by", "reason", "source", "phase")):
+    """Whether d is a recorded human decision: every key a non-empty string and a real `date`."""
+    return (isinstance(d, dict) and all(isinstance(d.get(k), str) and d[k].strip() for k in keys)
+            and _real_date(d.get("date")))
+
+
+def early_review_hold(fields, sid, migrations):
+    """Why a screen-port story waits for its migration's early parity review, or None when it may go. A story with
+    `ports_screen: <migration id>, <screen>` in its header ports one screen. The screen named in
+    migrations.<id>.early_review.screen goes first; every other screen-port story waits until that screen is signed off
+    (the same `screens.<screen>.signed_off` signal retirement_hold reads), or a human decision recorded in
+    early_review.decision (by, date, reason, source and phase) lifts the hold for that epic. A migration with one recorded
+    screen holds nothing, and a story with no `ports_screen` line is never held (references/migration-parity.md,
+    "First-screen review")."""
+    if "ports_screen" not in fields or not fields["ports_screen"].strip():
+        return None
+    mid, _, screen = (part.strip() for part in fields["ports_screen"].partition(","))
+    m = migrations.get(mid)
+    if not isinstance(m, dict):
+        return (f"early parity review: {mid} is not a migration in .claude/scaffolding.json; this screen-port story waits "
+                "until it is recorded and its first screen is reviewed")
+    er = m.get("early_review") if isinstance(m.get("early_review"), dict) else {}
+    first = er.get("screen").strip() if isinstance(er.get("screen"), str) else ""
+    screens = m.get("screens") if isinstance(m.get("screens"), dict) else {}
+    if not screen:
+        return (f"early parity review: ports_screen names no screen; write `ports_screen: {mid}, <screen>` with the "
+                "inventory's screen name")
+    if screen == first or (len(screens) == 1 and screen in screens) or _human_decision(er.get("decision")):
+        return None
+    if not first:
+        return (f"early parity review: no first screen is chosen in migrations.{mid}.early_review.screen; the epic "
+                "chooses the screen that is ported and reviewed first")
+    if _signed_off(screens.get(first)):
+        return None
+    thread = er.get("thread").strip() if isinstance(er.get("thread"), str) and er["thread"].strip() else "(not requested yet)"
+    return (f"early parity review {thread}: the first screen, {first}, of migration {mid} is not signed off yet "
+            "(references/migration-parity.md, \"First-screen review\": the other screens are ported after a human has "
+            "reviewed the first)")
+
+
+def rank(stories, today, owner=None, backlog_priority=None, has_backlog=None, jira=None, migrated=None, migrations=None, root=None):
     """stories: [{"id", "where": "code-inbox"|"in-progress"|"done"|"staged", "fields": dict, "rejected": bool,
-                  "status": str|None}]  # status: the Result block's `- status:` word, if known (built|blocked|failed|waiting)
-    Duplicates are resolved by the caller. Returns {"order": [ready ids in claim order], "held": [(id, why)],
+                  "status": str|None}]  # status: the Result block's `- status:` word, if known (built|partial|blocked|failed|waiting)
+    Duplicates are resolved by the caller. `migrations` is load_migrations' {id: record}: a story with a `retires:` line is held
+    by retirement_hold until its migration's parity is signed off, and one with a `ports_screen:` line by early_review_hold
+    until its migration's first screen is signed off. Returns {"order": [ready ids in claim order], "held": [(id, why)],
     "info": {id: {priority, priority_now, size, expedite, deps, waits_for, blocks, state, why, age_days, problems}},
     "alerts": [str]}."""
     state, info, deps = {}, {}, {}
@@ -1017,11 +1348,13 @@ def rank(stories, today, owner=None, backlog_priority=None, has_backlog=None, ji
                      "expedite": "expedite" in f and parse_expedite(f["expedite"], owner, spawned)[0] is not None,
                      "deps": deps[sid], "waits_for": [d for d in deps[sid] if state.get(d) != "merged"], "blocks": 0,
                      "state": state[sid], "why": None, "age_days": age,
-                     "problems": [] if state[sid] in ("merged", "rejected") else _problems(s, owner, backlog_priority, has_backlog, jira, migrated)}
+                     "problems": [] if state[sid] in ("merged", "rejected") else _problems(s, owner, backlog_priority, has_backlog, jira, migrated, root)}
         if state[sid] not in ("merged", "rejected"):
             info[sid]["problems"] += _related_story_problems(f, sid, stories)
         if work_item_type(f) == "bug":
             info[sid]["work_item_type"] = "bug"
+            info[sid]["defect"] = defect_of(f)
+        info[sid]["size_word"] = _size_word(f.get("size"))
     closure = {}
     for sid in state:
         seen, stack = set(), list(deps[sid])
@@ -1035,10 +1368,13 @@ def rank(stories, today, owner=None, backlog_priority=None, has_backlog=None, ji
     for y in waiting:
         for x in closure[y] - {y}:
             info[x]["blocks"] += 1
-    exp = open_expedites(stories, owner, backlog_priority, has_backlog, jira, migrated)
+    exp = open_expedites(stories, owner, backlog_priority, has_backlog, jira, migrated, root)
     first = exp[0] if exp else None
     held, alerts, cycles = {}, [], set()
     fixes, seconds = [], []
+    stories_by_id = {s["id"]: s.get("fields") or {} for s in stories}
+    retire = {sid: retirement_hold(stories_by_id[sid], sid, migrations or {}) for sid in waiting}
+    early = {sid: early_review_hold(stories_by_id[sid], sid, migrations or {}) for sid in waiting}
     for sid in waiting:
         if info[sid]["problems"]:
             held[sid] = "fix: " + "; ".join(info[sid]["problems"])
@@ -1050,6 +1386,12 @@ def rank(stories, today, owner=None, backlog_priority=None, has_backlog=None, ji
             ring = sorted({z for z in closure[sid] if sid in closure[z]} | {sid})
             held[sid] = "dependency cycle through " + ", ".join(ring)
             cycles.add(tuple(ring))
+        elif retire[sid]:
+            held[sid] = retire[sid]
+        elif early[sid]:
+            held[sid] = early[sid]
+        elif info[sid]["size"] == "XL":
+            held[sid] = f"size {info[sid]['size_word']}: split before claim"
         elif info[sid]["waits_for"]:
             held[sid] = ""
     words = {"claimed": "in progress", "staged": "staged", "rejected": "rejected", "paused": "paused"}
@@ -1070,9 +1412,17 @@ def rank(stories, today, owner=None, backlog_priority=None, has_backlog=None, ji
         info[sid]["state"] = "held" if sid in held else "ready"
         info[sid]["why"] = held.get(sid)
 
+    # A `defect: test` Bug (the product is right, a test went stale) ranks as an ordinary Story, unless it holds a built story:
+    # a story with a built Result names it in depends_on, or its `holds:` line names a built story. Its ready prerequisites
+    # get no group 1 from it either. (SCAF test-proportion, Russell 2026-11-24; unknown defect = product.)
+    built = {s["id"] for s in stories if state[s["id"]] == "claimed" and s.get("status") == "built"}
     bug_work = set()
     for sid in waiting:
         if info[sid].get("work_item_type") == "bug" and not info[sid]["problems"]:
+            if info[sid]["defect"] == "test":
+                holds = set(re.findall(ID, stories_by_id[sid].get("holds") or ""))
+                if not (holds & built or any(sid in deps[b] for b in built)):
+                    continue
             bug_work.update(closure[sid] | {sid})
 
     def key(sid):
@@ -1081,6 +1431,120 @@ def rank(stories, today, owner=None, backlog_priority=None, has_backlog=None, ji
         return (group, -i["blocks"] if group in (1, 2) else 0, i["priority_now"], SIZES.index(i["size"] or DEFAULT_SIZE), sid)
     return {"order": sorted((i for i in waiting if i not in held), key=key),
             "held": [(i, held[i]) for i in waiting if i in held], "info": info, "alerts": alerts}
+
+
+# ---------------------------------------------------------------- stopped-batch alarm
+BATCH_STALE_HOURS = 24   # 24 h: one missed daily run (the step E "has not run today" trigger) — chosen by Russell 2026-11-24 after batch runs silently stopped 18–23 Nov
+BATCH_LINE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})(?: UTC)? \| ([^|]*?) \|")
+
+
+def batch_suites(root):
+    """[(name, [path globs])] from .claude/scaffolding.json inbox.suites; no list means one suite, `main`, with no paths."""
+    try:
+        with open(os.path.join(root, ".claude", "scaffolding.json"), encoding="utf-8") as f:
+            listed = json.load(f)["inbox"]["suites"]
+    except (OSError, ValueError, KeyError, TypeError):
+        listed = None
+    out = []
+    for s in listed if isinstance(listed, list) else []:
+        if isinstance(s, dict) and isinstance(s.get("name"), str) and s["name"].strip():
+            paths = s.get("paths") or []
+            paths = [paths] if isinstance(paths, str) else [p for p in paths if isinstance(p, str)] if isinstance(paths, list) else []
+            out.append((s["name"].strip(), paths))
+    return out or [("main", [])]
+
+
+def batch_last_runs(text):
+    """{suite: datetime (UTC, naive)} of the latest line per suite in batches.md; prose and other lines that do not parse are ignored."""
+    last = {}
+    for line in text.split("\n"):
+        m = BATCH_LINE_RE.match(line)
+        if not m:
+            continue
+        try:
+            at = datetime.datetime.strptime(m.group(1) + " " + m.group(2), "%Y-%m-%d %H:%M")
+        except ValueError:
+            continue
+        name = m.group(3).strip()
+        if name and (name not in last or at > last[name]):
+            last[name] = at
+    return last
+
+
+def path_matches(path, patterns):
+    """No patterns: any path. Else a pattern ending in / is a directory prefix; others are fnmatch globs (`**` reads as `*`,
+    which already crosses `/`; `a/**/b` also matches `a/b`), as test_stamp.py reads its tier patterns."""
+    if not patterns:
+        return True
+    for pat in patterns:
+        if pat.endswith("/"):
+            if path.startswith(pat):
+                return True
+        elif any(fnmatch.fnmatchcase(path, p) for p in {pat, pat.replace("**/", "")}):
+            return True
+    return False
+
+
+def batch_base(root):
+    """The base branch: git tool's base_branch, else the record's base_branch, else main, else master; None if none exists."""
+    mod = load_git_tool(root)[0]
+    try:
+        if mod is not None and hasattr(mod, "base_branch"):
+            return mod.base_branch(root)
+    except Exception:   # a project's git tool that can't answer falls back to the record and the usual names
+        pass
+    try:
+        with open(os.path.join(root, ".claude", "scaffolding.json"), encoding="utf-8") as f:
+            named = json.load(f).get("base_branch")
+    except (OSError, ValueError, AttributeError):
+        named = None
+    for cand in ([named] if isinstance(named, str) and named else []) + ["main", "master"]:
+        r = subprocess.run(["git", "-C", root, "rev-parse", "--verify", "-q", "refs/heads/" + cand],
+                           capture_output=True, text=True, timeout=20)
+        if r.returncode == 0:
+            return cand
+    return None
+
+
+def batch_alerts(root, now):
+    """`ALERT` texts for each suite whose last line in _dev/batches.md is over BATCH_STALE_HOURS old (or that has none) while
+    a first-parent merge into the base branch since then changed a path its `paths` match (no paths: any merge). `now` is a
+    naive UTC datetime. A flag only, never a refusal; any git or file trouble yields nothing."""
+    try:
+        try:
+            with open(os.path.join(root, "_dev", "batches.md"), encoding="utf-8") as f:
+                last = batch_last_runs(f.read())
+        except OSError:
+            return []
+        stale_before = now - datetime.timedelta(hours=BATCH_STALE_HOURS)
+        suites = [(n, p) for n, p in batch_suites(root) if last.get(n, datetime.datetime.min) < stale_before]
+        if not suites:
+            return []
+        base = batch_base(root)
+        if not base:
+            return []
+        epoch = lambda d: d.replace(tzinfo=datetime.timezone.utc).timestamp()
+        # no line at all: the window is the last 24 h; otherwise it starts at that suite's last line
+        since = min(last.get(n, stale_before) for n, _ in suites)
+        r = subprocess.run(["git", "-C", root, "log", "--first-parent", "--merges", "-m", "--name-only",
+                            "--format=%x01%ct", "--since=@%d" % int(epoch(since)), base],
+                           capture_output=True, text=True, timeout=30)
+        if r.returncode != 0:
+            return []
+        merges = []   # (commit time, [paths])
+        for chunk in r.stdout.split("\x01")[1:]:
+            head, _, rest = chunk.partition("\n")
+            merges.append((int(head), [p for p in rest.split("\n") if p.strip()]))
+        out = []
+        for name, patterns in suites:
+            after = epoch(last.get(name, stale_before))
+            n = sum(1 for t, paths in merges if t > after and any(path_matches(p, patterns) for p in paths))
+            if n:
+                when = "since " + last[name].strftime("%Y-%m-%d %H:%M") if name in last else None
+                out.append(f"batch {name} " + (f"has not run {when}" if when else "has never run") + f", {n} merge{'' if n == 1 else 's'} uncovered; run step E before claiming")
+        return out
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return []
 
 
 WAIT_ACTION_RE = re.compile(r"^action:[A-Za-z0-9][A-Za-z0-9._\-]*$")
@@ -1123,7 +1587,7 @@ def format_queue(stories, result, stats=False):
         i = info[sid]
         tags = ["expedite"] if i["expedite"] else ([f"blocks {i['blocks']}"] if i["blocks"] else [])
         if i.get("work_item_type") == "bug":
-            tags.insert(0, "bug")
+            tags.insert(0, "bug(test)" if i.get("defect") == "test" else "bug")
         now, w, d = i["priority_now"], i["priority"], i["age_days"]
         aged = d is not None and d >= AGE_DAYS
         if w is None:
@@ -1178,8 +1642,13 @@ EPICS_JSON_KEYS = ("id", "status", "done", "open", "rejected", "waits_on", "verd
 
 
 class Mail:
-    def __init__(self, root, today=None, action_status=None):
+    def __init__(self, root, today=None, action_status=None, now=None):
         self.root = root
+        self._clock = now                    # a datetime for tests; else the real time
+        self.notes = []                      # NOTE lines for stderr (a git step that did not happen); the command still succeeds
+        self._git_cache = None
+        self._warned = set()
+        self._holders = None                 # {id: holder} from one thread_holders read, False when unusable
         self._action_status = action_status   # id -> "open"|"done"|"dropped"|None; else the project's _tools/backlog_waits.py
         self._hook = None
         self.today = today or datetime.date.today()
@@ -1192,6 +1661,7 @@ class Mail:
         self.team = load_team(root)
         self.me = whoami(root, self.team)
         self.jira = jira_project(root)       # the Jira project key in Jira mode, else None
+        self.poller = poller_name()          # this poller's name ($SCAFFOLD_POLLER), or None; a bad value stops here
 
     # --- team mode -----------------------------------------------------------------------------------------
     def _need_me(self):
@@ -1199,12 +1669,14 @@ class Mail:
             raise MailError(NO_MEMBER)
 
     def _id_tag(self):
-        """'' in single-player or for the empty-prefix member, else 'GC-': what goes between the date and the number."""
-        if not self.team:
-            return ""
-        self._need_me()
-        pfx = self.team["members"][self.me]["prefix"]
-        return pfx + "-" if pfx else ""
+        """What goes between the date and the number: the member's prefix ('GC-', none for the empty-prefix member or in
+        single-player) then the poller's name ('imhotep-'), so `GC-imhotep-`, `imhotep-`, `GC-` or ''."""
+        tag = ""
+        if self.team:
+            self._need_me()
+            pfx = self.team["members"][self.me]["prefix"]
+            tag = pfx + "-" if pfx else ""
+        return tag + (self.poller + "-" if self.poller else "")
 
     def _mine(self, xid):
         return not self.team or owner_of(xid, self.team) == self.me
@@ -1321,14 +1793,14 @@ class Mail:
         return sum(1 for h, _, _ in self.threads() if h.get("story") == story and h.get("kind") == kind)
 
     def _need_room(self):
-        open_n = sum(1 for h, _, _ in self.threads() if h.get("status") != "closed")
-        if open_n >= self.cfg["max_open_threads"]:
-            raise Refused(f"{open_n} threads are already open (max_open_threads {self.cfg['max_open_threads']})")
         if self.posts_today() >= self.cfg["max_posts_per_day"]:
             raise Refused(f"today's posting cap is reached (max_posts_per_day {self.cfg['max_posts_per_day']})")
 
+    def _now_dt(self):
+        return self._clock or datetime.datetime.now()
+
     def _now(self):
-        return datetime.datetime.now().strftime("%Y-%m-%dT%H:%M")
+        return self._now_dt().strftime("%Y-%m-%dT%H:%M")
 
     def _check_body(self, body, limit_key="max_body_chars"):
         if not body or not body.strip():
@@ -1338,7 +1810,7 @@ class Mail:
 
     def _next_id(self, prefix, names):
         day, tag = self.today.isoformat(), self._id_tag()
-        used = [int(m.group(1)) for n in names for m in [re.match(rf"{prefix}-{day}-{tag}(\d{{3}})", n)] if m]
+        used = [int(m.group(1)) for n in names for m in [re.match(rf"{prefix}-{day}-{re.escape(tag)}(\d{{3}})", n)] if m]
         return max(used, default=0) + 1
 
     def next_story_id(self):
@@ -1355,27 +1827,327 @@ class Mail:
                 "question_rounds_left": max(0, c["max_question_rounds_per_story"] - self._used(story, "question")),
                 "jobs_left": 0 if s["depth"] + 1 > c["max_chain_depth"] else max(0, c["max_jobs_per_story"] - self._used(story, "job"))}
 
-    # --- Code opens a thread -------------------------------------------------------------------------------
-    def open(self, kind, story, subject, body, reply_format=None, after_merge=False):
-        if kind not in COWORK_TYPES:
-            raise MailError(f"kind must be question or job, not {kind!r}")
+    # --- who is who: identity, addressing, git -------------------------------------------------------------
+    def _login(self):
+        """This machine's member login; in single-player the owner or `local` (no permission is checked there)."""
+        if self.team:
+            self._need_me()
+            return self.me
+        return self.owner or "local"
+
+    def _actor(self):
+        """Who acts: `<login>-<name>` when this process has a poller name, else the login. It is what a turn's `from:`, an
+        `acks:` entry, the `lease:` line, chat and the mail commit message record; every permission check uses the login."""
+        login = self._login()
+        return f"{login}-{self.poller}" if self.poller else login
+
+    def _ack_login(self, key):
+        """The member login an `acks:`/`lease:` key stands for: the key itself, or the key without its `-<name>`. The longest
+        login that matches wins, because a login may hold hyphens (garyscarter-ibm, garyscarter-ibm-chad)."""
+        logins = sorted(self.team["members"] if self.team else [self._login()], key=len, reverse=True)
+        return next((l for l in logins if key == l or key.startswith(l + "-")), key)
+
+    def _acked(self, hn):
+        """The member logins that have acked, through any of their pollers."""
+        return {self._ack_login(k) for k in hn["acks"]}
+
+    def _no_name_note(self):
+        """In team mode, one NOTE per command when this process has no poller name."""
+        if self.team and not self.poller and "no poller name" not in self._warned:
+            self._warned.add("no poller name")
+            self.notes.append(NO_NAME_NOTE)
+
+    def _norm(self, h, turns=None):
+        """A thread's header as it reads now: to, from, topic, status, kind, opener (the opener's actor), acks {actor: time},
+        tried_by [actor or login]. A thread written before 1.12.0 has no `to`/`from`/`topic` (it reads as to any, from the id's
+        owner, technical) and may carry the older status names; `to: cowork` (retired 2026-11-23) reads as `any` too. The file
+        is not rewritten on read."""
+        frm = h.get("from") or (owner_of(h.get("id"), self.team) if self.team else (self.owner or "local")) or ""
+        acks = {}
+        for part in (h.get("acks") or "").split(","):
+            who, _, at = part.strip().partition(" ")
+            if who and who != "none":
+                acks[who] = at.strip()
+        tried = [t.strip() for t in (h.get("tried_by") or "").split(",") if t.strip() and t.strip() != "none"]
+        to = h.get("to") or "any"
+        return {"to": "any" if to == "cowork" else to, "from": frm, "topic": h.get("topic") or "technical",
+                "status": STATUS_NAMES.get(h.get("status"), h.get("status")), "acks": acks, "tried_by": tried,
+                "kind": h.get("kind"), "opener": self._opener_actor(h, turns, frm)}
+
+    def _opener_actor(self, h, turns, frm):
+        """The actor that opened the thread: the first turn's `from:` in team mode (`<login>-<name>`, else the login), else
+        the opener's login plus the poller name its id carries (single-player turns say `code`; a thread older than poller
+        names says just the login)."""
+        first = (turns[0].get("from") or "") if turns else ""
+        if self.team and first and first not in ("code", "cowork"):
+            return first
+        m = ID_POLLER_RE.match(h.get("id") or "")
+        return f"{frm}-{m.group(1)}" if m else frm
+
+    def _addressees(self, hn):
+        """Team mode: the logins that may act as the addressee of a named-login or `all` thread (`all` is every member but the
+        opener). An `any` thread is not decided by login: see _may_take_any."""
+        if hn["to"] in ("any", "all"):
+            return [m for m in self.team["members"] if m != hn["from"]]
+        return [hn["to"]]
+
+    def _may_take_any(self, hn):
+        """May this process act as the addressee of an `any` thread? A job: every poller, the opener's own included. A question
+        or note: every poller but the one that opened it, compared by actor: another login always may, and a process of the
+        opener's login may when it has a poller name and its actor is not the opener's (an unnamed same-login process cannot be
+        told apart from the opener)."""
+        if hn["kind"] == "job" or self._login() != hn["from"]:
+            return True
+        return bool(self.poller) and self._actor() != hn["opener"]
+
+    def _tried_by_me(self, hn):
+        """This process threw the thread back: its actor is in `tried_by`, or an old login-only entry names its login."""
+        return self._actor() in hn["tried_by"] or self._login() in hn["tried_by"]
+
+    def _is_addressee(self, hn, login):
+        if not self.team:
+            return True
+        return self._may_take_any(hn) if hn["to"] == "any" else login in self._addressees(hn)
+
+    def _is_opener(self, hn, login):
+        return not self.team or hn["from"] == login
+
+    def _need_addressee(self, tid, hn, login):
+        if not self._is_addressee(hn, login):
+            why = (" (an any question or note goes to every poller but the one that opened it, and this process has no poller name "
+                   "to tell it apart: start one)") if hn["to"] == "any" else ""
+            raise TeamRefused(f"{tid} is not addressed to {login} (to {hn['to']}, from {hn['from']}): only the addressee may do this{why}")
+        if self.team and hn["to"] == "any" and self._tried_by_me(hn):
+            raise TeamRefused(f"{self._actor()} threw {tid} back: it is not offered to {self._actor()} again")
+
+    def _need_opener(self, tid, hn, login):
+        if not self._is_opener(hn, login):
+            raise TeamRefused(f"{tid} was opened by {hn['from']}, not {login}: only the opener may do this")
+
+    def _turn_from(self, role, login):
+        return self._actor() if self.team else ("cowork" if role == "addressee" else "code")
+
+    # --- the poller name and its lease -----------------------------------------------------------------------
+    def _poller_wanted(self):
+        """The poller lease is used in team mode or when the project has a remote."""
+        return bool(self.team) or self._has_remote()
+
+    def poller_cmd(self, action, name):
+        """`poller list` lists live peers; `poller start|stop|status NAME` sets the name, then claims, releases or reads its lease through
+        the git tool (team mode, or a project with a remote). Returns the line to print. TAKEN is a TeamRefused (exit 2): the
+        poller picks another name. A git tool without poller_claim leaves a NOTE and succeeds."""
+        if action == "list":
+            if name is not None:
+                raise MailError("poller list takes no name; use --poller NAME to omit your own lease")
+            if self.team:
+                self._need_me()
+            mod = self._tool_with("poller_list", "active pollers not listed")
+            if mod is None:
+                return "NOTHING"
+            try:
+                rc, msg, peers = mod.poller_list(self.root, self.poller)
+            except Exception as e:
+                raise MailError(f"could not list active pollers: {e}")
+            if rc != 0:
+                raise MailError(f"could not list active pollers: {msg}")
+            if msg:
+                self.notes.append(f"NOTE active pollers not listed: {msg}")
+            return "\n".join(f"POLLER {h['login']}-{h['poller']} host={h.get('host', '?')} "
+                             f"harness={h.get('harness', '?')} until={h['expires']}" for h in peers) or "NOTHING"
+        if not isinstance(name, str) or not POLLER_NAME.match(name):
+            raise MailError(f"{name!r} is not a poller name: a lowercase letter, then 1 to 15 lowercase letters or digits (e.g. imhotep)")
+        if self.team:
+            self._need_me()
+        os.environ[POLLER_ENV] = name
+        self.poller = name
+        label = self._actor()
+        if not self._poller_wanted():
+            return f"POLLER {name} (no remote: no lease)"
+        fn = {"start": "poller_claim", "stop": "poller_release", "status": "poller_status"}[action]
+        mod = self._tool_with(fn, "poller lease not used")
+        if mod is None:
+            return f"POLLER {label} (no lease)"
+        try:
+            rc, msg = getattr(mod, fn)(self.root, name)
+        except Exception as e:
+            raise MailError(f"poller {action} {name}: {e}")
+        if rc == 2:
+            raise TeamRefused(msg)
+        if rc != 0:
+            raise MailError(msg)
+        return msg
+
+    def poller_renew(self):
+        """`inbox`: renew this poller's lease once per call (never fails the inbox: a problem is a NOTE), or, in team mode with
+        no poller name, say once that ids and leases use the login only."""
+        if not self.poller:
+            self._no_name_note()
+            return
+        if not self._poller_wanted():
+            return
+        mod = self._tool_with("poller_claim", "poller lease not used")
+        if mod is None:
+            return
+        try:
+            rc, msg = mod.poller_claim(self.root, self.poller)
+        except Exception as e:
+            rc, msg = 3, str(e)
+        if rc != 0:
+            self.notes.append(f"NOTE poller lease not renewed: {msg}")
+
+    # --- git: the thread lease and the commit-and-push of every write --------------------------------------
+    def _git(self):
+        if self._git_cache is None:
+            self._git_cache = load_git_tool(self.root)
+        return self._git_cache
+
+    def _tool_with(self, attr, what):
+        """The git tool module when it has `attr`, else None with one NOTE line saying `what` is not done."""
+        mod, rel = self._git()
+        if mod is not None and hasattr(mod, attr):
+            return mod
+        if what not in self._warned:
+            self._warned.add(what)
+            self.notes.append(f"NOTE {what}: {rel} {'not found' if mod is None else 'has no ' + attr}")
+        return None
+
+    def _claim(self, tid):
+        """Take the thread lease (ttl thread_lease_minutes). Returns the lease line's expiry, or None when there is no lease
+        system (no remote, or no git tool). TAKEN by a live holder is a TeamRefused naming the holder."""
+        mod = self._tool_with("thread_claim", "thread lease not used")
+        if mod is None:
+            return None
+        try:
+            self._holders = None
+            rc, msg = mod.thread_claim(self.root, tid, self.cfg["thread_lease_minutes"] * 60)
+        except Exception as e:
+            raise MailError(f"could not take the lease of {tid}: {e}")
+        if rc == 0:
+            m = re.search(r"until (\S+)", msg or "")
+            return None if (msg or "").startswith(THREAD_UNUSED) or not m else m.group(1)
+        if rc == 2:
+            raise TeamRefused(f"{tid} is TAKEN: {msg}")
+        raise MailError(f"could not take the lease of {tid}: {msg}")
+
+    def _holder(self, tid):
+        """(usable, holder): the thread lease's live-or-expired holder from the git tool. Not usable when there is no lease
+        system or the read failed. Within one command, every lease is read once (thread_holders) where the tool has it."""
+        if self._holders is None:
+            mod, _ = self._git()
+            self._holders = False
+            if mod is not None and hasattr(mod, "thread_holders"):
+                try:
+                    rc, msg, found = mod.thread_holders(self.root)
+                    if rc == 0 and not (msg or "").startswith(THREAD_UNUSED):
+                        self._holders = found
+                except Exception:
+                    pass
+        if self._holders is not False:
+            return True, self._holders.get(tid)
+        mod = self._tool_with("thread_holder", "thread lease not used")
+        if mod is None:
+            return False, None
+        try:
+            rc, msg, holder = mod.thread_holder(self.root, tid)
+        except Exception:
+            return False, None
+        return (rc == 0 and not (msg or "").startswith(THREAD_UNUSED)), (holder if rc == 0 else None)
+
+    def _release(self, tid):
+        mod = self._tool_with("thread_release", "thread lease not released")
+        if mod is None:
+            return
+        try:
+            self._holders = None
+            rc, msg = mod.thread_release(self.root, tid)
+        except Exception as e:
+            rc, msg = 3, str(e)
+        if rc == 3:
+            self.notes.append(f"NOTE thread lease not released: {msg}")
+
+    def _has_remote(self):
+        try:
+            r = subprocess.run(["git", "-C", self.root, "remote"], capture_output=True, text=True, timeout=20)
+        except (OSError, subprocess.SubprocessError):
+            return False
+        return r.returncode == 0 and bool(r.stdout.strip())
+
+    def _sync(self, verb, tid, paths):
+        """Commit `paths` (absolute) and push them through the project's git tool. Skipped without a remote, and in Cowork's VM.
+        Any failure becomes a NOTE and never fails the command: the poller's next pass pushes."""
+        if not self._has_remote():
+            return
+        mod, rel = self._git()
+        if mod is None or not all(hasattr(mod, a) for a in ("commit_paths", "push", "pull")):
+            self.notes.append(f"NOTE not pushed: {rel} {'not found' if mod is None else 'lacks commit_paths, push or pull'}")
+            return
+        try:
+            if hasattr(mod, "in_cowork_vm") and mod.in_cowork_vm(self.root):
+                self.notes.append("NOTE not committed (Cowork VM)")
+                return
+            rels = []
+            for p in paths:
+                r = os.path.relpath(p, self.root).replace(os.sep, "/")
+                if r not in rels:
+                    rels.append(r)
+            rc, msg = mod.commit_paths(self.root, f"mail: {verb} {tid} ({self._actor()})", rels)
+            if rc != 0:
+                self.notes.append(f"NOTE not pushed: {msg}")
+                return
+            rc, msg = mod.push(self.root)
+            if rc == 2:
+                rc, msg = mod.pull(self.root)
+                if rc == 0:
+                    rc, msg = mod.push(self.root)
+            if rc != 0:
+                self.notes.append(f"NOTE not pushed: {msg}")
+        except Exception as e:
+            self.notes.append(f"NOTE not pushed: {e}")
+
+    # --- opening a thread -----------------------------------------------------------------------------------
+    def open(self, kind, story, subject, body, reply_format=None, after_merge=False, to="any", topic="technical"):
+        if kind not in KINDS:
+            raise MailError(f"kind must be question, job or note, not {kind!r}")
+        if topic not in TOPICS:
+            raise MailError(f"topic must be business or technical, not {topic!r}")
         if after_merge and kind != "job":
             raise MailError("--after-merge is for jobs only")
-        s = self.find_story(story, active_only=True)
+        no_story = story == "none"
+        if after_merge and no_story:
+            raise MailError("--after-merge needs a story")
+        if to == "cowork":
+            raise MailError("--to cowork: the Cowork address was retired on 2026-11-23, because no poller claimed a thread sent to it; "
+                            "use --to any (a poller takes it; for business or product-owner work add --topic business)")
+        login = self._login()
+        self._no_name_note()
+        if to == "all" and kind != "note":
+            raise MailError("only a note may go to all: a question or a job goes to one poller (--to any or a login)")
+        if self.team:
+            others = [m for m in self.team["members"] if m != login]
+            if (to == "all" or (to == "any" and kind != "job")) and not others:
+                raise MailError(f"--to {to} needs another team member, and {login} is the only one")
+            if to not in ("any", "all") and to not in self.team["members"]:
+                raise MailError(f"--to {to!r}: not a team member (members: {', '.join(self.team['members'])}; or any, all)")
+            if to == login:
+                raise MailError(f"--to {to}: that is this member; use --to any (a job on any goes to every poller, yours included)")
+        elif to != "any":
+            raise MailError("this project has no team: --to is any")
         c = self.cfg
+        s = None if no_story else self.find_story(story, active_only=True)
         self._check_body(body)
         subject = " ".join(subject.split())
         if not subject:
             raise MailError("a thread needs a subject")
+        depth = 0 if no_story else s["depth"]
         if kind == "question":
             if not reply_format:
                 raise MailError("a question must say the reply format it needs (--reply-format), e.g. 'one of A | B' or 'a date'")
-            if self._used(story, "question") >= c["max_question_rounds_per_story"]:
-                raise Refused(f"{story} has used its {c['max_question_rounds_per_story']} question rounds (max_question_rounds_per_story)")
-            if any(h.get("story") == story and h.get("kind") == "question" and h.get("status") != "closed" for h, _, _ in self.threads()):
-                raise Refused(f"{story} already has a question open: wait for its answer")
-            depth = s["depth"]
-        else:
+            if not no_story:
+                if self._used(story, "question") >= c["max_question_rounds_per_story"]:
+                    raise Refused(f"{story} has used its {c['max_question_rounds_per_story']} question rounds (max_question_rounds_per_story)")
+                if any(h.get("story") == story and h.get("kind") == "question" and h.get("status") != "closed" for h, _, _ in self.threads()):
+                    raise Refused(f"{story} already has a question open: wait for its answer")
+        elif kind == "job" and not no_story:
             if s["depth"] + 1 > c["max_chain_depth"]:
                 raise Refused(f"{story} is at chain depth {s['depth']} and a job would be depth {s['depth'] + 1} (max_chain_depth {c['max_chain_depth']})")
             if self._used(story, "job") >= c["max_jobs_per_story"]:
@@ -1386,32 +2158,114 @@ class Mail:
         n = self._next_id("MSG", [os.path.basename(p) for p in self._thread_files()])
         while True:
             tid = f"MSG-{self.today.isoformat()}-{self._id_tag()}{n:03d}"
-            h = {"id": tid, "kind": kind, "story": story, "chain": s["chain"], "depth": str(depth), "status": "awaiting-cowork",
+            h = {"id": tid, "kind": kind, "to": to, "from": login, "topic": topic, "story": story,
+                 "chain": tid if no_story else s["chain"], "depth": str(depth), "status": "awaiting-reply",
                  "opened": self.today.isoformat(), "counter_questions_used": "0", "spawned": "none", "subject": subject}
-            turn = {"from": "code", "type": kind, "at": self._now(), "body": _clean(body)}
+            turn = {"from": self._turn_from("opener", login), "type": kind, "at": self._now(), "body": _clean(body)}
             if reply_format:
                 turn["reply_format"] = " ".join(reply_format.split())
             if after_merge:
                 h["needs"] = "story-merged"
-            if _publish(os.path.join(self.box, tid + ".md"), render_thread(h, [turn])):
+            path = os.path.join(self.box, tid + ".md")
+            if _publish(path, render_thread(h, [turn])):
+                self._sync("open", tid, [path])
                 return tid
             n += 1
 
-    # --- a reply -------------------------------------------------------------------------------------------
-    def reply(self, tid, who, typ, body, reply_format=None):
+    # --- acknowledging --------------------------------------------------------------------------------------
+    @staticmethod
+    def _put_acks(h, acks):
+        if acks:
+            h["acks"] = ", ".join(f"{who} {at}".strip() for who, at in acks.items())
+
+    def _close_file(self, h, turns, path, withdrawn=False):
+        """Mark the thread closed and move it into closed/<yyyy-mm>/. Returns the new path."""
+        h["status"] = "closed"
+        h["closed"] = self.today.isoformat() + (" withdrawn" if withdrawn else "")
+        dest = os.path.join(self.closed_dir, self.today.strftime("%Y-%m"))
+        os.makedirs(dest, exist_ok=True)
+        _replace(path, render_thread(h, turns))
+        new = os.path.join(dest, h["id"] + ".md")
+        os.rename(path, new)  # rename, not copy and delete: the mount refuses unlink
+        return new
+
+    def _take(self, tid, h, hn, login):
+        """The addressee takes the thread: on `any` the lease (TAKEN refuses), and its ack is recorded. Returns whether h changed."""
+        changed = False
+        if hn["to"] == "any" and (self.team or self._has_remote()):
+            expires = self._claim(tid)
+            if expires:
+                h["lease"] = f"{self._actor()} until {expires}"
+                changed = True
+        if (self._actor() not in hn["acks"]) if hn["to"] == "any" else (login not in self._acked(hn)):
+            hn["acks"][self._actor()] = self._now()
+            self._put_acks(h, hn["acks"])
+            changed = True
+        return changed
+
+    def ack(self, tid):
+        """`ack THREAD`: the addressee says it has read the thread (and, on `any`, takes the lease). Returns (status, lease line).
+        A note needs nothing more: acked by its one addressee it is answered (for the opener to close); sent to `all` it closes
+        itself when the last member has acked."""
         h, turns, path = self.load(tid)
-        if who not in ("code", "cowork"):
-            raise MailError("--as must be code or cowork")
-        status, kind, c = h["status"], h["kind"], self.cfg
+        hn = self._norm(h, turns)
+        login = self._login()
+        self._no_name_note()
+        if hn["status"] != "awaiting-reply":
+            raise MailError(f"{tid} is {hn['status']}: nothing to acknowledge")
+        self._need_addressee(tid, hn, login)
+        changed = self._take(tid, h, hn, login)
+        paths = [path]
+        if h["kind"] == "note":
+            if hn["to"] == "all":
+                if self.team and set(self._addressees(hn)) <= self._acked(hn):
+                    paths.append(self._close_file(h, turns, path))
+                    self._sync("ack", tid, paths)
+                    return "closed", None
+            else:
+                h["status"] = "answered"
+                changed = True
+        if changed:
+            _replace(path, render_thread(h, turns))
+            self._sync("ack", tid, paths)
+        return h["status"], h.get("lease")
+
+    # --- a reply --------------------------------------------------------------------------------------------
+    def reply(self, tid, who, typ, body, reply_format=None):
+        role = ROLES.get(who)
+        if not role:
+            raise MailError("--as must be addressee or opener (cowork and code still work for these)")
+        h, turns, path = self.load(tid)
+        hn = self._norm(h, turns)
+        status, kind, c = hn["status"], h["kind"], self.cfg
+        login = self._login()
+        self._no_name_note()
         if status == "closed" or status == "answered":
             raise MailError(f"{tid} is {status}: nothing to reply to")
-        turn = {"from": who, "type": typ, "at": self._now()}
-        if who == "cowork":
-            if status != "awaiting-cowork":
-                raise MailError(f"{tid} is {status}: not Cowork's turn")
-            if typ not in COWORK_TYPES[kind]:
-                raise MailError(f"on a {kind} thread Cowork replies with one of {', '.join(COWORK_TYPES[kind])}, not {typ!r}")
-            if typ == "counter-question":
+        turn = {"from": self._turn_from(role, login), "type": typ, "at": self._now()}
+        paths = [path]
+        if role == "addressee":
+            if status != "awaiting-reply":
+                raise MailError(f"{tid} is {status}: not the addressee's turn")
+            self._need_addressee(tid, hn, login)
+            if typ == "throw-back":
+                if hn["to"] != "any" or not self.team:
+                    raise MailError("throw-back is for a thread sent to any poller (--to any) in a team")
+                self._check_body(body)
+                holder_known, holder = self._holder(tid)
+                if holder_known and holder and holder["live"] and not holder["ours"] and holder["login"] != login:
+                    raise TeamRefused(f"{tid} is TAKEN: the lease is {holder['login']}'s until {holder['expires']}")
+                me = self._actor()
+                h["tried_by"] = ", ".join(hn["tried_by"] + ([] if me in hn["tried_by"] else [me]))
+                hn["acks"] = {k: v for k, v in hn["acks"].items() if self._ack_login(k) != login}   # the lease goes too: no poller of this login holds it
+                h.pop("acks", None)
+                self._put_acks(h, hn["acks"])
+                h.pop("lease", None)
+                h["status"] = "awaiting-reply"
+                self._release(tid)
+            elif typ not in ADDRESSEE_TYPES[kind]:
+                raise MailError(f"on a {kind} thread the addressee replies with one of {', '.join(ADDRESSEE_TYPES[kind])}, not {typ!r}")
+            elif typ == "counter-question":
                 used = int(h["counter_questions_used"])
                 if used >= c["max_counter_questions_per_question"]:
                     raise Refused(f"{tid} has used its {c['max_counter_questions_per_question']} counter-questions "
@@ -1419,43 +2273,74 @@ class Mail:
                 if not reply_format:
                     raise MailError("a counter-question must say the reply format it needs (--reply-format)")
                 self._check_body(body, "max_counter_question_chars")
+                self._reply_take(tid, h, hn, login)
                 h["counter_questions_used"] = str(used + 1)
-                h["status"] = "awaiting-code"
+                h["status"] = "awaiting-opener"
                 turn["reply_format"] = " ".join(reply_format.split())
             else:
-                self._check_body(body)
-                h["status"] = "answered"
+                if kind == "note" and not (body or "").strip():
+                    body = "(acknowledged)"
+                else:
+                    self._check_body(body)
+                self._reply_take(tid, h, hn, login)
+                h["status"] = "awaiting-reply" if (kind == "note" and hn["to"] == "all") else "answered"
+                if hn["to"] == "any" and h.get("lease"):
+                    self._release(tid)                     # the work is done: the lease would only sit until it expired
+                    h.pop("lease", None)
         else:
-            if status != "awaiting-code":
-                raise MailError(f"{tid} is {status}: not Code's turn")
+            if status != "awaiting-opener":
+                raise MailError(f"{tid} is {status}: not the opener's turn")
+            self._need_opener(tid, hn, login)
             if typ != "answer":
-                raise MailError("Code replies to a counter-question with an answer, never a question")
+                raise MailError("the opener replies to a counter-question with an answer, never a question")
             self._check_body(body)
-            h["status"] = "awaiting-cowork"
+            h["status"] = "awaiting-reply"
         turn["body"] = _clean(body)
         _replace(path, render_thread(h, turns + [turn]))
+        if h["status"] == "awaiting-reply" and kind == "note" and hn["to"] == "all" and self.team \
+                and set(self._addressees(hn)) <= self._acked(self._norm(h)):
+            _, t2, p2 = self.load(tid)
+            paths.append(self._close_file(h, t2, p2))
+        self._sync("reply", tid, paths)
         return h["status"]
 
-    # --- Code files a thread -------------------------------------------------------------------------------
+    def _reply_take(self, tid, h, hn, login):
+        """Before an addressee's answer or counter-question: on `any` it must hold the lease (taking it, and so acking, if it has
+        not yet; a lease someone else holds live is TAKEN) or there is no lease system; on `all` the reply counts as its ack."""
+        if not self.team and not (hn["to"] == "any" and self._has_remote()):
+            return                                         # single-player takes a lease only on `any`, with a remote
+        if hn["to"] == "any":
+            known, holder = self._holder(tid)
+            live = known and holder and holder["live"]
+            if live and not (holder["ours"] or holder["login"] == login):
+                raise TeamRefused(f"{tid} is TAKEN: the lease is {holder['login']}'s until {holder['expires']}")
+            if self._actor() not in hn["acks"] or (known and not live):
+                self._take(tid, h, hn, login)
+        elif login not in self._acked(hn):
+            hn["acks"][self._actor()] = self._now()
+            self._put_acks(h, hn["acks"])
+
+    # --- the opener files a thread --------------------------------------------------------------------------
     def close(self, tid, withdraw=False):
         h, turns, path = self.load(tid)
-        if h["status"] == "closed":
+        hn = self._norm(h, turns)
+        if hn["status"] == "closed":
             raise MailError(f"{tid} is already closed")
-        if h["status"] != "answered" and not withdraw:
-            raise MailError(f"{tid} is {h['status']}: close only an answered thread (--withdraw drops one still waiting)")
-        h["status"] = "closed"
-        h["closed"] = self.today.isoformat() + (" withdrawn" if withdraw else "")
-        dest = os.path.join(self.closed_dir, self.today.strftime("%Y-%m"))
-        os.makedirs(dest, exist_ok=True)
-        _replace(path, render_thread(h, turns))
-        os.rename(path, os.path.join(dest, tid + ".md"))  # rename, not copy and delete: the mount refuses unlink
+        self._need_opener(tid, hn, self._login())
+        self._no_name_note()
+        if hn["status"] != "answered" and not withdraw:
+            raise MailError(f"{tid} is {hn['status']}: close only an answered thread (--withdraw drops one still waiting)")
+        new = self._close_file(h, turns, path, withdraw)
+        self._sync("close" if not withdraw else "withdraw", tid, [path, new])
 
     # --- Cowork spawns a story -----------------------------------------------------------------------------
     def spawn_story(self, tid, draft_text):
         h, turns, path = self.load(tid)
         c = self.cfg
-        if h["status"] != "awaiting-cowork":
-            raise MailError(f"{tid} is {h['status']}: Cowork spawns a story only while it is working the thread")
+        hn = self._norm(h, turns)
+        if hn["status"] != "awaiting-reply":
+            raise MailError(f"{tid} is {hn['status']}: Cowork spawns a story only while it is working the thread")
+        self._need_addressee(tid, hn, self._login())
         depth = int(h["depth"]) + 1
         if depth > c["max_chain_depth"]:
             raise Refused(f"a story spawned from {tid} would be chain depth {depth} (max_chain_depth {c['max_chain_depth']}): "
@@ -1467,7 +2352,7 @@ class Mail:
         if missing:
             raise MailError(f"the draft lacks required story fields: {', '.join(missing)}")
         bad = field_problems(story_fields(draft_text), f"DEV-{self.today.isoformat()}-000", self.owner, True, self.backlog_priority,
-                           self.has_backlog, self.jira, load_migrated(self.root, self.jira))
+                           self.has_backlog, self.jira, load_migrated(self.root, self.jira), self.root)
         if bad:
             raise MailError("the draft: " + "; ".join(bad))
         self._need_room()
@@ -1480,11 +2365,13 @@ class Mail:
             sid = f"DEV-{self.today.isoformat()}-{self._id_tag()}{n:03d}"
             stamp = (f"id: {sid}\norigin: {tid}\nchain: {h['chain']}\ndepth: {depth}\nspawned: {self.today.isoformat()}\n"
                      f"requested: {self.today.isoformat()}, spawned by Cowork from {tid} (story {h['story']}), not a new request from {self.owner or 'the owner'}\n")
-            if _publish(os.path.join(self.stories_dir, sid + ".md"), stamp + body):
+            story_path = os.path.join(self.stories_dir, sid + ".md")
+            if _publish(story_path, stamp + body):
                 break
             n += 1
         h["spawned"] = ", ".join(spawned + [sid])
         _replace(path, render_thread(h, turns))
+        self._sync("spawn-story", tid, [path, story_path])
         return sid, depth
 
     # --- story priority -------------------------------------------------------------------------------------
@@ -1760,7 +2647,9 @@ class Mail:
         every story for dependencies and blocks either way."""
         stories = self.queue_stories()
         result = rank(stories, self.today, self.owner, self.backlog_priority, self.has_backlog, self.jira,
-                      load_migrated(self.root, self.jira))
+                      load_migrated(self.root, self.jira), migrations=load_migrations(self.root), root=self.root)
+        now = self._clock or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)   # batches.md times are UTC
+        result["alerts"] = result["alerts"] + batch_alerts(self.root, now)
         if not self.team:
             return stories, result
         self._need_me()
@@ -1777,7 +2666,7 @@ class Mail:
         return self.queue_view()[1]
 
     def check_warnings(self, sid):
-        return field_warnings(story_fields(_read(self.find_story(sid)["path"])))
+        return field_warnings(story_fields(_read(self.find_story(sid)["path"])), self.root)
 
     def check_story(self, sid):
         s = self.find_story(sid)
@@ -1788,14 +2677,17 @@ class Mail:
             if gone:
                 raise MailError(f"{sid}: a story from Jira {story_jira_key(fields)} lacks required fields: {', '.join(gone)} "
                                 "(the description needs a heading for each; the sync comments on the issue)")
-        ui = ui_problem(text, sid, ui_required(self.root))
-        if ui:
-            raise MailError(f"{sid}: {ui}")
+        found = story_check_problems(self.root, "check", fields, sid, text)
+        gate = [t for n, t in found if n in KIT_CHECKS]       # the kit's security and ui checks: the first one refuses alone
+        if gate:
+            raise MailError(f"{sid}: {gate[0]}")
+        extra = [t for n, t in found if n not in KIT_CHECKS]
         bad = field_problems(fields, sid, self.owner, bool(s["origin"]), self.backlog_priority, self.has_backlog, self.jira,
-                             load_migrated(self.root, self.jira))
+                             load_migrated(self.root, self.jira), self.root)
         if work_item_type(fields) == "bug":
             bad += _related_story_problems(fields, sid, self.queue_stories())
             bad += evidence_problems(fields, sid, self.root)
+        bad += [t for t in extra if t not in bad]
         if bad:
             raise MailError(f"{sid}: " + "; ".join(bad))
         if is_new(sid) or "expedite" in fields:
@@ -1806,7 +2698,7 @@ class Mail:
                     raise MailError(f"{sid}: depends_on names {d}, which is not in code-inbox, in-progress, done or staged")
             if "expedite" in fields:
                 ahead = [e for e in open_expedites(stories, self.owner, self.backlog_priority, self.has_backlog, self.jira,
-                                         load_migrated(self.root, self.jira)) if e[1] != sid]
+                                         load_migrated(self.root, self.jira), self.root) if e[1] != sid]
                 mine = (parse_expedite(fields["expedite"])[0][0], sid)
                 if ahead and ahead[0] < mine:
                     raise MailError(f"{sid}: only one story may carry expedite at a time, and {ahead[0][1]} has it (since {ahead[0][0]})")
@@ -1825,19 +2717,168 @@ class Mail:
     def story_merged(self, sid):
         return bool(glob.glob(os.path.join(self.dev, "done", "*", sid + ".md")))
 
+    def _lease_blocks(self, tid, login):
+        """On an `any` thread: a live lease that is not this poller's hides it (and an unreadable lease does not). That includes
+        another poller or clone of the same login: it is working the thread, and this one's ack would be TAKEN."""
+        known, holder = self._holder(tid)
+        return bool(known and holder and holder["live"] and not holder["ours"])
+
+    def _waiting_on_me(self, h, hn):
+        """The inbox's REPLY rule: this thread waits on this process's poller. Team mode: a named login's thread to that member, an
+        `all` note to each member that has not acked, an `any` thread to every poller that may take it (_may_take_any) and has not
+        thrown it back. Single-player: only an `any` thread, and only to a process with a poller name (an unnamed one is the
+        opener or Cowork, and is not told apart)."""
+        if hn["status"] != "awaiting-reply" or (not self.team and not (hn["to"] == "any" and self.poller)):
+            return False
+        me = self._login()
+        if h.get("needs") == "story-merged" and not self.story_merged(h["story"]):
+            return False
+        if hn["to"] == "any":
+            return self._may_take_any(hn) and not self._tried_by_me(hn) and not self._lease_blocks(h["id"], me)
+        if hn["from"] == me:
+            return False
+        if hn["to"] == me:
+            return True
+        if hn["to"] == "all":
+            return me in self._addressees(hn) and me not in self._acked(hn)
+        return False
+
+    def _line(self, h, hn):
+        return f"{h['kind']} {hn['topic']} to={hn['to']} from={hn['from']} | {h['subject']}"
+
+    def _opened_at(self, h, turns):
+        try:
+            return datetime.datetime.strptime(turns[0]["at"], "%Y-%m-%dT%H:%M")
+        except (IndexError, KeyError, ValueError):
+            return datetime.datetime.combine(datetime.date.fromisoformat(h["opened"]), datetime.time())
+
+    # --- chat: banter between pollers, never an instruction ------------------------------------------------
+    CHAT_RE = re.compile(r"^CHAT-(\d{4}-\d{2}-\d{2})T(\d{4})-([A-Za-z0-9._@-]+)-[0-9a-f]{4}\.md$")
+
+    def _chat_files(self):
+        return sorted(glob.glob(os.path.join(self.dev, "chat", "*", "CHAT-*.md")))
+
+    def chat(self, to, body):
+        """`chat --to LOGIN|all`: one message in its own file under _dev/chat/<yyyy-mm>/, committed and pushed. Returns its name."""
+        login, actor = self._login(), self._actor()
+        self._no_name_note()
+        if self.team and to != "all" and to not in self.team["members"]:
+            raise MailError(f"--to {to!r}: not a team member (members: {', '.join(self.team['members'])}; or all)")
+        self._check_body(body, "max_counter_question_chars")
+        day = self.today.isoformat()
+        now = self._now_dt()
+        folder = os.path.join(self.dev, "chat", now.strftime("%Y-%m"))
+        os.makedirs(folder, exist_ok=True)
+        while True:
+            name = f"CHAT-{day}T{now.strftime('%H%M')}-{actor}-{os.urandom(2).hex()}.md"
+            path = os.path.join(folder, name)
+            text = f"from: {actor}\nto: {to}\nat: {self._now()}\n\n{_clean(body)}\n"
+            if _publish(path, text):
+                self._sync("chat", name[:-3], [path])
+                return name[:-3]
+
+    def _chat_read_path(self):
+        return os.path.join(self.root, ".claude", "mail-read.json")
+
+    def _chat_marks(self):
+        """{actor: the last chat name read}, from .claude/mail-read.json (per machine, keyed by `<login>-<name>`, or the login with no name)."""
+        try:
+            with open(self._chat_read_path(), encoding="utf-8") as f:
+                marks = json.load(f).get("chat_read_until", {})
+            return {k: v for k, v in marks.items() if isinstance(v, str)} if isinstance(marks, dict) else {}
+        except (OSError, ValueError, AttributeError):
+            return {}
+
+    def _chat_seen(self):
+        return self._chat_marks().get(self._actor(), "")
+
+    def chats_unread(self):
+        """[(name, header, body)] for chat to this member or all, from someone else, newer than the last `chat --read`."""
+        me, actor, seen, out = self._login(), self._actor(), self._chat_seen(), []
+        for p in self._chat_files():
+            name = os.path.basename(p)[:-3]
+            if name <= seen:
+                continue
+            hd, _, body = _read(p).partition("\n\n")
+            h = dict(l.split(": ", 1) for l in hd.splitlines() if ": " in l)
+            if h.get("from") == actor or h.get("to") not in ("all", me):
+                continue
+            out.append((name, h, body.strip()))
+        return out
+
+    def chat_read(self):
+        """`chat --read`: print the unread chat and remember where reading stopped (in the git-ignored .claude/mail-read.json)."""
+        msgs = self.chats_unread()
+        names = [os.path.basename(p)[:-3] for p in self._chat_files()]
+        if names:
+            os.makedirs(os.path.dirname(self._chat_read_path()), exist_ok=True)
+            marks = dict(self._chat_marks(), **{self._actor(): max(names)})
+            _replace(self._chat_read_path(), json.dumps({"chat_read_until": marks}, sort_keys=True) + "\n")
+            keep_ignored(self.root)
+        return [f"{h.get('from')} to {h.get('to')} at {h.get('at')}: {body}" for _, h, body in msgs]
+
+    def inbox(self):
+        """The inbox lines for this machine's member: REPLY (waiting on you), ANSWERED and COUNTER (your own threads to close or
+        answer back), ALERT (your own, unacknowledged past ack_alert_hours or thrown back by every member); [] when nothing."""
+        me = self._login()
+        out = {"REPLY": [], "ANSWERED": [], "COUNTER": [], "ALERT": []}
+        hours = self.cfg["ack_alert_hours"]
+        for h, turns, _ in self.threads():
+            hn = self._norm(h, turns)
+            if hn["status"] == "closed":
+                continue
+            tid = h["id"]
+            if self._waiting_on_me(h, hn):
+                out["REPLY"].append(f"REPLY {tid} " + self._line(h, hn))
+            if hn["from"] != me:
+                continue
+            last = turns[-1].get("from") if turns else None
+            if last == self._actor() and last != hn["opener"]:
+                continue                                  # a same-login poller answered it: the opener's login files it, not that poller
+            if hn["status"] == "answered":
+                out["ANSWERED"].append(f"ANSWERED {tid} " + self._line(h, hn))
+            elif hn["status"] == "awaiting-opener":
+                out["COUNTER"].append(f"COUNTER {tid} " + self._line(h, hn))
+            elif hn["status"] == "awaiting-reply" and self.team:
+                who = self._addressees(hn)
+                if hn["to"] == "any":
+                    # every member login that may take it (every member for a job, the others for a question or note) has had a
+                    # poller throw it back; with no such member, any throw-back at all and nobody has acked since
+                    cands = list(self.team["members"]) if hn["kind"] == "job" else who
+                    thrown = {self._ack_login(t) for t in hn["tried_by"]}
+                    if (set(cands) <= thrown) if cands else (hn["tried_by"] and not hn["acks"]):
+                        out["ALERT"].append(f"ALERT {tid} nobody could do it ({', '.join(hn['tried_by'])} threw it back) | {h['subject']}")
+                        continue
+                silent = [w for w in who if w not in self._acked(hn)] if hn["to"] != "any" else ([] if hn["acks"] else ["any poller"])
+                age = (self._now_dt() - self._opened_at(h, turns)).total_seconds() / 3600
+                if silent and age >= hours:
+                    names = ", ".join(silent)
+                    out["ALERT"].append(f"ALERT {tid} unacknowledged by {names} for {int(age)}h (ack_alert_hours {hours}) | {h['subject']}")
+        chat = [f"CHAT {n} from={h.get('from')} | {(b.splitlines() or [''])[0][:120]}" for n, h, b in self.chats_unread()]
+        return out["REPLY"] + out["ANSWERED"] + out["COUNTER"] + out["ALERT"] + chat
+
     def waiting(self, side):
-        want = {"code": ("awaiting-code", "answered"), "cowork": ("awaiting-cowork",)}[side]
+        """`list --for code|cowork`: code is this member's own threads waiting on them (answered, or a counter-question back);
+        cowork (the address is retired; the CLI says so first) is every `any` thread awaiting a reply plus anything addressed to
+        this member, read-only. The older line format, with the new status names."""
         out, held = [], 0
         if self.team:
             self._need_me()
+        me = self._login()
         for h, turns, _ in self.threads():
-            if h.get("status") in want and self._mine(h.get("id")):
-                if side == "cowork" and h.get("needs") == "story-merged" and not self.story_merged(h["story"]):
-                    held += 1
-                    continue
-                age = (self.today - datetime.date.fromisoformat(h["opened"])).days
-                flag = " STALE" if age >= self.cfg["stale_after_days"] else ""
-                out.append(f"{h['id']} {h['kind']} {h['status']} story={h['story']} depth={h['depth']}{flag} | {h['subject']}")
+            hn = self._norm(h, turns)
+            if side == "code":
+                ok = hn["status"] in ("awaiting-opener", "answered") and (not self.team or hn["from"] == me)
+            else:
+                ok = hn["status"] == "awaiting-reply" and (hn["to"] == "any" or self._waiting_on_me(h, hn))
+            if not ok:
+                continue
+            if side == "cowork" and h.get("needs") == "story-merged" and not self.story_merged(h["story"]):
+                held += 1
+                continue
+            age = (self.today - datetime.date.fromisoformat(h["opened"])).days
+            flag = " STALE" if age >= self.cfg["stale_after_days"] else ""
+            out.append(f"{h['id']} {h['kind']} {hn['status']} story={h['story']} depth={h['depth']}{flag} | {h['subject']}")
         if held:
             out.append(f"({held} job(s) held until their story is merged)") if out else None
         return out
@@ -1855,6 +2896,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Two-way dev mailbox between Cowork and Claude Code, with loop limits.")
     ap.add_argument("--root", "--corpus", dest="root", default=default_root(),
                     help="the project folder (default: found from this file's location)")
+    ap.add_argument("--poller", metavar="NAME",
+                    help="this poller's name (a lowercase letter, then 1 to 15 lowercase letters or digits); sets $SCAFFOLD_POLLER, which wins over the environment")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("limits")
     sub.add_parser("version")
@@ -1864,23 +2907,34 @@ def main(argv=None):
     p = sub.add_parser("list"); p.add_argument("--for", dest="side", choices=["code", "cowork"], required=True)
     p = sub.add_parser("show"); p.add_argument("thread")
     p = sub.add_parser("open")
-    p.add_argument("--kind", required=True, choices=["question", "job"]); p.add_argument("--story", required=True)
+    p.add_argument("--kind", required=True, choices=list(KINDS)); p.add_argument("--story", required=True, help="a story id, or none")
+    p.add_argument("--to", default="any", help="a member login, any (every poller but yours; a job: every poller) or all (notes only)"); p.add_argument("--topic", default="technical", choices=list(TOPICS))
     p.add_argument("--subject", required=True); p.add_argument("--body"); p.add_argument("--body-file"); p.add_argument("--reply-format")
     p.add_argument("--after-merge", action="store_true")
-    p = sub.add_parser("reply"); p.add_argument("thread"); p.add_argument("--as", dest="who", required=True, choices=["code", "cowork"])
-    p.add_argument("--type", required=True, choices=["answer", "cannot-answer", "counter-question", "done", "declined"])
+    sub.add_parser("inbox")
+    p = sub.add_parser("ack"); p.add_argument("thread")
+    p = sub.add_parser("chat"); p.add_argument("--to", default="all"); p.add_argument("--body"); p.add_argument("--body-file")
+    p.add_argument("--read", action="store_true", help="print unread chat and mark it read")
+    p = sub.add_parser("reply"); p.add_argument("thread"); p.add_argument("--as", dest="who", required=True, choices=sorted(ROLES))
+    p.add_argument("--type", required=True, choices=["answer", "cannot-answer", "counter-question", "done", "declined", "throw-back"])
     p.add_argument("--body"); p.add_argument("--body-file"); p.add_argument("--reply-format")
     p = sub.add_parser("close"); p.add_argument("thread"); p.add_argument("--withdraw", action="store_true")
     p = sub.add_parser("spawn-story"); p.add_argument("--thread", required=True); p.add_argument("--file", required=True)
     p = sub.add_parser("check-story"); p.add_argument("story")
     p = sub.add_parser("epics"); p.add_argument("--id"); p.add_argument("--sync", action="store_true"); p.add_argument("--json", action="store_true")
+    p = sub.add_parser("poller"); p.add_argument("action", choices=["start", "stop", "status", "list"]); p.add_argument("name", nargs="?")
     p = sub.add_parser("team"); p.add_argument("--me")
     p.add_argument("--grant-writer", metavar="LOGIN"); p.add_argument("--revoke-writer", metavar="LOGIN")
     a = ap.parse_args(argv)
     if a.cmd == "version":
         print(VERSION)
         return 0
+    m = None
     try:
+        if a.poller is not None:
+            if not POLLER_NAME.match(a.poller):
+                raise MailError(f"--poller {a.poller!r} is not a poller name: a lowercase letter, then 1 to 15 lowercase letters or digits (e.g. imhotep)")
+            os.environ[POLLER_ENV] = a.poller
         m = Mail(a.root)
         if a.cmd == "limits":
             print(json.dumps(m.cfg, indent=2))
@@ -1890,12 +2944,27 @@ def main(argv=None):
             print(json.dumps(m.budget(a.story), indent=2))
         elif a.cmd == "list":
             lines = m.waiting(a.side)
+            if a.side == "cowork":
+                print(COWORK_RETIRED_NOTE)
             print("\n".join(lines) if lines else "NOTHING")
         elif a.cmd == "show":
             print(_read(m.load(a.thread)[2]), end="")
         elif a.cmd == "open":
-            tid = m.open(a.kind, a.story, a.subject, _body(a), a.reply_format, a.after_merge)
-            print(f"OPENED {tid} (awaiting-cowork)")
+            tid = m.open(a.kind, a.story, a.subject, _body(a), a.reply_format, a.after_merge, a.to, a.topic)
+            print(f"OPENED {tid} (awaiting-reply, to {a.to})")
+        elif a.cmd == "inbox":
+            lines = m.inbox()
+            m.poller_renew()
+            print("\n".join(lines) if lines else "NOTHING")
+        elif a.cmd == "chat":
+            if a.read:
+                lines = m.chat_read()
+                print("\n".join(lines) if lines else "NOTHING")
+            else:
+                print(f"SENT {m.chat(a.to, _body(a))}")
+        elif a.cmd == "ack":
+            status, lease = m.ack(a.thread)
+            print(f"ACKED {a.thread} now {status}" + (f" (lease {lease})" if lease else ""))
         elif a.cmd == "reply":
             print(f"REPLIED {a.thread} now {m.reply(a.thread, a.who, a.type, _body(a), a.reply_format)}")
         elif a.cmd == "close":
@@ -1915,6 +2984,8 @@ def main(argv=None):
             else:
                 lines = format_epics(items)
                 print("\n".join(lines) if lines else "NOTHING")
+        elif a.cmd == "poller":
+            print(m.poller_cmd(a.action, a.name))
         elif a.cmd == "team":
             if a.grant_writer or a.revoke_writer:
                 if a.me or (a.grant_writer and a.revoke_writer):
@@ -1926,10 +2997,14 @@ def main(argv=None):
             stories, result = m.queue_view()
             print("\n".join(format_queue(stories, result, a.stats)))
     except MailError as e:
+        for note in (m.notes if m else []):
+            print(note, file=sys.stderr)
         print(("REFUSED: " if isinstance(e, Refused) else "ERROR: ") + str(e), file=sys.stderr)
         if isinstance(e, Refused) and not isinstance(e, (TeamRefused, ModeRefused)):
             print(f"Final. Do not retry or work round it: record it under 'for {load_owner(a.root) or 'the owner'}' in the story's result.", file=sys.stderr)
         return e.exit_code
+    for note in m.notes:
+        print(note, file=sys.stderr)
     return 0
 
 

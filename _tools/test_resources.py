@@ -5,6 +5,7 @@ this module is not a shell sandbox. All persisted identities hash environment va
 """
 import contextlib
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+import datetime
 import errno
 import fcntl
 import hashlib
@@ -20,10 +21,15 @@ import threading
 import time
 import uuid
 
-VERSION = "1.0.1"
+VERSION = "1.2.0"
 MIB = 1024 ** 2
 GIB = 1024 ** 3
 LARGE = 256 * MIB
+# A cleanup hold keeps the legacy reservation keys but its owner is this constant, whose pid is not an int. Every kit
+# version's process_alive() treats such an owner as live, so no reader, old or new, ever reaps a hold.
+HOLD_OWNER = {"pid": "cleanup-hold", "start": None}
+# Default for HostBudget(parent=...): read TEST_RESOURCE_PARENT_RESERVATION from the environment, as before.
+AMBIENT = object()
 
 
 class ResourceError(RuntimeError):
@@ -109,6 +115,12 @@ def process_identity(pid):
 
 
 def process_alive(owner):
+    """Lenient liveness of a recorded owner: False only when it has exited or its PID was provably reused.
+
+    `start_utc` (written by `owner_of`) is compared in the fixed locale and timezone. A legacy `start` was rendered in
+    its writer's locale and timezone: see `_legacy_start_matches`. An empty or missing start leaves liveness to the
+    PID, which is how every older reader judges `owner_of` owners.
+    """
     pid = owner.get("pid", 0)
     if not isinstance(pid, int) or pid <= 0:
         return True
@@ -118,12 +130,135 @@ def process_alive(owner):
         return False
     except PermissionError:
         return True
+    stable = owner.get("start_utc")
+    if isinstance(stable, str) and stable:
+        current = stable_identity(pid)
+        return current is None or current == stable
+    if not owner.get("start"):
+        return True
+    return _legacy_start_matches(pid, owner["start"])
+
+
+# English `ps -o lstart=` renderings: "Sat Nov 28 01:40:44 2026" (C, en_US) and "Sat 28 Nov 01:40:44 2026" (en_GB).
+LSTART_MONTHS = {name: number for number, name in enumerate(
+    ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), 1)}
+LSTART_DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+
+def _lstart_time(text):
+    """An English `ps -o lstart=` rendering as a naive datetime, or None for any other form. Locale-free."""
+    parts = text.split() if isinstance(text, str) else []
+    if len(parts) != 5 or parts[0] not in LSTART_DAYS:
+        return None
+    day, month = (parts[2], parts[1]) if parts[1] in LSTART_MONTHS else (parts[1], parts[2])
+    clock = parts[3].split(":")
+    if month not in LSTART_MONTHS or len(clock) != 3 or not all(x.isdigit() for x in [day, parts[4]] + clock):
+        return None
+    try:
+        return datetime.datetime(int(parts[4]), LSTART_MONTHS[month], int(day), *(int(x) for x in clock))
+    except ValueError:
+        return None
+
+
+def _legacy_start_matches(pid, recorded):
+    """Whether a legacy `owner.start` (kit 1.1.0 and older), rendered in its writer's locale and timezone, is this PID.
+
+    It matches this caller's rendering, as before; or it and the process's actual start are English renderings that a
+    real UTC offset (whole quarter hours, at most 14 hours) maps onto each other, so a writer in another timezone or
+    English locale is not mistaken for PID reuse. A rendering this reader cannot parse (another language) keeps the
+    owner live while its PID exists, since a locale difference cannot be told from reuse. Both uncertain cases fail
+    closed: a reused PID is kept charged until it exits, never a live owner dropped.
+    """
     current = process_identity(pid)
-    return current is None or not owner.get("start") or current == owner["start"]
+    if current is None or current == recorded:
+        return True
+    written, actual = _lstart_time(recorded), _lstart_time(stable_identity(pid))
+    if written is None or actual is None:
+        return True
+    offset = (written - actual).total_seconds()
+    return abs(offset) <= 14 * 3600 and offset % 900 == 0
 
 
 def owner():
+    """Legacy owner form, start rendered in this caller's locale. Kept for callers that require a non-empty `start`."""
     return {"pid": os.getpid(), "start": process_identity(os.getpid())}
+
+
+def owner_of(pid):
+    """Owner identity readers in any locale or timezone agree on: `start_utc`, and an empty legacy `start`.
+
+    Kit 1.1.0 and older compare `start` with their own locale's rendering and treat an empty one as live while the
+    PID exists, so no reader, old or new, drops this owner while it runs. An old reader cannot detect PID reuse for
+    it and keeps it charged (fail closed) until the PID is gone or a 1.2.0 reader sees the reuse.
+    """
+    return {"pid": pid, "start": "", "start_utc": stable_identity(pid)}
+
+
+def stable_identity(pid):
+    """Process start time that does not depend on the caller's locale or timezone.
+
+    `ps -o lstart=` is rendered in the caller's LC_*/TZ, so two processes on one machine can disagree about the same
+    process. Owners (`owner_of`, as `start_utc`) and cleanup holders record and compare this form; `process_identity`
+    stays as it was, for legacy records.
+    """
+    try:
+        p = subprocess.run(["/bin/ps", "-p", str(pid), "-o", "lstart="], capture_output=True, text=True, timeout=3,
+                           env={"LC_ALL": "C", "TZ": "UTC0", "PATH": "/usr/bin:/bin"})
+        return p.stdout.strip() or None if p.returncode == 0 else None
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+
+
+def hold_identity():
+    return {"pid": os.getpid(), "start": stable_identity(os.getpid())}
+
+
+def holder_alive(identity):
+    """Strict liveness of a recorded process identity: True, False, or None when it cannot be established."""
+    pid, start = identity.get("pid") if isinstance(identity, dict) else None, \
+        identity.get("start") if isinstance(identity, dict) else None
+    if isinstance(pid, bool) or not isinstance(pid, int) or pid <= 0 or not isinstance(start, str) or not start:
+        return None
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return None
+    current = stable_identity(pid)
+    if current is None:
+        return None
+    return current == start
+
+
+def _hold_claims(groups, paths):
+    """Validate and normalise process-group and absolute-path claims for a cleanup hold."""
+    groups, paths = list(groups or ()), list(paths or ())
+    for group in groups:
+        if isinstance(group, bool) or not isinstance(group, int) or group <= 1:
+            raise ResourceError("hold process groups must be integers above 1: %r" % (group,))
+    clean = []
+    for path in paths:
+        if not isinstance(path, str) or not os.path.isabs(path):
+            raise ResourceError("hold paths must be absolute strings: %r" % (path,))
+        path = os.path.normpath(path)
+        if path == "/":
+            raise ResourceError("a hold cannot claim the filesystem root")
+        clean.append(path)
+    return groups, clean
+
+
+def _merge(existing, new):
+    return list(existing) + [item for item in dict.fromkeys(new) if item not in existing]
+
+
+def _without_check(entry):
+    entry = json.loads(json.dumps(entry))
+    if isinstance(entry.get("hold"), dict):
+        entry["hold"].pop("check", None)
+    return entry
 
 
 def allocated_bytes(root):
@@ -204,9 +339,23 @@ class Policy:
 
 
 class HostBudget:
-    """Both harnesses use this registry, independent of project and checkout."""
-    def __init__(self, policy, directory=None):
+    """Both harnesses use this registry, independent of project and checkout.
+
+    `parent` is the reservation this process nests under: AMBIENT (default) reads TEST_RESOURCE_PARENT_RESERVATION,
+    None means no parent whatever the environment says, a string names the parent. A caller that passes `policy`,
+    `directory` and `parent` needs no TEST_RESOURCE_* variable.
+
+    A cleanup hold (`acquire(..., hold=...)`) keeps a reservation charged after the process that supervised the work
+    has gone, until `reconcile_hold` observes that the recorded process groups are gone and the recorded paths absent.
+    This class only accounts: it never spawns, signals (beyond signal 0), joins or deletes anything. Process, RSS and
+    scratch lifecycle stay with the application, which must register a path (`hold_add`) before creating it. A group
+    exists only after it is spawned, so a crash or a failed `hold_add` between spawn and registration leaves that
+    group unclaimed; spawn it gated (see docs/design/2026-11-03-test-resources.md). Owners and holders are identified
+    by a locale- and timezone-independent start time (`stable_identity`), so readers in any locale agree.
+    """
+    def __init__(self, policy, directory=None, parent=AMBIENT):
         self.policy = policy
+        self.parent = parent
         self.directory = Path(directory or os.environ.get("TEST_RESOURCE_HOST_DIR") or
                               Path.home() / ".cache/agent-scaffolding/test-resources")
         self.path = self.directory / "reservations.json"
@@ -214,6 +363,8 @@ class HostBudget:
     def _dead_owners(self):
         """Probe process identities outside the reservation lock; an OS query can take seconds."""
         data = read_json(self.path, {}) or {}
+        # A cleanup hold's owner has a non-int pid, which process_alive() (every kit version) reports as live, so a
+        # hold stays charged for every reader, old ones included, until reconcile_hold removes it.
         return {k: v["owner"] for k, v in data.items() if not process_alive(v["owner"])}
 
     def _live(self, dead):
@@ -235,7 +386,7 @@ class HostBudget:
         return used
 
     def _capacity(self, live, free, memory):
-        parent = os.environ.get("TEST_RESOURCE_PARENT_RESERVATION")
+        parent = os.environ.get("TEST_RESOURCE_PARENT_RESERVATION") if self.parent is AMBIENT else self.parent
         parent = parent if parent in live else None
         roots = [k for k, v in live.items() if v.get("parent") not in live]
         ancestor = parent
@@ -264,11 +415,23 @@ class HostBudget:
             atomic_json(self.path, live)
             return self._capacity(live, free, memory)
 
-    def acquire(self, token, disk, ram, volume, root=None, minimum_disk=None, minimum_ram=None):
-        dead, identity = self._dead_owners(), owner()
+    def acquire(self, token, disk, ram, volume, root=None, minimum_disk=None, minimum_ram=None, hold=None):
+        """Reserve disk and RAM. `hold={"groups": [...], "paths": [...]}` makes a cleanup hold (see the class doc)."""
+        if hold is not None:
+            if not isinstance(hold, dict) or set(hold) - {"groups", "paths"}:
+                raise ResourceError('hold must be {"groups": [...], "paths": [...]}')
+            groups, paths = _hold_claims(hold.get("groups"), hold.get("paths"))
+        dead, identity = self._dead_owners(), owner_of(os.getpid())
+        holder = None
+        if hold is not None:
+            holder = hold_identity()
+            if not holder.get("start"):
+                raise ResourceError("cannot identify this process; a cleanup hold needs a provable holder")
         free, memory = shutil.disk_usage(volume).free, available_memory()
         with locked(self.directory / "reservations.lock"):
             live = self._live(dead)
+            if isinstance(live.get(token), dict) and "hold" in live[token]:
+                raise ResourceError("cleanup hold %s exists; reconcile it before reusing the token" % token)
             capacity = self._capacity(live, free, memory)
             needed_disk = disk if minimum_disk is None else minimum_disk
             needed_ram = ram if minimum_ram is None else minimum_ram
@@ -282,14 +445,93 @@ class HostBudget:
             ram = ram if capacity["ram"] is None else min(ram, capacity["ram"])
             live[token] = {"owner": identity, "disk": disk, "ram": ram, "used": 0, "rss": 0,
                            "parent": capacity["parent"], "root": str(root) if root else None}
+            if hold is not None:
+                live[token].update(owner=dict(HOLD_OWNER), hold={"version": 1, "holder": holder, "groups": groups,
+                                                                 "paths": paths, "created": time.time()})
             atomic_json(self.path, live)
             return {"disk": disk, "ram": ram}
+
+    def hold_add(self, token, groups=(), paths=()):
+        """Add claims to a hold; only its holder may. Register a path before creating it, a group right after spawn."""
+        groups, paths = _hold_claims(groups, paths)
+        identity = hold_identity()
+        with locked(self.directory / "reservations.lock"):
+            live = read_json(self.path, {}) or {}
+            entry = live.get(token)
+            if not isinstance(entry, dict) or not isinstance(entry.get("hold"), dict):
+                raise ResourceError("not a cleanup hold: %s" % token)
+            hold = entry["hold"]
+            if identity != hold.get("holder"):
+                raise ResourceError("only the holder of %s may add claims" % token)
+            hold["groups"] = _merge(hold.get("groups", []), groups)
+            hold["paths"] = _merge(hold.get("paths", []), paths)
+            hold.pop("check", None)
+            atomic_json(self.path, live)
+
+    def reconcile_hold(self, token):
+        """Release a hold only on proof: authorised caller, every group joined, every path absent.
+
+        Returns {"released": bool, "reason": str or None}. Signals nothing beyond signal 0 and deletes nothing. When it
+        retains the hold, the hold stays fully charged and `hold.check` in the registry names why.
+        """
+        snapshot = (read_json(self.path, {}) or {}).get(token)
+        if snapshot is None:
+            return {"released": False, "reason": "no such reservation"}
+        if not isinstance(snapshot, dict) or not isinstance(snapshot.get("hold"), dict):
+            raise ResourceError("not a cleanup hold: %s" % token)
+        hold, caller = snapshot["hold"], hold_identity()
+        reasons = []
+        if caller != hold.get("holder"):
+            alive = holder_alive(hold.get("holder"))
+            if alive is True:
+                reasons.append("holder %s is still active" % hold["holder"].get("pid"))
+            elif alive is None:
+                reasons.append("holder %r cannot be shown to have exited" % (hold.get("holder"),))
+        if not reasons:
+            for group in hold.get("groups", []):
+                try:
+                    os.killpg(group, 0)
+                except ProcessLookupError:
+                    continue
+                except PermissionError:
+                    reasons.append("process group %s has unreaped or unsignalable members" % group)
+                except OSError as error:
+                    reasons.append("cannot observe process group %s (%s)" % (group, type(error).__name__))
+                else:
+                    reasons.append("process group %s is still live" % group)
+            for path in hold.get("paths", []):
+                try:
+                    os.lstat(path)
+                except (FileNotFoundError, NotADirectoryError):
+                    continue
+                except OSError as error:
+                    reasons.append("cannot observe path %s (%s)" % (path, type(error).__name__))
+                else:
+                    reasons.append("path still present: %s" % path)
+        reason = "; ".join(reasons) or None
+        try:
+            with locked(self.directory / "reservations.lock"):
+                live = read_json(self.path, {}) or {}
+                current = live.get(token)
+                if current is None:
+                    return {"released": True, "reason": None}
+                if _without_check(current) != _without_check(snapshot):
+                    return {"released": False, "reason": "hold changed during reconciliation"}
+                if reason is None:
+                    del live[token]
+                else:
+                    current["hold"]["check"] = {"at": time.time(), "reason": reason, "by": caller}
+                atomic_json(self.path, live)
+                return {"released": reason is None, "reason": reason}
+        except ResourceError as error:
+            return {"released": False, "reason": str(error)}
 
     def update(self, token, used, rss):
         try:
             with locked(self.directory / "reservations.lock"):
                 live = read_json(self.path, {}) or {}
-                if token in live:
+                # A hold stays fully charged (used and rss stay 0) so that every reader charges all of it.
+                if token in live and "hold" not in live[token]:
                     live[token].update(used=used, rss=rss)
                     atomic_json(self.path, live)
                 return True
@@ -298,8 +540,15 @@ class HostBudget:
             return False
 
     def release(self, token):
+        if "hold" in ((read_json(self.path, {}) or {}).get(token) or {}):
+            result = self.reconcile_hold(token)
+            if not result["released"] and result["reason"] != "no such reservation":
+                raise ResourceError("cleanup hold %s retained: %s" % (token, result["reason"]))
+            return
         with locked(self.directory / "reservations.lock"):
             live = read_json(self.path, {}) or {}
+            if "hold" in (live.get(token) or {}):
+                raise ResourceError("cleanup hold %s was created during release; reconcile it" % token)
             live.pop(token, None)
             atomic_json(self.path, live)
 
@@ -368,7 +617,7 @@ class Scratch:
             base = Path("/private/tmp") if sys.platform == "darwin" else Path(tempfile.gettempdir()).resolve()
             self.root = base / ("test-stamp-shard-" + self.token)
             location = "local"
-        self.record = {"version": 1, "owner": owner(), "token": self.token, "root": str(self.root),
+        self.record = {"version": 1, "owner": owner_of(os.getpid()), "token": self.token, "root": str(self.root),
                        "state": "planned", "groups": [], "peak": 0, "local_scratch_reason": policy.local_reason,
                        "created": time.time(), "location": location,
                        "checkpoint": str(Path(checkpoint).resolve()) if checkpoint else None}
