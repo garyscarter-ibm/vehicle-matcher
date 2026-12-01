@@ -4387,7 +4387,7 @@
     {
       "assignee": "",
       "id": "FUCQ-339",
-      "observed_at": "2026-12-01T01:28:30Z",
+      "observed_at": "2026-12-01T01:33:32Z",
       "original_status": "To Do",
       "status": "To Do",
       "title": "Make the existing best-match recommendation easier to identify",
@@ -4404,13 +4404,17 @@
         },
         {
           "id": "S2",
-          "status": "not-started",
-          "title": "Registered browser case best-match-hierarchy (authored, run by batch owner)"
+          "status": "in-progress",
+          "title": "Registered browser case best-match-hierarchy (authored, run by batch owner)",
+          "observed_at": "2026-12-01T01:33:32Z",
+          "evidence": "89313d30e authored and registered; browser run pending batch owner"
         },
         {
           "id": "S3",
-          "status": "not-started",
-          "title": "Story integration: narrow specs, boundaries, render check, Result"
+          "status": "blocked",
+          "title": "Story integration: narrow specs, boundaries, render check, Result",
+          "observed_at": "2026-12-01T01:33:32Z",
+          "evidence": "narrow specs, boundaries, ratchets and gallery render passed; waits on f339 browser run on final commit"
         }
       ]
     },
