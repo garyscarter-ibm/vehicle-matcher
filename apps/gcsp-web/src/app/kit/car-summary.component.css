@@ -2,7 +2,7 @@
 p, h2, h3, h4, h5, h6 { margin: 0; }
 :host(.is-full) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--gcsp-space-6); align-items: start; min-width: 0; overflow-wrap: anywhere; }
 :host(.is-full) gcsp-media-well { aspect-ratio: auto; min-height: 320px; }
-:host(.is-full) .vm-card-body { padding: 0; gap: var(--gcsp-space-4); min-width: 0; }
+:host(.is-full) .vm-card-body { padding: var(--gcsp-car-summary-copy-pad, 0); gap: var(--gcsp-space-4); min-width: 0; }
 :host(.is-full) .vm-card-terms { display: grid; gap: var(--gcsp-space-2); } :host(.is-full) .gcsp-vehicle-title { font-size: var(--gcsp-font-size-title); line-height: var(--gcsp-font-line-title); }
 h2.gcsp-h2:focus, h3.gcsp-h2:focus, h4.gcsp-h2:focus, h5.gcsp-h2:focus, h6.gcsp-h2:focus { outline: 2px solid var(--gcsp-focus); outline-offset: 4px; }
 @media (max-width: 800px) { :host(.is-full) { grid-template-columns: minmax(0, 1fr); gap: var(--gcsp-space-4); } :host(.is-full) gcsp-media-well { aspect-ratio: 16 / 9; min-height: 0; } }
