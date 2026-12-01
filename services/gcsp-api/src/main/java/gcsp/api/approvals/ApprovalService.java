@@ -74,6 +74,11 @@ public final class ApprovalService {
         this.commands = new ApprovalCommands(new TransactionRunner(dataSource));
     }
 
+    /** The policy port bound to this operation's run; a missing port stays missing so the load refuses it. */
+    private ApprovalPolicyPort bind(RunContext ctx) {
+        return policy == null ? null : policy.forRun(ctx);
+    }
+
     private static RunContext system(RunContext scope) {
         return new RunContext(scope.environmentId(), scope.runId(), ACTOR);
     }
@@ -91,7 +96,7 @@ public final class ApprovalService {
             ApprovalResult refused = sourceRefusal(found, reader);
             if (refused != null) return refused;
             OrderSourcePort.SelectionOrder order = ((OrderSourcePort.Ready) found).order();
-            ApprovalPolicy.Loaded loaded = ApprovalPolicy.load(policy, order.policyVersion(), order.approvalStages());
+            ApprovalPolicy.Loaded loaded = ApprovalPolicy.load(bind(ctx), order.policyVersion(), order.approvalStages());
             if (loaded instanceof ApprovalPolicy.PolicyWide w) return policyRefusal(w.code(), true);
             if (loaded instanceof ApprovalPolicy.OrderScoped sc) return policyRefusal(sc.code(), false);
             ApprovalPolicy.Policy p = ((ApprovalPolicy.Ok) loaded).policy();
@@ -140,8 +145,9 @@ public final class ApprovalService {
                 Map<String, Head> heads = ApprovalStore.heads(c, ctx, ids);
                 Map<String, Decision> open = ApprovalStore.openDecisions(c, ctx, ids);
                 Map<String, ApprovalPolicy.Loaded> cache = new HashMap<>();
+                ApprovalPolicyPort bound = bind(ctx);
                 for (OrderSourcePort.SelectionOrder order : mine) {
-                    ApprovalPolicy.Loaded loaded = loadCached(cache, order);
+                    ApprovalPolicy.Loaded loaded = loadCached(cache, bound, order);
                     if (loaded instanceof ApprovalPolicy.PolicyWide w) return policyRefusal(w.code(), true);
                     if (loaded instanceof ApprovalPolicy.OrderScoped s) {
                         failed.add(failure(order.orderUuid(), "unavailable", s.code()));
@@ -172,9 +178,10 @@ public final class ApprovalService {
         }
     }
 
-    private ApprovalPolicy.Loaded loadCached(Map<String, ApprovalPolicy.Loaded> cache, OrderSourcePort.SelectionOrder o) {
+    private static ApprovalPolicy.Loaded loadCached(Map<String, ApprovalPolicy.Loaded> cache, ApprovalPolicyPort bound,
+            OrderSourcePort.SelectionOrder o) {
         String key = o.policyVersion() + "\u0000" + o.approvalStages();
-        return cache.computeIfAbsent(key, k -> ApprovalPolicy.load(policy, o.policyVersion(), o.approvalStages()));
+        return cache.computeIfAbsent(key, k -> ApprovalPolicy.load(bound, o.policyVersion(), o.approvalStages()));
     }
 
     /** Only a sent order can be handed over; a failing port keeps today's view rather than hiding the order. */
@@ -289,6 +296,7 @@ public final class ApprovalService {
         int total = 0;
         int[] counts = new int[Step.values().length];
         List<ObjectNode> failed = new ArrayList<>();
+        ApprovalPolicyPort bound = bind(ctx);
         String after = null;
         while (true) {
             OrderSourcePort.Listing listing = orders.list(ctx, after, PAGE);
@@ -296,7 +304,7 @@ public final class ApprovalService {
             OrderSourcePort.Page page = (OrderSourcePort.Page) listing;
             for (OrderSourcePort.SelectionOrder order : page.orders()) {
                 total++;
-                Advance a = advanceSafely(ctx, tick, order);
+                Advance a = advanceSafely(ctx, tick, order, bound);
                 if (a.failure() == null) {
                     counts[a.step().ordinal()]++;
                 } else if (a.failure().policyWide()) {
@@ -324,16 +332,18 @@ public final class ApprovalService {
         return new ApprovalResult.Ok(stored != null && stored.result != null ? stored.result : result, false);
     }
 
-    private Advance advanceSafely(RunContext ctx, TickInput tick, OrderSourcePort.SelectionOrder order) {
+    private Advance advanceSafely(RunContext ctx, TickInput tick, OrderSourcePort.SelectionOrder order,
+            ApprovalPolicyPort bound) {
         try {
-            return advance(ctx, tick, order);
+            return advance(ctx, tick, order, bound);
         } catch (SQLException | RuntimeException e) {
             return Advance.failed(new Failure("unavailable", DB_DOWN, false, null));
         }
     }
 
-    private Advance advance(RunContext ctx, TickInput tick, OrderSourcePort.SelectionOrder order) throws SQLException {
-        ApprovalPolicy.Loaded loaded = ApprovalPolicy.load(policy, order.policyVersion(), order.approvalStages());
+    private Advance advance(RunContext ctx, TickInput tick, OrderSourcePort.SelectionOrder order, ApprovalPolicyPort bound)
+            throws SQLException {
+        ApprovalPolicy.Loaded loaded = ApprovalPolicy.load(bound, order.policyVersion(), order.approvalStages());
         if (loaded instanceof ApprovalPolicy.PolicyWide w) return Advance.failed(new Failure("unavailable", w.code(), true, null));
         if (loaded instanceof ApprovalPolicy.OrderScoped s) return Advance.failed(new Failure("unavailable", s.code(), false, null));
         ApprovalPolicy.Policy p = ((ApprovalPolicy.Ok) loaded).policy();
@@ -425,6 +435,7 @@ public final class ApprovalService {
         List<ObjectNode> failed = new ArrayList<>();
         String afterOrder = "";
         String afterStage = "";
+        ApprovalPolicyPort bound = bind(ctx);
         try {
             while (examined < limit) {
                 List<Decision> page;
@@ -436,7 +447,7 @@ public final class ApprovalService {
                     afterOrder = d.orderUuid();
                     afterStage = d.stage();
                     examined++;
-                    Advance a = reconcileOne(ctx, d);
+                    Advance a = reconcileOne(ctx, d, bound);
                     if (a == null) continue;
                     if (a.failure() != null) {
                         if (a.failure().policyWide()) return policyRefusal(a.failure());
@@ -459,12 +470,12 @@ public final class ApprovalService {
         return new ApprovalResult.Ok(out, false);
     }
 
-    private Advance reconcileOne(RunContext ctx, Decision d) {
+    private Advance reconcileOne(RunContext ctx, Decision d, ApprovalPolicyPort bound) {
         try {
             OrderSourcePort.Found found = orders.find(ctx, d.orderUuid());
             if (!(found instanceof OrderSourcePort.Ready ready)) return Advance.failed(new Failure("unavailable", "order-not-ready", false, null));
             OrderSourcePort.SelectionOrder order = ready.order();
-            ApprovalPolicy.Loaded loaded = ApprovalPolicy.load(policy, order.policyVersion(), order.approvalStages());
+            ApprovalPolicy.Loaded loaded = ApprovalPolicy.load(bound, order.policyVersion(), order.approvalStages());
             if (loaded instanceof ApprovalPolicy.PolicyWide w) return Advance.failed(new Failure("unavailable", w.code(), true, null));
             if (loaded instanceof ApprovalPolicy.OrderScoped s) return Advance.failed(new Failure("unavailable", s.code(), false, null));
             Head head;

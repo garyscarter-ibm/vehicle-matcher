@@ -249,7 +249,7 @@ class PresenterScenarioHttpTest {
     void theCatalogueHasTheContractShapeAndNoSwitch() {
         get(presenter, "/scenarios").then().statusCode(200).body("status", equalTo("ok"))
                 .body("value.catalogueVersion", equalTo("gcsp-scenario-catalogue-v1"))
-                .body("value.policyVersion", notNullValue()).body("value.scenarios.size()", equalTo(9))
+                .body("value.policyVersion", notNullValue()).body("value.scenarios.size()", equalTo(11))
                 .body("value.scenarios.find { it.kind == 'mechanics' }.availability.outcome", equalTo("available"))
                 .body("value.scenarios.find { it.scenarioId == 'offer-expires' }.availability.outcome", equalTo("not available yet"))
                 .body("value.scenarios.find { it.scenarioId == 'offer-expires' }.availability.missingCapabilities",

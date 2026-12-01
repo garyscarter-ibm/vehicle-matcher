@@ -1,6 +1,7 @@
 package gcsp.api.approvals;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import gcsp.api.persistence.RunContext;
 import java.util.List;
 import java.util.Map;
 
@@ -8,6 +9,11 @@ import java.util.Map;
 public interface ApprovalPolicyPort {
 
     Read entries(String policyVersion, List<String> keys);
+
+    /** This port bound to one operation's run; sources with no run scope are their own binding. */
+    default ApprovalPolicyPort forRun(RunContext run) {
+        return this;
+    }
 
     sealed interface Read {}
 

@@ -6504,6 +6504,205 @@
      ],
      "pendingOperations": []
     }
+   },
+   {
+    "scenarioId": "declined-order",
+    "name": "Declined order",
+    "kind": "journey",
+    "ownerStory": "FUCQ-627",
+    "epics": [
+     "FUCQ-433"
+    ],
+    "stories": [
+     "FUCQ-627"
+    ],
+    "scenarioVersion": "gcsp-acceptance-scenarios-v1",
+    "fixtureVersion": "declined-order-inputs-v1",
+    "principalIds": [
+     "demo-paula",
+     "demo-alex",
+     "demo-greg",
+     "demo-presenter"
+    ],
+    "requiredCapabilities": [
+     "brief-confirmation",
+     "stock-release",
+     "buddy-allocation",
+     "buddy-offers",
+     "captured-notifications",
+     "offer-decisions",
+     "brief-change",
+     "order-handoff",
+     "synthetic-approvals"
+    ],
+    "steps": [
+     {
+      "operation": "advance",
+      "to": "release"
+     },
+     {
+      "operation": "tick",
+      "purpose": "release-and-allocation"
+     },
+     {
+      "operation": "employee",
+      "purpose": "accept-offer"
+     },
+     {
+      "operation": "tick",
+      "purpose": "approvals-until-sales-manager-declines"
+     }
+    ],
+    "variants": [
+     "sales-manager-declines"
+    ],
+    "inputs": {
+     "briefs": [
+      {
+       "principalId": "demo-paula",
+       "service": "brief",
+       "operation": "confirm",
+       "preferences": {
+        "body": {
+         "value": "estate",
+         "importance": 80
+        }
+       },
+       "essentials": {
+        "seats": 5,
+        "charging": "not-ready"
+       },
+       "consent": {
+        "search": true,
+        "hold": true
+       }
+      }
+     ],
+     "pendingOperations": [],
+     "stockTranches": [
+      {
+       "source": "generated-stock",
+       "cue": "release",
+       "guarantee": {
+        "principalId": "demo-paula",
+        "minimumCars": 3,
+        "distinct": [
+         "eligibilityModelKey",
+         "colour"
+        ]
+       }
+      }
+     ],
+     "lifecycle": {
+      "lifecycle.approval.declineScenario.v1": {
+       "enabled": true
+      }
+     }
+    }
+   },
+   {
+    "scenarioId": "proposed-handover-time",
+    "name": "Proposed handover time",
+    "kind": "journey",
+    "ownerStory": "FUCQ-627",
+    "epics": [
+     "FUCQ-433"
+    ],
+    "stories": [
+     "FUCQ-627"
+    ],
+    "scenarioVersion": "gcsp-acceptance-scenarios-v1",
+    "fixtureVersion": "proposed-handover-time-inputs-v1",
+    "principalIds": [
+     "demo-paula",
+     "demo-alex",
+     "demo-greg",
+     "demo-presenter"
+    ],
+    "requiredCapabilities": [
+     "brief-confirmation",
+     "stock-release",
+     "buddy-allocation",
+     "buddy-offers",
+     "captured-notifications",
+     "offer-decisions",
+     "brief-change",
+     "order-handoff",
+     "synthetic-approvals",
+     "synthetic-appointments"
+    ],
+    "steps": [
+     {
+      "operation": "advance",
+      "to": "release"
+     },
+     {
+      "operation": "tick",
+      "purpose": "release-and-allocation"
+     },
+     {
+      "operation": "employee",
+      "purpose": "accept-offer"
+     },
+     {
+      "operation": "tick",
+      "purpose": "approvals-until-handover-opens"
+     },
+     {
+      "operation": "employee",
+      "purpose": "request-offered-handover-slot"
+     },
+     {
+      "operation": "tick",
+      "purpose": "retailer-proposes-a-different-time"
+     }
+    ],
+    "variants": [
+     "retailer-proposes-handover-time"
+    ],
+    "inputs": {
+     "briefs": [
+      {
+       "principalId": "demo-paula",
+       "service": "brief",
+       "operation": "confirm",
+       "preferences": {
+        "body": {
+         "value": "estate",
+         "importance": 80
+        }
+       },
+       "essentials": {
+        "seats": 5,
+        "charging": "not-ready"
+       },
+       "consent": {
+        "search": true,
+        "hold": true
+       }
+      }
+     ],
+     "pendingOperations": [],
+     "stockTranches": [
+      {
+       "source": "generated-stock",
+       "cue": "release",
+       "guarantee": {
+        "principalId": "demo-paula",
+        "minimumCars": 3,
+        "distinct": [
+         "eligibilityModelKey",
+         "colour"
+        ]
+       }
+      }
+     ],
+     "lifecycle": {
+      "lifecycle.appointments.scenario.v1": {
+       "proposeChange": true
+      }
+     }
+    }
    }
   ]
  }

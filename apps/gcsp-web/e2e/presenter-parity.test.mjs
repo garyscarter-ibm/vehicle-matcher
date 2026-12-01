@@ -4,7 +4,7 @@ import path from 'node:path';
 import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { startComposition } from './composition.mjs';
+import { showAdvanced, startComposition } from './composition.mjs';
 import { assertImageParity } from './node-replay.mjs';
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -63,6 +63,25 @@ test('FUCQ-561: presenter console follows the actual signed-in release, inspecti
       return clock;
     }
 
+    // FUCQ-627: starts a journey through Advanced > Scenario > Reset scenario, then returns to Basic.
+    async function resetScenarioFromSelector(scenarioId) {
+      const before = (await suite.call(presenter, 'GET', '/presenter/controls')).body.value;
+      await showAdvanced(presenter);
+      await presenter.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption(scenarioId);
+      await presenter.getByRole('button', { name: 'Reset scenario', exact: true }).click();
+      await presenter.getByRole('button', { name: 'Confirm reset', exact: true }).click();
+      let current;
+      await until(async () => {
+        const read = await suite.call(presenter, 'GET', '/presenter/scenarios/current');
+        current = read.body.value;
+        return read.status === 200 && current.runId !== before.runId && current.currentScenario?.scenarioId === scenarioId;
+      }, `The selector reset must prepare and activate ${scenarioId}`, 30000);
+      const mode = presenter.locator('.gcsp-console-mode');
+      if (await mode.getAttribute('aria-pressed') === 'true') await mode.click();
+      await until(async () => await mode.getAttribute('aria-pressed') === 'false', 'Presenter returns to Basic after the selector reset');
+      return current;
+    }
+
     await t.test('AC1/5: Basic starts with one headline, a guarded restart and friendly copy', async () => {
       await presenter.locator('.gcsp-console h1').waitFor();
       assert.equal(await presenter.getByRole('button', { name: 'Advanced', exact: true }).getAttribute('aria-pressed'), 'false');
@@ -82,6 +101,10 @@ test('FUCQ-561: presenter console follows the actual signed-in release, inspecti
         .evaluate((node) => node === document.activeElement), true);
       await presenter.setViewportSize({ width: 1280, height: 800 });
       await noInternals(presenter);
+      const declinedStart = await resetScenarioFromSelector('declined-order');
+      assert.equal(declinedStart.currentScenario.name, 'Declined order');
+      const proposedStart = await resetScenarioFromSelector('proposed-handover-time');
+      assert.equal(proposedStart.currentScenario.name, 'Proposed handover time');
       const initialClock = await resetMain();
       await presenter.getByRole('heading', { name: 'Ready for the next release', exact: true }).waitFor();
       assert.equal(await presenter.locator('.gcsp-console-week li').count(), 7);
