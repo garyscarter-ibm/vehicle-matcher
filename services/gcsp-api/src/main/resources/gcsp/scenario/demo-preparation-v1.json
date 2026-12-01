@@ -131,7 +131,7 @@
      },
      "requiredBy": {
       "status": "known",
-      "value": "2026-12-01T23:59:59.999Z",
+      "value": "2027-01-30T23:59:59.999Z",
       "unit": null,
       "provenance": {
        "sourceRef": "fixture:manual-records-v1",
@@ -171,7 +171,7 @@
        ]
       },
       "actualCollectionDate": "2026-06-01",
-      "contractEndDate": "2026-12-01",
+      "contractEndDate": "2027-01-30",
       "returnedDate": null,
       "annualMileage": 12000,
       "mileageUnit": "mi/year",
@@ -180,8 +180,8 @@
        "value": 5200,
        "unit": "mi"
       },
-      "earliestCollectionDate": "2026-11-12",
-      "latestCollectionDate": "2026-12-01",
+      "earliestCollectionDate": "2027-01-11",
+      "latestCollectionDate": "2027-01-30",
       "source": {
        "mode": "synthetic",
        "sourceRef": "fixture:manual-records-v1",
@@ -225,7 +225,7 @@
          ]
         },
         "actualCollectionDate": "2026-06-01",
-        "contractEndDate": "2026-12-01",
+        "contractEndDate": "2027-01-30",
         "returnedDate": null,
         "annualMileage": 12000,
         "mileageUnit": "mi/year",
@@ -234,8 +234,8 @@
          "value": 5200,
          "unit": "mi"
         },
-        "earliestCollectionDate": "2026-11-12",
-        "latestCollectionDate": "2026-12-01",
+        "earliestCollectionDate": "2027-01-11",
+        "latestCollectionDate": "2027-01-30",
         "source": {
          "mode": "synthetic",
          "sourceRef": "fixture:manual-records-v1",
@@ -421,7 +421,7 @@
      },
      "requiredBy": {
       "status": "known",
-      "value": "2026-12-01T23:59:59.999Z",
+      "value": "2027-01-30T23:59:59.999Z",
       "unit": null,
       "provenance": {
        "sourceRef": "fixture:manual-records-v1",
@@ -461,7 +461,7 @@
        ]
       },
       "actualCollectionDate": "2026-06-01",
-      "contractEndDate": "2026-12-01",
+      "contractEndDate": "2027-01-30",
       "returnedDate": null,
       "annualMileage": 12000,
       "mileageUnit": "mi/year",
@@ -470,8 +470,8 @@
        "value": 5200,
        "unit": "mi"
       },
-      "earliestCollectionDate": "2026-11-12",
-      "latestCollectionDate": "2026-12-01",
+      "earliestCollectionDate": "2027-01-11",
+      "latestCollectionDate": "2027-01-30",
       "source": {
        "mode": "synthetic",
        "sourceRef": "fixture:manual-records-v1",
@@ -515,7 +515,7 @@
          ]
         },
         "actualCollectionDate": "2026-06-01",
-        "contractEndDate": "2026-12-01",
+        "contractEndDate": "2027-01-30",
         "returnedDate": null,
         "annualMileage": 12000,
         "mileageUnit": "mi/year",
@@ -524,8 +524,8 @@
          "value": 5200,
          "unit": "mi"
         },
-        "earliestCollectionDate": "2026-11-12",
-        "latestCollectionDate": "2026-12-01",
+        "earliestCollectionDate": "2027-01-11",
+        "latestCollectionDate": "2027-01-30",
         "source": {
          "mode": "synthetic",
          "sourceRef": "fixture:manual-records-v1",
@@ -1010,7 +1010,7 @@
      },
      "requiredBy": {
       "status": "known",
-      "value": "2026-12-01T23:59:59.999Z",
+      "value": "2027-01-30T23:59:59.999Z",
       "unit": null,
       "provenance": {
        "sourceRef": "fixture:manual-records-v1",
@@ -1174,7 +1174,7 @@
      },
      "requiredBy": {
       "status": "known",
-      "value": "2026-12-15T23:59:59.999Z",
+      "value": "2027-02-13T23:59:59.999Z",
       "unit": null,
       "provenance": {
        "sourceRef": "fixture:greg-profile-v1",
@@ -1215,7 +1215,7 @@
        "points": 800
       },
       "actualCollectionDate": "2026-06-15",
-      "contractEndDate": "2026-12-15",
+      "contractEndDate": "2027-02-13",
       "returnedDate": null,
       "annualMileage": 8000,
       "mileageUnit": "mi/year",
@@ -1224,8 +1224,8 @@
        "value": 3100,
        "unit": "mi"
       },
-      "earliestCollectionDate": "2026-11-18",
-      "latestCollectionDate": "2026-12-15",
+      "earliestCollectionDate": "2027-01-17",
+      "latestCollectionDate": "2027-02-13",
       "source": {
        "mode": "synthetic",
        "sourceRef": "fixture:greg-profile-v1",
@@ -1270,7 +1270,7 @@
          "points": 800
         },
         "actualCollectionDate": "2026-06-15",
-        "contractEndDate": "2026-12-15",
+        "contractEndDate": "2027-02-13",
         "returnedDate": null,
         "annualMileage": 8000,
         "mileageUnit": "mi/year",
@@ -1279,8 +1279,8 @@
          "value": 3100,
          "unit": "mi"
         },
-        "earliestCollectionDate": "2026-11-18",
-        "latestCollectionDate": "2026-12-15",
+        "earliestCollectionDate": "2027-01-17",
+        "latestCollectionDate": "2027-02-13",
         "source": {
          "mode": "synthetic",
          "sourceRef": "fixture:greg-profile-v1",

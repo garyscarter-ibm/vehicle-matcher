@@ -39,7 +39,7 @@ async function changeSlot(f, patch, id = 'change-slot') {
 }
 const choices = (f, changes = {}) => ({ mode: 'replacement', oldContractId: `current:${f.context.employeeId}`,
   slotId: f.context.entitlementSlotId, schemeId: f.context.schemeId, driverId: `driver:${f.context.employeeId}`,
-  contractOptionId: 'six-month-8000', requestedCollectionDate: '2026-11-20', collectionLocationId: 'demo-collection-centre',
+  contractOptionId: 'six-month-8000', requestedCollectionDate: '2027-01-19', collectionLocationId: 'demo-collection-centre',
   brand: 'bmw', contact: { phone: '01632 960001', email: 'chooser@example.invalid' }, expectedReturnMileage: 6700,
   specialRequirements: '', ...changes });
 async function save(f, changes = {}, options = {}) {
@@ -98,7 +98,7 @@ test('intent drafts reuse exact action authority, replay, versions and reload wi
   const saved = await f.service.saveDraft(f.context, input);
   assert.equal(saved.status, 'ok', JSON.stringify(saved)); assert.equal(saved.value.draftStage, 'intent');
   assert.equal(saved.value.view.action, 'choose-order-options'); assert.equal(saved.value.contract, null);
-  assert.deepEqual(saved.value.choices, intent(f)); assert.equal(saved.value.currentContract.contractEndDate, '2026-12-01');
+  assert.deepEqual(saved.value.choices, intent(f)); assert.equal(saved.value.currentContract.contractEndDate, '2027-01-30');
   assert.deepEqual(await f.service.saveDraft(f.context, input), saved);
   assert.deepEqual((await f.service.readDraft(f.context)).value.choices, intent(f));
   const browse = await f.service.browseStock(f.context);
@@ -137,11 +137,11 @@ test('server clock intersects renewal dates with canonical lead policy and open 
     expectedContextVersion: later.value.contextVersion, choices: intent(f) })).reason, 'not-yet-eligible');
   const seed = JSON.parse(await readFile(new URL('../gcsp/policy/seed-v1.json', import.meta.url), 'utf8'));
   const rules = seed.assumptions.find((a) => a.key === 'manual.context.v1').value;
-  rules.maximumLeadDays = 7;
+  rules.maximumLeadDays = 67;
   const bounded = await setup({ policy: new PolicyService({ provider: { async loadVersions() { return [seed]; } } }) });
   assert.equal((await bounded.service.readAccount(bounded.context)).value.state, 'ready');
-  assert.equal((await save(bounded, { requestedCollectionDate: '2026-11-12' })).status, 'ok');
-  for (const location of rules.locations) location.closedDates = ['2026-11-12'];
+  assert.equal((await save(bounded, { requestedCollectionDate: '2027-01-11' })).status, 'ok');
+  for (const location of rules.locations) location.closedDates = ['2027-01-11'];
   const closed = await setup({ policy: new PolicyService({ provider: { async loadVersions() { return [seed]; } } }) });
   assert.equal((await closed.service.readAccount(closed.context)).value.state, 'not-yet-eligible');
   const state = (await f.clock.readState(f.presenter.value.context)).value;
@@ -269,8 +269,8 @@ test('versioned replacement draft preserves separate current-car, requested coll
   const f = await setup(); const response = await save(f);
   assert.equal(response.status, 'ok', JSON.stringify(response));
   const d = response.value;
-  assert.equal(d.draftVersion, 1); assert.equal(d.currentContract.contractEndDate, '2026-12-01');
-  assert.equal(d.choices.requestedCollectionDate, '2026-11-20'); assert.equal(d.currentContract.currentOdometer.value, 5200);
+  assert.equal(d.draftVersion, 1); assert.equal(d.currentContract.contractEndDate, '2027-01-30');
+  assert.equal(d.choices.requestedCollectionDate, '2027-01-19'); assert.equal(d.currentContract.currentOdometer.value, 5200);
   assert.equal(d.choices.expectedReturnMileage, 6700); assert.equal(d.contract.annualMileage, 8000);
   assert.equal(d.contract.months, 6); assert.equal(d.contract.mileageUnit, 'mi/year');
   assert.equal(d.sources.employeeContract.sourceVersion, 'manual-records-v1');
@@ -311,13 +311,13 @@ test('identical command replay survives changed or unavailable sources and colle
 
 test('collection dates require strings and cannot bypass a configured closure through JSON coercion', async () => {
   const seed = JSON.parse(await readFile(new URL('../gcsp/policy/seed-v1.json', import.meta.url), 'utf8'));
-  seed.assumptions.find((a) => a.key === 'manual.context.v1').value.locations[0].closedDates = ['2026-11-20'];
+  seed.assumptions.find((a) => a.key === 'manual.context.v1').value.locations[0].closedDates = ['2027-01-19'];
   const f = await setup({ policy: new PolicyService({ provider: { async loadVersions() { return [seed]; } } }) });
-  for (const [i, date] of ['2026-11-20', ['2026-11-20'], ['2026-11-21']].entries()) {
+  for (const [i, date] of ['2027-01-19', ['2027-01-19'], ['2027-01-20']].entries()) {
     const response = await save(f, { requestedCollectionDate: date }, { commandId: `date-type-${i}` });
     assert.equal(response.status, 'invalid'); assert.equal(response.reasons[0].field, 'requestedCollectionDate');
   }
-  assert.equal((await save(f, { requestedCollectionDate: '2026-11-21' }, { commandId: 'open-string-date' })).status, 'ok');
+  assert.equal((await save(f, { requestedCollectionDate: '2027-01-20' }, { commandId: 'open-string-date' })).status, 'ok');
 });
 
 test('a command committed during duplicate preparation wins over its later source failure', async () => {
@@ -339,7 +339,7 @@ test('driver, contract, location, dates, contact and bounded conditional require
   const cases = [{ driverId: 'someone-else' }, { schemeId: 'pcs-ukfs-bmw' }, { slotId: 'slot-alex' }, { oldContractId: 'wrong' },
     { driverId: 'nominated:employee-paula', contractOptionId: 'twelve-month-12000' },
     { collectionLocationId: 'demo-company-site' }, { brand: 'mini' }, { requestedCollectionDate: '2026-02-30' },
-    { requestedCollectionDate: '2026-11-06' }, { requestedCollectionDate: '2027-06-20' }, { requestedCollectionDate: '2026-12-02' },
+    { requestedCollectionDate: '2026-11-06' }, { requestedCollectionDate: '2027-06-20' }, { requestedCollectionDate: '2027-01-31' },
     { contact: { phone: '', email: 'bad' } }, { expectedReturnMileage: -1 }, { expectedReturnMileage: null },
     { expectedReturnMileage: 500001 }, { specialRequirements: 'x'.repeat(501) }, { specialRequirements: 'x\u0000' }, { contribution: 100 }];
   for (const [i, entry] of cases.entries()) assert.equal((await save(f, entry, { commandId: `invalid-${i}` })).status, 'invalid', JSON.stringify(entry));
@@ -355,7 +355,7 @@ test('stale and concurrent writes refuse; dependent driver, term, date and locat
   const contactOnly = await save(f, { contact: { phone: '01632 960002', email: 'edited@example.invalid' } }, { commandId: 'contact', expectedDraftVersion: 2 });
   assert.deepEqual(contactOnly.value.invalidations, []);
   for (const [i, changes] of [{ driverId: 'nominated:employee-paula' }, { contractOptionId: 'twelve-month-12000' },
-    { requestedCollectionDate: '2026-11-21' }, { contractOptionId: 'twelve-month-12000', collectionLocationId: 'demo-company-site' }].entries()) {
+    { requestedCollectionDate: '2027-01-20' }, { contractOptionId: 'twelve-month-12000', collectionLocationId: 'demo-company-site' }].entries()) {
     const updated = await save(f, changes, { commandId: `dependent-${i}`, expectedDraftVersion: i + 3 });
     assert.equal(updated.status, 'ok', JSON.stringify(updated));
     assert.ok(updated.value.invalidations.includes('quote')); assert.ok(updated.value.invalidations.includes('selection'));

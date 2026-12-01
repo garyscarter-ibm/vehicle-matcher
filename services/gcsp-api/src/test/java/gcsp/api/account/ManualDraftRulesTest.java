@@ -21,7 +21,7 @@ class ManualDraftRulesTest {
         ObjectNode c = F.objectNode();
         c.put("mode", "replacement").put("oldContractId", "current:employee-paula").put("slotId", "slot-paula")
                 .put("schemeId", "choices-fs-uk").put("driverId", "driver:employee-paula")
-                .put("contractOptionId", "twelve-month-12000").put("requestedCollectionDate", "2026-11-12")
+                .put("contractOptionId", "twelve-month-12000").put("requestedCollectionDate", "2027-01-11")
                 .put("collectionLocationId", "demo-collection-centre").put("brand", "bmw")
                 .put("expectedReturnMileage", 20000).put("specialRequirements", "");
         c.putObject("contact").put("phone", "01632 960000").put("email", "paula.mason@gcsp-demo.com");
@@ -119,7 +119,7 @@ class ManualDraftRulesTest {
     @Test
     void closedLocationDateIsOutsideTheWindow() {
         GoldenFixture fx = new GoldenFixture("paula");
-        ((com.fasterxml.jackson.databind.node.ArrayNode) fx.rulesPayload().get("locations").get(0).get("closedDates")).add("2026-11-12");
+        ((com.fasterxml.jackson.databind.node.ArrayNode) fx.rulesPayload().get("locations").get(0).get("closedDates")).add("2027-01-11");
         rejected(check(fx, complete()), "invalid-manual-draft", "requestedCollectionDate",
                 "Choose a collection date inside your collection window.");
     }
@@ -255,7 +255,7 @@ class ManualDraftRulesTest {
         first.putObject("selection").put("carId", "c1");
         first.putObject("quote").put("points", 1);
         ObjectNode changed = complete();
-        changed.put("brand", "bmw").put("requestedCollectionDate", "2026-11-13");
+        changed.put("brand", "bmw").put("requestedCollectionDate", "2027-01-12");
         ObjectNode second = ManualDraftRules.nextValue(fx.scope, "sub-paula", p, changed,
                 ManualDraftRules.validate(fx.scope, changed, p), first, 1);
         assertEquals(2, second.get("draftVersion").asInt());

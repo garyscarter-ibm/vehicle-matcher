@@ -33,7 +33,9 @@ test('FUCQ-539: ready follow-up supports accept with the pinned comparison and r
   const dialog = employee.getByRole('dialog', { name: 'Decline your offer', exact: true });
   const reasons = good(await suite.call(employee, 'GET', `${offerPath(firstId)}/decision-reasons`), 'Actual decline registry');
   const body = reasons.reasons.find((reason) => reason.attribute === 'body'); assert.ok(body, 'A body reason is registered');
-  await dialog.getByRole('radio', { name: body.label, exact: true }).check();
+  const radio = dialog.getByRole('radio', { name: body.label, exact: true });
+  await radio.focus(); await employee.keyboard.press('Space');
+  await until(async () => await radio.getAttribute('aria-checked') === 'true', 'The decline reason renders selected');
   await dialog.getByRole('button', { name: 'Confirm decline', exact: true }).click();
   await employee.getByRole('heading', { name: 'Offer declined', exact: true }).waitFor();
   const declined = good(await suite.call(employee, 'GET', offerPath(firstId)), 'Declined offer read');
@@ -43,7 +45,9 @@ test('FUCQ-539: ready follow-up supports accept with the pinned comparison and r
   const current = Array.isArray(question.question.currentValue) ? question.question.currentValue : [question.question.currentValue];
   const option = question.question.control.options.find((item) => current.length !== 1 || item.value !== current[0]); assert.ok(option);
   const followup = employee.locator('.followup');
-  await followup.getByRole('radio', { name: option.label, exact: true }).check();
+  const answer = followup.getByRole('radio', { name: option.label, exact: true });
+  await answer.focus(); await employee.keyboard.press('Space');
+  await until(async () => await answer.getAttribute('aria-checked') === 'true', 'The follow-up answer renders selected');
   const confirmed = employee.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname.endsWith('/offer-followup/confirm'));
   await followup.getByRole('button', { name: 'Confirm this change', exact: true }).click();
   const confirmResponse = await confirmed;

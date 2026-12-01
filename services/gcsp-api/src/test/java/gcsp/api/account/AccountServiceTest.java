@@ -112,13 +112,13 @@ class AccountServiceTest {
             db.update("UPDATE run_clocks SET clock_instant = '2026-11-05T09:00:00Z', clock_version = 12");
             AccountService service = fx.service();
             assertEquals("ready", service.readAccount(fx.scope).value().get("state").asText());
-            assertEquals("2026-11-12", AccountService.collectionDates(service.prepare(fx.scope), null).getFirst());
-            db.update("UPDATE run_clocks SET clock_instant = '2026-11-06T09:00:00Z', clock_version = 13");
-            assertEquals("2026-11-13", AccountService.collectionDates(service.prepare(fx.scope), null).getFirst());
+            assertEquals("2027-01-11", AccountService.collectionDates(service.prepare(fx.scope), null).getFirst());
+            db.update("UPDATE run_clocks SET clock_instant = '2027-01-05T09:00:00Z', clock_version = 13");
+            assertEquals("2027-01-12", AccountService.collectionDates(service.prepare(fx.scope), null).getFirst());
             JsonNode next = service.readAccount(fx.scope).value();
-            assertEquals("2026-11-06T09:00:00.000Z", next.get("asOf").asText());
+            assertEquals("2027-01-05T09:00:00.000Z", next.get("asOf").asText());
             assertEquals("13", next.at("/versions/clock").asText());
-            db.update("UPDATE run_clocks SET clock_instant = '2026-11-25T09:00:00Z', clock_version = 14");
+            db.update("UPDATE run_clocks SET clock_instant = '2027-01-24T09:00:00Z', clock_version = 14");
             assertEquals("ordering-closed", service.readAccount(fx.scope).value().get("state").asText());
             assertTrue(AccountService.collectionDates(service.prepare(fx.scope), null).isEmpty());
         }

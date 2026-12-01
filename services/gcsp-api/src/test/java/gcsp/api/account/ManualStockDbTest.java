@@ -100,7 +100,7 @@ class ManualStockDbTest {
         assertEquals("review-car", one.get("view").get("action").asText());
         assertEquals("employee", one.get("view").get("supportOwner").asText());
         assertEquals(1100, one.get("terms").get("points").get("value").asInt());
-        assertTrue(one.get("brief").get("requiredBy").asText().startsWith("2026-11-12T23:59:59.999Z"));
+        assertTrue(one.get("brief").get("requiredBy").asText().startsWith("2027-01-11T23:59:59.999Z"));
 
         assertEquals("ineligible", decision(v, "2").get("gateStatus").asText());
         assertTrue(codes(decision(v, "2").get("blockers")).contains("policy-exclude"));

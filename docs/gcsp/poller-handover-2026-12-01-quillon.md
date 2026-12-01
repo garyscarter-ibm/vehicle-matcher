@@ -120,3 +120,23 @@ Russell is AFK overnight. He said: act on his answers, then pick up stories; if 
 - After FUCQ-606 merges:
   - claim the java lease and dispatch Java CI;
   - then rerun web-e2e for the failing families plus f355, f554 and f520.
+
+## Update 02:40 UTC
+
+- **Triage of the 7 web-e2e failures (Barney McGrew, read-only): no product regressions.**
+  - f266, f539, f552, f339: test-side mistakes. Filed **FUCQ-607**; Mr Potato Head (mechanic) is fixing them.
+  - f340: a literal releaseAt of 27 Nov. Filed **FUCQ-608**; Pluto (bug-fixer) is fixing it.
+  - f561: the 1 Dec seed expiry. FUCQ-606 fixes it.
+  - f524: iframe focus outline is 'none'. Cause unknown and it fails before tonight's merges too. Needs a focus screenshot or computed style; not filed yet.
+- **FUCQ-606:** offset ruled at +60 days for the whole cohort, Greg included (renewal 2026-12-15). GregOrderPlanJourneyHttpTest's setup widens Paula's window with max(). Cecil Turtle is rebuilding from a clean patch. This is interim, good until about 2027-01-23 wall time; option A awaits Russell.
+- **Mickey Mouse (FUCQ-350)** had gone idle waiting on a finished scoper; resumed at 02:12.
+
+## Update 03:05 UTC
+
+- FUCQ-608 merged at 1937d023c and closed. The e2e harness now derives the SUV release from the run's start day. Node test 1/1; f340 not yet rerun.
+- FUCQ-607 narrowed to f266, f539 and f339. Mr Potato Head is committing those three fixes.
+- **Needs Russell or Gary: f552 parity sign-off.** Node renders all 100 decisions; Angular hides ineligible cars by design (FUCQ-329) and shows 42. The cross-engine check in `preferences-parity.test.mjs` fails until either:
+  - both engines compare only offered cars; or
+  - the hiding is recorded as an accepted divergence.
+  The question is on FUCQ-607 in Jira.
+- FUCQ-606: Cecil Turtle hit the turn limit mid-run and was resumed to finish the runs and commit.

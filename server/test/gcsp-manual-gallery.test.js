@@ -130,7 +130,7 @@ test('actual ManualContextService outcomes project all candidates, fail-closed g
   const account = await service.readAccount(context);
   const saved = await service.saveDraft(context, { commandId: 'draft', expectedDraftVersion: 0, expectedContextVersion: account.value.contextVersion,
     choices: { mode: 'replacement', oldContractId: `current:${context.employeeId}`, slotId: context.entitlementSlotId, schemeId: context.schemeId,
-      driverId: `driver:${context.employeeId}`, contractOptionId: 'six-month-8000', requestedCollectionDate: '2026-11-20',
+      driverId: `driver:${context.employeeId}`, contractOptionId: 'six-month-8000', requestedCollectionDate: '2027-01-19',
       collectionLocationId: 'demo-collection-centre', brand: 'bmw', contact: { phone: '01632 960001', email: 'chooser@example.invalid' },
       expectedReturnMileage: 6700, specialRequirements: '' } });
   assert.equal(saved.status, 'ok');
