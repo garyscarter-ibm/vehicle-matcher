@@ -4387,13 +4387,32 @@
     {
       "assignee": "",
       "id": "FUCQ-339",
-      "observed_at": "2026-11-10T11:32:23Z",
+      "observed_at": "2026-12-01T01:28:30Z",
       "original_status": "To Do",
       "status": "To Do",
       "title": "Make the existing best-match recommendation easier to identify",
       "type": "Story",
-      "unsliced": true,
-      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-339"
+      "unsliced": false,
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-339",
+      "slices": [
+        {
+          "id": "S1",
+          "status": "complete",
+          "title": "Recommended marker and card emphasis in gcsp-brief-preview-card, specs, gallery, COMPONENTS",
+          "observed_at": "2026-12-01T01:28:30Z",
+          "evidence": "lead review of diff; 11 spec files 123/123 (preferences, brief-preview-card, kit); check:boundaries PASS; ui-ratchet/angular-styles/source-kit 345/345; painted-copy 11/11"
+        },
+        {
+          "id": "S2",
+          "status": "not-started",
+          "title": "Registered browser case best-match-hierarchy (authored, run by batch owner)"
+        },
+        {
+          "id": "S3",
+          "status": "not-started",
+          "title": "Story integration: narrow specs, boundaries, render check, Result"
+        }
+      ]
     },
     {
       "assignee": "",

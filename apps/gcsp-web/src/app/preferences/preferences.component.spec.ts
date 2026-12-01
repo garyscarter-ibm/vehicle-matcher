@@ -118,6 +118,23 @@ describe('native preference controls', () => {
     expect(Array.from((f.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.vm-card-explicit'), card => card.dataset['memberId'])).toEqual([second.orderUuid, first.orderUuid]);
     expect(original.decisions[0]).not.toHaveProperty('computedScore');
   });
+  it('marks only the top eligible card, never a tie, an uninformative score or an ineligible car, and keeps the supplied order', async () => {
+    const f = TestBed.createComponent(PreferencesComponent); await f.whenStable(); const component = f.componentInstance; const original = representativePreviewFixture();
+    const first = { ...original.decisions[0], gateStatus: 'eligible' as const, score: 90 }; const second = { ...original.decisions[1], gateStatus: 'eligible' as const, score: 60 };
+    const blocked = { ...original.decisions[1], orderUuid: 'blocked-top', gateStatus: 'ineligible' as const, score: 99 };
+    const labels = (preview: typeof original) => preview.decisions.map(d => component.previewCard(d, preview).scoreLabel?.text ?? null);
+    const preview = { ...original, decisions: [second, blocked, first], recommendations: [first] };
+    expect(labels(preview)).toEqual([null, null, 'Best match']);
+    expect(labels({ ...preview, decisions: [first, { ...second, score: 90 }] })).toEqual([null, null]);
+    expect(labels({ ...preview, decisions: [{ ...first, score: 0 }, { ...second, score: 0 }] })).toEqual([null, null]);
+    expect(labels({ ...preview, decisions: [first] })).toEqual([null]);
+    expect(labels({ ...preview, decisions: [first, { ...second, score: undefined }] })).toEqual([null, null]);
+    f.componentInstance.store.preview.set({ status: 'ok', value: { ...preview, decisions: [second, first] } }); await f.whenStable();
+    const cards = Array.from((f.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.vm-card-explicit'));
+    expect(cards.map(card => card.dataset['memberId'])).toEqual([second.orderUuid, first.orderUuid]);
+    expect(cards.map(card => card.classList.contains('is-recommended'))).toEqual([false, true]);
+    expect(cards[1].querySelector('.vm-score.is-recommended')?.textContent).toBe('Best match');
+  });
   it('keeps the frozen editor order when Java object properties arrive reordered and retains additive definitions', async () => {
     const editor = briefEditorFixture(); const slider = editor.context.preferences['economy']; const body = editor.context.preferences['body'];
     const preferences = { size: { ...slider, label: 'Size' }, comfort: { ...slider, label: 'Comfort' }, economy: slider, sportiness: { ...slider, label: 'Sportiness' }, fuel: { ...body, label: 'Fuel' }, body, extraSlider: { ...slider, label: 'Extra slider' }, extraChoice: { ...body, label: 'Extra choice' } };

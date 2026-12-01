@@ -1,0 +1,5 @@
+/* FUCQ-339: the supplied recommendation label reads as a marker, with an even accent outline (no side stripe). */
+.vm-card-explicit.is-recommended { border: 2px solid var(--vm-accent); }
+.vm-score.is-recommended { display: inline-flex; align-items: center; gap: var(--vm-space-1); font-size: var(--vm-text-body); padding: var(--vm-space-1) var(--vm-space-3); }
+.vm-score.is-recommended::before { content: "\2605" / ""; font-size: 1.1em; line-height: 1; }
+.vm-score.is-recommended[hidden] { display: none; }

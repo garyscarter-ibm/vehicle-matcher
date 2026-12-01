@@ -21,6 +21,17 @@ describe('frozen brief match cards and preview tiles', () => {
     f.componentRef.setInput('view', { ...view, scoreLabel: { text: 'Best match', title: 'Supplied comparison explanation' } }); await f.whenStable();
     expect(root.querySelector('.vm-score')?.textContent).toBe('Best match'); expect(root.querySelector('.vm-score')?.getAttribute('title')).toBe('Supplied comparison explanation');
   });
+  it('marks only a card with a supplied label as recommended, named by its heading and label', async () => {
+    const f = await mount({ ...view, scoreLabel: { text: 'Recommended', title: 'Supplied explanation' } }); const root: HTMLElement = f.nativeElement;
+    const card = root.querySelector<HTMLElement>('article.vm-card-explicit')!; const mark = card.querySelector<HTMLElement>('.vm-score')!;
+    expect(card.classList.contains('is-recommended')).toBe(true); expect(mark.classList.contains('is-recommended')).toBe(true); expect(mark.hidden).toBe(false);
+    expect(card.getAttribute('aria-labelledby')).toBe(`${card.querySelector('.vm-card-name')!.id} ${mark.id}`); expect(mark.textContent).toBe('Recommended');
+    for (const scoreLabel of [null, undefined]) {
+      f.componentRef.setInput('view', { ...view, scoreLabel }); await f.whenStable();
+      expect(card.classList.contains('is-recommended')).toBe(false); expect(mark.classList.contains('is-recommended')).toBe(false);
+      expect(card.hasAttribute('aria-labelledby')).toBe(false); expect(mark.hasAttribute('id')).toBe(false);
+    }
+  });
   it('drops a failed photo and caption, accepts a changed photo, and rejects unsafe media', async () => {
     const f = await mount(); const root: HTMLElement = f.nativeElement; const image = root.querySelector('img')!;
     expect(image.src).toBe(view.photo); expect(image.alt).toBe(view.name); expect(root.querySelector('.vm-media-caption')?.textContent).toBe(view.caption);

@@ -10,15 +10,15 @@ export interface BriefPreviewCardView {
 }
 
 /** Frozen matchCard/previewTile explicit view. Callers supply all facts and decisions. */
-@Component({ selector: 'gcsp-brief-preview-card', imports: [FactListComponent], host: { style: 'display: contents' }, template: `
-  <article class="vm-card vm-card-explicit" [class.vm-card-compact]="view().gate !== 'eligible'" [attr.data-member-id]="view().id" [attr.data-gate]="view().gate">
+@Component({ selector: 'gcsp-brief-preview-card', imports: [FactListComponent], host: { style: 'display: contents' }, styleUrl: './brief-preview-card.component.css', template: `
+  <article class="vm-card vm-card-explicit" [class.vm-card-compact]="view().gate !== 'eligible'" [class.is-recommended]="recommended()" [attr.data-member-id]="view().id" [attr.data-gate]="view().gate" [attr.aria-labelledby]="recommended() ? 'vm-card-' + view().id + '-name vm-card-' + view().id + '-mark' : null">
     <div class="vm-card-media" [class.has-photo]="!!photo()">
       @if (photo(); as photo) { <img class="vm-card-photo" [src]="photo" [alt]="view().name" loading="lazy" (error)="failPhoto(photo)" /> }
       <span class="vm-card-soon">No image for this car yet</span><span class="vm-card-line">{{ view().line }}</span>
       @if (photo() && view().caption) { <span class="vm-media-caption">{{ view().caption }}</span> }
     </div>
     <div class="vm-card-body">
-      <div class="vm-card-head"><h3 class="vm-card-name">{{ view().name }}</h3><span class="vm-score" [hidden]="!scoreText()" [title]="view().scoreLabel?.title || 'Preference match score'">{{ scoreText() }}</span></div>
+      <div class="vm-card-head"><h3 class="vm-card-name" [id]="'vm-card-' + view().id + '-name'">{{ view().name }}</h3><span class="vm-score" [class.is-recommended]="recommended()" [attr.id]="recommended() ? 'vm-card-' + view().id + '-mark' : null" [hidden]="!scoreText()" [title]="view().scoreLabel?.title || 'Preference match score'">{{ scoreText() }}</span></div>
       <div class="vm-card-terms"><p class="vm-specs">{{ view().terms }}</p></div>
       <div class="vm-card-facts"><gcsp-fact-list presentation="source" [rows]="view().facts" /></div>
       <div class="vm-card-decision"><p class="vm-card-gate">{{ view().gate === 'eligible' ? 'Eligible' : view().gate === 'needs-confirmation' ? 'Needs confirmation' : 'Not eligible' }}</p>
@@ -37,5 +37,7 @@ export class BriefPreviewCardComponent {
   });
   readonly scoreText = computed(() => this.view().scoreLabel === undefined
     ? Number.isFinite(this.view().score) ? `${this.view().score}%` : '' : this.view().scoreLabel?.text ?? '');
+  // Only a caller-supplied label marks the card; the presenter never decides who is recommended.
+  readonly recommended = computed(() => !!this.view().scoreLabel?.text);
   failPhoto(src: string): void { this.failedPhotos.update(failed => [...failed, `${this.view().id}\n${src}`]); }
 }

@@ -605,6 +605,12 @@ assembled CSS owned by FUCQ-548. The assembled stylesheet is now available on th
 | `understandingMeter` (`understanding-meter.js`) | `UnderstandingMeterComponent` / `gcsp-understanding-meter`: inputs `id`, `label`, `value`, `maximum`, `pending`, `failed`. Read-only projected input completeness, never confidence/probability/fit; source rounding/clamping (maximum 1–99), n/max wording, equal segments and saving/not-saved accessible suffixes remain. No policy or projection is changed. |
 | `matchCard` / `previewTile` explicit view (`blocks/vehicle-matcher/modes/result-card.js`) | `BriefPreviewCardComponent` / `gcsp-brief-preview-card`: read-only `BriefPreviewCardView` supplies exact member identity, name/line, media/caption, terms, facts, gate, reason groups and an optional supplied score/label. The presenter preserves `.vm-card.vm-card-explicit`, compact noneligible previews, media/body/head/terms/facts/decision/pick/actions structure and the source FactList. It preserves safe media/failure behavior and derives no ranking, outcome, score or action. This is the frozen explicit-card subcomposition, not a port of every retail matchCard option. |
 
+**Recommended marker (FUCQ-339, extension).** When the caller supplies a `scoreLabel` with text ("Best match" or
+"Recommended", decided only by `PreferencesComponent.previewCard`), the card adds `is-recommended`: a larger
+starred label chip and an even 2px accent outline, and the article is named by its heading plus the label. Its
+own `brief-preview-card.component.css` holds only this state. `null`, `undefined` or a percentage draws nothing
+extra, so ties, uninformative scores and noneligible cars stay unmarked. Gallery: the eligible preview example.
+
 The three Angular presenter hosts use `display: contents` solely to avoid a framework wrapper changing
 the source geometry; no source stylesheet is copied or restyled. Account composition supplies one
 `gcsp-prefs-tiles` grid and sibling removal/panel regions, preserves active keyed controls on quiet
