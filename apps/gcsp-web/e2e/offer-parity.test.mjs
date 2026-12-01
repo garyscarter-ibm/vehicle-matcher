@@ -233,11 +233,36 @@ async function details(page) {
   assert.equal(await focused(opener), true);
   return { specification: specification.replace(/\s+/g, ' ').trim(), equipment: equipmentText.replace(/\s+/g, ' ').trim() };
 }
+async function tabReach(page, dialog, key) {
+  // Tag each enabled, visible control so a full Tab cycle can prove it was reached inside the dialog.
+  const total = await dialog.evaluate((root) => {
+    const all = [...root.querySelectorAll('button,a[href],input,select,textarea,summary,[tabindex]:not([tabindex="-1"])')]
+      .filter((node) => !node.disabled && node.getClientRects().length && !(node.type === 'radio' && !node.checked));
+    all.forEach((node, index) => { node.dataset.tabProbe = String(index); }); return all.length;
+  });
+  const seen = new Set();
+  for (let index = 0; index <= total; index++) {
+    await page.keyboard.press(key);
+    const probe = await page.evaluate(() => document.activeElement?.dataset?.tabProbe ?? 'outside');
+    assert.notEqual(probe, 'outside', `${key} keeps focus inside the dialog`); seen.add(probe);
+  }
+  return { total, reached: seen.size };
+}
 async function acceptanceDocuments(suite, employee) {
   const before = decisions(suite).length;
   await employee.getByRole('button', { name: 'Review & accept', exact: true }).click();
   const dialog = employee.getByRole('dialog', { name: 'Accept your offer', exact: true }); await dialog.waitFor();
   const mileage = dialog.getByLabel('Expected return mileage (miles)', { exact: true });
+  await mileage.fill(''); await mileage.press('Tab');
+  for (const width of [1280, 375]) {  // FUCQ-494: reverse Tab must still reach Close after the empty-mileage blur.
+    await employee.setViewportSize({ width, height: width === 1280 ? 800 : 812 });
+    for (const key of ['Tab', 'Shift+Tab']) {
+      const cycle = await tabReach(employee, dialog, key);
+      assert.equal(cycle.reached, cycle.total, `FUCQ-494: ${key} at ${width} reaches every enabled control`);
+    }
+    assert.notEqual(await dialog.getByRole('button', { name: 'Close', exact: true }).getAttribute('data-tab-probe'), null, 'Close is enabled and in the cycle');
+  }
+  await employee.setViewportSize({ width: 1280, height: 800 });
   await mileage.fill('not-a-mileage'); await mileage.press('Tab');
   const summary = dialog.locator('.gcsp-error-summary'); await summary.waitFor();
   assert.match(await summary.innerText(), /Confirm the expected return mileage/);
