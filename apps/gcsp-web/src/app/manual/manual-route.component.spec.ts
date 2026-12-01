@@ -18,7 +18,7 @@ describe('manual route command and navigation boundary', () => {
   const projection = signal(empty()); const loading = signal(false); const signIn = vi.fn(); const scope = signal<string | null>('employee-scope');
   const detailsDraft = signal<ManualEditableDetails | null>(null); const detailsDirty = signal(false); const canSaveReviewDetails = signal(false);
   const store = { projection, loading, scope, state: computed(() => projection().state), handoff: signal(null), declarations: signal({}), resumeRequired: signal(false), canClaim: signal(false),
-    detailsDraft, detailsDirty, canSaveReviewDetails, readback: signal(null), announcement: signal(''), canDiscardLocalEdits: signal(false), discardLocalEdits: vi.fn(), refresh: vi.fn(), setReviewDetails: vi.fn(), saveReviewDetails: vi.fn(),
+    detailsDraft, detailsDirty, canSaveReviewDetails, readback: signal(null), announcement: signal(''), canDiscardLocalEdits: signal(false), discardLocalEdits: vi.fn(), refresh: vi.fn(), setReviewDetails: vi.fn(), beginDetailsEdit: vi.fn(), saveReviewDetails: vi.fn(),
     enter: vi.fn(), dispose: vi.fn(), release: vi.fn(), checkStatus: vi.fn(), claimSelection: vi.fn(), beginReview: vi.fn(), confirmResume: vi.fn(), setDeclaration: vi.fn(), submit: vi.fn() };
   beforeEach(async () => {
     projection.set(empty()); scope.set('employee-scope'); loading.set(false); detailsDraft.set(null); detailsDirty.set(false); canSaveReviewDetails.set(false); signIn.mockReset();
@@ -41,7 +41,7 @@ describe('manual route command and navigation boundary', () => {
     expect(child.detailsDraft()).toBe(draft); expect(child.detailsDirty()).toBe(true); expect(child.canSaveDetails()).toBe(true);
     expect(store.setReviewDetails).not.toHaveBeenCalled(); expect(store.saveReviewDetails).not.toHaveBeenCalled(); expect(store.submit).not.toHaveBeenCalled();
     child.detailsChange.emit(draft); child.saveDetails.emit(); expect(store.setReviewDetails).toHaveBeenCalledExactlyOnceWith(draft); expect(store.saveReviewDetails).toHaveBeenCalledExactlyOnceWith();
-    if (child instanceof ManualSummaryComponent) { child.submit.emit(); expect(store.submit).toHaveBeenCalledExactlyOnceWith(); }
+    if (child instanceof ManualSummaryComponent) { expect(store.beginDetailsEdit).not.toHaveBeenCalled(); child.changeOpened.emit(); expect(store.beginDetailsEdit).toHaveBeenCalledExactlyOnceWith(); child.submit.emit(); expect(store.submit).toHaveBeenCalledExactlyOnceWith(); }
   });
   it('maps back, change and cancel to distinct confirmed release intents', async () => {
     store.release.mockResolvedValue(true);

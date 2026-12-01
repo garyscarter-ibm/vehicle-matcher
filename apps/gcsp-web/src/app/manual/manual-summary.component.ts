@@ -37,7 +37,7 @@ export class ManualSummaryComponent {
     if (intent === 'car') this.browse.emit();
     else this.edit.emit();
   }
-  readonly detailsChange = output<ManualEditableDetails>(); readonly saveDetails = output<void>(); readonly submit = output<void>();
+  readonly detailsChange = output<ManualEditableDetails>(); readonly changeOpened = output<void>(); readonly saveDetails = output<void>(); readonly submit = output<void>();
   readonly declarationChange = output<{ readonly id: string; readonly checked: boolean }>();
   readonly resume = output<void>(); readonly edit = output<void>(); readonly browse = output<void>();
   readonly check = output<void>(); readonly orders = output<void>(); readonly help = output<void>();

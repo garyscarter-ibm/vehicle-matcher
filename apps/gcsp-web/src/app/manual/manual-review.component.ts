@@ -122,7 +122,7 @@ export class ManualReviewDetailsComponent {
   readonly showContext = input(true); readonly onSummary = input(false);
   readonly detailsDirty = input(false); readonly canSaveDetails = input(false);
   readonly readback = input<ManualReadbackSource | null>(null); readonly canDiscard = input(false);
-  readonly discard = output<void>();
+  readonly discard = output<void>(); readonly changeOpened = output<void>();
   readonly busy = input(false); readonly resumeRequired = input(false);
   readonly detailsChange = output<ManualEditableDetails>(); readonly saveDetails = output<void>();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -174,6 +174,7 @@ export class ManualReviewDetailsComponent {
   }
   toggle(): void {
     const next = !this.changing(); this.changing.set(next);
+    if (next && this.onSummary()) this.changeOpened.emit();
     if (next) afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('#manual-contact-phone')?.focus(), { injector: this.injector });
   }
   fieldError(field: string): string { return (this.projection().failure?.reasons ?? []).filter((error) => error.field === field).map((error) => error.reason).join(' '); }

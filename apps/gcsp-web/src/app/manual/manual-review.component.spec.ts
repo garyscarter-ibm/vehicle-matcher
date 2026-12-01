@@ -144,6 +144,11 @@ describe('manual controlled review details composition', () => {
     const event = new Event('submit', { cancelable: true }); root().querySelector('form')!.dispatchEvent(event); expect(event.defaultPrevented).toBe(true); expect(saved).toHaveBeenCalledOnce();
     fixture.componentRef.setInput('canSaveDetails', false); fixture.detectChanges(); root().querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true })); expect(saved).toHaveBeenCalledOnce();
   });
+  it('emits changeOpened only when Change opens on the summary, never on close or on the review step (FUCQ-609)', () => {
+    const opened = vi.fn(); fixture.componentInstance.changeOpened.subscribe(opened); change(); expect(opened).not.toHaveBeenCalled();
+    fixture.componentRef.setInput('onSummary', true); fixture.detectChanges(); change(); expect(opened).not.toHaveBeenCalled(); // closes the form opened above
+    change(); expect(opened).toHaveBeenCalledOnce(); change(); expect(opened).toHaveBeenCalledOnce();
+  });
   it('keeps incomplete revision zero editable without describing it as saved authority', () => {
     fixture.componentRef.setInput('projection', { ...projection(), reviewDetails: { ...details(), reviewDetailsVersion: 0, details: { contact: {}, expectedReturnMileage: null } } });
     fixture.componentRef.setInput('detailsDraft', { contact: { phone: '', email: '' }, expectedReturnMileage: null, specialRequirements: '' }); fixture.detectChanges();
@@ -194,6 +199,6 @@ describe('manual controlled review details composition', () => {
   it('emits no release, browse or review output from the details row', () => {
     const spy = vi.fn(); const c = fixture.componentInstance as unknown as Record<string, { subscribe(fn: () => void): void }>;
     for (const name of ['detailsChange', 'saveDetails', 'discard']) c[name].subscribe(spy);
-    change(); expect(spy).not.toHaveBeenCalled(); expect(Object.keys(c).filter((k) => c[k] && typeof c[k].subscribe === 'function').sort()).toEqual(['detailsChange', 'discard', 'saveDetails']);
+    change(); expect(spy).not.toHaveBeenCalled(); expect(Object.keys(c).filter((k) => c[k] && typeof c[k].subscribe === 'function').sort()).toEqual(['changeOpened', 'detailsChange', 'discard', 'saveDetails']);
   });
 });

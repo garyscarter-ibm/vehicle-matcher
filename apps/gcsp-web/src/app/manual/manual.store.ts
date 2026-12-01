@@ -171,6 +171,11 @@ export class ManualStore {
     this.draftValue.set(structuredClone(details)); this.ticks.set({});
     if (this.failureValue()?.status === 'invalid') this.failureValue.set(null);
   }
+  beginDetailsEdit(): boolean {
+    if (!this.owned() || this.busy() || this.resume() || this.unknownAttempt() || this.projection().order
+      || !this.projection().reviewDetails?.editable) return false;
+    this.ticks.set({}); return true;
+  }
   saveReviewDetails(): Promise<void> {
     if (!this.canSaveReviewDetails()) return this.operation ?? Promise.resolve();
     const details = this.projection().reviewDetails!; const draft = structuredClone(this.detailsDraft()!);
