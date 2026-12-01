@@ -24,8 +24,9 @@ class ScenarioProviderTest {
     @Test
     void thePackagedPreparationFileIsValidAndFictional() {
         DemoPreparationFile file = DemoPreparationFile.load();
-        assertEquals("demo-preparation-v1", file.preparationVersion());
+        assertEquals("demo-preparation-v2", file.preparationVersion());
         assertEquals(5, file.principals().size());
+        assertEquals(14, file.cohort().size());
         assertEquals(9, file.scenarios().size());
         assertEquals(1, file.scenarios().stream().filter(s -> "mechanics".equals(s.get("kind").textValue())).count());
     }

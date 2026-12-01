@@ -790,7 +790,7 @@ rows are kept. `GCSP_SCENARIO_PROVIDER=none` (the default) seeds nothing at all,
 their own providers. With `demo`, startup prepares the active run only if it has no `scenario_runs` row, with the mechanics
 scenario, inserting employees, account records and entitlement slots in one command (`scenario:prepare:<runId>`), then
 the clock; existing rows are never overwritten. The people are fictional and labelled so in
-`src/main/resources/gcsp/scenario/demo-preparation-v1.json` (5 employees, 9 scenarios). The file is generated offline from the
+`src/main/resources/gcsp/scenario/demo-preparation-v1.json` (5 employees, plus 14 non-login cohort employees for main, 9 scenarios). The file is generated offline from the
 Node fixtures and is never read from Node at runtime. Regenerate it, from `services/gcsp-api`, with
 `node tools/scenario-baseline/generate.mjs src/main/resources/gcsp/scenario/demo-preparation-v1.json`
 (no `node_modules` needed). Principals whose configured `GCSP_RUN_ID` has been reset follow the active run, and an

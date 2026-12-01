@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "preparationVersion": "demo-preparation-v1",
+ "preparationVersion": "demo-preparation-v2",
  "label": "Synthetic demo preparation, fictional people",
  "generatedFrom": {
   "generator": "services/gcsp-api/tools/scenario-baseline/generate.mjs",
@@ -1343,6 +1343,4300 @@
      "version": 2
     }
    ]
+  }
+ ],
+ "cohort": [
+  {
+   "employeeId": "employee-cohort-01",
+   "name": "Oliver Hartley",
+   "companyId": "demo-bmw-fs-uk",
+   "schemeId": "choices-fs-uk",
+   "gradeId": "G7",
+   "entitlementSlotId": "slot-cohort-01",
+   "record": {
+    "recordSetId": "manual:employee-cohort-01:v1",
+    "source": {
+     "mode": "synthetic",
+     "sourceRef": "fixture:manual-records-v1",
+     "schemaVersion": "1",
+     "sourceVersion": "manual-records-v1",
+     "effectiveFrom": "2026-11-05T09:00:00.000Z",
+     "observedAt": "2026-11-05T09:00:00.000Z"
+    },
+    "account": {
+     "employeeId": "employee-cohort-01",
+     "name": "Oliver Hartley",
+     "companyId": "demo-bmw-fs-uk",
+     "gradeId": "G7",
+     "schemeId": "choices-fs-uk",
+     "employeeNumber": "E810100",
+     "address": {
+      "line1": "20 Ashdown Road",
+      "town": "Bracknell",
+      "postcode": "RG12 9ZZ"
+     },
+     "contact": {
+      "phone": "01632 960010",
+      "email": "oliver.hartley@gcsp-demo.com"
+     },
+     "allowanceOverride": null
+    },
+    "drivers": [
+     {
+      "driverId": "driver:employee-cohort-01",
+      "employeeId": "employee-cohort-01",
+      "name": "Oliver Hartley",
+      "kind": "employee",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "HARTL900001O9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2010-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     },
+     {
+      "driverId": "nominated:employee-cohort-01",
+      "employeeId": "employee-cohort-01",
+      "name": "Jamie Hartley",
+      "kind": "nominated",
+      "relationship": "spouse",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "PARTN900001XX9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2012-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     }
+    ],
+    "employeeFacts": {
+     "essentials": {},
+     "charging": {
+      "status": "known",
+      "value": "home",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     },
+     "requiredBy": {
+      "status": "known",
+      "value": "2028-03-31T23:59:59.999Z",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     }
+    },
+    "contracts": [
+     {
+      "contractId": "current:employee-cohort-01",
+      "employeeId": "employee-cohort-01",
+      "schemeId": "choices-fs-uk",
+      "slotId": "slot-cohort-01",
+      "driverId": "driver:employee-cohort-01",
+      "status": "current",
+      "model": "BMW 3 Series Touring 320i",
+      "media": {
+       "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+       "alt": "BMW 3 Series Touring"
+      },
+      "vehicle": {
+       "configuration": "320i M Sport Touring",
+       "modelLine": "G21 Touring",
+       "eligibilityModelKey": "G21 Touring|320i",
+       "body": "estate",
+       "fuel": "petrol",
+       "seats": 5,
+       "boot": 500,
+       "mpg": 42.8,
+       "zeroTo62": 7.6,
+       "points": 1100,
+       "sizeClass": 2,
+       "tags": [
+        "family"
+       ]
+      },
+      "actualCollectionDate": "2025-03-31",
+      "contractEndDate": "2028-03-31",
+      "returnedDate": null,
+      "annualMileage": 12000,
+      "mileageUnit": "mi/year",
+      "months": 36,
+      "currentOdometer": {
+       "value": 21000,
+       "unit": "mi"
+      },
+      "earliestCollectionDate": "2028-03-12",
+      "latestCollectionDate": "2028-03-31",
+      "source": {
+       "mode": "synthetic",
+       "sourceRef": "fixture:manual-records-v1",
+       "schemaVersion": "1",
+       "sourceVersion": "manual-records-v1",
+       "effectiveFrom": "2026-11-05T09:00:00.000Z",
+       "observedAt": "2026-11-05T09:00:00.000Z"
+      }
+     }
+    ],
+    "histories": [
+     {
+      "schemeId": "choices-fs-uk",
+      "entries": [
+       {
+        "contractId": "current:employee-cohort-01",
+        "employeeId": "employee-cohort-01",
+        "schemeId": "choices-fs-uk",
+        "slotId": "slot-cohort-01",
+        "driverId": "driver:employee-cohort-01",
+        "status": "current",
+        "model": "BMW 3 Series Touring 320i",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+         "alt": "BMW 3 Series Touring"
+        },
+        "vehicle": {
+         "configuration": "320i M Sport Touring",
+         "modelLine": "G21 Touring",
+         "eligibilityModelKey": "G21 Touring|320i",
+         "body": "estate",
+         "fuel": "petrol",
+         "seats": 5,
+         "boot": 500,
+         "mpg": 42.8,
+         "zeroTo62": 7.6,
+         "points": 1100,
+         "sizeClass": 2,
+         "tags": [
+          "family"
+         ]
+        },
+        "actualCollectionDate": "2025-03-31",
+        "contractEndDate": "2028-03-31",
+        "returnedDate": null,
+        "annualMileage": 12000,
+        "mileageUnit": "mi/year",
+        "months": 36,
+        "currentOdometer": {
+         "value": 21000,
+         "unit": "mi"
+        },
+        "earliestCollectionDate": "2028-03-12",
+        "latestCollectionDate": "2028-03-31",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "pcs-ukfs-bmw",
+      "entries": [
+       {
+        "contractId": "historic:employee-cohort-01",
+        "employeeId": "employee-cohort-01",
+        "schemeId": "pcs-ukfs-bmw",
+        "status": "returned",
+        "model": "BMW 1 Series Sports Hatch 120",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/ed60cefd049e7293423575b5f0fcee802dbab14083dea2480211ab272896281a.webp",
+         "alt": "BMW 1 Series Sports Hatch"
+        },
+        "vehicle": {
+         "configuration": "120 M Sport",
+         "body": "hatchback",
+         "fuel": "petrol"
+        },
+        "actualCollectionDate": "2025-01-01",
+        "returnedDate": "2025-12-01",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "motorcycle-choices",
+      "entries": []
+     }
+    ]
+   },
+   "recordVersion": 3,
+   "slots": [
+    {
+     "slotId": "slot-cohort-01",
+     "capacity": 1,
+     "attributes": {
+      "employeeCapacity": 1,
+      "contractId": "current:employee-cohort-01",
+      "renewalId": "renewal:employee-cohort-01",
+      "state": "entitled"
+     },
+     "version": 2
+    }
+   ],
+   "brief": {
+    "preferences": {
+     "body": {
+      "value": "estate",
+      "importance": 60
+     }
+    },
+    "essentials": {
+     "seats": 5,
+     "charging": "not-ready"
+    },
+    "consent": {
+     "search": false,
+     "hold": false
+    }
+   }
+  },
+  {
+   "employeeId": "employee-cohort-02",
+   "name": "Priya Nair",
+   "companyId": "demo-bmw-fs-uk",
+   "schemeId": "choices-fs-uk",
+   "gradeId": "G1-6",
+   "entitlementSlotId": "slot-cohort-02",
+   "record": {
+    "recordSetId": "manual:employee-cohort-02:v1",
+    "source": {
+     "mode": "synthetic",
+     "sourceRef": "fixture:manual-records-v1",
+     "schemaVersion": "1",
+     "sourceVersion": "manual-records-v1",
+     "effectiveFrom": "2026-11-05T09:00:00.000Z",
+     "observedAt": "2026-11-05T09:00:00.000Z"
+    },
+    "account": {
+     "employeeId": "employee-cohort-02",
+     "name": "Priya Nair",
+     "companyId": "demo-bmw-fs-uk",
+     "gradeId": "G1-6",
+     "schemeId": "choices-fs-uk",
+     "employeeNumber": "E810200",
+     "address": {
+      "line1": "21 Ashdown Road",
+      "town": "Bracknell",
+      "postcode": "RG12 9ZZ"
+     },
+     "contact": {
+      "phone": "01632 960020",
+      "email": "priya.nair@gcsp-demo.com"
+     },
+     "allowanceOverride": null
+    },
+    "drivers": [
+     {
+      "driverId": "driver:employee-cohort-02",
+      "employeeId": "employee-cohort-02",
+      "name": "Priya Nair",
+      "kind": "employee",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "NAIR9900002P9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2010-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     },
+     {
+      "driverId": "nominated:employee-cohort-02",
+      "employeeId": "employee-cohort-02",
+      "name": "Jamie Nair",
+      "kind": "nominated",
+      "relationship": "spouse",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "PARTN900002XX9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2012-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     }
+    ],
+    "employeeFacts": {
+     "essentials": {},
+     "charging": {
+      "status": "known",
+      "value": "home",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     },
+     "requiredBy": {
+      "status": "known",
+      "value": "2028-03-31T23:59:59.999Z",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     }
+    },
+    "contracts": [
+     {
+      "contractId": "current:employee-cohort-02",
+      "employeeId": "employee-cohort-02",
+      "schemeId": "choices-fs-uk",
+      "slotId": "slot-cohort-02",
+      "driverId": "driver:employee-cohort-02",
+      "status": "current",
+      "model": "BMW 3 Series Touring 320i",
+      "media": {
+       "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+       "alt": "BMW 3 Series Touring"
+      },
+      "vehicle": {
+       "configuration": "320i M Sport Touring",
+       "modelLine": "G21 Touring",
+       "eligibilityModelKey": "G21 Touring|320i",
+       "body": "estate",
+       "fuel": "petrol",
+       "seats": 5,
+       "boot": 500,
+       "mpg": 42.8,
+       "zeroTo62": 7.6,
+       "points": 1100,
+       "sizeClass": 2,
+       "tags": [
+        "family"
+       ]
+      },
+      "actualCollectionDate": "2025-03-31",
+      "contractEndDate": "2028-03-31",
+      "returnedDate": null,
+      "annualMileage": 12000,
+      "mileageUnit": "mi/year",
+      "months": 36,
+      "currentOdometer": {
+       "value": 21000,
+       "unit": "mi"
+      },
+      "earliestCollectionDate": "2028-03-12",
+      "latestCollectionDate": "2028-03-31",
+      "source": {
+       "mode": "synthetic",
+       "sourceRef": "fixture:manual-records-v1",
+       "schemaVersion": "1",
+       "sourceVersion": "manual-records-v1",
+       "effectiveFrom": "2026-11-05T09:00:00.000Z",
+       "observedAt": "2026-11-05T09:00:00.000Z"
+      }
+     }
+    ],
+    "histories": [
+     {
+      "schemeId": "choices-fs-uk",
+      "entries": [
+       {
+        "contractId": "current:employee-cohort-02",
+        "employeeId": "employee-cohort-02",
+        "schemeId": "choices-fs-uk",
+        "slotId": "slot-cohort-02",
+        "driverId": "driver:employee-cohort-02",
+        "status": "current",
+        "model": "BMW 3 Series Touring 320i",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+         "alt": "BMW 3 Series Touring"
+        },
+        "vehicle": {
+         "configuration": "320i M Sport Touring",
+         "modelLine": "G21 Touring",
+         "eligibilityModelKey": "G21 Touring|320i",
+         "body": "estate",
+         "fuel": "petrol",
+         "seats": 5,
+         "boot": 500,
+         "mpg": 42.8,
+         "zeroTo62": 7.6,
+         "points": 1100,
+         "sizeClass": 2,
+         "tags": [
+          "family"
+         ]
+        },
+        "actualCollectionDate": "2025-03-31",
+        "contractEndDate": "2028-03-31",
+        "returnedDate": null,
+        "annualMileage": 12000,
+        "mileageUnit": "mi/year",
+        "months": 36,
+        "currentOdometer": {
+         "value": 21000,
+         "unit": "mi"
+        },
+        "earliestCollectionDate": "2028-03-12",
+        "latestCollectionDate": "2028-03-31",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "pcs-ukfs-bmw",
+      "entries": [
+       {
+        "contractId": "historic:employee-cohort-02",
+        "employeeId": "employee-cohort-02",
+        "schemeId": "pcs-ukfs-bmw",
+        "status": "returned",
+        "model": "BMW 1 Series Sports Hatch 120",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/ed60cefd049e7293423575b5f0fcee802dbab14083dea2480211ab272896281a.webp",
+         "alt": "BMW 1 Series Sports Hatch"
+        },
+        "vehicle": {
+         "configuration": "120 M Sport",
+         "body": "hatchback",
+         "fuel": "petrol"
+        },
+        "actualCollectionDate": "2025-01-01",
+        "returnedDate": "2025-12-01",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "motorcycle-choices",
+      "entries": []
+     }
+    ]
+   },
+   "recordVersion": 3,
+   "slots": [
+    {
+     "slotId": "slot-cohort-02",
+     "capacity": 1,
+     "attributes": {
+      "employeeCapacity": 1,
+      "contractId": "current:employee-cohort-02",
+      "renewalId": "renewal:employee-cohort-02",
+      "state": "entitled"
+     },
+     "version": 2
+    }
+   ],
+   "brief": {
+    "preferences": {
+     "body": {
+      "value": "estate",
+      "importance": 67
+     }
+    },
+    "essentials": {
+     "seats": 5,
+     "charging": "not-ready"
+    },
+    "consent": {
+     "search": false,
+     "hold": false
+    }
+   }
+  },
+  {
+   "employeeId": "employee-cohort-03",
+   "name": "Callum Fraser",
+   "companyId": "demo-bmw-fs-uk",
+   "schemeId": "choices-fs-uk",
+   "gradeId": "G7",
+   "entitlementSlotId": "slot-cohort-03",
+   "record": {
+    "recordSetId": "manual:employee-cohort-03:v1",
+    "source": {
+     "mode": "synthetic",
+     "sourceRef": "fixture:manual-records-v1",
+     "schemaVersion": "1",
+     "sourceVersion": "manual-records-v1",
+     "effectiveFrom": "2026-11-05T09:00:00.000Z",
+     "observedAt": "2026-11-05T09:00:00.000Z"
+    },
+    "account": {
+     "employeeId": "employee-cohort-03",
+     "name": "Callum Fraser",
+     "companyId": "demo-bmw-fs-uk",
+     "gradeId": "G7",
+     "schemeId": "choices-fs-uk",
+     "employeeNumber": "E810300",
+     "address": {
+      "line1": "22 Ashdown Road",
+      "town": "Bracknell",
+      "postcode": "RG12 9ZZ"
+     },
+     "contact": {
+      "phone": "01632 960030",
+      "email": "callum.fraser@gcsp-demo.com"
+     },
+     "allowanceOverride": null
+    },
+    "drivers": [
+     {
+      "driverId": "driver:employee-cohort-03",
+      "employeeId": "employee-cohort-03",
+      "name": "Callum Fraser",
+      "kind": "employee",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "FRASE900003C9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2010-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     },
+     {
+      "driverId": "nominated:employee-cohort-03",
+      "employeeId": "employee-cohort-03",
+      "name": "Jamie Fraser",
+      "kind": "nominated",
+      "relationship": "spouse",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "PARTN900003XX9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2012-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     }
+    ],
+    "employeeFacts": {
+     "essentials": {},
+     "charging": {
+      "status": "known",
+      "value": "home",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     },
+     "requiredBy": {
+      "status": "known",
+      "value": "2028-03-31T23:59:59.999Z",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     }
+    },
+    "contracts": [
+     {
+      "contractId": "current:employee-cohort-03",
+      "employeeId": "employee-cohort-03",
+      "schemeId": "choices-fs-uk",
+      "slotId": "slot-cohort-03",
+      "driverId": "driver:employee-cohort-03",
+      "status": "current",
+      "model": "BMW 3 Series Touring 320i",
+      "media": {
+       "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+       "alt": "BMW 3 Series Touring"
+      },
+      "vehicle": {
+       "configuration": "320i M Sport Touring",
+       "modelLine": "G21 Touring",
+       "eligibilityModelKey": "G21 Touring|320i",
+       "body": "estate",
+       "fuel": "petrol",
+       "seats": 5,
+       "boot": 500,
+       "mpg": 42.8,
+       "zeroTo62": 7.6,
+       "points": 1100,
+       "sizeClass": 2,
+       "tags": [
+        "family"
+       ]
+      },
+      "actualCollectionDate": "2025-03-31",
+      "contractEndDate": "2028-03-31",
+      "returnedDate": null,
+      "annualMileage": 12000,
+      "mileageUnit": "mi/year",
+      "months": 36,
+      "currentOdometer": {
+       "value": 21000,
+       "unit": "mi"
+      },
+      "earliestCollectionDate": "2028-03-12",
+      "latestCollectionDate": "2028-03-31",
+      "source": {
+       "mode": "synthetic",
+       "sourceRef": "fixture:manual-records-v1",
+       "schemaVersion": "1",
+       "sourceVersion": "manual-records-v1",
+       "effectiveFrom": "2026-11-05T09:00:00.000Z",
+       "observedAt": "2026-11-05T09:00:00.000Z"
+      }
+     }
+    ],
+    "histories": [
+     {
+      "schemeId": "choices-fs-uk",
+      "entries": [
+       {
+        "contractId": "current:employee-cohort-03",
+        "employeeId": "employee-cohort-03",
+        "schemeId": "choices-fs-uk",
+        "slotId": "slot-cohort-03",
+        "driverId": "driver:employee-cohort-03",
+        "status": "current",
+        "model": "BMW 3 Series Touring 320i",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+         "alt": "BMW 3 Series Touring"
+        },
+        "vehicle": {
+         "configuration": "320i M Sport Touring",
+         "modelLine": "G21 Touring",
+         "eligibilityModelKey": "G21 Touring|320i",
+         "body": "estate",
+         "fuel": "petrol",
+         "seats": 5,
+         "boot": 500,
+         "mpg": 42.8,
+         "zeroTo62": 7.6,
+         "points": 1100,
+         "sizeClass": 2,
+         "tags": [
+          "family"
+         ]
+        },
+        "actualCollectionDate": "2025-03-31",
+        "contractEndDate": "2028-03-31",
+        "returnedDate": null,
+        "annualMileage": 12000,
+        "mileageUnit": "mi/year",
+        "months": 36,
+        "currentOdometer": {
+         "value": 21000,
+         "unit": "mi"
+        },
+        "earliestCollectionDate": "2028-03-12",
+        "latestCollectionDate": "2028-03-31",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "pcs-ukfs-bmw",
+      "entries": [
+       {
+        "contractId": "historic:employee-cohort-03",
+        "employeeId": "employee-cohort-03",
+        "schemeId": "pcs-ukfs-bmw",
+        "status": "returned",
+        "model": "BMW 1 Series Sports Hatch 120",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/ed60cefd049e7293423575b5f0fcee802dbab14083dea2480211ab272896281a.webp",
+         "alt": "BMW 1 Series Sports Hatch"
+        },
+        "vehicle": {
+         "configuration": "120 M Sport",
+         "body": "hatchback",
+         "fuel": "petrol"
+        },
+        "actualCollectionDate": "2025-01-01",
+        "returnedDate": "2025-12-01",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "motorcycle-choices",
+      "entries": []
+     }
+    ]
+   },
+   "recordVersion": 3,
+   "slots": [
+    {
+     "slotId": "slot-cohort-03",
+     "capacity": 1,
+     "attributes": {
+      "employeeCapacity": 1,
+      "contractId": "current:employee-cohort-03",
+      "renewalId": "renewal:employee-cohort-03",
+      "state": "entitled"
+     },
+     "version": 2
+    }
+   ],
+   "brief": {
+    "preferences": {
+     "body": {
+      "value": "estate",
+      "importance": 74
+     }
+    },
+    "essentials": {
+     "seats": 5,
+     "charging": "not-ready"
+    },
+    "consent": {
+     "search": false,
+     "hold": false
+    }
+   }
+  },
+  {
+   "employeeId": "employee-cohort-04",
+   "name": "Megan Doyle",
+   "companyId": "demo-bmw-fs-uk",
+   "schemeId": "choices-fs-uk",
+   "gradeId": "G1-6",
+   "entitlementSlotId": "slot-cohort-04",
+   "record": {
+    "recordSetId": "manual:employee-cohort-04:v1",
+    "source": {
+     "mode": "synthetic",
+     "sourceRef": "fixture:manual-records-v1",
+     "schemaVersion": "1",
+     "sourceVersion": "manual-records-v1",
+     "effectiveFrom": "2026-11-05T09:00:00.000Z",
+     "observedAt": "2026-11-05T09:00:00.000Z"
+    },
+    "account": {
+     "employeeId": "employee-cohort-04",
+     "name": "Megan Doyle",
+     "companyId": "demo-bmw-fs-uk",
+     "gradeId": "G1-6",
+     "schemeId": "choices-fs-uk",
+     "employeeNumber": "E810400",
+     "address": {
+      "line1": "23 Ashdown Road",
+      "town": "Bracknell",
+      "postcode": "RG12 9ZZ"
+     },
+     "contact": {
+      "phone": "01632 960040",
+      "email": "megan.doyle@gcsp-demo.com"
+     },
+     "allowanceOverride": null
+    },
+    "drivers": [
+     {
+      "driverId": "driver:employee-cohort-04",
+      "employeeId": "employee-cohort-04",
+      "name": "Megan Doyle",
+      "kind": "employee",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "DOYLE900004M9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2010-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     },
+     {
+      "driverId": "nominated:employee-cohort-04",
+      "employeeId": "employee-cohort-04",
+      "name": "Jamie Doyle",
+      "kind": "nominated",
+      "relationship": "spouse",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "PARTN900004XX9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2012-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     }
+    ],
+    "employeeFacts": {
+     "essentials": {},
+     "charging": {
+      "status": "known",
+      "value": "home",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     },
+     "requiredBy": {
+      "status": "known",
+      "value": "2028-03-31T23:59:59.999Z",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     }
+    },
+    "contracts": [
+     {
+      "contractId": "current:employee-cohort-04",
+      "employeeId": "employee-cohort-04",
+      "schemeId": "choices-fs-uk",
+      "slotId": "slot-cohort-04",
+      "driverId": "driver:employee-cohort-04",
+      "status": "current",
+      "model": "BMW 3 Series Touring 320i",
+      "media": {
+       "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+       "alt": "BMW 3 Series Touring"
+      },
+      "vehicle": {
+       "configuration": "320i M Sport Touring",
+       "modelLine": "G21 Touring",
+       "eligibilityModelKey": "G21 Touring|320i",
+       "body": "estate",
+       "fuel": "petrol",
+       "seats": 5,
+       "boot": 500,
+       "mpg": 42.8,
+       "zeroTo62": 7.6,
+       "points": 1100,
+       "sizeClass": 2,
+       "tags": [
+        "family"
+       ]
+      },
+      "actualCollectionDate": "2025-03-31",
+      "contractEndDate": "2028-03-31",
+      "returnedDate": null,
+      "annualMileage": 12000,
+      "mileageUnit": "mi/year",
+      "months": 36,
+      "currentOdometer": {
+       "value": 21000,
+       "unit": "mi"
+      },
+      "earliestCollectionDate": "2028-03-12",
+      "latestCollectionDate": "2028-03-31",
+      "source": {
+       "mode": "synthetic",
+       "sourceRef": "fixture:manual-records-v1",
+       "schemaVersion": "1",
+       "sourceVersion": "manual-records-v1",
+       "effectiveFrom": "2026-11-05T09:00:00.000Z",
+       "observedAt": "2026-11-05T09:00:00.000Z"
+      }
+     }
+    ],
+    "histories": [
+     {
+      "schemeId": "choices-fs-uk",
+      "entries": [
+       {
+        "contractId": "current:employee-cohort-04",
+        "employeeId": "employee-cohort-04",
+        "schemeId": "choices-fs-uk",
+        "slotId": "slot-cohort-04",
+        "driverId": "driver:employee-cohort-04",
+        "status": "current",
+        "model": "BMW 3 Series Touring 320i",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+         "alt": "BMW 3 Series Touring"
+        },
+        "vehicle": {
+         "configuration": "320i M Sport Touring",
+         "modelLine": "G21 Touring",
+         "eligibilityModelKey": "G21 Touring|320i",
+         "body": "estate",
+         "fuel": "petrol",
+         "seats": 5,
+         "boot": 500,
+         "mpg": 42.8,
+         "zeroTo62": 7.6,
+         "points": 1100,
+         "sizeClass": 2,
+         "tags": [
+          "family"
+         ]
+        },
+        "actualCollectionDate": "2025-03-31",
+        "contractEndDate": "2028-03-31",
+        "returnedDate": null,
+        "annualMileage": 12000,
+        "mileageUnit": "mi/year",
+        "months": 36,
+        "currentOdometer": {
+         "value": 21000,
+         "unit": "mi"
+        },
+        "earliestCollectionDate": "2028-03-12",
+        "latestCollectionDate": "2028-03-31",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "pcs-ukfs-bmw",
+      "entries": [
+       {
+        "contractId": "historic:employee-cohort-04",
+        "employeeId": "employee-cohort-04",
+        "schemeId": "pcs-ukfs-bmw",
+        "status": "returned",
+        "model": "BMW 1 Series Sports Hatch 120",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/ed60cefd049e7293423575b5f0fcee802dbab14083dea2480211ab272896281a.webp",
+         "alt": "BMW 1 Series Sports Hatch"
+        },
+        "vehicle": {
+         "configuration": "120 M Sport",
+         "body": "hatchback",
+         "fuel": "petrol"
+        },
+        "actualCollectionDate": "2025-01-01",
+        "returnedDate": "2025-12-01",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "motorcycle-choices",
+      "entries": []
+     }
+    ]
+   },
+   "recordVersion": 3,
+   "slots": [
+    {
+     "slotId": "slot-cohort-04",
+     "capacity": 1,
+     "attributes": {
+      "employeeCapacity": 1,
+      "contractId": "current:employee-cohort-04",
+      "renewalId": "renewal:employee-cohort-04",
+      "state": "entitled"
+     },
+     "version": 2
+    }
+   ],
+   "brief": {
+    "preferences": {
+     "body": {
+      "value": "estate",
+      "importance": 81
+     }
+    },
+    "essentials": {
+     "seats": 5,
+     "charging": "not-ready"
+    },
+    "consent": {
+     "search": false,
+     "hold": false
+    }
+   }
+  },
+  {
+   "employeeId": "employee-cohort-05",
+   "name": "Imogen Brooks",
+   "companyId": "demo-bmw-fs-uk",
+   "schemeId": "choices-fs-uk",
+   "gradeId": "G7",
+   "entitlementSlotId": "slot-cohort-05",
+   "record": {
+    "recordSetId": "manual:employee-cohort-05:v1",
+    "source": {
+     "mode": "synthetic",
+     "sourceRef": "fixture:manual-records-v1",
+     "schemaVersion": "1",
+     "sourceVersion": "manual-records-v1",
+     "effectiveFrom": "2026-11-05T09:00:00.000Z",
+     "observedAt": "2026-11-05T09:00:00.000Z"
+    },
+    "account": {
+     "employeeId": "employee-cohort-05",
+     "name": "Imogen Brooks",
+     "companyId": "demo-bmw-fs-uk",
+     "gradeId": "G7",
+     "schemeId": "choices-fs-uk",
+     "employeeNumber": "E810500",
+     "address": {
+      "line1": "24 Ashdown Road",
+      "town": "Bracknell",
+      "postcode": "RG12 9ZZ"
+     },
+     "contact": {
+      "phone": "01632 960050",
+      "email": "imogen.brooks@gcsp-demo.com"
+     },
+     "allowanceOverride": null
+    },
+    "drivers": [
+     {
+      "driverId": "driver:employee-cohort-05",
+      "employeeId": "employee-cohort-05",
+      "name": "Imogen Brooks",
+      "kind": "employee",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "BROOK900005I9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2010-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     },
+     {
+      "driverId": "nominated:employee-cohort-05",
+      "employeeId": "employee-cohort-05",
+      "name": "Jamie Brooks",
+      "kind": "nominated",
+      "relationship": "spouse",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "PARTN900005XX9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2012-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     }
+    ],
+    "employeeFacts": {
+     "essentials": {},
+     "charging": {
+      "status": "known",
+      "value": "home",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     },
+     "requiredBy": {
+      "status": "known",
+      "value": "2028-03-31T23:59:59.999Z",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     }
+    },
+    "contracts": [
+     {
+      "contractId": "current:employee-cohort-05",
+      "employeeId": "employee-cohort-05",
+      "schemeId": "choices-fs-uk",
+      "slotId": "slot-cohort-05",
+      "driverId": "driver:employee-cohort-05",
+      "status": "current",
+      "model": "BMW 3 Series Touring 320i",
+      "media": {
+       "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+       "alt": "BMW 3 Series Touring"
+      },
+      "vehicle": {
+       "configuration": "320i M Sport Touring",
+       "modelLine": "G21 Touring",
+       "eligibilityModelKey": "G21 Touring|320i",
+       "body": "estate",
+       "fuel": "petrol",
+       "seats": 5,
+       "boot": 500,
+       "mpg": 42.8,
+       "zeroTo62": 7.6,
+       "points": 1100,
+       "sizeClass": 2,
+       "tags": [
+        "family"
+       ]
+      },
+      "actualCollectionDate": "2025-03-31",
+      "contractEndDate": "2028-03-31",
+      "returnedDate": null,
+      "annualMileage": 12000,
+      "mileageUnit": "mi/year",
+      "months": 36,
+      "currentOdometer": {
+       "value": 21000,
+       "unit": "mi"
+      },
+      "earliestCollectionDate": "2028-03-12",
+      "latestCollectionDate": "2028-03-31",
+      "source": {
+       "mode": "synthetic",
+       "sourceRef": "fixture:manual-records-v1",
+       "schemaVersion": "1",
+       "sourceVersion": "manual-records-v1",
+       "effectiveFrom": "2026-11-05T09:00:00.000Z",
+       "observedAt": "2026-11-05T09:00:00.000Z"
+      }
+     }
+    ],
+    "histories": [
+     {
+      "schemeId": "choices-fs-uk",
+      "entries": [
+       {
+        "contractId": "current:employee-cohort-05",
+        "employeeId": "employee-cohort-05",
+        "schemeId": "choices-fs-uk",
+        "slotId": "slot-cohort-05",
+        "driverId": "driver:employee-cohort-05",
+        "status": "current",
+        "model": "BMW 3 Series Touring 320i",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+         "alt": "BMW 3 Series Touring"
+        },
+        "vehicle": {
+         "configuration": "320i M Sport Touring",
+         "modelLine": "G21 Touring",
+         "eligibilityModelKey": "G21 Touring|320i",
+         "body": "estate",
+         "fuel": "petrol",
+         "seats": 5,
+         "boot": 500,
+         "mpg": 42.8,
+         "zeroTo62": 7.6,
+         "points": 1100,
+         "sizeClass": 2,
+         "tags": [
+          "family"
+         ]
+        },
+        "actualCollectionDate": "2025-03-31",
+        "contractEndDate": "2028-03-31",
+        "returnedDate": null,
+        "annualMileage": 12000,
+        "mileageUnit": "mi/year",
+        "months": 36,
+        "currentOdometer": {
+         "value": 21000,
+         "unit": "mi"
+        },
+        "earliestCollectionDate": "2028-03-12",
+        "latestCollectionDate": "2028-03-31",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "pcs-ukfs-bmw",
+      "entries": [
+       {
+        "contractId": "historic:employee-cohort-05",
+        "employeeId": "employee-cohort-05",
+        "schemeId": "pcs-ukfs-bmw",
+        "status": "returned",
+        "model": "BMW 1 Series Sports Hatch 120",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/ed60cefd049e7293423575b5f0fcee802dbab14083dea2480211ab272896281a.webp",
+         "alt": "BMW 1 Series Sports Hatch"
+        },
+        "vehicle": {
+         "configuration": "120 M Sport",
+         "body": "hatchback",
+         "fuel": "petrol"
+        },
+        "actualCollectionDate": "2025-01-01",
+        "returnedDate": "2025-12-01",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "motorcycle-choices",
+      "entries": []
+     }
+    ]
+   },
+   "recordVersion": 3,
+   "slots": [
+    {
+     "slotId": "slot-cohort-05",
+     "capacity": 1,
+     "attributes": {
+      "employeeCapacity": 1,
+      "contractId": "current:employee-cohort-05",
+      "renewalId": "renewal:employee-cohort-05",
+      "state": "entitled"
+     },
+     "version": 2
+    }
+   ],
+   "brief": {
+    "preferences": {
+     "body": {
+      "value": "suv",
+      "importance": 88
+     },
+     "fuel": {
+      "value": "diesel",
+      "importance": 54
+     }
+    },
+    "essentials": {
+     "seats": 5,
+     "charging": "not-ready",
+     "modelLine": "U11 X1"
+    },
+    "consent": {
+     "search": false,
+     "hold": false
+    }
+   }
+  },
+  {
+   "employeeId": "employee-cohort-06",
+   "name": "Tariq Mahmood",
+   "companyId": "demo-bmw-fs-uk",
+   "schemeId": "choices-fs-uk",
+   "gradeId": "G1-6",
+   "entitlementSlotId": "slot-cohort-06",
+   "record": {
+    "recordSetId": "manual:employee-cohort-06:v1",
+    "source": {
+     "mode": "synthetic",
+     "sourceRef": "fixture:manual-records-v1",
+     "schemaVersion": "1",
+     "sourceVersion": "manual-records-v1",
+     "effectiveFrom": "2026-11-05T09:00:00.000Z",
+     "observedAt": "2026-11-05T09:00:00.000Z"
+    },
+    "account": {
+     "employeeId": "employee-cohort-06",
+     "name": "Tariq Mahmood",
+     "companyId": "demo-bmw-fs-uk",
+     "gradeId": "G1-6",
+     "schemeId": "choices-fs-uk",
+     "employeeNumber": "E810600",
+     "address": {
+      "line1": "25 Ashdown Road",
+      "town": "Bracknell",
+      "postcode": "RG12 9ZZ"
+     },
+     "contact": {
+      "phone": "01632 960060",
+      "email": "tariq.mahmood@gcsp-demo.com"
+     },
+     "allowanceOverride": null
+    },
+    "drivers": [
+     {
+      "driverId": "driver:employee-cohort-06",
+      "employeeId": "employee-cohort-06",
+      "name": "Tariq Mahmood",
+      "kind": "employee",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "MAHMO900006T9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2010-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     },
+     {
+      "driverId": "nominated:employee-cohort-06",
+      "employeeId": "employee-cohort-06",
+      "name": "Jamie Mahmood",
+      "kind": "nominated",
+      "relationship": "spouse",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "PARTN900006XX9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2012-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     }
+    ],
+    "employeeFacts": {
+     "essentials": {},
+     "charging": {
+      "status": "known",
+      "value": "home",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     },
+     "requiredBy": {
+      "status": "known",
+      "value": "2028-03-31T23:59:59.999Z",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     }
+    },
+    "contracts": [
+     {
+      "contractId": "current:employee-cohort-06",
+      "employeeId": "employee-cohort-06",
+      "schemeId": "choices-fs-uk",
+      "slotId": "slot-cohort-06",
+      "driverId": "driver:employee-cohort-06",
+      "status": "current",
+      "model": "BMW 3 Series Touring 320i",
+      "media": {
+       "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+       "alt": "BMW 3 Series Touring"
+      },
+      "vehicle": {
+       "configuration": "320i M Sport Touring",
+       "modelLine": "G21 Touring",
+       "eligibilityModelKey": "G21 Touring|320i",
+       "body": "estate",
+       "fuel": "petrol",
+       "seats": 5,
+       "boot": 500,
+       "mpg": 42.8,
+       "zeroTo62": 7.6,
+       "points": 1100,
+       "sizeClass": 2,
+       "tags": [
+        "family"
+       ]
+      },
+      "actualCollectionDate": "2025-03-31",
+      "contractEndDate": "2028-03-31",
+      "returnedDate": null,
+      "annualMileage": 12000,
+      "mileageUnit": "mi/year",
+      "months": 36,
+      "currentOdometer": {
+       "value": 21000,
+       "unit": "mi"
+      },
+      "earliestCollectionDate": "2028-03-12",
+      "latestCollectionDate": "2028-03-31",
+      "source": {
+       "mode": "synthetic",
+       "sourceRef": "fixture:manual-records-v1",
+       "schemaVersion": "1",
+       "sourceVersion": "manual-records-v1",
+       "effectiveFrom": "2026-11-05T09:00:00.000Z",
+       "observedAt": "2026-11-05T09:00:00.000Z"
+      }
+     }
+    ],
+    "histories": [
+     {
+      "schemeId": "choices-fs-uk",
+      "entries": [
+       {
+        "contractId": "current:employee-cohort-06",
+        "employeeId": "employee-cohort-06",
+        "schemeId": "choices-fs-uk",
+        "slotId": "slot-cohort-06",
+        "driverId": "driver:employee-cohort-06",
+        "status": "current",
+        "model": "BMW 3 Series Touring 320i",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+         "alt": "BMW 3 Series Touring"
+        },
+        "vehicle": {
+         "configuration": "320i M Sport Touring",
+         "modelLine": "G21 Touring",
+         "eligibilityModelKey": "G21 Touring|320i",
+         "body": "estate",
+         "fuel": "petrol",
+         "seats": 5,
+         "boot": 500,
+         "mpg": 42.8,
+         "zeroTo62": 7.6,
+         "points": 1100,
+         "sizeClass": 2,
+         "tags": [
+          "family"
+         ]
+        },
+        "actualCollectionDate": "2025-03-31",
+        "contractEndDate": "2028-03-31",
+        "returnedDate": null,
+        "annualMileage": 12000,
+        "mileageUnit": "mi/year",
+        "months": 36,
+        "currentOdometer": {
+         "value": 21000,
+         "unit": "mi"
+        },
+        "earliestCollectionDate": "2028-03-12",
+        "latestCollectionDate": "2028-03-31",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "pcs-ukfs-bmw",
+      "entries": [
+       {
+        "contractId": "historic:employee-cohort-06",
+        "employeeId": "employee-cohort-06",
+        "schemeId": "pcs-ukfs-bmw",
+        "status": "returned",
+        "model": "BMW 1 Series Sports Hatch 120",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/ed60cefd049e7293423575b5f0fcee802dbab14083dea2480211ab272896281a.webp",
+         "alt": "BMW 1 Series Sports Hatch"
+        },
+        "vehicle": {
+         "configuration": "120 M Sport",
+         "body": "hatchback",
+         "fuel": "petrol"
+        },
+        "actualCollectionDate": "2025-01-01",
+        "returnedDate": "2025-12-01",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "motorcycle-choices",
+      "entries": []
+     }
+    ]
+   },
+   "recordVersion": 3,
+   "slots": [
+    {
+     "slotId": "slot-cohort-06",
+     "capacity": 1,
+     "attributes": {
+      "employeeCapacity": 1,
+      "contractId": "current:employee-cohort-06",
+      "renewalId": "renewal:employee-cohort-06",
+      "state": "entitled"
+     },
+     "version": 2
+    }
+   ],
+   "brief": {
+    "preferences": {
+     "body": {
+      "value": "suv",
+      "importance": 95
+     },
+     "fuel": {
+      "value": "diesel",
+      "importance": 65
+     }
+    },
+    "essentials": {
+     "seats": 5,
+     "charging": "not-ready",
+     "modelLine": "U11 X1"
+    },
+    "consent": {
+     "search": false,
+     "hold": false
+    }
+   }
+  },
+  {
+   "employeeId": "employee-cohort-07",
+   "name": "Rebecca Sutton",
+   "companyId": "demo-bmw-fs-uk",
+   "schemeId": "choices-fs-uk",
+   "gradeId": "G7",
+   "entitlementSlotId": "slot-cohort-07",
+   "record": {
+    "recordSetId": "manual:employee-cohort-07:v1",
+    "source": {
+     "mode": "synthetic",
+     "sourceRef": "fixture:manual-records-v1",
+     "schemaVersion": "1",
+     "sourceVersion": "manual-records-v1",
+     "effectiveFrom": "2026-11-05T09:00:00.000Z",
+     "observedAt": "2026-11-05T09:00:00.000Z"
+    },
+    "account": {
+     "employeeId": "employee-cohort-07",
+     "name": "Rebecca Sutton",
+     "companyId": "demo-bmw-fs-uk",
+     "gradeId": "G7",
+     "schemeId": "choices-fs-uk",
+     "employeeNumber": "E810700",
+     "address": {
+      "line1": "26 Ashdown Road",
+      "town": "Bracknell",
+      "postcode": "RG12 9ZZ"
+     },
+     "contact": {
+      "phone": "01632 960070",
+      "email": "rebecca.sutton@gcsp-demo.com"
+     },
+     "allowanceOverride": null
+    },
+    "drivers": [
+     {
+      "driverId": "driver:employee-cohort-07",
+      "employeeId": "employee-cohort-07",
+      "name": "Rebecca Sutton",
+      "kind": "employee",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "SUTTO900007R9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2010-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     },
+     {
+      "driverId": "nominated:employee-cohort-07",
+      "employeeId": "employee-cohort-07",
+      "name": "Jamie Sutton",
+      "kind": "nominated",
+      "relationship": "spouse",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "PARTN900007XX9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2012-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     }
+    ],
+    "employeeFacts": {
+     "essentials": {},
+     "charging": {
+      "status": "known",
+      "value": "home",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     },
+     "requiredBy": {
+      "status": "known",
+      "value": "2028-03-31T23:59:59.999Z",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     }
+    },
+    "contracts": [
+     {
+      "contractId": "current:employee-cohort-07",
+      "employeeId": "employee-cohort-07",
+      "schemeId": "choices-fs-uk",
+      "slotId": "slot-cohort-07",
+      "driverId": "driver:employee-cohort-07",
+      "status": "current",
+      "model": "BMW 3 Series Touring 320i",
+      "media": {
+       "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+       "alt": "BMW 3 Series Touring"
+      },
+      "vehicle": {
+       "configuration": "320i M Sport Touring",
+       "modelLine": "G21 Touring",
+       "eligibilityModelKey": "G21 Touring|320i",
+       "body": "estate",
+       "fuel": "petrol",
+       "seats": 5,
+       "boot": 500,
+       "mpg": 42.8,
+       "zeroTo62": 7.6,
+       "points": 1100,
+       "sizeClass": 2,
+       "tags": [
+        "family"
+       ]
+      },
+      "actualCollectionDate": "2025-03-31",
+      "contractEndDate": "2028-03-31",
+      "returnedDate": null,
+      "annualMileage": 12000,
+      "mileageUnit": "mi/year",
+      "months": 36,
+      "currentOdometer": {
+       "value": 21000,
+       "unit": "mi"
+      },
+      "earliestCollectionDate": "2028-03-12",
+      "latestCollectionDate": "2028-03-31",
+      "source": {
+       "mode": "synthetic",
+       "sourceRef": "fixture:manual-records-v1",
+       "schemaVersion": "1",
+       "sourceVersion": "manual-records-v1",
+       "effectiveFrom": "2026-11-05T09:00:00.000Z",
+       "observedAt": "2026-11-05T09:00:00.000Z"
+      }
+     }
+    ],
+    "histories": [
+     {
+      "schemeId": "choices-fs-uk",
+      "entries": [
+       {
+        "contractId": "current:employee-cohort-07",
+        "employeeId": "employee-cohort-07",
+        "schemeId": "choices-fs-uk",
+        "slotId": "slot-cohort-07",
+        "driverId": "driver:employee-cohort-07",
+        "status": "current",
+        "model": "BMW 3 Series Touring 320i",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+         "alt": "BMW 3 Series Touring"
+        },
+        "vehicle": {
+         "configuration": "320i M Sport Touring",
+         "modelLine": "G21 Touring",
+         "eligibilityModelKey": "G21 Touring|320i",
+         "body": "estate",
+         "fuel": "petrol",
+         "seats": 5,
+         "boot": 500,
+         "mpg": 42.8,
+         "zeroTo62": 7.6,
+         "points": 1100,
+         "sizeClass": 2,
+         "tags": [
+          "family"
+         ]
+        },
+        "actualCollectionDate": "2025-03-31",
+        "contractEndDate": "2028-03-31",
+        "returnedDate": null,
+        "annualMileage": 12000,
+        "mileageUnit": "mi/year",
+        "months": 36,
+        "currentOdometer": {
+         "value": 21000,
+         "unit": "mi"
+        },
+        "earliestCollectionDate": "2028-03-12",
+        "latestCollectionDate": "2028-03-31",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "pcs-ukfs-bmw",
+      "entries": [
+       {
+        "contractId": "historic:employee-cohort-07",
+        "employeeId": "employee-cohort-07",
+        "schemeId": "pcs-ukfs-bmw",
+        "status": "returned",
+        "model": "BMW 1 Series Sports Hatch 120",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/ed60cefd049e7293423575b5f0fcee802dbab14083dea2480211ab272896281a.webp",
+         "alt": "BMW 1 Series Sports Hatch"
+        },
+        "vehicle": {
+         "configuration": "120 M Sport",
+         "body": "hatchback",
+         "fuel": "petrol"
+        },
+        "actualCollectionDate": "2025-01-01",
+        "returnedDate": "2025-12-01",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "motorcycle-choices",
+      "entries": []
+     }
+    ]
+   },
+   "recordVersion": 3,
+   "slots": [
+    {
+     "slotId": "slot-cohort-07",
+     "capacity": 1,
+     "attributes": {
+      "employeeCapacity": 1,
+      "contractId": "current:employee-cohort-07",
+      "renewalId": "renewal:employee-cohort-07",
+      "state": "entitled"
+     },
+     "version": 2
+    }
+   ],
+   "brief": {
+    "preferences": {
+     "body": {
+      "value": "suv",
+      "importance": 62
+     },
+     "fuel": {
+      "value": "diesel",
+      "importance": 76
+     }
+    },
+    "essentials": {
+     "seats": 5,
+     "charging": "not-ready",
+     "modelLine": "U11 X1"
+    },
+    "consent": {
+     "search": false,
+     "hold": false
+    }
+   }
+  },
+  {
+   "employeeId": "employee-cohort-08",
+   "name": "Lewis Carmichael",
+   "companyId": "demo-bmw-fs-uk",
+   "schemeId": "choices-fs-uk",
+   "gradeId": "G1-6",
+   "entitlementSlotId": "slot-cohort-08",
+   "record": {
+    "recordSetId": "manual:employee-cohort-08:v1",
+    "source": {
+     "mode": "synthetic",
+     "sourceRef": "fixture:manual-records-v1",
+     "schemaVersion": "1",
+     "sourceVersion": "manual-records-v1",
+     "effectiveFrom": "2026-11-05T09:00:00.000Z",
+     "observedAt": "2026-11-05T09:00:00.000Z"
+    },
+    "account": {
+     "employeeId": "employee-cohort-08",
+     "name": "Lewis Carmichael",
+     "companyId": "demo-bmw-fs-uk",
+     "gradeId": "G1-6",
+     "schemeId": "choices-fs-uk",
+     "employeeNumber": "E810800",
+     "address": {
+      "line1": "27 Ashdown Road",
+      "town": "Bracknell",
+      "postcode": "RG12 9ZZ"
+     },
+     "contact": {
+      "phone": "01632 960080",
+      "email": "lewis.carmichael@gcsp-demo.com"
+     },
+     "allowanceOverride": null
+    },
+    "drivers": [
+     {
+      "driverId": "driver:employee-cohort-08",
+      "employeeId": "employee-cohort-08",
+      "name": "Lewis Carmichael",
+      "kind": "employee",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "CARMI900008L9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2010-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     },
+     {
+      "driverId": "nominated:employee-cohort-08",
+      "employeeId": "employee-cohort-08",
+      "name": "Jamie Carmichael",
+      "kind": "nominated",
+      "relationship": "spouse",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "PARTN900008XX9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2012-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     }
+    ],
+    "employeeFacts": {
+     "essentials": {},
+     "charging": {
+      "status": "known",
+      "value": "home",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     },
+     "requiredBy": {
+      "status": "known",
+      "value": "2028-03-31T23:59:59.999Z",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     }
+    },
+    "contracts": [
+     {
+      "contractId": "current:employee-cohort-08",
+      "employeeId": "employee-cohort-08",
+      "schemeId": "choices-fs-uk",
+      "slotId": "slot-cohort-08",
+      "driverId": "driver:employee-cohort-08",
+      "status": "current",
+      "model": "BMW 3 Series Touring 320i",
+      "media": {
+       "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+       "alt": "BMW 3 Series Touring"
+      },
+      "vehicle": {
+       "configuration": "320i M Sport Touring",
+       "modelLine": "G21 Touring",
+       "eligibilityModelKey": "G21 Touring|320i",
+       "body": "estate",
+       "fuel": "petrol",
+       "seats": 5,
+       "boot": 500,
+       "mpg": 42.8,
+       "zeroTo62": 7.6,
+       "points": 1100,
+       "sizeClass": 2,
+       "tags": [
+        "family"
+       ]
+      },
+      "actualCollectionDate": "2025-03-31",
+      "contractEndDate": "2028-03-31",
+      "returnedDate": null,
+      "annualMileage": 12000,
+      "mileageUnit": "mi/year",
+      "months": 36,
+      "currentOdometer": {
+       "value": 21000,
+       "unit": "mi"
+      },
+      "earliestCollectionDate": "2028-03-12",
+      "latestCollectionDate": "2028-03-31",
+      "source": {
+       "mode": "synthetic",
+       "sourceRef": "fixture:manual-records-v1",
+       "schemaVersion": "1",
+       "sourceVersion": "manual-records-v1",
+       "effectiveFrom": "2026-11-05T09:00:00.000Z",
+       "observedAt": "2026-11-05T09:00:00.000Z"
+      }
+     }
+    ],
+    "histories": [
+     {
+      "schemeId": "choices-fs-uk",
+      "entries": [
+       {
+        "contractId": "current:employee-cohort-08",
+        "employeeId": "employee-cohort-08",
+        "schemeId": "choices-fs-uk",
+        "slotId": "slot-cohort-08",
+        "driverId": "driver:employee-cohort-08",
+        "status": "current",
+        "model": "BMW 3 Series Touring 320i",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+         "alt": "BMW 3 Series Touring"
+        },
+        "vehicle": {
+         "configuration": "320i M Sport Touring",
+         "modelLine": "G21 Touring",
+         "eligibilityModelKey": "G21 Touring|320i",
+         "body": "estate",
+         "fuel": "petrol",
+         "seats": 5,
+         "boot": 500,
+         "mpg": 42.8,
+         "zeroTo62": 7.6,
+         "points": 1100,
+         "sizeClass": 2,
+         "tags": [
+          "family"
+         ]
+        },
+        "actualCollectionDate": "2025-03-31",
+        "contractEndDate": "2028-03-31",
+        "returnedDate": null,
+        "annualMileage": 12000,
+        "mileageUnit": "mi/year",
+        "months": 36,
+        "currentOdometer": {
+         "value": 21000,
+         "unit": "mi"
+        },
+        "earliestCollectionDate": "2028-03-12",
+        "latestCollectionDate": "2028-03-31",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "pcs-ukfs-bmw",
+      "entries": [
+       {
+        "contractId": "historic:employee-cohort-08",
+        "employeeId": "employee-cohort-08",
+        "schemeId": "pcs-ukfs-bmw",
+        "status": "returned",
+        "model": "BMW 1 Series Sports Hatch 120",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/ed60cefd049e7293423575b5f0fcee802dbab14083dea2480211ab272896281a.webp",
+         "alt": "BMW 1 Series Sports Hatch"
+        },
+        "vehicle": {
+         "configuration": "120 M Sport",
+         "body": "hatchback",
+         "fuel": "petrol"
+        },
+        "actualCollectionDate": "2025-01-01",
+        "returnedDate": "2025-12-01",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "motorcycle-choices",
+      "entries": []
+     }
+    ]
+   },
+   "recordVersion": 3,
+   "slots": [
+    {
+     "slotId": "slot-cohort-08",
+     "capacity": 1,
+     "attributes": {
+      "employeeCapacity": 1,
+      "contractId": "current:employee-cohort-08",
+      "renewalId": "renewal:employee-cohort-08",
+      "state": "entitled"
+     },
+     "version": 2
+    }
+   ],
+   "brief": {
+    "preferences": {
+     "body": {
+      "value": "suv",
+      "importance": 69
+     },
+     "fuel": {
+      "value": "diesel",
+      "importance": 87
+     }
+    },
+    "essentials": {
+     "seats": 5,
+     "charging": "not-ready",
+     "modelLine": "U11 X1"
+    },
+    "consent": {
+     "search": false,
+     "hold": false
+    }
+   }
+  },
+  {
+   "employeeId": "employee-cohort-09",
+   "name": "Niamh Gallagher",
+   "companyId": "demo-bmw-fs-uk",
+   "schemeId": "choices-fs-uk",
+   "gradeId": "G7",
+   "entitlementSlotId": "slot-cohort-09",
+   "record": {
+    "recordSetId": "manual:employee-cohort-09:v1",
+    "source": {
+     "mode": "synthetic",
+     "sourceRef": "fixture:manual-records-v1",
+     "schemaVersion": "1",
+     "sourceVersion": "manual-records-v1",
+     "effectiveFrom": "2026-11-05T09:00:00.000Z",
+     "observedAt": "2026-11-05T09:00:00.000Z"
+    },
+    "account": {
+     "employeeId": "employee-cohort-09",
+     "name": "Niamh Gallagher",
+     "companyId": "demo-bmw-fs-uk",
+     "gradeId": "G7",
+     "schemeId": "choices-fs-uk",
+     "employeeNumber": "E810900",
+     "address": {
+      "line1": "28 Ashdown Road",
+      "town": "Bracknell",
+      "postcode": "RG12 9ZZ"
+     },
+     "contact": {
+      "phone": "01632 960090",
+      "email": "niamh.gallagher@gcsp-demo.com"
+     },
+     "allowanceOverride": null
+    },
+    "drivers": [
+     {
+      "driverId": "driver:employee-cohort-09",
+      "employeeId": "employee-cohort-09",
+      "name": "Niamh Gallagher",
+      "kind": "employee",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "GALLA900009N9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2010-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     },
+     {
+      "driverId": "nominated:employee-cohort-09",
+      "employeeId": "employee-cohort-09",
+      "name": "Jamie Gallagher",
+      "kind": "nominated",
+      "relationship": "spouse",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "PARTN900009XX9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2012-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     }
+    ],
+    "employeeFacts": {
+     "essentials": {},
+     "charging": {
+      "status": "known",
+      "value": "home",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     },
+     "requiredBy": {
+      "status": "known",
+      "value": "2028-03-31T23:59:59.999Z",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     }
+    },
+    "contracts": [
+     {
+      "contractId": "current:employee-cohort-09",
+      "employeeId": "employee-cohort-09",
+      "schemeId": "choices-fs-uk",
+      "slotId": "slot-cohort-09",
+      "driverId": "driver:employee-cohort-09",
+      "status": "current",
+      "model": "BMW 3 Series Touring 320i",
+      "media": {
+       "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+       "alt": "BMW 3 Series Touring"
+      },
+      "vehicle": {
+       "configuration": "320i M Sport Touring",
+       "modelLine": "G21 Touring",
+       "eligibilityModelKey": "G21 Touring|320i",
+       "body": "estate",
+       "fuel": "petrol",
+       "seats": 5,
+       "boot": 500,
+       "mpg": 42.8,
+       "zeroTo62": 7.6,
+       "points": 1100,
+       "sizeClass": 2,
+       "tags": [
+        "family"
+       ]
+      },
+      "actualCollectionDate": "2025-03-31",
+      "contractEndDate": "2028-03-31",
+      "returnedDate": null,
+      "annualMileage": 12000,
+      "mileageUnit": "mi/year",
+      "months": 36,
+      "currentOdometer": {
+       "value": 21000,
+       "unit": "mi"
+      },
+      "earliestCollectionDate": "2028-03-12",
+      "latestCollectionDate": "2028-03-31",
+      "source": {
+       "mode": "synthetic",
+       "sourceRef": "fixture:manual-records-v1",
+       "schemaVersion": "1",
+       "sourceVersion": "manual-records-v1",
+       "effectiveFrom": "2026-11-05T09:00:00.000Z",
+       "observedAt": "2026-11-05T09:00:00.000Z"
+      }
+     }
+    ],
+    "histories": [
+     {
+      "schemeId": "choices-fs-uk",
+      "entries": [
+       {
+        "contractId": "current:employee-cohort-09",
+        "employeeId": "employee-cohort-09",
+        "schemeId": "choices-fs-uk",
+        "slotId": "slot-cohort-09",
+        "driverId": "driver:employee-cohort-09",
+        "status": "current",
+        "model": "BMW 3 Series Touring 320i",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+         "alt": "BMW 3 Series Touring"
+        },
+        "vehicle": {
+         "configuration": "320i M Sport Touring",
+         "modelLine": "G21 Touring",
+         "eligibilityModelKey": "G21 Touring|320i",
+         "body": "estate",
+         "fuel": "petrol",
+         "seats": 5,
+         "boot": 500,
+         "mpg": 42.8,
+         "zeroTo62": 7.6,
+         "points": 1100,
+         "sizeClass": 2,
+         "tags": [
+          "family"
+         ]
+        },
+        "actualCollectionDate": "2025-03-31",
+        "contractEndDate": "2028-03-31",
+        "returnedDate": null,
+        "annualMileage": 12000,
+        "mileageUnit": "mi/year",
+        "months": 36,
+        "currentOdometer": {
+         "value": 21000,
+         "unit": "mi"
+        },
+        "earliestCollectionDate": "2028-03-12",
+        "latestCollectionDate": "2028-03-31",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "pcs-ukfs-bmw",
+      "entries": [
+       {
+        "contractId": "historic:employee-cohort-09",
+        "employeeId": "employee-cohort-09",
+        "schemeId": "pcs-ukfs-bmw",
+        "status": "returned",
+        "model": "BMW 1 Series Sports Hatch 120",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/ed60cefd049e7293423575b5f0fcee802dbab14083dea2480211ab272896281a.webp",
+         "alt": "BMW 1 Series Sports Hatch"
+        },
+        "vehicle": {
+         "configuration": "120 M Sport",
+         "body": "hatchback",
+         "fuel": "petrol"
+        },
+        "actualCollectionDate": "2025-01-01",
+        "returnedDate": "2025-12-01",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "motorcycle-choices",
+      "entries": []
+     }
+    ]
+   },
+   "recordVersion": 3,
+   "slots": [
+    {
+     "slotId": "slot-cohort-09",
+     "capacity": 1,
+     "attributes": {
+      "employeeCapacity": 1,
+      "contractId": "current:employee-cohort-09",
+      "renewalId": "renewal:employee-cohort-09",
+      "state": "entitled"
+     },
+     "version": 2
+    }
+   ],
+   "brief": {
+    "preferences": {
+     "body": {
+      "value": "suv",
+      "importance": 76
+     },
+     "fuel": {
+      "value": "diesel",
+      "importance": 58
+     }
+    },
+    "essentials": {
+     "seats": 5,
+     "charging": "not-ready",
+     "modelLine": "U11 X1"
+    },
+    "consent": {
+     "search": false,
+     "hold": false
+    }
+   }
+  },
+  {
+   "employeeId": "employee-cohort-10",
+   "name": "Harvey Whitlock",
+   "companyId": "demo-bmw-fs-uk",
+   "schemeId": "choices-fs-uk",
+   "gradeId": "G1-6",
+   "entitlementSlotId": "slot-cohort-10",
+   "record": {
+    "recordSetId": "manual:employee-cohort-10:v1",
+    "source": {
+     "mode": "synthetic",
+     "sourceRef": "fixture:manual-records-v1",
+     "schemaVersion": "1",
+     "sourceVersion": "manual-records-v1",
+     "effectiveFrom": "2026-11-05T09:00:00.000Z",
+     "observedAt": "2026-11-05T09:00:00.000Z"
+    },
+    "account": {
+     "employeeId": "employee-cohort-10",
+     "name": "Harvey Whitlock",
+     "companyId": "demo-bmw-fs-uk",
+     "gradeId": "G1-6",
+     "schemeId": "choices-fs-uk",
+     "employeeNumber": "E811000",
+     "address": {
+      "line1": "29 Ashdown Road",
+      "town": "Bracknell",
+      "postcode": "RG12 9ZZ"
+     },
+     "contact": {
+      "phone": "01632 960100",
+      "email": "harvey.whitlock@gcsp-demo.com"
+     },
+     "allowanceOverride": null
+    },
+    "drivers": [
+     {
+      "driverId": "driver:employee-cohort-10",
+      "employeeId": "employee-cohort-10",
+      "name": "Harvey Whitlock",
+      "kind": "employee",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "WHITL900010H9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2010-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     },
+     {
+      "driverId": "nominated:employee-cohort-10",
+      "employeeId": "employee-cohort-10",
+      "name": "Jamie Whitlock",
+      "kind": "nominated",
+      "relationship": "spouse",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "PARTN900010XX9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2012-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     }
+    ],
+    "employeeFacts": {
+     "essentials": {},
+     "charging": {
+      "status": "known",
+      "value": "home",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     },
+     "requiredBy": {
+      "status": "known",
+      "value": "2028-03-31T23:59:59.999Z",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     }
+    },
+    "contracts": [
+     {
+      "contractId": "current:employee-cohort-10",
+      "employeeId": "employee-cohort-10",
+      "schemeId": "choices-fs-uk",
+      "slotId": "slot-cohort-10",
+      "driverId": "driver:employee-cohort-10",
+      "status": "current",
+      "model": "BMW 3 Series Touring 320i",
+      "media": {
+       "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+       "alt": "BMW 3 Series Touring"
+      },
+      "vehicle": {
+       "configuration": "320i M Sport Touring",
+       "modelLine": "G21 Touring",
+       "eligibilityModelKey": "G21 Touring|320i",
+       "body": "estate",
+       "fuel": "petrol",
+       "seats": 5,
+       "boot": 500,
+       "mpg": 42.8,
+       "zeroTo62": 7.6,
+       "points": 1100,
+       "sizeClass": 2,
+       "tags": [
+        "family"
+       ]
+      },
+      "actualCollectionDate": "2025-03-31",
+      "contractEndDate": "2028-03-31",
+      "returnedDate": null,
+      "annualMileage": 12000,
+      "mileageUnit": "mi/year",
+      "months": 36,
+      "currentOdometer": {
+       "value": 21000,
+       "unit": "mi"
+      },
+      "earliestCollectionDate": "2028-03-12",
+      "latestCollectionDate": "2028-03-31",
+      "source": {
+       "mode": "synthetic",
+       "sourceRef": "fixture:manual-records-v1",
+       "schemaVersion": "1",
+       "sourceVersion": "manual-records-v1",
+       "effectiveFrom": "2026-11-05T09:00:00.000Z",
+       "observedAt": "2026-11-05T09:00:00.000Z"
+      }
+     }
+    ],
+    "histories": [
+     {
+      "schemeId": "choices-fs-uk",
+      "entries": [
+       {
+        "contractId": "current:employee-cohort-10",
+        "employeeId": "employee-cohort-10",
+        "schemeId": "choices-fs-uk",
+        "slotId": "slot-cohort-10",
+        "driverId": "driver:employee-cohort-10",
+        "status": "current",
+        "model": "BMW 3 Series Touring 320i",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+         "alt": "BMW 3 Series Touring"
+        },
+        "vehicle": {
+         "configuration": "320i M Sport Touring",
+         "modelLine": "G21 Touring",
+         "eligibilityModelKey": "G21 Touring|320i",
+         "body": "estate",
+         "fuel": "petrol",
+         "seats": 5,
+         "boot": 500,
+         "mpg": 42.8,
+         "zeroTo62": 7.6,
+         "points": 1100,
+         "sizeClass": 2,
+         "tags": [
+          "family"
+         ]
+        },
+        "actualCollectionDate": "2025-03-31",
+        "contractEndDate": "2028-03-31",
+        "returnedDate": null,
+        "annualMileage": 12000,
+        "mileageUnit": "mi/year",
+        "months": 36,
+        "currentOdometer": {
+         "value": 21000,
+         "unit": "mi"
+        },
+        "earliestCollectionDate": "2028-03-12",
+        "latestCollectionDate": "2028-03-31",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "pcs-ukfs-bmw",
+      "entries": [
+       {
+        "contractId": "historic:employee-cohort-10",
+        "employeeId": "employee-cohort-10",
+        "schemeId": "pcs-ukfs-bmw",
+        "status": "returned",
+        "model": "BMW 1 Series Sports Hatch 120",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/ed60cefd049e7293423575b5f0fcee802dbab14083dea2480211ab272896281a.webp",
+         "alt": "BMW 1 Series Sports Hatch"
+        },
+        "vehicle": {
+         "configuration": "120 M Sport",
+         "body": "hatchback",
+         "fuel": "petrol"
+        },
+        "actualCollectionDate": "2025-01-01",
+        "returnedDate": "2025-12-01",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "motorcycle-choices",
+      "entries": []
+     }
+    ]
+   },
+   "recordVersion": 3,
+   "slots": [
+    {
+     "slotId": "slot-cohort-10",
+     "capacity": 1,
+     "attributes": {
+      "employeeCapacity": 1,
+      "contractId": "current:employee-cohort-10",
+      "renewalId": "renewal:employee-cohort-10",
+      "state": "entitled"
+     },
+     "version": 2
+    }
+   ],
+   "brief": {
+    "preferences": {
+     "body": {
+      "value": "coupe",
+      "importance": 83
+     },
+     "fuel": {
+      "value": "petrol",
+      "importance": 69
+     }
+    },
+    "essentials": {
+     "seats": 5,
+     "charging": "not-ready",
+     "modelLine": "G42 Coupe"
+    },
+    "consent": {
+     "search": false,
+     "hold": false
+    }
+   }
+  },
+  {
+   "employeeId": "employee-cohort-11",
+   "name": "Zoe Pritchard",
+   "companyId": "demo-bmw-fs-uk",
+   "schemeId": "choices-fs-uk",
+   "gradeId": "G7",
+   "entitlementSlotId": "slot-cohort-11",
+   "record": {
+    "recordSetId": "manual:employee-cohort-11:v1",
+    "source": {
+     "mode": "synthetic",
+     "sourceRef": "fixture:manual-records-v1",
+     "schemaVersion": "1",
+     "sourceVersion": "manual-records-v1",
+     "effectiveFrom": "2026-11-05T09:00:00.000Z",
+     "observedAt": "2026-11-05T09:00:00.000Z"
+    },
+    "account": {
+     "employeeId": "employee-cohort-11",
+     "name": "Zoe Pritchard",
+     "companyId": "demo-bmw-fs-uk",
+     "gradeId": "G7",
+     "schemeId": "choices-fs-uk",
+     "employeeNumber": "E811100",
+     "address": {
+      "line1": "30 Ashdown Road",
+      "town": "Bracknell",
+      "postcode": "RG12 9ZZ"
+     },
+     "contact": {
+      "phone": "01632 960110",
+      "email": "zoe.pritchard@gcsp-demo.com"
+     },
+     "allowanceOverride": null
+    },
+    "drivers": [
+     {
+      "driverId": "driver:employee-cohort-11",
+      "employeeId": "employee-cohort-11",
+      "name": "Zoe Pritchard",
+      "kind": "employee",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "PRITC900011Z9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2010-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     },
+     {
+      "driverId": "nominated:employee-cohort-11",
+      "employeeId": "employee-cohort-11",
+      "name": "Jamie Pritchard",
+      "kind": "nominated",
+      "relationship": "spouse",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "PARTN900011XX9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2012-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     }
+    ],
+    "employeeFacts": {
+     "essentials": {},
+     "charging": {
+      "status": "known",
+      "value": "home",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     },
+     "requiredBy": {
+      "status": "known",
+      "value": "2028-03-31T23:59:59.999Z",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     }
+    },
+    "contracts": [
+     {
+      "contractId": "current:employee-cohort-11",
+      "employeeId": "employee-cohort-11",
+      "schemeId": "choices-fs-uk",
+      "slotId": "slot-cohort-11",
+      "driverId": "driver:employee-cohort-11",
+      "status": "current",
+      "model": "BMW 3 Series Touring 320i",
+      "media": {
+       "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+       "alt": "BMW 3 Series Touring"
+      },
+      "vehicle": {
+       "configuration": "320i M Sport Touring",
+       "modelLine": "G21 Touring",
+       "eligibilityModelKey": "G21 Touring|320i",
+       "body": "estate",
+       "fuel": "petrol",
+       "seats": 5,
+       "boot": 500,
+       "mpg": 42.8,
+       "zeroTo62": 7.6,
+       "points": 1100,
+       "sizeClass": 2,
+       "tags": [
+        "family"
+       ]
+      },
+      "actualCollectionDate": "2025-03-31",
+      "contractEndDate": "2028-03-31",
+      "returnedDate": null,
+      "annualMileage": 12000,
+      "mileageUnit": "mi/year",
+      "months": 36,
+      "currentOdometer": {
+       "value": 21000,
+       "unit": "mi"
+      },
+      "earliestCollectionDate": "2028-03-12",
+      "latestCollectionDate": "2028-03-31",
+      "source": {
+       "mode": "synthetic",
+       "sourceRef": "fixture:manual-records-v1",
+       "schemaVersion": "1",
+       "sourceVersion": "manual-records-v1",
+       "effectiveFrom": "2026-11-05T09:00:00.000Z",
+       "observedAt": "2026-11-05T09:00:00.000Z"
+      }
+     }
+    ],
+    "histories": [
+     {
+      "schemeId": "choices-fs-uk",
+      "entries": [
+       {
+        "contractId": "current:employee-cohort-11",
+        "employeeId": "employee-cohort-11",
+        "schemeId": "choices-fs-uk",
+        "slotId": "slot-cohort-11",
+        "driverId": "driver:employee-cohort-11",
+        "status": "current",
+        "model": "BMW 3 Series Touring 320i",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+         "alt": "BMW 3 Series Touring"
+        },
+        "vehicle": {
+         "configuration": "320i M Sport Touring",
+         "modelLine": "G21 Touring",
+         "eligibilityModelKey": "G21 Touring|320i",
+         "body": "estate",
+         "fuel": "petrol",
+         "seats": 5,
+         "boot": 500,
+         "mpg": 42.8,
+         "zeroTo62": 7.6,
+         "points": 1100,
+         "sizeClass": 2,
+         "tags": [
+          "family"
+         ]
+        },
+        "actualCollectionDate": "2025-03-31",
+        "contractEndDate": "2028-03-31",
+        "returnedDate": null,
+        "annualMileage": 12000,
+        "mileageUnit": "mi/year",
+        "months": 36,
+        "currentOdometer": {
+         "value": 21000,
+         "unit": "mi"
+        },
+        "earliestCollectionDate": "2028-03-12",
+        "latestCollectionDate": "2028-03-31",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "pcs-ukfs-bmw",
+      "entries": [
+       {
+        "contractId": "historic:employee-cohort-11",
+        "employeeId": "employee-cohort-11",
+        "schemeId": "pcs-ukfs-bmw",
+        "status": "returned",
+        "model": "BMW 1 Series Sports Hatch 120",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/ed60cefd049e7293423575b5f0fcee802dbab14083dea2480211ab272896281a.webp",
+         "alt": "BMW 1 Series Sports Hatch"
+        },
+        "vehicle": {
+         "configuration": "120 M Sport",
+         "body": "hatchback",
+         "fuel": "petrol"
+        },
+        "actualCollectionDate": "2025-01-01",
+        "returnedDate": "2025-12-01",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "motorcycle-choices",
+      "entries": []
+     }
+    ]
+   },
+   "recordVersion": 3,
+   "slots": [
+    {
+     "slotId": "slot-cohort-11",
+     "capacity": 1,
+     "attributes": {
+      "employeeCapacity": 1,
+      "contractId": "current:employee-cohort-11",
+      "renewalId": "renewal:employee-cohort-11",
+      "state": "entitled"
+     },
+     "version": 2
+    }
+   ],
+   "brief": {
+    "preferences": {
+     "body": {
+      "value": "coupe",
+      "importance": 90
+     },
+     "fuel": {
+      "value": "petrol",
+      "importance": 80
+     }
+    },
+    "essentials": {
+     "seats": 5,
+     "charging": "not-ready",
+     "modelLine": "G42 Coupe"
+    },
+    "consent": {
+     "search": false,
+     "hold": false
+    }
+   }
+  },
+  {
+   "employeeId": "employee-cohort-12",
+   "name": "Dev Kapoor",
+   "companyId": "demo-bmw-fs-uk",
+   "schemeId": "choices-fs-uk",
+   "gradeId": "G1-6",
+   "entitlementSlotId": "slot-cohort-12",
+   "record": {
+    "recordSetId": "manual:employee-cohort-12:v1",
+    "source": {
+     "mode": "synthetic",
+     "sourceRef": "fixture:manual-records-v1",
+     "schemaVersion": "1",
+     "sourceVersion": "manual-records-v1",
+     "effectiveFrom": "2026-11-05T09:00:00.000Z",
+     "observedAt": "2026-11-05T09:00:00.000Z"
+    },
+    "account": {
+     "employeeId": "employee-cohort-12",
+     "name": "Dev Kapoor",
+     "companyId": "demo-bmw-fs-uk",
+     "gradeId": "G1-6",
+     "schemeId": "choices-fs-uk",
+     "employeeNumber": "E811200",
+     "address": {
+      "line1": "31 Ashdown Road",
+      "town": "Bracknell",
+      "postcode": "RG12 9ZZ"
+     },
+     "contact": {
+      "phone": "01632 960120",
+      "email": "dev.kapoor@gcsp-demo.com"
+     },
+     "allowanceOverride": null
+    },
+    "drivers": [
+     {
+      "driverId": "driver:employee-cohort-12",
+      "employeeId": "employee-cohort-12",
+      "name": "Dev Kapoor",
+      "kind": "employee",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "KAPOO900012D9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2010-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     },
+     {
+      "driverId": "nominated:employee-cohort-12",
+      "employeeId": "employee-cohort-12",
+      "name": "Jamie Kapoor",
+      "kind": "nominated",
+      "relationship": "spouse",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "PARTN900012XX9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2012-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     }
+    ],
+    "employeeFacts": {
+     "essentials": {},
+     "charging": {
+      "status": "known",
+      "value": "home",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     },
+     "requiredBy": {
+      "status": "known",
+      "value": "2028-03-31T23:59:59.999Z",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     }
+    },
+    "contracts": [
+     {
+      "contractId": "current:employee-cohort-12",
+      "employeeId": "employee-cohort-12",
+      "schemeId": "choices-fs-uk",
+      "slotId": "slot-cohort-12",
+      "driverId": "driver:employee-cohort-12",
+      "status": "current",
+      "model": "BMW 3 Series Touring 320i",
+      "media": {
+       "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+       "alt": "BMW 3 Series Touring"
+      },
+      "vehicle": {
+       "configuration": "320i M Sport Touring",
+       "modelLine": "G21 Touring",
+       "eligibilityModelKey": "G21 Touring|320i",
+       "body": "estate",
+       "fuel": "petrol",
+       "seats": 5,
+       "boot": 500,
+       "mpg": 42.8,
+       "zeroTo62": 7.6,
+       "points": 1100,
+       "sizeClass": 2,
+       "tags": [
+        "family"
+       ]
+      },
+      "actualCollectionDate": "2025-03-31",
+      "contractEndDate": "2028-03-31",
+      "returnedDate": null,
+      "annualMileage": 12000,
+      "mileageUnit": "mi/year",
+      "months": 36,
+      "currentOdometer": {
+       "value": 21000,
+       "unit": "mi"
+      },
+      "earliestCollectionDate": "2028-03-12",
+      "latestCollectionDate": "2028-03-31",
+      "source": {
+       "mode": "synthetic",
+       "sourceRef": "fixture:manual-records-v1",
+       "schemaVersion": "1",
+       "sourceVersion": "manual-records-v1",
+       "effectiveFrom": "2026-11-05T09:00:00.000Z",
+       "observedAt": "2026-11-05T09:00:00.000Z"
+      }
+     }
+    ],
+    "histories": [
+     {
+      "schemeId": "choices-fs-uk",
+      "entries": [
+       {
+        "contractId": "current:employee-cohort-12",
+        "employeeId": "employee-cohort-12",
+        "schemeId": "choices-fs-uk",
+        "slotId": "slot-cohort-12",
+        "driverId": "driver:employee-cohort-12",
+        "status": "current",
+        "model": "BMW 3 Series Touring 320i",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+         "alt": "BMW 3 Series Touring"
+        },
+        "vehicle": {
+         "configuration": "320i M Sport Touring",
+         "modelLine": "G21 Touring",
+         "eligibilityModelKey": "G21 Touring|320i",
+         "body": "estate",
+         "fuel": "petrol",
+         "seats": 5,
+         "boot": 500,
+         "mpg": 42.8,
+         "zeroTo62": 7.6,
+         "points": 1100,
+         "sizeClass": 2,
+         "tags": [
+          "family"
+         ]
+        },
+        "actualCollectionDate": "2025-03-31",
+        "contractEndDate": "2028-03-31",
+        "returnedDate": null,
+        "annualMileage": 12000,
+        "mileageUnit": "mi/year",
+        "months": 36,
+        "currentOdometer": {
+         "value": 21000,
+         "unit": "mi"
+        },
+        "earliestCollectionDate": "2028-03-12",
+        "latestCollectionDate": "2028-03-31",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "pcs-ukfs-bmw",
+      "entries": [
+       {
+        "contractId": "historic:employee-cohort-12",
+        "employeeId": "employee-cohort-12",
+        "schemeId": "pcs-ukfs-bmw",
+        "status": "returned",
+        "model": "BMW 1 Series Sports Hatch 120",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/ed60cefd049e7293423575b5f0fcee802dbab14083dea2480211ab272896281a.webp",
+         "alt": "BMW 1 Series Sports Hatch"
+        },
+        "vehicle": {
+         "configuration": "120 M Sport",
+         "body": "hatchback",
+         "fuel": "petrol"
+        },
+        "actualCollectionDate": "2025-01-01",
+        "returnedDate": "2025-12-01",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "motorcycle-choices",
+      "entries": []
+     }
+    ]
+   },
+   "recordVersion": 3,
+   "slots": [
+    {
+     "slotId": "slot-cohort-12",
+     "capacity": 1,
+     "attributes": {
+      "employeeCapacity": 1,
+      "contractId": "current:employee-cohort-12",
+      "renewalId": "renewal:employee-cohort-12",
+      "state": "entitled"
+     },
+     "version": 2
+    }
+   ],
+   "brief": {
+    "preferences": {
+     "body": {
+      "value": "coupe",
+      "importance": 97
+     },
+     "fuel": {
+      "value": "petrol",
+      "importance": 51
+     }
+    },
+    "essentials": {
+     "seats": 5,
+     "charging": "not-ready",
+     "modelLine": "G42 Coupe"
+    },
+    "consent": {
+     "search": false,
+     "hold": false
+    }
+   }
+  },
+  {
+   "employeeId": "employee-cohort-13",
+   "name": "Eilidh Rutherford",
+   "companyId": "demo-bmw-fs-uk",
+   "schemeId": "choices-fs-uk",
+   "gradeId": "G7",
+   "entitlementSlotId": "slot-cohort-13",
+   "record": {
+    "recordSetId": "manual:employee-cohort-13:v1",
+    "source": {
+     "mode": "synthetic",
+     "sourceRef": "fixture:manual-records-v1",
+     "schemaVersion": "1",
+     "sourceVersion": "manual-records-v1",
+     "effectiveFrom": "2026-11-05T09:00:00.000Z",
+     "observedAt": "2026-11-05T09:00:00.000Z"
+    },
+    "account": {
+     "employeeId": "employee-cohort-13",
+     "name": "Eilidh Rutherford",
+     "companyId": "demo-bmw-fs-uk",
+     "gradeId": "G7",
+     "schemeId": "choices-fs-uk",
+     "employeeNumber": "E811300",
+     "address": {
+      "line1": "32 Ashdown Road",
+      "town": "Bracknell",
+      "postcode": "RG12 9ZZ"
+     },
+     "contact": {
+      "phone": "01632 960130",
+      "email": "eilidh.rutherford@gcsp-demo.com"
+     },
+     "allowanceOverride": null
+    },
+    "drivers": [
+     {
+      "driverId": "driver:employee-cohort-13",
+      "employeeId": "employee-cohort-13",
+      "name": "Eilidh Rutherford",
+      "kind": "employee",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "RUTHE900013E9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2010-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     },
+     {
+      "driverId": "nominated:employee-cohort-13",
+      "employeeId": "employee-cohort-13",
+      "name": "Jamie Rutherford",
+      "kind": "nominated",
+      "relationship": "spouse",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "PARTN900013XX9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2012-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     }
+    ],
+    "employeeFacts": {
+     "essentials": {},
+     "charging": {
+      "status": "known",
+      "value": "home",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     },
+     "requiredBy": {
+      "status": "known",
+      "value": "2028-03-31T23:59:59.999Z",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     }
+    },
+    "contracts": [
+     {
+      "contractId": "current:employee-cohort-13",
+      "employeeId": "employee-cohort-13",
+      "schemeId": "choices-fs-uk",
+      "slotId": "slot-cohort-13",
+      "driverId": "driver:employee-cohort-13",
+      "status": "current",
+      "model": "BMW 3 Series Touring 320i",
+      "media": {
+       "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+       "alt": "BMW 3 Series Touring"
+      },
+      "vehicle": {
+       "configuration": "320i M Sport Touring",
+       "modelLine": "G21 Touring",
+       "eligibilityModelKey": "G21 Touring|320i",
+       "body": "estate",
+       "fuel": "petrol",
+       "seats": 5,
+       "boot": 500,
+       "mpg": 42.8,
+       "zeroTo62": 7.6,
+       "points": 1100,
+       "sizeClass": 2,
+       "tags": [
+        "family"
+       ]
+      },
+      "actualCollectionDate": "2025-03-31",
+      "contractEndDate": "2028-03-31",
+      "returnedDate": null,
+      "annualMileage": 12000,
+      "mileageUnit": "mi/year",
+      "months": 36,
+      "currentOdometer": {
+       "value": 21000,
+       "unit": "mi"
+      },
+      "earliestCollectionDate": "2028-03-12",
+      "latestCollectionDate": "2028-03-31",
+      "source": {
+       "mode": "synthetic",
+       "sourceRef": "fixture:manual-records-v1",
+       "schemaVersion": "1",
+       "sourceVersion": "manual-records-v1",
+       "effectiveFrom": "2026-11-05T09:00:00.000Z",
+       "observedAt": "2026-11-05T09:00:00.000Z"
+      }
+     }
+    ],
+    "histories": [
+     {
+      "schemeId": "choices-fs-uk",
+      "entries": [
+       {
+        "contractId": "current:employee-cohort-13",
+        "employeeId": "employee-cohort-13",
+        "schemeId": "choices-fs-uk",
+        "slotId": "slot-cohort-13",
+        "driverId": "driver:employee-cohort-13",
+        "status": "current",
+        "model": "BMW 3 Series Touring 320i",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+         "alt": "BMW 3 Series Touring"
+        },
+        "vehicle": {
+         "configuration": "320i M Sport Touring",
+         "modelLine": "G21 Touring",
+         "eligibilityModelKey": "G21 Touring|320i",
+         "body": "estate",
+         "fuel": "petrol",
+         "seats": 5,
+         "boot": 500,
+         "mpg": 42.8,
+         "zeroTo62": 7.6,
+         "points": 1100,
+         "sizeClass": 2,
+         "tags": [
+          "family"
+         ]
+        },
+        "actualCollectionDate": "2025-03-31",
+        "contractEndDate": "2028-03-31",
+        "returnedDate": null,
+        "annualMileage": 12000,
+        "mileageUnit": "mi/year",
+        "months": 36,
+        "currentOdometer": {
+         "value": 21000,
+         "unit": "mi"
+        },
+        "earliestCollectionDate": "2028-03-12",
+        "latestCollectionDate": "2028-03-31",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "pcs-ukfs-bmw",
+      "entries": [
+       {
+        "contractId": "historic:employee-cohort-13",
+        "employeeId": "employee-cohort-13",
+        "schemeId": "pcs-ukfs-bmw",
+        "status": "returned",
+        "model": "BMW 1 Series Sports Hatch 120",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/ed60cefd049e7293423575b5f0fcee802dbab14083dea2480211ab272896281a.webp",
+         "alt": "BMW 1 Series Sports Hatch"
+        },
+        "vehicle": {
+         "configuration": "120 M Sport",
+         "body": "hatchback",
+         "fuel": "petrol"
+        },
+        "actualCollectionDate": "2025-01-01",
+        "returnedDate": "2025-12-01",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "motorcycle-choices",
+      "entries": []
+     }
+    ]
+   },
+   "recordVersion": 3,
+   "slots": [
+    {
+     "slotId": "slot-cohort-13",
+     "capacity": 1,
+     "attributes": {
+      "employeeCapacity": 1,
+      "contractId": "current:employee-cohort-13",
+      "renewalId": "renewal:employee-cohort-13",
+      "state": "entitled"
+     },
+     "version": 2
+    }
+   ],
+   "brief": {
+    "preferences": {
+     "body": {
+      "value": "coupe",
+      "importance": 64
+     },
+     "fuel": {
+      "value": "petrol",
+      "importance": 62
+     }
+    },
+    "essentials": {
+     "seats": 5,
+     "charging": "not-ready",
+     "modelLine": "G42 Coupe"
+    },
+    "consent": {
+     "search": false,
+     "hold": false
+    }
+   }
+  },
+  {
+   "employeeId": "employee-cohort-14",
+   "name": "Samir Aziz",
+   "companyId": "demo-bmw-fs-uk",
+   "schemeId": "choices-fs-uk",
+   "gradeId": "G1-6",
+   "entitlementSlotId": "slot-cohort-14",
+   "record": {
+    "recordSetId": "manual:employee-cohort-14:v1",
+    "source": {
+     "mode": "synthetic",
+     "sourceRef": "fixture:manual-records-v1",
+     "schemaVersion": "1",
+     "sourceVersion": "manual-records-v1",
+     "effectiveFrom": "2026-11-05T09:00:00.000Z",
+     "observedAt": "2026-11-05T09:00:00.000Z"
+    },
+    "account": {
+     "employeeId": "employee-cohort-14",
+     "name": "Samir Aziz",
+     "companyId": "demo-bmw-fs-uk",
+     "gradeId": "G1-6",
+     "schemeId": "choices-fs-uk",
+     "employeeNumber": "E811400",
+     "address": {
+      "line1": "33 Ashdown Road",
+      "town": "Bracknell",
+      "postcode": "RG12 9ZZ"
+     },
+     "contact": {
+      "phone": "01632 960140",
+      "email": "samir.aziz@gcsp-demo.com"
+     },
+     "allowanceOverride": null
+    },
+    "drivers": [
+     {
+      "driverId": "driver:employee-cohort-14",
+      "employeeId": "employee-cohort-14",
+      "name": "Samir Aziz",
+      "kind": "employee",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "AZIZ9900014S9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2010-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     },
+     {
+      "driverId": "nominated:employee-cohort-14",
+      "employeeId": "employee-cohort-14",
+      "name": "Jamie Aziz",
+      "kind": "nominated",
+      "relationship": "spouse",
+      "eligible": {
+       "status": "known",
+       "value": true,
+       "unit": null,
+       "provenance": {
+        "sourceRef": "fixture:manual-records-v1",
+        "version": "manual-records-v1",
+        "observedAt": "2026-11-05T09:00:00.000Z",
+        "assurance": "synthetic-scenario"
+       }
+      },
+      "licence": {
+       "displayNumber": "PARTN900014XX9XX",
+       "categories": [
+        "car"
+       ],
+       "validFrom": "2012-01-01",
+       "validUntil": "2030-01-01",
+       "source": {
+        "mode": "synthetic",
+        "sourceRef": "fixture:manual-records-v1",
+        "schemaVersion": "1",
+        "sourceVersion": "manual-records-v1",
+        "effectiveFrom": "2026-11-05T09:00:00.000Z",
+        "observedAt": "2026-11-05T09:00:00.000Z"
+       }
+      }
+     }
+    ],
+    "employeeFacts": {
+     "essentials": {},
+     "charging": {
+      "status": "known",
+      "value": "home",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     },
+     "requiredBy": {
+      "status": "known",
+      "value": "2028-03-31T23:59:59.999Z",
+      "unit": null,
+      "provenance": {
+       "sourceRef": "fixture:manual-records-v1",
+       "version": "manual-records-v1",
+       "observedAt": "2026-11-05T09:00:00.000Z",
+       "assurance": "synthetic-scenario"
+      }
+     }
+    },
+    "contracts": [
+     {
+      "contractId": "current:employee-cohort-14",
+      "employeeId": "employee-cohort-14",
+      "schemeId": "choices-fs-uk",
+      "slotId": "slot-cohort-14",
+      "driverId": "driver:employee-cohort-14",
+      "status": "current",
+      "model": "BMW 3 Series Touring 320i",
+      "media": {
+       "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+       "alt": "BMW 3 Series Touring"
+      },
+      "vehicle": {
+       "configuration": "320i M Sport Touring",
+       "modelLine": "G21 Touring",
+       "eligibilityModelKey": "G21 Touring|320i",
+       "body": "estate",
+       "fuel": "petrol",
+       "seats": 5,
+       "boot": 500,
+       "mpg": 42.8,
+       "zeroTo62": 7.6,
+       "points": 1100,
+       "sizeClass": 2,
+       "tags": [
+        "family"
+       ]
+      },
+      "actualCollectionDate": "2025-03-31",
+      "contractEndDate": "2028-03-31",
+      "returnedDate": null,
+      "annualMileage": 12000,
+      "mileageUnit": "mi/year",
+      "months": 36,
+      "currentOdometer": {
+       "value": 21000,
+       "unit": "mi"
+      },
+      "earliestCollectionDate": "2028-03-12",
+      "latestCollectionDate": "2028-03-31",
+      "source": {
+       "mode": "synthetic",
+       "sourceRef": "fixture:manual-records-v1",
+       "schemaVersion": "1",
+       "sourceVersion": "manual-records-v1",
+       "effectiveFrom": "2026-11-05T09:00:00.000Z",
+       "observedAt": "2026-11-05T09:00:00.000Z"
+      }
+     }
+    ],
+    "histories": [
+     {
+      "schemeId": "choices-fs-uk",
+      "entries": [
+       {
+        "contractId": "current:employee-cohort-14",
+        "employeeId": "employee-cohort-14",
+        "schemeId": "choices-fs-uk",
+        "slotId": "slot-cohort-14",
+        "driverId": "driver:employee-cohort-14",
+        "status": "current",
+        "model": "BMW 3 Series Touring 320i",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
+         "alt": "BMW 3 Series Touring"
+        },
+        "vehicle": {
+         "configuration": "320i M Sport Touring",
+         "modelLine": "G21 Touring",
+         "eligibilityModelKey": "G21 Touring|320i",
+         "body": "estate",
+         "fuel": "petrol",
+         "seats": 5,
+         "boot": 500,
+         "mpg": 42.8,
+         "zeroTo62": 7.6,
+         "points": 1100,
+         "sizeClass": 2,
+         "tags": [
+          "family"
+         ]
+        },
+        "actualCollectionDate": "2025-03-31",
+        "contractEndDate": "2028-03-31",
+        "returnedDate": null,
+        "annualMileage": 12000,
+        "mileageUnit": "mi/year",
+        "months": 36,
+        "currentOdometer": {
+         "value": 21000,
+         "unit": "mi"
+        },
+        "earliestCollectionDate": "2028-03-12",
+        "latestCollectionDate": "2028-03-31",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "pcs-ukfs-bmw",
+      "entries": [
+       {
+        "contractId": "historic:employee-cohort-14",
+        "employeeId": "employee-cohort-14",
+        "schemeId": "pcs-ukfs-bmw",
+        "status": "returned",
+        "model": "BMW 1 Series Sports Hatch 120",
+        "media": {
+         "src": "/assets/gcsp-vehicle-evidence/ed60cefd049e7293423575b5f0fcee802dbab14083dea2480211ab272896281a.webp",
+         "alt": "BMW 1 Series Sports Hatch"
+        },
+        "vehicle": {
+         "configuration": "120 M Sport",
+         "body": "hatchback",
+         "fuel": "petrol"
+        },
+        "actualCollectionDate": "2025-01-01",
+        "returnedDate": "2025-12-01",
+        "source": {
+         "mode": "synthetic",
+         "sourceRef": "fixture:manual-records-v1",
+         "schemaVersion": "1",
+         "sourceVersion": "manual-records-v1",
+         "effectiveFrom": "2026-11-05T09:00:00.000Z",
+         "observedAt": "2026-11-05T09:00:00.000Z"
+        }
+       }
+      ]
+     },
+     {
+      "schemeId": "motorcycle-choices",
+      "entries": []
+     }
+    ]
+   },
+   "recordVersion": 3,
+   "slots": [
+    {
+     "slotId": "slot-cohort-14",
+     "capacity": 1,
+     "attributes": {
+      "employeeCapacity": 1,
+      "contractId": "current:employee-cohort-14",
+      "renewalId": "renewal:employee-cohort-14",
+      "state": "entitled"
+     },
+     "version": 2
+    }
+   ],
+   "brief": {
+    "preferences": {
+     "body": {
+      "value": "coupe",
+      "importance": 71
+     },
+     "fuel": {
+      "value": "petrol",
+      "importance": 73
+     }
+    },
+    "essentials": {
+     "seats": 5,
+     "charging": "not-ready",
+     "modelLine": "G42 Coupe"
+    },
+    "consent": {
+     "search": false,
+     "hold": false
+    }
+   }
   }
  ],
  "catalogue": {
