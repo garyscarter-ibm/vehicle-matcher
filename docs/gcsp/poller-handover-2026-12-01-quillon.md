@@ -189,3 +189,15 @@ Russell is AFK overnight. He said: act on his answers, then pick up stories; if 
 - **Java CI 46569954401** at 4979d260d is still running (java lease until 05:38Z). Next: download artifacts, record the batches line, release the lease.
 - **Next web-e2e batch needs:** f554, f355, f539 (after quillon-008 merges), f357, f550, f555, f556, f551 and f595. FUCQ-357 moved those selectors.
 - **When done:** remove the `quillon-node-reference` worktree, and stop the poller.
+
+## Update 04:45 UTC (read this first if resuming)
+
+- **Merged:** DEV-2026-12-01-quillon-008, a FUCQ-609 follow-up, at 209bdfb31.
+  - f554: `changeDeclaration` re-syncs the native checkbox after render.
+  - f355: the locator is now `:scope > summary`.
+  - f539: the test steps the clock when Next release is unavailable.
+  - Specs 461/461. Known risk: f554's second loop pass may still collapse the form.
+- **Java CI 46569954401 at 4979d260d: green on tests.** 2401 run, 0 failures, 0 errors. The job was marked failed only by the CI resource monitor ("supervised Maven process closure is empty"). Recorded in batches.md as green with that note; the java lease is released. The CI monitor fault may need a SCAF or infra follow-up.
+- **Filed FUCQ-610** (Bug, f524 focus ring). Goopy Geer (bug-fixer) is fixing it with `:focus-within` on the frame wrapper.
+- **web-e2e batch at e97de2fbb:** Maximus the Horse is running f554, f355, f539, f357, f550, f555, f556, f551 and f595. Lease is held until 06:33Z; worktree batch-web-e2e-20261201-0435.
+- **Still running:** Yosemite Sam on FUCQ-335, cut-off 06:30Z.
