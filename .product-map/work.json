@@ -14308,14 +14308,14 @@
           "name": "Mike Wazowski",
           "role": "story-lead",
           "harness": "claude-code",
-          "observed_at": "2026-12-01T01:43:18Z",
-          "expires_at": "2026-12-01T01:43:18Z",
+          "observed_at": "2026-12-01T01:59:42Z",
+          "expires_at": "2026-12-01T01:59:42Z",
           "source": "usget-quillon dispatcher brief",
-          "status": "stopped: waiting on MSG-2026-12-01-quillon-001 (contact-once); Result written"
+          "status": "stopped: all slices built and reviewed; waiting on f355/f520/f554 browser run on the final commit"
         }
       ],
-      "note": "Slices a and b built and reviewed; f355 browser case written, not run; contact-once waits on MSG-2026-12-01-quillon-001.",
-      "observed_at": "2026-12-01T01:43:18Z",
+      "note": "Slices a, b and c built and reviewed; f355 updated, browser cases not run; batch pending.",
+      "observed_at": "2026-12-01T01:59:42Z",
       "slices": [
         {
           "id": "stock-collapse",
@@ -14333,9 +14333,10 @@
         },
         {
           "id": "contact-once",
-          "status": "blocked",
+          "status": "complete",
           "title": "Contact asked once in setup, Your details row with Change, one exit per step",
-          "observed_at": "2026-12-01T01:39:57Z"
+          "observed_at": "2026-12-01T01:59:42Z",
+          "evidence": "b880f8609 reviewed by lead: diff vs revised AC3/AC4 (inline Change keeps hold, Continue saves setup values via existing call), story set 544/544, boundaries and ui-ratchet 135/135 green; browser case pending"
         },
         {
           "id": "browser-case",
