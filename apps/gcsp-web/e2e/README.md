@@ -185,15 +185,14 @@ Five-flow duration and peak allocation must be measured on the final run. The 3 
 apply; a resource stop leaves the exact incomplete cases visible for a separately bounded continuation.
 
 FUCQ-556 selects the synthetic Orders lifecycle and provider-none blocked approval with `--case f556`; the
-declined connected case is explicitly skipped because its existing file seam lacks a supported composed-policy
-input. It uses actual signed public commands and readbacks for ordering,
+declined and proposed-time Help states run through the FUCQ-627 `declined-order` and `proposed-handover-time` journeys
+(`--case f556` also runs `f556-declined` and `f556-proposed`), captured at 1280 and 375 with no frozen Node pair, because
+the frozen reference has no such journeys. It uses actual signed public commands and readbacks for ordering,
 grouped document acknowledgement, keyboard handover booking, no-show/rebooking/history and return outcomes.
 Only this family enables its existing lifecycle providers. Its case-owned return policy copy changes only the
 existing missed-return outcome fields, with source/fixture hashes and deltas in the receipt. The supported return
 seam pins its own file policy version; the approvals seam instead requires the accepted order's composed version.
-The ordering state has one actual frozen Node/Angular pair at 1280 and 390. Proposed-handover connected proof is
-unavailable with the bundled `proposeChange=false` policy and remains an explicit original acceptance gap;
-component proof does not close it. Screenshots still need human review and full suites remain in the shared batch.
+The ordering state has one actual frozen Node/Angular pair at 1280 and 390. Screenshots still need human review and full suites remain in the shared batch.
 
 Select FUCQ-595 with `npm --prefix apps/gcsp-web run test:e2e -- --case f595`. It keeps the original account tab through the actual public release, verifies healthy offer/order envelopes and absence of the two duplicate panels, captures a matching frozen Node/Angular 1280 pair, then aborts an actual preview transport read and proves keyboard recovery from a successful real reread. Desktop and 375px failure/healthy captures support visual review; the new pair still requires a human verdict. No success responses are substituted.
 

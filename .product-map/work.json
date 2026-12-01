@@ -11065,7 +11065,7 @@
       "evidence": "Sourcea5d14378d; finalcb18938ba registered family2pass/0fail/1declineskip; lead164/root146focused cases, scoped static checks green; PughSol/high no blocking source findings. Actual1280/390pair reviewed by lead; human pending.",
       "id": "FUCQ-556",
       "note": "Partial original13point/sixAC build. AC1/2/3/5source+connected evidence; AC4declined/proposed connected and AC6human pair remain. Material full-screen visual differences reported; no Done/InReview claim.",
-      "observed_at": "2026-11-25T07:09:34Z",
+      "observed_at": "2026-12-01T18:03:14Z",
       "original_status": "In Progress",
       "slices": [
         {
@@ -11083,16 +11083,16 @@
           "evidence": "Canonical source reviewed; lead164and root146focused tests; actual tracker/currentowner/Next/blocked plus grouped task/acknowledgement readback pass in cb18938ba connected run."
         },
         {
-          "evidence": "Canonical slot/history and actual booking/no-show/rebook/earlier-missed/return-missed pass. Original declined/proposed-handover connected help substates remain unavailable; no criterion waived.",
+          "evidence": "abf22a8a9 registered f556 family 4 pass/0 fail/0 skip (run web-e2e-20261201-180137-6c57aa): connected declined Get help and proposed-time Can't make it? Get help via FUCQ-627 journeys, plus prior booking/no-show/rebook/return-missed; lead diff review.",
           "id": "appointment-return",
-          "observed_at": "2026-11-25T07:09:34.292279+00:00",
-          "status": "in-progress",
+          "observed_at": "2026-12-01T18:03:14Z",
+          "status": "complete",
           "title": "Appointment return history help and missed-state parity (3 points)"
         },
         {
-          "evidence": "cb18938ba real family2pass/0fail/1declineskip; exact1280/390same-order pair captured and lead-reviewed. Human verdict, observed full-screen differences and covering batch remain; Safari not run.",
+          "evidence": "abf22a8a9 family 4/0/0; ordering 1280/390 Node/Angular pair from cb18938ba; declined/proposed captured Angular-only at 1280/375 (frozen Node lacks these journeys). AC6 human verdict and covering batch remain.",
           "id": "integration-proof",
-          "observed_at": "2026-11-25T07:09:34.292279+00:00",
+          "observed_at": "2026-12-01T18:03:14Z",
           "status": "in-progress",
           "title": "Supported sibling integration and actual same-state pair (2 points)"
         }
