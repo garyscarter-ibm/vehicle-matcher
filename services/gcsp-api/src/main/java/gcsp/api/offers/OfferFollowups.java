@@ -217,13 +217,6 @@ public class OfferFollowups {
             var nextView = access.ownedView(p, nextId);
             if (previousView.isEmpty() || nextView.isEmpty() || !"declined".equals(previousView.get().state())
                     || !"pending".equals(nextView.get().state())) return no;
-            JsonNode previousQuote;
-            JsonNode nextQuote;
-            String previousNumber;
-            String nextNumber;
-            String clockVersion;
-            String previousSlot;
-            String nextSlot;
             try (Connection c = sources.get().getConnection()) {
                 Object[] a = quote(c, p, previousView.get().quote().quoteId());
                 Object[] b = quote(c, p, nextView.get().quote().quoteId());
@@ -231,27 +224,21 @@ public class OfferFollowups {
                         + "AND o.run_id = h.run_id AND o.hold_id = h.hold_id WHERE o.environment_id = ? AND o.run_id = ? "
                         + "AND o.offer_id = ? AND h.state = 'active' AND h.hold_type = 'buddy-offer' AND h.employee_id = ?",
                         rs -> rs.getString(1), p.environmentId(), p.runId(), nextId, p.employeeId());
-                Long clock = OfferDecisions.one(c, "SELECT clock_version FROM run_clocks WHERE environment_id = ? AND run_id = ?",
-                        rs -> rs.getLong(1), p.environmentId(), p.runId());
-                if (a == null || b == null || !slot.equals(holdSlot) || clock == null) return no;
-                previousQuote = (JsonNode) a[0];
-                previousNumber = (String) a[1];
-                nextQuote = (JsonNode) b[0];
-                nextNumber = (String) b[1];
-                previousSlot = (String) a[3];
-                nextSlot = (String) b[3];
-                clockVersion = Long.toString(clock);
+                if (a == null || b == null || !slot.equals(holdSlot)) return no;
                 Instant quoted = nextView.get().quote().quotedAt();
-                // quotedAt is run time, confirmedAt wall time, so only the pinned brief version ties the quote to the brief.
-                if (!(Boolean) a[2] || !(Boolean) b[2] || quoted == null || quoted.isAfter(s.now())) return no;
+                // Node's freshness check; both instants are run time (FUCQ-570 brief writes use the scoped clock).
+                Instant confirmed = OffsetDateTime.parse(current.get("confirmedAt").textValue()).toInstant();
+                if (!(Boolean) a[2] || !(Boolean) b[2] || quoted == null || quoted.isBefore(confirmed)
+                        || quoted.isAfter(s.now())) return no;
             }
-            ObjectNode previous = FollowupComparison.offer(previousView.get(), p.runId(), clockVersion, s.decision().decisionId(),
-                    previousQuote, previousNumber, new CurrentCarComparison.Owner(p.environmentId(), p.runId(), p.employeeId(), previousSlot));
-            ObjectNode next = FollowupComparison.offer(nextView.get(), p.runId(), clockVersion, null, nextQuote, nextNumber,
-                    new CurrentCarComparison.Owner(p.environmentId(), p.runId(), p.employeeId(), nextSlot));
+            // Node compares the offers its owner read returns, handoff and accept included.
+            JsonNode previous = access.readForEmployee(p, s.decision().offerId()).value();
+            JsonNode next = access.readForEmployee(p, nextId).value();
             JsonNode config = assumption(p, s.now(), BriefAssumptions.RECOMMENDATION).path("value");
-            if (previous == null || next == null) return no;
-            ObjectNode comparison = FollowupComparison.build(previous, next, current, config);
+            if (!(previous instanceof ObjectNode prev) || !(next instanceof ObjectNode nxt)
+                    || !s.decision().decisionId().equals(prev.path("followup").path("decisionId").asText(null))
+                    || !nextId.equals(nxt.path("offerId").asText(null))) return no;
+            ObjectNode comparison = FollowupComparison.build(prev, nxt, current, config);
             if (comparison == null || !(s.service().history(s.scope()) instanceof BriefResult.Ok ok)
                     || ok.value().get("versions").get(ok.value().get("versions").size() - 1).get("briefVersion").longValue() != version) {
                 return no;

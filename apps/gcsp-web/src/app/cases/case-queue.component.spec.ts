@@ -102,7 +102,8 @@ describe('actual Greg route, native controls and case focus', () => {
   it('uses associated native inputs, a separate review and Cancel without a write', async () => {
     await open(); for (const control of Array.from(root().querySelectorAll('input,select,textarea'))) expect(root().querySelector(`label[for="${control.id}"]`)).toBeTruthy();
     expect(root().querySelector('input[type="datetime-local"]')).toBeTruthy(); review();
-    expect(document.activeElement).toBe(root().querySelector('[data-case-review]')); expect(text()).toContain('Confirm case update'); expect(client.updateCase).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(root().querySelector('[data-case-review]')); expect(text()).toContain('Confirm case update');
+    expect(root().querySelectorAll('[data-case-review]').length).toBe(1); expect(Array.from(root().querySelectorAll('button')).filter(b => b.textContent?.trim() === 'Confirm case update').length).toBe(1); expect(client.updateCase).not.toHaveBeenCalled();
     button('Cancel').click(); await settle(); expect(document.activeElement?.id).toBe(page.control('status')); expect(client.updateCase).not.toHaveBeenCalled();
   });
   it('focuses validation summary and its links focus the invalid control', async () => {

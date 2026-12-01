@@ -114,18 +114,6 @@
             }
           </section>
         }
-        @if (view().review) {
-          <section class="case-step case-confirmation"><h3 tabindex="-1" data-case-review>{{ view().uncertain ? 'Update outcome unknown' : 'Confirm case update' }}</h3>
-            <gcsp-fact-list [rows]="reviewFacts()" />
-            @if (!view().uncertain) {
-              <p>This records the reviewed status, reason{{ view().review?.input?.nextAction === undefined ? '' : ', next action, due time' }} and remedy for this case.</p>
-              <div class="gcsp-actions"><button gcspButton type="button" [disabled]="!view().canConfirm" (click)="perform('confirm')">Confirm case update</button>
-                <button gcspButton variant="ghost" type="button" [disabled]="view().pending" (click)="cancelReview()">Cancel</button></div>
-            } @else { <p>Checking current cases does not prove whether this update was recorded. Retry only if you intend to send the same reviewed update.</p>
-              @if (view().canRetry) { <button gcspButton type="button" (click)="perform('retry')">Retry the same case update</button> }
-            }
-          </section>
-        }
         @if (view().detail; as detail) {
           <gcsp-fact-list [rows]="detail.facts" />
           @if (detail.remedy; as remedy) { <section class="case-step"><h3>{{ remedy.title }}</h3><gcsp-fact-list [rows]="remedy.facts" /></section> }

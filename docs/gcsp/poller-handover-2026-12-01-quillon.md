@@ -66,3 +66,45 @@ Russell is AFK overnight. He said: act on his answers, then pick up stories; if 
 - f557 also fails at `keytool -importcert` into trust.p12. This is not yet diagnosed.
 - Run the batch after FUCQ-603 merges. The expired terms break any family that accepts or orders.
 - CI's browser mode registers only 18 families, not f266, f524 or f539, so those new cases need the local run.
+
+## Update 01:05 UTC
+
+- Merged and closed since the first hand-over: FUCQ-281 (a7d14cab6), FUCQ-356 (ae1a67f9a), FUCQ-307 (7f69bf564, docs only: measured, no CSS cut; a retail-theme CSS trim is proposed in docs/gcsp/page-weight-2026-12-01.md and not filed).
+- Running:
+  - Hippety Hopper: FUCQ-603 (edits in the worktree, not yet committed).
+  - Mickey Mouse: FUCQ-350 cohort (story-lead). It touches run-wide count tests, PresenterScenarioMainHttpTest and DemoPreparationTest.
+  - Mike Wazowski: FUCQ-355 (story-lead, 3 slices).
+  - Henery Hawk: FUCQ-539, built and waiting for FUCQ-603.
+- Stopped: Marvin the Martian (FUCQ-377 done).
+- Still to do after FUCQ-603 merges:
+  1. Redispatch Java CI and claim the java lease at the new base.
+  2. Rebase FUCQ-539 on base, rerun the offers tests and merge it.
+  3. Run web-e2e locally with the settings in the 00:50 update.
+- Queue left: FUCQ-357 (13), after FUCQ-355.
+
+## Update 01:25 UTC
+
+- FUCQ-539 merged at b1599bd79 and closed (story Java set 236/0 after FUCQ-603). Jira stays In Progress: its browser case f539 is still unrun.
+- Claimed FUCQ-339 (DEV-2026-11-10-GC-020, 3 pts, best-match marker on Paula's preview cards). Story-lead Wyldstyle is building it in its worktree.
+- Not claimable tonight without a human:
+  - FUCQ-334: whether acting-user setup means impersonation, against own-login separation.
+  - FUCQ-336: pacing, pause/reset and ownership semantics.
+  - FUCQ-337: needs FUCQ-338's current-car ruling first.
+  - vesper-011/012/013: need a registered OIDC provider, an agreed recipient and live BMW systems.
+  - FUCQ-394: needs prioritisation.
+- FUCQ-335 (13 pts) is buildable but shares stock files with FUCQ-355, so it waits for 355 to merge. FUCQ-357 also follows 355.
+
+## Update 01:40 UTC
+
+- The web-e2e batch at 6dc17b484 was red, and the line is recorded in batches.md: 55 run, 41 passed, 4 failed, 10 cancelled at the chunk limit.
+  - f266 failed because FUCQ-356 left a duplicate review block in case-queue.component.html.
+  - f557's keytool setup failure passed alone, 7/7.
+- Filed **FUCQ-604** (Bug, High, parent FUCQ-110) and fixed it at 99b23ff7f by deleting the duplicate block. The cases specs pass, 139/139, and the new assertion fails on the old template. Jira stays In Progress until f266 passes.
+- Lease `batch web-e2e @841f8eea` (until 03:31Z) is held for Goofy, who is running the unrun families in four chunks in worktree `batch-web-e2e-20261201-0135`. Evidence goes to `.claude/test-runs/quillon-batch-web-e2e-20261201c/`. After the report: record a batches.md line, release the lease and drop that worktree.
+
+## Update 01:50 UTC
+
+- FUCQ-339 merged at 973318956 and closed. It stays In Progress in Jira until its browser case f339 runs. Goofy was asked to run it as chunk E at 299ef7339.
+- Java CI 46550321706 at 6dc17b484 was red: 1826 run, 1 failed (GregOrderPlanJourneyHttpTest cart-hold case: no car Paula may claim). The line is recorded and the java lease is released.
+- Filed **FUCQ-605** (Bug, Medium, P3, DEV-2026-12-01-quillon-003) for that failure; it is probably another fixed date that has now passed, like FUCQ-603. Road Runner, a bug-fixer, is working on it in its worktree.
+- After FUCQ-605 merges, dispatch Java CI again with `gh workflow run f555-java-ci.yml --ref gcsp-poc-dev -f mode=canonical`, claiming the java lease first.

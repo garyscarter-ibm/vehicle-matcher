@@ -4387,13 +4387,36 @@
     {
       "assignee": "",
       "id": "FUCQ-339",
-      "observed_at": "2026-11-10T11:32:23Z",
+      "observed_at": "2026-12-01T01:33:32Z",
       "original_status": "To Do",
       "status": "To Do",
       "title": "Make the existing best-match recommendation easier to identify",
       "type": "Story",
-      "unsliced": true,
-      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-339"
+      "unsliced": false,
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-339",
+      "slices": [
+        {
+          "id": "S1",
+          "status": "complete",
+          "title": "Recommended marker and card emphasis in gcsp-brief-preview-card, specs, gallery, COMPONENTS",
+          "observed_at": "2026-12-01T01:28:30Z",
+          "evidence": "lead review of diff; 11 spec files 123/123 (preferences, brief-preview-card, kit); check:boundaries PASS; ui-ratchet/angular-styles/source-kit 345/345; painted-copy 11/11"
+        },
+        {
+          "id": "S2",
+          "status": "in-progress",
+          "title": "Registered browser case best-match-hierarchy (authored, run by batch owner)",
+          "observed_at": "2026-12-01T01:33:32Z",
+          "evidence": "89313d30e authored and registered; browser run pending batch owner"
+        },
+        {
+          "id": "S3",
+          "status": "blocked",
+          "title": "Story integration: narrow specs, boundaries, render check, Result",
+          "observed_at": "2026-12-01T01:33:32Z",
+          "evidence": "narrow specs, boundaries, ratchets and gallery render passed; waits on f339 browser run on final commit"
+        }
+      ]
     },
     {
       "assignee": "",
@@ -14218,6 +14241,55 @@
         }
       ],
       "note": "Built on dev/DEV-2026-11-16-016 e273d8461; story test set green; web-e2e browser check and batch pending."
+    },
+    {
+      "id": "FUCQ-539",
+      "title": "Build the handoff and current-car comparison for Java follow-up offers in the ready state",
+      "type": "Story",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-539",
+      "branch": "dev/DEV-2026-11-22-vesper-015",
+      "component_ids": [
+        "offer-journey"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Henery Hawk",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-12-01T00:30:00Z",
+          "expires_at": "2026-12-01T00:30:00Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "stopped: waiting on overnight f539 browser check; Result written"
+        }
+      ],
+      "note": "Java ready follow-up built and reviewed at 2f80b4899; f539 browser case written, unrun (overnight); batch run pending.",
+      "observed_at": "2026-12-01T00:25:09Z",
+      "slices": [
+        {
+          "id": "java-followup",
+          "status": "complete",
+          "title": "Ready follow-up offers carry Node's handoff, accept and run-time freshness check",
+          "observed_at": "2026-12-01T00:25:09Z",
+          "evidence": "Lead review of 2f80b4899; OfferDeclineJourneyHttpTest ready/handoff/accept/freshness assertions passed under signed OIDC and native PG before the base-reproduced ordering-terms expiry at line 396"
+        },
+        {
+          "id": "browser-case",
+          "status": "in-progress",
+          "title": "Registered browser case followup-handoff.test.mjs",
+          "observed_at": "2026-12-01T00:25:09Z",
+          "evidence": "followup-handoff.test.mjs written and registered as f539; not run (3.5 GiB, overnight)"
+        },
+        {
+          "id": "integration",
+          "status": "in-progress",
+          "title": "Story test set and lead review on the final commit",
+          "observed_at": "2026-12-01T00:25:09Z",
+          "evidence": "Story test set run; waiting on overnight f539 and batch"
+        }
+      ]
     },
     {
       "id": "FUCQ-355",

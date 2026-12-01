@@ -28,6 +28,7 @@ CASES = {
     'f550': 'apps/gcsp-web/e2e/live-refresh.test.mjs',
     'f551': 'apps/gcsp-web/e2e/account-parity.test.mjs',
     'f552': 'apps/gcsp-web/e2e/preferences-parity.test.mjs',
+    'f339': 'apps/gcsp-web/e2e/best-match-hierarchy.test.mjs',
     'f553': 'apps/gcsp-web/e2e/stock-choices-parity.test.mjs',
     'f554': 'apps/gcsp-web/e2e/manual-review-parity.test.mjs',
     'f555': 'apps/gcsp-web/e2e/offer-parity.test.mjs',
@@ -43,6 +44,7 @@ CASES = {
     'f521': 'apps/gcsp-web/e2e/orders-no-effect-retry.test.mjs',
     'f595': 'apps/gcsp-web/e2e/account-release-parity.test.mjs',
     'f524': 'apps/gcsp-web/e2e/outbox-preview.test.mjs',
+    'f539': 'apps/gcsp-web/e2e/followup-handoff.test.mjs',
 }
 
 
