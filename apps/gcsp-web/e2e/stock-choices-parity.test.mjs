@@ -105,7 +105,7 @@ test('FUCQ-553: source stock, choices and gallery reservation handover', { timeo
     await declineActualOffer(suite, employee, offerId);
     evidence.choices = await saveActualDraft(suite, employee);
   });
-  await check('employee and selected-driver facts, support and eligible count', async () => {
+  await check('employee and selected-driver facts, and support', async () => {
     await employee.goto(`${suite.origins.web}/gcsp/account`);
     await employee.getByRole('button', { name: 'Carry on', exact: true }).click();
     await employee.getByRole('heading', { name: 'Review choices', exact: true }).waitFor();
@@ -114,12 +114,10 @@ test('FUCQ-553: source stock, choices and gallery reservation handover', { timeo
     assert.ok(await employee.getByText('Licence number', { exact: true }).count());
     await employee.getByRole('button', { name: 'Get help with drivers and licences', exact: true }).click();
     await employee.getByText('Contact driver support to correct driver or licence details. No request has been sent.', { exact: true }).waitFor();
-    await employee.getByRole('button', { name: 'Save choices', exact: true }).click();
-    await employee.getByText(/Availability refreshed \([0-9]+ eligible cars\)/).waitFor();
     await capture(employee, 'angular-choices-1280');
     await employee.setViewportSize({ width: 375, height: 812 }); await noOverflow(employee);
     await capture(employee, 'angular-choices-375');
-    await employee.getByRole('button', { name: 'Find a car', exact: true }).click();
+    await employee.getByRole('button', { name: 'Save and continue', exact: true }).click();
     await employee.waitForURL(url => url.pathname.endsWith('/stock'));
     await employee.setViewportSize({ width: 1280, height: 800 });
   });

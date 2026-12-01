@@ -63,7 +63,7 @@ async function chooseOrderDetails(suite, employee) {
   for (const [id, value] of [['#choices-phone', '07700 900123'], ['#choices-email', 'paula@example.test']]) {
     if (!await form.locator(id).inputValue()) await form.locator(id).fill(value);
   }
-  await form.getByRole('button', { name: 'Find a car', exact: true }).click();
+  await form.getByRole('button', { name: 'Save and continue', exact: true }).click();
   await employee.waitForURL((url) => url.pathname === '/gcsp/stock');
 }
 
