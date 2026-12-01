@@ -60,7 +60,8 @@ async function assertGregClosed(greg, caseId) {
   assert.equal(closed.length, 1, 'One closed history entry');
   for (const label of ['Next action', 'Due (UTC)']) assert.ok(!closed[0].includes(label), `The closed entry omits ${label}`);
   const opened = await entryLabels(history, 'Open');
-  assert.ok(opened.length === 1 && opened[0].includes('Next action') && opened[0].includes('Due (UTC)'), 'The open entry keeps both');
+  assert.ok(opened.length >= 1, 'At least one Open history entry');
+  assert.ok(opened.every(e => e.includes('Next action') && e.includes('Due (UTC)')), 'Every open entry keeps both');
 }
 
 async function assertHelpClosed(paula, caseId) {

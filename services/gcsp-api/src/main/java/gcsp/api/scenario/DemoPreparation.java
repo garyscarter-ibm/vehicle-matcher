@@ -189,6 +189,7 @@ public final class DemoPreparation {
                 return WorkResult.ok(F.objectNode().put("runId", runId).put("prepared", false));
             }
             for (JsonNode p : file.principals()) insertPerson(tx, environmentId, runId, p);
+            if (!scenario.mechanics()) for (JsonNode p : file.cohort()) insertPerson(tx, environmentId, runId, p);
             tx.write("INSERT INTO scenario_runs (environment_id, run_id, scenario_id, scenario_version, fixture_version, "
                     + "policy_version, preparation_version, state) VALUES (?, ?, ?, ?, ?, ?, ?, 'preparing')",
                     environmentId, runId, scenario.scenarioId(), scenario.scenarioVersion(), scenario.fixtureVersion(),

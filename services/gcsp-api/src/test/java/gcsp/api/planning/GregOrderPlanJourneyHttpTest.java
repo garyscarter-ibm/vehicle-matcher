@@ -327,12 +327,18 @@ class GregOrderPlanJourneyHttpTest {
             String collection = smallestCollectionDate(account);
             ObjectNode varied = originalPaula.record().deepCopy();
             List<ObjectNode> windows = paulaCollectionWindows(varied);
+            // Widen each window and requiredBy only when the seed's dates do not already cover the collection day.
             for (ObjectNode window : windows) {
-                assertTrue(LocalDate.parse(collection).isAfter(LocalDate.parse(window.get("latestCollectionDate").asText())));
-                window.put("latestCollectionDate", collection);
+                String latest = window.get("latestCollectionDate").asText();
+                if (LocalDate.parse(collection).isAfter(LocalDate.parse(latest))) window.put("latestCollectionDate", collection);
+                assertFalse(LocalDate.parse(collection).isAfter(LocalDate.parse(window.get("latestCollectionDate").asText())),
+                        "the window contains the collection day");
+                assertFalse(LocalDate.parse(collection).isBefore(LocalDate.parse(window.get("earliestCollectionDate").asText())),
+                        "the window contains the collection day");
             }
-            // The fixed requiredBy fact (2026-12-01) has also passed on a run clock two days ahead of wall time.
-            ((ObjectNode) varied.at("/employeeFacts/requiredBy")).put("value", collection + "T23:59:59.999Z");
+            ObjectNode requiredBy = (ObjectNode) varied.at("/employeeFacts/requiredBy");
+            String collectionEnd = collection + "T23:59:59.999Z";
+            if (Instant.parse(collectionEnd).isAfter(Instant.parse(requiredBy.get("value").asText()))) requiredBy.put("value", collectionEnd);
             ObjectNode roundTrip = varied.deepCopy();
             List<ObjectNode> originalWindows = paulaCollectionWindows(originalPaula.record());
             List<ObjectNode> restoredWindows = paulaCollectionWindows(roundTrip);
@@ -348,7 +354,7 @@ class GregOrderPlanJourneyHttpTest {
             assertEquals(200, ready.status(), ready.toString());
             assertEquals("ready", ready.body().at("/value/state").asText(), ready.toString());
             assertEquals("current:employee-paula", ready.body().at("/value/currentContract/contractId").asText());
-            assertEquals(collection, ready.body().at("/value/currentContract/latestCollectionDate").asText());
+            assertEquals(windows.get(0).get("latestCollectionDate").asText(), ready.body().at("/value/currentContract/latestCollectionDate").asText());
             saveDraft(paula, ready.body().get("value"), collection);
 
             JsonNode eligible = null;

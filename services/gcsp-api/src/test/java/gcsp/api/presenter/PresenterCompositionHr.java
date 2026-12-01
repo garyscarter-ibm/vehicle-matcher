@@ -29,7 +29,7 @@ final class PresenterCompositionHr {
         ObjectNode c = JSON.createObjectNode();
         c.put("mode", "replacement").put("oldContractId", "current:" + EMPLOYEE).put("slotId", SLOT)
                 .put("schemeId", "choices-fs-uk").put("driverId", "driver:" + EMPLOYEE)
-                .put("contractOptionId", "twelve-month-12000").put("requestedCollectionDate", "2026-11-12")
+                .put("contractOptionId", "twelve-month-12000").put("requestedCollectionDate", "2027-01-11")
                 .put("collectionLocationId", "demo-collection-centre").put("brand", "bmw")
                 .put("expectedReturnMileage", 20000).put("specialRequirements", "");
         c.putObject("contact").put("phone", "01632 960000").put("email", "nova.mason@gcsp-demo.com");

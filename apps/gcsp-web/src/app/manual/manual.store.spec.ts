@@ -107,6 +107,15 @@ describe('manual claim and ordering command lane', () => {
     expect(store.detailsDirty()).toBe(false); expect(store.declarations()).toEqual({});
     expect(client.saveReviewDetails).not.toHaveBeenCalled(); expect(client.release).not.toHaveBeenCalled();
   });
+  it('clears every declaration tick when a details edit begins, keeping the hold and releasing nothing (FUCQ-609)', async () => {
+    await readyToSubmit(); const hold = store.projection().claim?.hold;
+    expect(store.declarations()).toEqual({ read: true, return: true });
+    expect(store.beginDetailsEdit()).toBe(true);
+    expect(store.declarations()).toEqual({}); expect(store.projection().claim?.hold).toEqual(hold); expect(client.release).not.toHaveBeenCalled();
+  });
+  it('refuses to begin a details edit, and keeps the ticks, while a resume is required', async () => {
+    await store.enter(); expect(store.state()).toBe('resume-required'); expect(store.beginDetailsEdit()).toBe(false);
+  });
   it('keeps the review hold when details are reopened and continued', async () => {
     await readyToSubmit(); await store.beginReview();
     expect(client.review).not.toHaveBeenCalled(); expect(client.claim).not.toHaveBeenCalled();

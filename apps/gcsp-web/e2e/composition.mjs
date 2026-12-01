@@ -48,7 +48,7 @@ function identity(pid) {
 }
 
 export async function startComposition({ caseId = 'f548', ordering = 'synthetic', claims = 'local', scenarioId = null } = {}) {
-  assert.ok(['f340', 'f548', 'f549', 'f550', 'f551', 'f552', 'f553', 'f554', 'f555-pending', 'f555-accept', 'f555-decline', 'f555-rejected', 'f555-uncertain', 'f357', 'f357-order', 'f357-offer', 'f556', 'f556-blocked', 'f557', 'f558', 'f561', 'f520', 'f521', 'f595', 'f524', 'f539', 'f559', 'f559-learned', 'f560', 'f339'].includes(caseId));
+  assert.ok(['f340', 'f355', 'f548', 'f549', 'f550', 'f551', 'f552', 'f553', 'f554', 'f555-pending', 'f555-accept', 'f555-decline', 'f555-rejected', 'f555-uncertain', 'f357', 'f357-order', 'f357-offer', 'f556', 'f556-blocked', 'f557', 'f558', 'f561', 'f520', 'f521', 'f595', 'f524', 'f539', 'f559', 'f559-learned', 'f560', 'f339'].includes(caseId));
   assert.ok(['synthetic', 'rejected', 'unknown-then-rejected'].includes(ordering));
   assert.ok(['local', 'controlled'].includes(claims));
   assert.ok(scenarioId === null || (caseId === 'f521' && ['normal-success', 'durable-pending'].includes(scenarioId)));
@@ -94,6 +94,7 @@ export async function startComposition({ caseId = 'f548', ordering = 'synthetic'
   assert.equal(plan.windows.reduce((total, window) => total + window.stock.length, 0), input.stockPlan.stockCount);
   assert.ok(plan.windows.length <= 100 && input.stockPlan.stockCount <= 10000, 'Bound retained input windows/cars');
   let walkthroughPreparation;
+  let walkthroughReleaseAt;
   if (caseId === 'f340') {
     const preparation = JSON.parse(readFileSync(path.join(ROOT, 'server/gcsp/fixtures/scenarios/suv-walkthrough-v1.json'), 'utf8'));
     assert.equal(preparation.stock.sha256, input.stockPlan.sha256);
@@ -102,11 +103,12 @@ export async function startComposition({ caseId = 'f548', ordering = 'synthetic'
     assert.equal(window.availableAt, preparation.stock.releaseAt);
     assert.equal(window.stock.length, preparation.stock.count);
     assert.ok(window.stock.length <= 100);
-    // Preserve the whole source window, including every car/fact/identity/date. Only input selection changes.
-    plan = { ...plan, windows: [window] };
+    // Whole source window kept; only its release moves to 11:30Z on the run's start day (London date, as RunClock).
+    walkthroughReleaseAt = `${new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date())}T11:30:00.000Z`;
+    plan = { ...plan, windows: [{ ...window, availableAt: walkthroughReleaseAt }] };
     walkthroughPreparation = { fixtureVersion: preparation.fixtureVersion, sourcePlanSha256: sha(planBytes),
       selectedPlanSha256: sha(Buffer.from(JSON.stringify(plan))), selectedWindowId: window.windowId,
-      selectedReleaseAt: window.availableAt, selectedStockCount: window.stock.length,
+      sourceReleaseAt: window.availableAt, selectedReleaseAt: walkthroughReleaseAt, selectedStockCount: window.stock.length,
       basis: 'Whole retained window selected for bounded input preparation; actual Main reset and editor commands are exercised by f340.' };
   }
   const planFile = path.join(dirs.tmp, 'main-stock-plan.json');
@@ -801,7 +803,7 @@ export async function startComposition({ caseId = 'f548', ordering = 'synthetic'
         assert.equal(fault.confirmationsAfterFault[0].queuedAt, null);
       };
     }
-    return { context, receipt, origins, apiBase, input, plan, newPage, call, prepareInitialBrief, releaseMainOffer,
+    return { context, receipt, origins, apiBase, input, plan, walkthroughReleaseAt, newPage, call, prepareInitialBrief, releaseMainOffer,
       readImage: (page, locator) => imageObservers.get(page).read(locator),
       readActualHold, readOfferPersistence, restartApi, screenshot, compareFrozenNode, visitFrozenNode, failProductionQueueWrites, appointments,
       claims: { requests: claimRequests, pending() { claimMode = 'unknown'; }, rejectPending() { claimMode = 'rejected'; }, confirm() { claimMode = 'confirmed'; } },

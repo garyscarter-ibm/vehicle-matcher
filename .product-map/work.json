@@ -14347,6 +14347,55 @@
       ]
     },
     {
+      "id": "FUCQ-350",
+      "title": "Seed a demand cohort large enough to clear Greg's \"<5\" privacy band",
+      "type": "Story",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-350",
+      "branch": "dev/DEV-2026-11-10-GC-028",
+      "component_ids": [
+        "greg-operations",
+        "demo-control"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Mickey Mouse",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-12-01T02:20:00Z",
+          "expires_at": "2026-12-01T03:35:43Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "stopped: partial at c3bf0a8d3, Result written; no active worker"
+        }
+      ],
+      "slices": [
+        {
+          "id": "cohort-briefs",
+          "status": "complete",
+          "title": "Non-login cohort briefs confirmed through BriefService clear the demand band",
+          "observed_at": "2026-12-01T03:35:43Z",
+          "evidence": "c3bf0a8d3; lead review of diff; java scenario+demand+PresenterScenarioMainHttpTest 117/0/0 (1 skip), story set 235/0/0; greg-demand-policy specs 57/57"
+        },
+        {
+          "id": "cohort-offers",
+          "status": "not-started",
+          "title": "Cohort offer history (accepted, declined, expired, selected) through real services",
+          "observed_at": "2026-12-01T03:35:43Z",
+          "evidence": "needs a cohort-only offer history through real services; not attempted in this run"
+        },
+        {
+          "id": "integration",
+          "status": "blocked",
+          "title": "Story test set and Result on the final commit",
+          "observed_at": "2026-12-01T03:35:43Z",
+          "evidence": "partial: offer tiles still banded; browser case not written"
+        }
+      ],
+      "observed_at": "2026-12-01T03:35:43Z"
+    },
+    {
       "id": "FUCQ-357",
       "title": "One shared car summary component across Paula's screens",
       "type": "Story",

@@ -155,6 +155,40 @@ class PresenterScenarioMainHttpTest {
     }
 
     @Test
+    void mainGregDemandShowsExactCountsAtArrivalAndAfterReleaseWithTheBandUnchanged() throws Exception {
+        String body = resetBody(id(), current().getString("value.runId"));
+        String run = post(presenter, "/scenarios/reset", body).then().statusCode(200).extract().jsonPath()
+                .getString("value.activatedRunId");
+        assertEquals(15, count(run, "SELECT count(*) FROM briefs WHERE run_id = ?"));
+        assertEquals(1, count(run, "SELECT count(*) FROM briefs WHERE run_id = ? AND (buddy->>'searchConsent')::boolean"));
+        String greg = PresenterClockSupport.token(signingJwk, "sub-greg", "greg");
+        JsonNode arrival = demand(greg);
+        assertEquals(5, arrival.at("/privacy/threshold").asInt());
+        assertEquals("greg.demand.smallCountThreshold", arrival.at("/privacy/thresholdKey").asText());
+        assertEquals(false, arrival.at("/privacy/withheld").asBoolean());
+        assertExact(15, arrival.at("/demand/activeBriefs/count"));
+        assertExact(15, arrival.at("/demand/unmet/total/count"));
+        for (String table : new String[] {"byModelLine", "byBody", "byFuel"}) {
+            assertEquals(3, arrival.at("/demand/" + table).size(), table);
+            for (JsonNode row : arrival.at("/demand/" + table)) assertExact(5, row.path("count"));
+        }
+        assertEquals(4, arrival.at("/demand/essentials").size());
+        for (JsonNode row : arrival.at("/demand/essentials")) {
+            assertExact("seats".equals(row.path("field").asText()) || "charging".equals(row.path("field").asText()) ? 15 : 5,
+                    row.path("count"));
+        }
+        JsonPath clock = get(presenter, "/controls").then().statusCode(200).extract().jsonPath();
+        post(presenter, "/controls/tick", "{\"commandId\":\"" + id() + "\",\"expectedClockVersion\":"
+                + clock.getLong("value.clockVersion") + ",\"mode\":\"next-release\"}").then().statusCode(200)
+                .body("value.tick.state", equalTo("completed"));
+        assertEquals(1, count(run, "SELECT count(*) FROM buddy_offers WHERE run_id = ?"));
+        JsonNode released = demand(greg);
+        assertEquals(5, released.at("/privacy/threshold").asInt());
+        assertExact(15, released.at("/demand/activeBriefs/count"));
+        assertEquals(1, count(run, "SELECT count(*) FROM buddy_offers WHERE run_id = ? AND employee_id = 'employee-paula'"));
+    }
+
+    @Test
     void mainRefusesStaleVersionsAndChangedResetInputsBeforeWriting() throws Exception {
         String run = current().getString("value.runId");
         String body = resetBody(id(), run);
@@ -322,7 +356,7 @@ class PresenterScenarioMainHttpTest {
                 .body("value.runId", equalTo(run)).body("value.policyVersion", equalTo(POLICY));
         PresenterClockSupport.as(employee).get("/api/gcsp/v1/brief").then().statusCode(200)
                 .body("value.brief.policyVersion", equalTo(POLICY)).body("value.brief.briefVersion", equalTo(1));
-        assertEquals(1, count(run, "SELECT count(*) FROM briefs WHERE run_id = ?"));
+        assertEquals(15, count(run, "SELECT count(*) FROM briefs WHERE run_id = ?"));
         try (Connection c = connection(); PreparedStatement ps = c.prepareStatement(
                 "SELECT content::text, buddy::text, brief_version, operation, policy_version FROM briefs WHERE run_id = ? AND employee_id = 'employee-paula'")) {
             ps.setString(1, run);
@@ -345,6 +379,17 @@ class PresenterScenarioMainHttpTest {
                 assertEquals(POLICY, rs.getString(5));
             }
         }
+    }
+
+    private JsonNode demand(String greg) throws Exception {
+        var response = PresenterClockSupport.as(greg).get("/api/gcsp/v1/greg/demand");
+        assertEquals(200, response.statusCode(), response.asString());
+        return JSON.readTree(response.asString()).path("value");
+    }
+
+    private static void assertExact(long expected, JsonNode count) {
+        assertEquals("exact", count.path("kind").asText(), count.toString());
+        assertEquals(expected, count.path("value").asLong(), count.toString());
     }
 
     private JsonPath current() {

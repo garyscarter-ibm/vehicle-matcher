@@ -108,3 +108,67 @@ Russell is AFK overnight. He said: act on his answers, then pick up stories; if 
 - Java CI 46550321706 at 6dc17b484 was red: 1826 run, 1 failed (GregOrderPlanJourneyHttpTest cart-hold case: no car Paula may claim). The line is recorded and the java lease is released.
 - Filed **FUCQ-605** (Bug, Medium, P3, DEV-2026-12-01-quillon-003) for that failure; it is probably another fixed date that has now passed, like FUCQ-603. Road Runner, a bug-fixer, is working on it in its worktree.
 - After FUCQ-605 merges, dispatch Java CI again with `gh workflow run f555-java-ci.yml --ref gcsp-poc-dev -f mode=canonical`, claiming the java lease first.
+
+## Update 02:05 UTC
+
+- **Merged and closed:**
+  - FUCQ-605 (1dba414e2): a test-only fix. Paula's seeded requiredBy of 2026-12-01 had passed on the advanced run clock.
+  - FUCQ-355 (cf46a0b8c): ruled inline-keep-hold. Specs pass, 392/392. Its browser cases f355, f554 and f520 are unrun.
+- Filed **FUCQ-606** (Bug, High). Paula, Alex and Jordan's seeded renewal dates end on 2026-12-01, so the demo blocks every car from 2 Dec, wall time. Building option B (shift +365 days), with Cecil Turtle as bug-fixer. Option A (dates relative to the run clock) is recommended as the lasting fix and awaits Russell.
+- **Web-e2e rerun at 841f8eea is red** (batches.md 01:56): f266, f539, f524, f552, f561, f340 and f339 each failed alone. Barney McGrew is triaging them read-only into date, stale test, regression or test bug.
+- Claimed FUCQ-357 (13 points, shared car summary). Lightning McQueen is the story-lead.
+- After FUCQ-606 merges:
+  - claim the java lease and dispatch Java CI;
+  - then rerun web-e2e for the failing families plus f355, f554 and f520.
+
+## Update 02:40 UTC
+
+- **Triage of the 7 web-e2e failures (Barney McGrew, read-only): no product regressions.**
+  - f266, f539, f552, f339: test-side mistakes. Filed **FUCQ-607**; Mr Potato Head (mechanic) is fixing them.
+  - f340: a literal releaseAt of 27 Nov. Filed **FUCQ-608**; Pluto (bug-fixer) is fixing it.
+  - f561: the 1 Dec seed expiry. FUCQ-606 fixes it.
+  - f524: iframe focus outline is 'none'. Cause unknown and it fails before tonight's merges too. Needs a focus screenshot or computed style; not filed yet.
+- **FUCQ-606:** offset ruled at +60 days for the whole cohort, Greg included (renewal 2026-12-15). GregOrderPlanJourneyHttpTest's setup widens Paula's window with max(). Cecil Turtle is rebuilding from a clean patch. This is interim, good until about 2027-01-23 wall time; option A awaits Russell.
+- **Mickey Mouse (FUCQ-350)** had gone idle waiting on a finished scoper; resumed at 02:12.
+
+## Update 03:05 UTC
+
+- FUCQ-608 merged at 1937d023c and closed. The e2e harness now derives the SUV release from the run's start day. Node test 1/1; f340 not yet rerun.
+- FUCQ-607 narrowed to f266, f539 and f339. Mr Potato Head is committing those three fixes.
+- **Needs Russell or Gary: f552 parity sign-off.** Node renders all 100 decisions; Angular hides ineligible cars by design (FUCQ-329) and shows 42. The cross-engine check in `preferences-parity.test.mjs` fails until either:
+  - both engines compare only offered cars; or
+  - the hiding is recorded as an accepted divergence.
+  The question is on FUCQ-607 in Jira.
+- FUCQ-606: Cecil Turtle hit the turn limit mid-run and was resumed to finish the runs and commit.
+
+## Update 03:50 UTC
+
+- **Merged and closed:**
+  - FUCQ-607 (a8c90b83d): test-only fixes for f266, f539 and f339.
+  - FUCQ-606 (8a8430dd1): the cohort, Greg included, shifted +60 days. Interim, good until about 2027-01-23 wall time. Java 391/0; Angular account 175/175.
+  - FUCQ-350 (519b0d2db): partial. 14 non-login cohort employees make Greg's brief and demand counts exact. The offer tiles still read "fewer than 5". Java 173/0 after merging 606.
+- **Java CI 46569954401** is dispatched at 4979d260d (FUCQ-606 included; FUCQ-350 not). The java lease is held until 05:38Z. Next: download artifacts, record the batches.md line, release the lease.
+- **web-e2e:** Captain Flack is running 4 chunks at 527e7ec6e, with lease until 05:40Z and worktree batch-web-e2e-20261201-0350. Next: record the line, release the lease, drop the worktree.
+- **For Russell or Gary:**
+  - f552 parity sign-off (FUCQ-607 comment).
+  - FUCQ-606 option A (dates relative to the run clock).
+  - FUCQ-350: accepted offer counted as both accepted and selected?
+  - FUCQ-338 recommendation.
+  - FUCQ-394 priority.
+
+## Update 04:15 UTC
+
+- **web-e2e at 527e7ec6e is red**, recorded in batches.md at 03:48. Passing now: f266, f339, f340 and f520, which proves FUCQ-604, FUCQ-608 and most of FUCQ-607.
+- **Fixed directly at 703b3e30f**, both test-only:
+  - f539: the follow-up answer is a native radio, so the test waits on isChecked.
+  - f355: register `f355` in composition.mjs's case list.
+- **Filed FUCQ-609 (Bug, High):** FUCQ-355 removed beginDetailsEdit, so opening Change on the summary no longer clears the declarations (f554 AC6). Pussyfoot (bug-fixer) is on it.
+- **f561:** 5 of 6 checks now pass. AC7 parity fails because the frozen Node reference (e44ed08a9) still has 1 Dec dates. Needs a parity decision; noted on FUCQ-606.
+- **Still open:** f524 (iframe focus outline 'none'). No screenshot exists for the failing step, so it needs a focused diagnosis run.
+- **Still for Russell or Gary:**
+  - f552 parity;
+  - f561 frozen-reference dates;
+  - FUCQ-606 option A;
+  - FUCQ-350 accepted-and-selected counting;
+  - FUCQ-338;
+  - FUCQ-394.

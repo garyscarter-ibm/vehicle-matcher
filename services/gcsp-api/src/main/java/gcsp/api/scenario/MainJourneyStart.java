@@ -49,20 +49,13 @@ final class MainJourneyStart {
         PolicyRead read = new PolicyRead(run.runId(), current.asOf(), active.policyVersion());
         JsonNode input = file.scenario(SCENARIO_ID).orElseThrow().path("inputs").path("briefs").get(0);
         String employee = file.person(input.path("principalId").asText()).orElseThrow().path("employeeId").asText();
-        ObjectNode content = content(policy, read, input, "scenario:" + SCENARIO_ID);
-        if (content == null) return unavailable("scenario-brief-policy-unavailable");
-        BriefScope scope = new BriefScope(run.environmentId(), run.runId(), employee,
-                input.path("principalId").asText(), active.policyVersion());
-        ObjectNode draft = F.objectNode().put("commandId", "scenario-start:main:draft")
-                .put("expectedBriefVersion", 0).put("expectedDraftVersion", 0);
-        draft.set("brief", content);
-        BriefResult saved = briefs.saveDraft(scope, draft);
-        if (!(saved instanceof BriefResult.Ok)) return failure(saved);
-        ObjectNode confirm = F.objectNode().put("commandId", "scenario-start:main:confirm")
-                .put("expectedBriefVersion", 0).put("expectedDraftVersion", 1);
-        confirm.set("consent", input.path("consent").deepCopy());
-        BriefResult confirmed = briefs.confirmWithoutGate(scope, confirm);
-        if (!(confirmed instanceof BriefResult.Ok)) return failure(confirmed);
+        BriefResult paula = confirm(run, read, active.policyVersion(), employee, input.path("principalId").asText(), input, "main");
+        if (!(paula instanceof BriefResult.Ok)) return paula == null ? unavailable("scenario-brief-policy-unavailable") : failure(paula);
+        for (JsonNode person : file.cohort()) {
+            String id = person.path("employeeId").asText();
+            BriefResult done = confirm(run, read, active.policyVersion(), id, id, person.path("brief"), "main:cohort:" + id);
+            if (!(done instanceof BriefResult.Ok)) return done == null ? unavailable("scenario-brief-policy-unavailable") : failure(done);
+        }
         if (generated != null) {
             JsonNode scenarioInput = file.scenario(SCENARIO_ID).orElseThrow();
             JsonNode tranche = null;
@@ -74,6 +67,23 @@ final class MainJourneyStart {
             if (!prepared.ok()) return prepared;
         }
         return ClockResult.ok(F.objectNode().put("briefVersion", 1));
+    }
+
+    /** Saves then confirms one frozen brief input through the actual brief commands; null when the policy cannot shape it. */
+    private BriefResult confirm(RunContext run, PolicyRead read, String policyVersion, String employee, String principal,
+            JsonNode input, String command) {
+        ObjectNode content = content(policy, read, input, "scenario:" + SCENARIO_ID);
+        if (content == null) return null;
+        BriefScope scope = new BriefScope(run.environmentId(), run.runId(), employee, principal, policyVersion);
+        ObjectNode draft = F.objectNode().put("commandId", "scenario-start:" + command + ":draft")
+                .put("expectedBriefVersion", 0).put("expectedDraftVersion", 0);
+        draft.set("brief", content);
+        BriefResult saved = briefs.saveDraft(scope, draft);
+        if (!(saved instanceof BriefResult.Ok)) return saved;
+        ObjectNode confirm = F.objectNode().put("commandId", "scenario-start:" + command + ":confirm")
+                .put("expectedBriefVersion", 0).put("expectedDraftVersion", 1);
+        confirm.set("consent", input.path("consent").deepCopy());
+        return briefs.confirmWithoutGate(scope, confirm);
     }
 
     /** Values are frozen scenario inputs; essential operators and units stay owned by the pinned policy. */

@@ -182,13 +182,13 @@ caseTest('scheme-team validates transitions, actor history, due dates and stale 
 });
 caseTest('extension is gated by its canonical permission and later release needs an actual future date', async (t) => {
   const f = await setup(t); let c = (await request(f)).value.case; c = (await update(f, c, 'in-progress')).value.case;
-  assert.equal((await update(f, c, 'remedy-proposed', { remedy: { type: 'contract-extension', until: '2027-01-01' } })).status, 'forbidden');
+  assert.equal((await update(f, c, 'remedy-proposed', { remedy: { type: 'contract-extension', until: '2027-03-02' } })).status, 'forbidden');
   assert.equal((await update(f, c, 'remedy-proposed', { remedy: { type: 'later-release', releaseAt: null } })).status, 'invalid');
   assert.equal((await update(f, c, 'remedy-proposed', { remedy: { type: 'later-release', releaseAt: '2026-10-01T00:00:00.000Z' } })).status, 'invalid');
   assert.equal((await update(f, c, 'remedy-proposed', { remedy: { type: 'later-release', releaseAt: '2026-12-04T09:00:00.000Z', source: 'synthetic reviewed release plan' } })).status, 'ok');
   const g = await setup(t, { policy: await withPolicy({ 'renewalCase.extension.permitted': true }) });
   let gc = (await request(g)).value.case; gc = (await update(g, gc, 'in-progress')).value.case;
-  assert.equal((await update(g, gc, 'remedy-proposed', { remedy: { type: 'contract-extension', until: '2027-01-01' } })).status, 'ok');
+  assert.equal((await update(g, gc, 'remedy-proposed', { remedy: { type: 'contract-extension', until: '2027-03-02' } })).status, 'ok');
 });
 caseTest('preference remedy waits for an actual persisted FUCQ-91 single-change employee confirmation', async (t) => {
   const f = await setup(t); const initial = await confirmedBrief(f);

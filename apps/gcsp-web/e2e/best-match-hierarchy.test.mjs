@@ -41,8 +41,8 @@ const variants = {
   real: () => {},
   best: (preview) => { forceBest(preview); },
   tie: (preview) => { forceBest(preview); preview.decisions.forEach((d) => { if (d.gateStatus === 'eligible') d.score = 70; }); },
-  empty: (preview) => { preview.decisions = []; preview.recommendations = []; },
-  allIneligible: (preview) => { preview.decisions.forEach((d) => { d.gateStatus = 'ineligible'; }); preview.recommendations = []; },
+  empty: (preview) => { preview.decisions = []; preview.recommendations = []; preview.eligibleCount = 0; preview.state = 'no-stock'; },
+  allIneligible: (preview) => { preview.decisions.forEach((d) => { d.gateStatus = 'ineligible'; }); preview.recommendations = []; preview.eligibleCount = 0; preview.state = 'no-viable-stock'; },
   noImageLongName: (preview) => {
     const top = forceBest(preview);
     top.snapshot = { ...top.snapshot, display: { ...top.snapshot?.display, name: LONG_NAME, photo: null, images: [] } };

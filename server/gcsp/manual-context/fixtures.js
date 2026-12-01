@@ -52,9 +52,9 @@ function manualDemoRecords({ context, employee, now, image, previousImage }) {
     // Synthetic contract record of the car Paula drives now; shown in offer comparisons.
     vehicle: { configuration: '320i M Sport Touring', modelLine: 'G21 Touring', eligibilityModelKey: 'G21 Touring|320i', body: 'estate', fuel: 'petrol', seats: 5, boot: 500,
       mpg: 42.8, zeroTo62: 7.6, points: 1100, sizeClass: 2, tags: ['family'] }, // sizeClass, tags: demo-provider.js G21 Touring|320i
-    actualCollectionDate: '2026-06-01', contractEndDate: '2026-12-01', returnedDate: null,
+    actualCollectionDate: '2026-06-01', contractEndDate: '2027-01-30', returnedDate: null,
     annualMileage: 12000, mileageUnit: 'mi/year', months: 6, currentOdometer: { value: 5200, unit: 'mi' },
-    earliestCollectionDate: '2026-11-12', latestCollectionDate: '2026-12-01', source };
+    earliestCollectionDate: '2027-01-11', latestCollectionDate: '2027-01-30', source };
   const fresh = NEW_ORDER_EMPLOYEES.has(context.employeeId);
   const manualContext = { recordSetId: `manual:${context.employeeId}:v1`, source,
     account: { employeeId: context.employeeId, name: employee.name, companyId: context.companyId,
@@ -68,7 +68,7 @@ function manualDemoRecords({ context, employee, now, image, previousImage }) {
     { driverId: `nominated:${context.employeeId}`, employeeId: context.employeeId, name: 'Casey Ward',
       kind: 'nominated', relationship: 'spouse', eligible: fact(true),
       licence: { displayNumber: licenceFor('Casey Ward'), categories: ['car'], validFrom: '2012-01-01', validUntil: '2030-01-01', source } }],
-    employeeFacts: { essentials: {}, charging: fact('home'), requiredBy: fact('2026-12-01T23:59:59.999Z') },
+    employeeFacts: { essentials: {}, charging: fact('home'), requiredBy: fact('2027-01-30T23:59:59.999Z') },
     contracts: fresh ? [] : [contract], histories: [{ schemeId: context.schemeId, entries: fresh ? [] : [contract] },
       { schemeId: 'pcs-ukfs-bmw', entries: fresh ? [] : [{ contractId: `historic:${context.employeeId}`, employeeId: context.employeeId,
         schemeId: 'pcs-ukfs-bmw', status: 'returned', model: 'BMW 1 Series Sports Hatch 120',
