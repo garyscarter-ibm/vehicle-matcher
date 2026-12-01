@@ -67,22 +67,9 @@ async function chooseOrderDetails(suite, employee) {
   await employee.waitForURL((url) => url.pathname === '/gcsp/stock');
 }
 
-// Save the contact and return mileage through the real review-details form; declarations stay unticked.
-async function saveReviewDetails(suite, page) {
-  const form = page.locator('#manual-details-form');
-  await form.waitFor();
-  for (const [id, value] of [['#manual-contact-phone', '07700 900123'], ['#manual-contact-email', 'paula@example.test'], ['#manual-return-mileage', '5000']]) {
-    const field = form.locator(id);
-    if (await field.count() && !await field.inputValue()) await field.fill(value);
-  }
-  const save = form.getByRole('button', { name: 'Save review details', exact: true });
-  if (!await save.isEnabled()) return;
-  const saved = page.waitForResponse((row) => row.request().method() === 'POST' && new URL(row.url()).pathname.endsWith('/manual/review-details'));
-  await save.click();
-  assert.equal((await saved).status(), 200, 'The actual review details save');
-}
-
-// AC3 (contact details asked once) and AC4 checks are added by a later slice; this file holds AC1 and AC2 only.
+const apiPath = (request) => new URL(request.url()).pathname.replace('/api/gcsp/v1', '');
+const manualWrites = ['/manual/claim', '/manual/claim/review', '/manual/claim/release', '/manual/order', '/manual/review-details'];
+const primaries = (page, root) => page.locator(`${root} button.gcsp-button:not(.gcsp-button-ghost)`).allInnerTexts().then((rows) => rows.map((row) => row.trim()));
 const sizes = [[1280, 800], [390, 844]];
 const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
 
@@ -140,7 +127,9 @@ test('FUCQ-355: released cars as one list and the manual route as rows at 1280 a
     });
 
     // The submit outcome view is covered by unit specs; no order is placed here.
-    await check('AC2: review and order summary read as rows, not cards', async (row) => {
+    const writes = []; employee.on('request', (request) => { if (request.method() === 'POST' && manualWrites.includes(apiPath(request))) writes.push({ path: apiPath(request), at: Date.now() }); });
+    let setupDetails;
+    await check('AC2: review reads as rows, not cards', async (row) => {
       await employee.goto(`${suite.origins.web}/gcsp/stock`, { waitUntil: 'domcontentloaded' });
       const card = employee.locator('.vm-card').filter({ has: employee.locator('[data-review-id]:enabled') }).first();
       await card.waitFor();
@@ -151,8 +140,7 @@ test('FUCQ-355: released cars as one list and the manual route as rows at 1280 a
       await until(async () => await employee.locator('.manual-review').getAttribute('aria-busy') !== 'true', 'Held handover reads settle');
       const resume = employee.getByRole('button', { name: 'Continue reviewing this selection', exact: true });
       if (await resume.isVisible()) await resume.click();
-      await until(() => employee.locator('#manual-contact-phone').isEnabled(), 'Review details are enabled');
-      await saveReviewDetails(suite, employee);
+      await until(() => employee.getByRole('button', { name: 'Change your details', exact: true }).isEnabled(), 'Review details are enabled');
       for (const [width, height] of sizes) {
         await employee.setViewportSize({ width, height });
         assert.equal(await employee.locator('.manual-review .gcsp-card, .manual-review .gcsp-panel').count(), 0, `${width}: no card or panel in the review`);
@@ -161,26 +149,84 @@ test('FUCQ-355: released cars as one list and the manual route as rows at 1280 a
         await suite.screenshot(employee, `f355-review-${width}`);
       }
       await employee.setViewportSize({ width: 1280, height: 800 });
+    });
+
+    await check('AC3 and AC4: review shows one Your details row, no form until Change, and one primary exit', async (row) => {
+      setupDetails = good(await suite.call(employee, 'GET', '/manual/review-details'), 'Review details before Continue');
+      assert.equal(setupDetails.reviewDetailsVersion, 0, 'Nothing is saved until Continue');
+      for (const [width, height] of sizes) {
+        await employee.setViewportSize({ width, height });
+        assert.equal(await employee.locator('.manual-review [data-card="details"]').count(), 1, `${width}: one Your details row`);
+        assert.equal((await employee.locator('.manual-review [data-card="details"] h2').innerText()).trim(), 'Your details', `${width}: row heading`);
+        assert.equal(await employee.locator('#manual-contact-phone').count(), 0, `${width}: no contact field before Change`);
+        assert.deepEqual(await primaries(employee, '.manual-review'), ['Continue to order review'], `${width}: one primary exit`);
+        const change = employee.getByRole('button', { name: 'Change your details', exact: true });
+        await change.click(); await employee.locator('#manual-contact-phone').waitFor();
+        for (const id of ['#manual-contact-email', '#manual-return-mileage', '#manual-special-requirements']) assert.equal(await employee.locator(id).count(), 1, `${width}: ${id} opens inline`);
+        assert.equal(await fits(employee), true, `${width}: the open details fit their viewport`);
+        await suite.screenshot(employee, `f355-details-open-${width}`);
+        await change.click(); await until(async () => await employee.locator('#manual-contact-phone').count() === 0, `${width}: Change closes the fields again`);
+      }
+      await employee.setViewportSize({ width: 1280, height: 800 });
+      row.setup = { contact: setupDetails.details.contact };
+    });
+
+    await check('AC3: Continue saves the setup details and reaches the summary without a separate save', async () => {
+      const before = writes.length;
       const reviewed = employee.waitForResponse((res) => res.request().method() === 'POST' && new URL(res.url()).pathname.endsWith('/manual/claim/review'));
       await employee.getByRole('button', { name: 'Continue to order review', exact: true }).click();
       assert.equal((await reviewed).status(), 200, 'The actual order review begins');
       await employee.getByRole('heading', { name: 'Review your order', exact: true, level: 1 }).waitFor();
       await until(async () => await employee.locator('.manual-summary').getAttribute('aria-busy') !== 'true', 'Summary reads settle');
+      assert.deepEqual(writes.slice(before).map((write) => write.path), ['/manual/review-details', '/manual/claim/review'], 'Continue saves once, then begins review');
+      const saved = good(await suite.call(employee, 'GET', '/manual/review-details'), 'Review details after Continue');
+      assert.ok(saved.reviewDetailsVersion >= 1, 'The details are now saved');
+      assert.deepEqual(saved.details.contact, setupDetails.details.contact, 'The saved contact is the setup contact');
+    });
+
+    await check('AC2: order summary reads as rows with Your details in place of the contact card', async () => {
       for (const [width, height] of sizes) {
         await employee.setViewportSize({ width, height });
         assert.equal(await employee.locator('.manual-summary .gcsp-card, .manual-summary .gcsp-panel').count(), 0, `${width}: no card or panel in the summary`);
         const sections = employee.locator('.manual-summary .gcsp-summary-section[data-card]');
-        assert.equal(await sections.count(), 6, `${width}: six summary rows`);
+        assert.deepEqual(await sections.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-card'))), ['order', 'driver', 'points', 'collection', 'details', 'return'], `${width}: five rows plus Your details`);
         for (let i = 0; i < 6; i += 1) {
-          const section = sections.nth(i);
-          assert.ok(await section.getByRole('heading').count() >= 1, `${width}: summary row ${i} has a heading`);
+          const section = sections.nth(i); const key = await section.getAttribute('data-card');
+          assert.ok(await section.getByRole('heading').count() >= 1, `${width}: summary row ${key} has a heading`);
           const change = section.getByRole('button');
-          assert.equal(await change.count(), 1, `${width}: summary row ${i} has one Change button`);
-          assert.match((await change.innerText()).trim(), /^Change/, `${width}: summary row ${i} button reads Change`);
+          assert.equal(await change.count(), key === 'return' ? 0 : 1, `${width}: summary row ${key} Change button count`);
+          if (key !== 'return') assert.match((await change.innerText()).trim(), /^Change/, `${width}: summary row ${key} button reads Change`);
         }
+        assert.ok(!(await employee.locator('[data-card="return"]').innerText()).includes('Expected return mileage'), `${width}: return mileage lives in Your details`);
         assert.equal(await fits(employee), true, `${width}: the summary fits its viewport`);
         await suite.screenshot(employee, `f355-summary-${width}`);
       }
+      await employee.setViewportSize({ width: 1280, height: 800 });
+    });
+
+    await check('AC3 and AC4: Change your details edits inline on the summary, keeps the hold and has one primary exit', async () => {
+      const before = good(await suite.call(employee, 'GET', '/manual/claim'), 'Summary claim before the edit');
+      assert.equal(before.hold.phase, 'order-review');
+      for (const [width, height] of sizes) {
+        await employee.setViewportSize({ width, height });
+        assert.deepEqual(await primaries(employee, '.manual-summary'), ['Submit order'], `${width}: one primary exit`);
+      }
+      await employee.setViewportSize({ width: 1280, height: 800 });
+      const releases = writes.filter((write) => write.path === '/manual/claim/release').length; const reserves = writes.filter((write) => write.path === '/manual/claim').length;
+      await employee.getByRole('button', { name: 'Change your details', exact: true }).click();
+      const phone = employee.locator('#manual-contact-phone'); await phone.waitFor();
+      const edited = '07700 900456'; await phone.fill(edited);
+      const saved = employee.waitForResponse((res) => res.request().method() === 'POST' && new URL(res.url()).pathname.endsWith('/manual/review-details'));
+      await employee.getByRole('button', { name: 'Save review details', exact: true }).click();
+      assert.equal((await saved).status(), 200, 'The inline edit saves');
+      await until(async () => (await employee.locator('[data-card="details"]').innerText()).includes(edited), 'Your details shows the new phone');
+      const after = good(await suite.call(employee, 'GET', '/manual/claim'), 'Summary claim after the edit');
+      assert.equal(after.hold.holdId, before.hold.holdId, 'Same hold'); assert.equal(after.hold.expiresAt, before.hold.expiresAt, 'Same deadline');
+      assert.equal(after.hold.phase, 'order-review', 'Still on order review');
+      assert.equal(writes.filter((write) => write.path === '/manual/claim/release').length, releases, 'No release command was sent');
+      assert.equal(writes.filter((write) => write.path === '/manual/claim').length, reserves, 'No new reserve was sent');
+      assert.equal(await employee.getByRole('heading', { name: 'Review your order', exact: true, level: 1 }).count(), 1, 'Still on the summary');
+      await employee.locator('[id^="manual-declaration-"]:checked').count().then((n) => assert.equal(n, 0, 'Editing leaves every declaration unticked'));
     });
     assert.deepEqual(suite.receipt.consoleErrors, [], 'No app runtime errors in the checked flow');
     suite.receipt.checks.f355 = true;

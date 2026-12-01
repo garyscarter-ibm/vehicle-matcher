@@ -53,8 +53,15 @@
       @for (card of cards(); track card.key) {
         <section class="manual-row gcsp-summary-section" [attr.data-card]="card.key">
           <h2 class="gcsp-h2">{{ card.title }}</h2><gcsp-fact-list [rows]="card.rows" presentation="source" className="gcsp-record-facts" />
-          <div class="gcsp-summary-edit gcsp-print-hidden"><button gcspButton variant="ghost" type="button" [attr.aria-label]="card.key === 'points' || card.key === 'collection' ? 'Change order choices: ' + (card.key === 'collection' ? 'collection' : 'term, collection and driver') : card.key === 'driver' ? 'Change order choices: driver' : card.label" [disabled]="busy() || resumeRequired() || (card.edit === 'car' || card.edit === 'choices' ? !projection().canRelease : !projection().reviewDetails?.editable)" (click)="editCard(card.edit)">{{ card.label }}</button><p class="gcsp-field-hint">{{ card.hint }}</p></div>
+          @if (card.edit) {
+            <div class="gcsp-summary-edit gcsp-print-hidden"><button gcspButton variant="ghost" type="button" [attr.aria-label]="card.key === 'points' || card.key === 'collection' ? 'Change order choices: ' + (card.key === 'collection' ? 'collection' : 'term, collection and driver') : card.key === 'driver' ? 'Change order choices: driver' : card.label" [disabled]="busy() || resumeRequired() || !projection().canRelease" (click)="editCard(card.edit)">{{ card.label }}</button><p class="gcsp-field-hint">{{ card.hint }}</p></div>
+          }
         </section>
+        @if (card.key === 'collection') {
+          <gcsp-manual-review-details [onSummary]="true" [showContext]="false" [readback]="readback()" [canDiscard]="canDiscard()" (discard)="discard.emit()" [projection]="projection()"
+            [detailsDraft]="detailsDraft()" [detailsDirty]="detailsDirty()" [canSaveDetails]="canSaveDetails()" [busy]="busy()" [resumeRequired]="resumeRequired()"
+            (detailsChange)="detailsChange.emit($event)" (saveDetails)="saveDetails.emit()" />
+        }
       }
       <section class="manual-row gcsp-summary-section gcsp-summary-declarations" aria-labelledby="manual-confirmation-title">
         <h2 class="gcsp-h2" id="manual-confirmation-title">Before you submit</h2>

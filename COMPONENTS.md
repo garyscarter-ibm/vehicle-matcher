@@ -746,6 +746,10 @@ return-mileage edits keep the review hold, discard restores only the latest save
 details, and Back/Change/Cancel retain distinct release reasons. The actual ordering
 projection supplies Next steps, stages, Finish and Print order; fresh account data is
 never shown as frozen submitted-order facts. No shared primitive or backend field added.
+
+**FUCQ-355 contact once (1 December 2026):** `ManualReviewDetailsComponent` renders one "Your details" row
+(`data-card="details"`) with a Change button that opens the same fields inline on review and summary, keeping the hold.
+Fields open by themselves for errors or unsaved edits. Continue on review saves the setup values first when never saved.
 Final connected/rendered evidence and the original human screenshot-pair verdict remain
 separate from this implementation description.
 

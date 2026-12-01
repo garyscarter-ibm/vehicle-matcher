@@ -113,6 +113,7 @@ describe('native account choices form', () => {
     const labels = Array.from(root.querySelectorAll('.choices-actions button')).map((node) => node.textContent?.trim());
     expect(labels).toEqual(['Save and continue', 'Save and return']);
     expect(action(root, 'Save and continue')?.getAttribute('type')).toBe('submit');
+    expect(Array.from(root.querySelectorAll('button.gcsp-button')).filter((node) => !node.classList.contains('gcsp-button-ghost')).map((node) => node.textContent?.trim())).toEqual(['Save and continue']);
     expect(root.textContent).not.toContain('Save choices'); expect(root.textContent).not.toContain('Find a car');
   });
   it('Save and continue saves, checks availability and moves on; Save and return saves and goes back', async () => {

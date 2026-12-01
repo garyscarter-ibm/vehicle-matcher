@@ -93,7 +93,7 @@ async function timer(page, claim) {
 }
 async function saveDetails(page) {
   const save = button(page, 'Save review details');
-  if (await save.isEnabled()) {
+  if (await save.count() && await save.isEnabled()) {
     const response = page.waitForResponse(row => row.request().method() === 'POST' && new URL(row.url()).pathname.endsWith('/manual/review-details'));
     await save.click(); assert.equal((await response).status(), 200, 'Actual details save succeeds');
   }
@@ -135,7 +135,7 @@ test('FUCQ-554: authoritative manual review, six-card summary and safe navigatio
     assert.equal(selected.gateStatus, 'eligible'); assert.ok(selected.claimInput);
     const before = journal.at('/manual/claim').length;
     await control.click(); await employee.waitForURL(url => url.pathname.endsWith('/manual/review'));
-    await employee.locator('#manual-contact-phone').waitFor(); await settled(employee);
+    await button(employee, 'Change your details').waitFor(); await settled(employee);
     assert.equal(journal.at('/manual/claim').length, before + 1, 'F553 handover performs exactly one gallery reserve');
     const { commandId, ...pins } = journal.at('/manual/claim').at(-1).body;
     assert.ok(commandId); assert.deepEqual(pins, selected.claimInput, 'Actual stock supplies all claim version pins');
@@ -146,7 +146,7 @@ test('FUCQ-554: authoritative manual review, six-card summary and safe navigatio
     const resume = button(employee, 'Continue reviewing this selection'); const writesBeforeResume = journal.writes.length;
     const explicitResumeConsumed = await resume.isVisible();
     if (explicitResumeConsumed) await resume.click();
-    await until(() => employee.locator('#manual-contact-phone').isEnabled(), 'Explicit resume enables review details');
+    await until(() => button(employee, 'Change your details').isEnabled(), 'Explicit resume enables review details');
     assert.equal(journal.writes.length, writesBeforeResume, 'Explicit resume sends no reserve, review, release or submit command');
     (evidence.resumeSetup ??= []).push({ explicitResumeConsumed, additionalCommands: 0 });
     return { claim, selected };
@@ -166,6 +166,7 @@ test('FUCQ-554: authoritative manual review, six-card summary and safe navigatio
     await employee.setViewportSize({ width: 1280, height: 800 });
   });
   await check('AC6: local discard restores saved details and a real conflict loads the newer saved values', async () => {
+    await button(employee, 'Change your details').click();
     const phone = employee.locator('#manual-contact-phone'); const saved = await phone.inputValue();
     await phone.fill('07700 900999'); const before = journal.writes.length;
     await button(employee, 'Discard local edits').click();
@@ -186,19 +187,20 @@ test('FUCQ-554: authoritative manual review, six-card summary and safe navigatio
     await employee.setViewportSize({ width: 1280, height: 800 }); await refresh(employee);
     assert.equal(await phone.inputValue(), '07700 900998', 'Authoritative refresh retains the dirty local phone');
     const afterRead = journal.writes.length; await button(employee, 'Discard local edits').click();
-    await until(async () => await phone.inputValue() === newer.details.contact.phone, 'Discard accepts the latest saved details');
+    await until(async () => (await employee.locator('[data-card="details"]').innerText()).includes(newer.details.contact.phone), 'Discard accepts the latest saved details');
     assert.equal(journal.writes.length, afterRead, 'Discard after conflict sends no command');
     evidence.savedDetails = newer.details;
   });
-  await saveDetails(employee); await continueReview(employee);
+  await continueReview(employee);
   let summary = good(await suite.call(employee, 'GET', '/manual/claim'), 'Actual summary claim');
-  await check('AC3/4: six readback cards with edits/hints and declarations gate one explicit submit', async () => {
+  await check('AC3/4: five readback rows and Your details with edits/hints and declarations gate one explicit submit', async () => {
     const cards = [['order', 'Your replacement order'], ['driver', 'Driver and licence'], ['points', 'Points and contract'],
-      ['collection', 'Collection'], ['contact', 'Contact and requirements'], ['return', 'Car you are returning']];
+      ['collection', 'Collection'], ['details', 'Your details'], ['return', 'Car you are returning']];
     assert.equal(await employee.locator('.gcsp-summary-section[data-card]').count(), 6);
     for (const [key, heading] of cards) {
       const card = employee.locator(`[data-card="${key}"]`);
       await card.getByRole('heading', { name: heading, exact: true }).waitFor();
+      if (key === 'return') { assert.equal(await card.getByRole('button').count(), 0, `${heading}: car facts only, no Change`); continue; }
       assert.ok(await card.getByRole('button').count(), `${heading}: mapped edit control`);
       assert.ok((await card.locator('.gcsp-field-hint').allInnerTexts()).join('').length > 0, `${heading}: consequence hint`);
     }
@@ -207,8 +209,8 @@ test('FUCQ-554: authoritative manual review, six-card summary and safe navigatio
     const location = account.choices.collectionLocations.find(row => row.locationId === choices.collectionLocationId);
     assert.ok(driver?.licence?.displayNumber && location?.label, 'Actual selected driver/licence and collection labels exist');
     for (const [key, values] of [['order', [account.account.name]], ['driver', [driver.name, driver.licence.displayNumber]],
-      ['collection', [location.label]], ['contact', [evidence.savedDetails.contact.phone, evidence.savedDetails.contact.email]],
-      ['return', [account.currentContract.model, '20,000']]]) {
+      ['collection', [location.label]], ['details', [evidence.savedDetails.contact.phone, evidence.savedDetails.contact.email, `${evidence.savedDetails.expectedReturnMileage} mi`]],
+      ['return', [account.currentContract.model]]]) {
       const text = await employee.locator(`[data-card="${key}"]`).innerText();
       for (const value of values) assert.ok(text.includes(value), `${key}: reads back the actual saved ${value}`);
     }
@@ -223,13 +225,13 @@ test('FUCQ-554: authoritative manual review, six-card summary and safe navigatio
   await check('AC6: contact and return edits preserve hold, phase, deadline and review command identity', async () => {
     const before = { reserves: journal.at('/manual/claim').length, reviews: journal.at('/manual/claim/review').length,
       releases: journal.at('/manual/claim/release').length };
-    for (const [name, selector, value] of [['Change contact or requirements', '#manual-contact-phone', '07700 900997'],
-      ['Change return mileage', '#manual-return-mileage', '20001']]) {
+    for (const [selector, value] of [['#manual-contact-phone', '07700 900997'], ['#manual-return-mileage', '20001']]) {
       await employee.locator('[id^="manual-declaration-"]').first().check();
-      const edit = button(employee, name); await edit.focus();
-      assert.equal(await edit.evaluate(node => node === document.activeElement), true, `${name} receives native keyboard focus`);
+      const edit = button(employee, 'Change your details'); await edit.focus();
+      assert.equal(await edit.evaluate(node => node === document.activeElement), true, 'Change your details receives native keyboard focus');
       await edit.press('Enter'); await employee.locator(selector).waitFor();
-      await employee.locator(selector).fill(value); await saveDetails(employee); await continueReview(employee, 'Return to order review');
+      await employee.locator(selector).fill(value); await saveDetails(employee);
+      assert.equal(await employee.getByRole('heading', { name: 'Review your order', exact: true, level: 1 }).count(), 1, 'Editing stays on the order summary');
       assert.equal(await employee.locator('[id^="manual-declaration-"]:checked').count(), 0, 'Editing details invalidates all declarations');
       const current = good(await suite.call(employee, 'GET', '/manual/claim'), 'Actual retained summary hold');
       assert.equal(current.hold.holdId, summary.hold.holdId); assert.equal(current.hold.expiresAt, summary.hold.expiresAt);

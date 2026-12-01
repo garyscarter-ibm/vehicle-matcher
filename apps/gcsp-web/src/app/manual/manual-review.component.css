@@ -7,6 +7,7 @@
 .manual-vehicle { overflow-wrap: anywhere; }
 .manual-details, .manual-details form, .manual-details fieldset { display: grid; gap: var(--gcsp-space-4); min-width: 0; }
 .manual-details h2, .manual-details p { margin: 0; }
+.manual-details-change { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gcsp-space-3); }
 .manual-details fieldset { border: 0; padding: 0; margin: 0; }
 .manual-details legend { margin-bottom: var(--gcsp-space-3); font-weight: var(--gcsp-font-strong-weight); }
 .manual-details input, .manual-details textarea { box-sizing: border-box; width: 100%; min-width: 0; }

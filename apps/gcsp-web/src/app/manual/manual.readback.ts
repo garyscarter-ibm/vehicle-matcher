@@ -4,10 +4,10 @@ import type { ManualProjection, ManualRecord } from './manual.types';
 import { manualObject } from './manual.projection';
 
 export interface ManualReadbackSource { readonly account: AccountProjection; readonly draft: ManualDraft }
-export type ManualEditIntent = 'car' | 'choices' | 'contact' | 'return';
+export type ManualEditIntent = 'car' | 'choices';
 export interface ManualReadbackCard {
   readonly key: string; readonly title: string; readonly rows: readonly FactRow[];
-  readonly edit: ManualEditIntent; readonly label: string; readonly hint: string;
+  readonly edit?: ManualEditIntent; readonly label?: string; readonly hint?: string;
 }
 const text = (value: unknown): string | null => typeof value === 'string' && !!value.trim() ? value : null;
 const number = (value: unknown): number | null => typeof value === 'number' && Number.isFinite(value) ? value : null;
@@ -47,7 +47,6 @@ export function manualReadbackCards(projection: ManualProjection, source: Manual
   const location = Array.isArray(locations) ? locations.filter(manualObject).find((entry) => entry['locationId'] === d?.requestedCollection.locationId) : null;
   const relationships: Record<string, string> = { spouse: 'Spouse', partner: 'Partner', parent: 'Parent', child: 'Child', sibling: 'Sibling' };
   const choicesHint = 'Releases this car. Your choices are kept and you choose a car again.';
-  const detailsHint = 'Keeps your reservation. You tick the declarations again.';
   return [
     { key: 'order', title: projection.claim?.hold.mode === 'replacement' ? 'Your replacement order' : 'Your new order',
       rows: [row('Name', account?.account?.name ?? null)], edit: 'car', label: 'Change car', hint: 'Releases this car so you can choose another.' },
@@ -63,12 +62,9 @@ export function manualReadbackCards(projection: ManualProjection, source: Manual
     { key: 'collection', title: 'Collection', rows: [row('Requested collection date', manualDate(d?.requestedCollection.date)),
       row('Earliest collection date', manualDate(old['earliestCollectionDate'] ?? account?.slots?.find((slot) => slot.entitlementSlotId === d?.binding.entitlementSlotId)?.['earliestCollectionDate'])),
       row('Collection location', text(location?.['label']))], edit: 'choices', label: 'Change order choices', hint: `Collection is requested, not a confirmed appointment. ${choicesHint}` },
-    { key: 'contact', title: 'Contact and requirements', rows: [row('Contact phone', d?.details.contact.phone ?? null), row('Contact email', d?.details.contact.email ?? null),
-      row('Special requirements', d?.details.specialRequirements || 'None')], edit: 'contact', label: 'Change contact or requirements', hint: detailsHint },
     { key: 'return', title: 'Car you are returning', rows: projection.claim?.hold.mode === 'replacement' ? [row('Returning car', text(old['model'])), row('Registration', text(old['registration'])),
-      row('Contract end date', manualDate(old['contractEndDate'])), row('Recorded odometer', number(record(old['currentOdometer'])['value']), text(record(old['currentOdometer'])['unit']) ?? undefined),
-      row('Expected return mileage', d?.details.expectedReturnMileage ?? null, 'miles')] : [row('Returning car', 'No car to return')],
-      edit: 'return', label: 'Change return mileage', hint: detailsHint },
+      row('Contract end date', manualDate(old['contractEndDate'])), row('Recorded odometer', number(record(old['currentOdometer'])['value']), text(record(old['currentOdometer'])['unit']) ?? undefined)]
+      : [row('Returning car', 'No car to return')] },
   ];
 }
 export function manualCountdown(projection: ManualProjection) {

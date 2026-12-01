@@ -18,10 +18,12 @@ const source = (): ManualReadbackSource => ({ account: { state: 'ready', actions
 describe('manual authoritative presentation readback', () => {
   it('reads exactly the pinned driver and labelled collection while retaining zero values and absent data', () => {
     const cards = manualReadbackCards(projection(), source()); const shown = JSON.stringify(cards);
-    expect(cards).toHaveLength(6); expect(shown).toContain('Avery'); expect(shown).toContain('Selected driver'); expect(shown).not.toContain('Wrong driver');
+    expect(cards).toHaveLength(5); expect(shown).toContain('Avery'); expect(shown).toContain('Selected driver'); expect(shown).not.toContain('Wrong driver');
     expect(shown).toContain('Vehicle Collection Centre'); expect(shown).not.toContain('location-secret'); expect(shown).not.toContain('driver-secret');
     expect(cards.find((card) => card.key === 'points')?.rows[0].value).toBe(0);
-    expect(cards.find((card) => card.key === 'return')?.rows.at(-1)?.value).toBe(0);
+    expect(cards.map((card) => card.key)).toEqual(['order', 'driver', 'points', 'collection', 'return']);
+    expect(cards.find((card) => card.key === 'return')?.rows.map((r) => r.label)).not.toContain('Expected return mileage');
+    expect(cards.find((card) => card.key === 'return')?.edit).toBeUndefined();
     expect(manualContextRows(projection(), source()).map((row) => row.label)).toEqual(['Journey', 'Requested collection', 'Contract term', 'Returning car']);
     expect(JSON.stringify(manualContextRows(projection(), source()))).not.toContain('secret');
   });

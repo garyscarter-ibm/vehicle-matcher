@@ -16,17 +16,17 @@
         <details><summary>Car facts</summary><gcsp-fact-list [rows]="vehicle().rows" hideMissing="More details not supplied" /></details>
       </section>
       <section class="manual-row manual-context" aria-labelledby="manual-review-title"><h2 id="manual-review-title">Your selection</h2><gcsp-fact-list [rows]="contextRows()" presentation="source" className="gcsp-record-facts" /></section>
+      @if (projection().claim) {
+        <gcsp-manual-review-details [showContext]="false" [readback]="readback()" [canDiscard]="canDiscard()" (discard)="discard.emit()" [projection]="projection()" [detailsDraft]="detailsDraft()" [detailsDirty]="detailsDirty()"
+          [canSaveDetails]="canSaveDetails()" [busy]="busy()" [resumeRequired]="projection().state === 'resume-required'"
+          (detailsChange)="detailsChange.emit($event)" (saveDetails)="saveDetails.emit()" />
+      }
       <section class="manual-row manual-choice">
-        @if (projection().claim; as claimValue) {
-          <gcsp-manual-review-details [showContext]="false" [readback]="readback()" [canDiscard]="canDiscard()" (discard)="discard.emit()" [projection]="projection()" [detailsDraft]="detailsDraft()" [detailsDirty]="detailsDirty()"
-            [canSaveDetails]="canSaveDetails()" [busy]="busy()" [resumeRequired]="projection().state === 'resume-required'"
-            (detailsChange)="detailsChange.emit($event)" (saveDetails)="saveDetails.emit()" />
-        }
         @if (projection().state === 'resume-required') {
           <p>Review this unfinished selection before continuing.</p>
           <button gcspButton type="button" [disabled]="busy()" (click)="resume.emit()">Continue reviewing this selection</button>
         } @else {
-          <button gcspButton type="button" [disabled]="busy() || (editingSummary() ? detailsDirty() || !projection().reviewDetails?.editable || !projection().reviewDetails?.reviewDetailsVersion : !projection().canReview)" (click)="continue.emit()">{{ editingSummary() ? 'Return to order review' : 'Continue to order review' }}</button>
+          <button gcspButton type="button" [disabled]="busy() || detailsDirty() || !projection().canReview || (projection().reviewDetails?.reviewDetailsVersion === 0 && !canSaveDetails())" (click)="continue.emit()">Continue to order review</button>
         }
         <div class="gcsp-actions">
           <button gcspButton variant="ghost" type="button" [disabled]="quoted() ? !projection().canRelease || busy() : busy()" (click)="browse.emit()">Change car</button>

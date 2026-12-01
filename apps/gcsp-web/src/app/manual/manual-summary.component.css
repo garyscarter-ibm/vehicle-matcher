@@ -5,6 +5,7 @@
 .manual-row { align-content: start; padding-block: var(--gcsp-space-4); border-top: 1px solid var(--gcsp-divider); }
 .manual-outcome-actions { padding-block: var(--gcsp-space-4); border-top: 1px solid var(--gcsp-divider); }
 .manual-summary p, .manual-summary h2 { margin: 0; }
+gcsp-manual-review-details { display: block; min-width: 0; }
 .manual-vehicle, .manual-outcome { overflow-wrap: anywhere; }
 .manual-submit { display: grid; gap: var(--gcsp-space-4); min-width: 0; }
 .manual-submit > button { justify-self: start; }

@@ -4,6 +4,7 @@ import { StageListComponent } from '../kit/stage-list.component';
 import { manualCountdown, manualReadbackCards, ManualReadbackSource, ManualEditIntent } from './manual.readback';
 import { ButtonDirective } from '../kit/button.directive';
 import { FactListComponent } from '../kit/fact-list.component';
+import { ManualReviewDetailsComponent } from './manual-review.component';
 import { MediaGalleryComponent } from '../kit/media-gallery.component';
 import { ScreenIntroComponent } from '../kit/screen-intro.component';
 import { manualVehicle } from './manual-review.component';
@@ -11,7 +12,7 @@ import type { ManualEditableDetails, ManualProjection } from './manual.types';
 
 @Component({
   selector: 'gcsp-manual-summary',
-  imports: [ButtonDirective, FactListComponent, MediaGalleryComponent, ScreenIntroComponent, StageListComponent],
+  imports: [ButtonDirective, FactListComponent, ManualReviewDetailsComponent, MediaGalleryComponent, ScreenIntroComponent, StageListComponent],
   templateUrl: './manual-summary.component.html', styleUrl: './manual-summary.component.css',
 })
 export class ManualSummaryComponent {
@@ -20,22 +21,21 @@ export class ManualSummaryComponent {
   readonly busy = input(false);
   readonly resumeRequired = input(false);
   readonly detailsDraft = input<ManualEditableDetails | null>(null);
-  readonly detailsDirty = input(false); readonly canSaveDetails = input(false);
+  readonly detailsDirty = input(false); readonly canSaveDetails = input(false); readonly canDiscard = input(false);
   readonly readback = input<ManualReadbackSource | null>(null); readonly announcement = input('');
   readonly cards = computed(() => manualReadbackCards(this.projection(), this.readback()));
   readonly countdown = computed(() => manualCountdown(this.projection()));
-  readonly editDetails = output<ManualEditIntent>(); readonly back = output<void>(); readonly cancel = output<void>();
+  readonly discard = output<void>(); readonly back = output<void>(); readonly cancel = output<void>();
   readonly finish = output<void>();
   private readonly document = inject(DOCUMENT);
   readonly stages = computed(() => this.projection().order?.progress.stages.map((stage) => ({ ...stage, name: this.stageLabel(stage.name) })) ?? []);
   printOrder(): void { if (this.projection().order) { try { this.document.defaultView?.print(); } catch { /* Printing cannot alter the saved order. */ } } }
-  editCard(intent: ManualEditIntent): void {
+  editCard(intent: ManualEditIntent | undefined): void {
+    if (!intent) return;
     if (this.busy() || this.resumeRequired() || this.projection().order) return;
-    if ((intent === 'car' || intent === 'choices') && !this.projection().canRelease
-      || (intent === 'contact' || intent === 'return') && !this.projection().reviewDetails?.editable) return;
+    if (!this.projection().canRelease) return;
     if (intent === 'car') this.browse.emit();
-    else if (intent === 'choices') this.edit.emit();
-    else this.editDetails.emit(intent);
+    else this.edit.emit();
   }
   readonly detailsChange = output<ManualEditableDetails>(); readonly saveDetails = output<void>(); readonly submit = output<void>();
   readonly declarationChange = output<{ readonly id: string; readonly checked: boolean }>();

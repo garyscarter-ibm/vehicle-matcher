@@ -67,25 +67,10 @@ async function chooseOrderDetails(suite, employee) {
   await employee.waitForURL((url) => url.pathname === '/gcsp/stock');
 }
 
-// Save the contact and return mileage through the real review-details form; declarations stay unticked.
-async function saveReviewDetails(suite, page) {
-  const form = page.locator('#manual-details-form');
-  await form.waitFor();
-  for (const [id, value] of [['#manual-contact-phone', '07700 900123'], ['#manual-contact-email', 'paula@example.test'], ['#manual-return-mileage', '5000']]) {
-    const field = form.locator(id);
-    if (await field.count() && !await field.inputValue()) await field.fill(value);
-  }
-  const save = form.getByRole('button', { name: 'Save review details', exact: true });
-  if (!await save.isEnabled()) return;
-  const saved = page.waitForResponse((row) => row.request().method() === 'POST' && new URL(row.url()).pathname.endsWith('/manual/review-details'));
-  await save.click();
-  assert.equal((await saved).status(), 200, 'The actual review details save');
-}
-
 async function assertReview(suite, page, car, width, stage) {
   const card = page.locator('section.manual-vehicle');
   await card.waitFor();
-  if (stage === 'preview') await page.locator('#manual-details-form').waitFor();
+  if (stage === 'preview') await page.locator('[data-card="details"]').waitFor();
   await until(async () => await page.locator('.manual-review, .manual-summary').first().getAttribute('aria-busy') !== 'true', `${width} ${stage}: reads settle`);
   if (stage === 'preview') assert.equal(await page.locator('#manual-details-status').innerText().then((t) => t.includes('unavailable')), false, `${width} ${stage}: review details load`);
   const name = card.locator('#manual-car-name, #manual-summary-car');
@@ -143,7 +128,7 @@ test('FUCQ-520: the actual manual review shows the pinned car name and photo at 
     const resume = employee.getByRole('button', { name: 'Continue reviewing this selection', exact: true });
     const writesBeforeResume = manualWrites.length; const explicitResumeConsumed = await resume.isVisible();
     if (explicitResumeConsumed) await resume.click();
-    await until(() => employee.locator('#manual-contact-phone').isEnabled(), 'Explicit resume enables review details');
+    await until(() => employee.getByRole('button', { name: 'Change your details', exact: true }).isEnabled(), 'Explicit resume enables review details');
     assert.equal(manualWrites.length, writesBeforeResume, 'Explicit resume sends no reserve, review, release or submit command');
     assert.equal(manualWrites.filter(path => path.endsWith('/manual/claim')).length, 1, 'Held handover has exactly one reserve');
     suite.receipt.f520 = { orderUuid, name: display.name, sources, quoteId: claim.quote.quoteId,
@@ -155,7 +140,7 @@ test('FUCQ-520: the actual manual review shows the pinned car name and photo at 
       suite.receipt.f520.widths[width] = await assertReview(suite, employee, car, width, 'preview');
     }
     await employee.setViewportSize({ width: 1280, height: 800 });
-    await saveReviewDetails(suite, employee);
+    // Continue saves the setup details first, so no separate save is needed here.
     const reviewed = employee.waitForResponse((row) => row.request().method() === 'POST' && new URL(row.url()).pathname.endsWith('/manual/claim/review'));
     await employee.getByRole('button', { name: 'Continue to order review', exact: true }).click();
     assert.equal((await reviewed).status(), 200, 'The actual order review begins');
