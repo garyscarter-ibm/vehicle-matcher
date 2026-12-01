@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -73,6 +74,20 @@ final class RenewalRiskTriggers {
         return out;
     }
 
+    /** The refusal ids already stored for the run, in one read, so a later tick skips them without a command each. */
+    static Set<String> storedRefusals(Connection c, String env, String run) throws SQLException {
+        Set<String> out = new HashSet<>();
+        try (PreparedStatement ps = c.prepareStatement("SELECT refusal_id FROM renewal_case_refusals WHERE environment_id = ? "
+                + "AND run_id = ? AND consumer_id = 'renewal-case-trigger'")) {
+            ps.setString(1, env);
+            ps.setString(2, run);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) out.add(rs.getString(1));
+            }
+        }
+        return out;
+    }
+
     static Map<String, Slot> slots(Connection c, String env, String run) throws SQLException {
         Map<String, Slot> out = new HashMap<>();
         try (PreparedStatement ps = c.prepareStatement("SELECT slot_id, employee_id, attributes->>'renewalId' "
@@ -115,7 +130,7 @@ final class RenewalRiskTriggers {
                     if (copy != null) t.put("label", copy.label());
                     t.put("reason", copy != null ? copy.reason() : "A configured lifecycle exception needs scheme-team review.");
                     triggers.add(t);
-                } else if (eventRenewal != null && ownSlotOf(e, employeeId, eventRenewal, slots)) {
+                } else if (CaseJson.text(eventRenewal, 128) && ownSlotOf(e, employeeId, eventRenewal, slots)) {
                     unsupported.add(CaseJson.obj().put("employeeId", employeeId).put("renewalId", eventRenewal)
                             .put("orderUuid", e.payload().get("orderUuid").textValue()).put("eventType", e.type())
                             .put("sourceId", "outbox:" + e.eventId()));
