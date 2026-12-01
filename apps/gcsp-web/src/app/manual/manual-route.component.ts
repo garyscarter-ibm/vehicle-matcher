@@ -41,7 +41,7 @@ const copy: Partial<Record<ManualState, readonly [string, string]>> = {
       <gcsp-manual-summary [readback]="store.readback()" [announcement]="store.announcement()" [projection]="store.projection()" [declarations]="store.declarations()" [busy]="store.loading()" [resumeRequired]="store.resumeRequired()"
         [detailsDraft]="store.detailsDraft()" [detailsDirty]="store.detailsDirty()" [canSaveDetails]="store.canSaveReviewDetails()"
         [canDiscard]="store.canDiscardLocalEdits()" (discard)="store.discardLocalEdits()"
-        (detailsChange)="store.setReviewDetails($event)" (saveDetails)="store.saveReviewDetails()" (submit)="store.submit()"
+        (detailsChange)="store.setReviewDetails($event)" (changeOpened)="store.beginDetailsEdit()" (saveDetails)="store.saveReviewDetails()" (submit)="store.submit()"
         (declarationChange)="store.setDeclaration($event.id, $event.checked)" (resume)="store.confirmResume()"
         (edit)="edit()" (browse)="changeCar()" (back)="back()" (cancel)="cancel()" (finish)="finish()" (check)="store.checkStatus()" (orders)="orders()" (help)="help()" />
     } @else if (hasBody()) {

@@ -60,7 +60,7 @@
         @if (card.key === 'collection') {
           <gcsp-manual-review-details [onSummary]="true" [showContext]="false" [readback]="readback()" [canDiscard]="canDiscard()" (discard)="discard.emit()" [projection]="projection()"
             [detailsDraft]="detailsDraft()" [detailsDirty]="detailsDirty()" [canSaveDetails]="canSaveDetails()" [busy]="busy()" [resumeRequired]="resumeRequired()"
-            (detailsChange)="detailsChange.emit($event)" (saveDetails)="saveDetails.emit()" />
+            (detailsChange)="detailsChange.emit($event)" (changeOpened)="changeOpened.emit()" (saveDetails)="saveDetails.emit()" />
         }
       }
       <section class="manual-row gcsp-summary-section gcsp-summary-declarations" aria-labelledby="manual-confirmation-title">
