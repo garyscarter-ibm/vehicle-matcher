@@ -7,7 +7,7 @@
               <div class="gcsp-mail-offer"><a gcspButton variant="ghost" [href]="link" target="_blank" rel="noopener noreferrer">Open the offer<span class="gcsp-vh"> (opens in a new tab)</span></a></div>
             } @else { <p class="gcsp-note">Offer link not available</p> }
             @if (emailDocument(); as document) {
-              <div class="gcsp-mail-frame-wrap"><iframe class="gcsp-mail-frame" sandbox="" referrerpolicy="no-referrer" [title]="'Email preview: ' + subject(message)" [srcdoc]="document"></iframe></div>
+              <div class="gcsp-mail-frame-wrap" [class.is-frame-focused]="frameFocused()" (focusout)="markFrameFocus(false)"><iframe #frame class="gcsp-mail-frame" sandbox="" referrerpolicy="no-referrer" [title]="'Email preview: ' + subject(message)" [srcdoc]="document"></iframe></div>
             } @else { <p class="gcsp-note">Email content is not available.</p> }
             @if (message.textBody !== null) {
               <details class="gcsp-mail-fold"><summary>Plain-text version</summary><pre class="gcsp-mail-text">{{ message.textBody }}</pre></details>
