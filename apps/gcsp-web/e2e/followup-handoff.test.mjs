@@ -66,7 +66,9 @@ test('FUCQ-539: ready follow-up supports accept with the pinned comparison and r
 
   // The next release re-evaluates Paula against her saved brief; the follow-up becomes ready with a second offer.
   const before = good(await suite.call(presenter, 'GET', '/presenter/controls'), 'Clock before the next release');
-  await presenter.getByRole('button', { name: 'Next release', exact: true }).click();
+  // releaseMainOffer already took the Main release, so no later release cue may remain (Next release is then disabled); any real tick re-runs allocation.
+  if (before.controls.nextRelease.status === 'available') await presenter.getByRole('button', { name: 'Next release', exact: true }).click();
+  else await presenter.getByRole('button', { name: /^Step \d+ seconds$/ }).click();
   let ready;
   await until(async () => {
     const response = await suite.call(employee, 'GET', followupPath);
