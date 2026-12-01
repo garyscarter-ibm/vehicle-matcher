@@ -107,6 +107,28 @@ export function assertImageParity(node, angular, { dimensions = { width: 84, hei
     humanReview: 'The same-offer 1280 pair remains pending Gary/Russell review; registration and rendering checks do not establish identical photos or visual acceptance.' };
 }
 
+// FUCQ-606 moved the demo renewal dates +60 days; the frozen reference cannot change, so f557 and f561 replay it shifted.
+// f552, f554 and f555 seed Java with the 1 Dec dates; f557's Paula also keeps them, so only its Alex and Greg are shifted.
+const swap = (text, from, to) => { assert.equal(text.split(from).length, 2, `Frozen source holds ${from} exactly once`); return text.replace(from, to); };
+export function shiftDemoFixturesSource(source) {
+  let text = String(source);
+  text = swap(text, "contractEndDate: '2026-12-01'", "contractEndDate: '2027-01-30'");
+  text = swap(text, "earliestCollectionDate: '2026-11-12', latestCollectionDate: '2026-12-01'", "earliestCollectionDate: '2027-01-11', latestCollectionDate: '2027-01-30'");
+  return swap(text, "fact('2026-12-01T23:59:59.999Z')", "fact('2027-01-30T23:59:59.999Z')");
+}
+export function shiftDemoPolicySeed(seed) {
+  const seeded = structuredClone(seed);
+  const row = (key) => seeded.assumptions.find((item) => item.key === key);
+  const set = (target, field, from, to) => { assert.equal(target[field], from, `Frozen policy ${field}`); target[field] = to; };
+  const terms = row('ordering.terms.v1').value;
+  set(terms, 'validUntil', '2026-12-01T00:00:00.000Z', '2030-12-31T00:00:00.000Z');
+  const current = row('employee.demoProfiles.v1').value.profiles['operator-greg'].current;
+  set(current, 'contractEndDate', '2026-12-15', '2027-02-13');
+  set(current, 'earliestCollectionDate', '2026-11-18', '2027-01-17');
+  set(current, 'latestCollectionDate', '2026-12-15', '2027-02-13');
+  return seeded;
+}
+
 // Optional engineering parity capture. The frozen checkout is read-only; all state stays in memory.
 export async function withNodeReplay({ browser, input, plan, cert, key, output, expected }, visit) {
   assert.equal(typeof visit, 'function', 'A live Node visitor is required');
@@ -121,21 +143,30 @@ export async function withNodeReplay({ browser, input, plan, cert, key, output, 
   if (pgModule) assert.ok(path.isAbsolute(pgModule) && !/OneDrive|CloudStorage/i.test(pgModule));
   // The frozen memory runtime imports its PostgreSQL implementation without using it. Resolve that
   // import from an existing reviewed install when the preserved checkout has no node_modules.
-  const hook = pgModule ? registerHooks({ resolve(specifier, context, nextResolve) {
-    if (specifier === 'pg' && context.parentURL?.startsWith(pathToFileURL(reference + path.sep).href)) {
+  const shiftDates = Boolean(expected.caseHelp || expected.presenterMain);
+  const fixturesUrl = pathToFileURL(path.join(reference, 'server/gcsp/manual-context/fixtures.js')).href;
+  const shiftedFixturesUrl = `${fixturesUrl}?fucq606-shifted`;
+  // f561 shifts the runtime's own copy; f557 imports a second, shifted copy for its Alex and Greg preparation only.
+  const hook = pgModule || shiftDates ? registerHooks({ resolve(specifier, context, nextResolve) {
+    if (pgModule && specifier === 'pg' && context.parentURL?.startsWith(pathToFileURL(reference + path.sep).href)) {
       return { url: pathToFileURL(pgModule).href, shortCircuit: true };
     }
     return nextResolve(specifier, context);
+  }, load(url, context, nextLoad) {
+    const loaded = nextLoad(url, context);
+    const shift = url === shiftedFixturesUrl || (expected.presenterMain && url === fixturesUrl);
+    return shift ? { ...loaded, source: shiftDemoFixturesSource(loaded.source) } : loaded;
   } }) : null;
   const load = (file) => import(pathToFileURL(path.join(reference, file)).href);
   let modules;
   try {
     modules = await Promise.all([load('server/gcsp/runtime.js'), load('server/gcsp/repository/memory.js'),
       load('server/gcsp/stock/synthetic-provider.js'), load('server/gcsp/stock/demo-provider.js'),
-      load('server/index.js'), load('server/gcsp/host.js')]);
+      load('server/index.js'), load('server/gcsp/host.js'), load('server/gcsp/policy/index.js'),
+      expected.caseHelp ? import(shiftedFixturesUrl) : null]);
   } finally { hook?.deregister(); }
   const [{ createGcspRuntime }, { createMemoryStore, createMemoryRepository }, { createSyntheticStockProvider },
-    { createDemoUpstream }, { buildServer }, { createGcspFront }] = modules;
+    { createDemoUpstream }, { buildServer }, { createGcspFront }, { PolicyService, MemoryPolicyProvider }, shiftedFixtures] = modules;
   const store = createMemoryStore();
   const repository = createMemoryRepository({ store });
   const providers = new Map();
@@ -149,10 +180,14 @@ export async function withNodeReplay({ browser, input, plan, cert, key, output, 
     'The same lossless generated stock instance enters the existing synthetic stock-provider seam.',
     'The real clock advanceAndTick service targets the captured generated release instant; provider injection does not recreate stock-generation control metadata.',
     'The environment and slot creation/update wall timestamps differ; the replay run ID and semantic source/brief/clock values are asserted.',
+    ...(shiftDates ? ['Only f557 and f561: the frozen renewal dates are shifted +60 days (FUCQ-606) in the policy seed and manual-context fixtures, in memory; the frozen files stay unchanged. f557 shifts only its Alex and Greg preparation (Java Paula keeps the 1 Dec dates from main-inputs.json); f552, f554 and f555 keep the frozen 1 Dec dates because their Java side is seeded with them.'] : []),
   ] };
   try {
     const wallInstant = expected.presenterMain?.initialClock.now ?? input.clock.now;
-    runtime = good(await createGcspRuntime({ mode: 'memory', repository, environmentId: NODE_REPLAY_IDENTITY.environmentId,
+    const policy = shiftDates ? new PolicyService({ provider: new MemoryPolicyProvider({ seedProvider: { async loadVersions() {
+      return [shiftDemoPolicySeed(JSON.parse(readFileSync(path.join(reference, 'server/gcsp/policy/seed-v1.json'), 'utf8')))];
+    } } }) }) : undefined;
+    runtime = good(await createGcspRuntime({ mode: 'memory', repository, ...(policy ? { policy } : {}), environmentId: NODE_REPLAY_IDENTITY.environmentId,
       commandId: NODE_REPLAY_IDENTITY.bootstrapCommandId, policyAsOf: input.clock.now, wallNow: () => new Date(wallInstant),
       stockProvider, production: createDemoUpstream().production, adoptOfferJourney: true,
       ...(expected.comparison ? { comparisonResultFile: path.join(reference, 'server/data/gcsp/comparison/process-only.json') } : {}),
@@ -453,7 +488,7 @@ export async function withNodeReplay({ browser, input, plan, cert, key, output, 
     receipt.initialDerivedCounts = initialDerivedCounts;
     if (expected.caseHelp) {
       // Match the normal identity HTTP switch's account preparation before the first risk tick.
-      const { seedManualDemoContext } = await load('server/gcsp/manual-context/fixtures.js');
+      const { seedManualDemoContext } = shiftedFixtures;
       const prepared = [];
       for (const principalId of ['demo-alex', 'demo-greg']) {
         const issued = good(await runtime.identity.switchPrincipal(control, principalId, `f557-prepare-${principalId}`),
