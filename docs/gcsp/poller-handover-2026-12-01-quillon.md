@@ -155,3 +155,20 @@ Russell is AFK overnight. He said: act on his answers, then pick up stories; if 
   - FUCQ-350: accepted offer counted as both accepted and selected?
   - FUCQ-338 recommendation.
   - FUCQ-394 priority.
+
+## Update 04:15 UTC
+
+- **web-e2e at 527e7ec6e is red**, recorded in batches.md at 03:48. Passing now: f266, f339, f340 and f520, which proves FUCQ-604, FUCQ-608 and most of FUCQ-607.
+- **Fixed directly at 703b3e30f**, both test-only:
+  - f539: the follow-up answer is a native radio, so the test waits on isChecked.
+  - f355: register `f355` in composition.mjs's case list.
+- **Filed FUCQ-609 (Bug, High):** FUCQ-355 removed beginDetailsEdit, so opening Change on the summary no longer clears the declarations (f554 AC6). Pussyfoot (bug-fixer) is on it.
+- **f561:** 5 of 6 checks now pass. AC7 parity fails because the frozen Node reference (e44ed08a9) still has 1 Dec dates. Needs a parity decision; noted on FUCQ-606.
+- **Still open:** f524 (iframe focus outline 'none'). No screenshot exists for the failing step, so it needs a focused diagnosis run.
+- **Still for Russell or Gary:**
+  - f552 parity;
+  - f561 frozen-reference dates;
+  - FUCQ-606 option A;
+  - FUCQ-350 accepted-and-selected counting;
+  - FUCQ-338;
+  - FUCQ-394.
