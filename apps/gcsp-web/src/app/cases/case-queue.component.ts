@@ -1,12 +1,13 @@
 import { ChangeDetectorRef, Component, ElementRef, OnDestroy, computed, inject, signal, viewChild } from '@angular/core';
 import { GregNavigationComponent } from '../kit/greg-navigation.component';
 import { ButtonDirective } from '../kit/button.directive';
-import { DataTableComponent, DataTableColumn, DataTableRow, DataTableRowAction } from '../kit/data-table.component';
+import { DataTableComponent, DataTableColumn, DataTableRow } from '../kit/data-table.component';
 import { ErrorSummaryComponent } from '../kit/error-summary.component';
 import { FactListComponent } from '../kit/fact-list.component';
 import { LabelledFieldComponent } from '../kit/labelled-field.component';
 import { ScreenIntroComponent } from '../kit/screen-intro.component';
 import { StatusScreenComponent } from '../kit/status-screen.component';
+import { gregTime } from '../kit/friendly-time';
 import { carOptionNames, caseGateLabel, caseNotice, caseTime, isTerminal, preferenceLabel, preferenceText, sortCases } from './case.projection';
 import { CaseQueueStore, QueueDraft } from './case-queue.store';
 import type { CaseStatus } from './case.types';
@@ -25,12 +26,12 @@ export class CaseQueueComponent implements OnDestroy {
   readonly time = (value: string) => caseTime(value, 'scheme-team');
   readonly preferenceLabel = preferenceLabel;
   readonly preferenceText = preferenceText;
-  readonly columns: readonly DataTableColumn[] = [
+  private readonly allColumns: readonly DataTableColumn[] = [
     { key: 'employee', label: 'Employee' }, { key: 'deadline', label: 'Renewal deadline (calendar date)' },
     { key: 'trigger', label: 'Opened from' }, { key: 'reason', label: 'Reason' }, { key: 'status', label: 'Status' },
-    { key: 'owner', label: 'Owner' }, { key: 'due', label: 'Due (UTC)' },
+    { key: 'owner', label: 'Owner' }, { key: 'due', label: 'Due' },
   ];
-  readonly rowAction: DataTableRowAction = { header: 'Action', label: 'Open', name: row => `Open case for ${row.label}` };
+  private readonly liftable = ['trigger', 'reason', 'status', 'owner', 'due'];
   readonly order = signal<'deadline' | 'status'>('deadline');
   readonly rows = computed<readonly DataTableRow[]>(() => {
     const displayed = this.view().rows;
@@ -38,8 +39,16 @@ export class CaseQueueComponent implements OnDestroy {
     return sortCases(displayed.map(row => row.source), this.order()).map(source => byId.get(source.caseId)!).map(row => ({ id: row.caseId, label: row.employee || row.reference,
     cells: { employee: `${row.employee} · ${row.reference}`, deadline: row.source.renewalDeadline || 'Needs confirmation',
       trigger: row.facts.find(f => f.label === 'Opened from')?.value || 'Not supplied', reason: row.source.reason,
-      status: row.status, owner: row.owner, due: isTerminal(row.source.status) ? '' : caseTime(row.source.dueAt, 'scheme-team') } }));
+      status: row.status, owner: row.owner, due: isTerminal(row.source.status) ? '' : gregTime(row.source.dueAt) } }));
   });
+  readonly constant = computed(() => {
+    const rows = this.rows();
+    if (rows.length < 2) return [];
+    return this.allColumns.filter(c => this.liftable.includes(c.key) && rows[0].cells[c.key] && rows.every(r => r.cells[c.key] === rows[0].cells[c.key]))
+      .map(c => ({ label: c.label, value: rows[0].cells[c.key] as string }));
+  });
+  readonly columns = computed(() => { const lifted = new Set(this.constant().map(f => f.label)); return this.allColumns.filter(c => !lifted.has(c.label)); });
+  readonly rowName = (row: DataTableRow): string => `Open case for ${row.label}`;
   readonly errors = computed(() => Object.entries(this.view().errors).map(([field, message]) => ({ controlId: this.control(field), message })));
   readonly terminal = computed(() => isTerminal(this.view().draft.status as CaseStatus));
   readonly textFields = computed(() => [{ key: 'reason' as const, label: 'Reason for this update' },

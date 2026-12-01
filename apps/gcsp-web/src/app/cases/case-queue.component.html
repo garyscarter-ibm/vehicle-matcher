@@ -1,6 +1,8 @@
 <gcsp-screen-intro title="Renewal cases" lede="Review owned renewal cases and the actions currently permitted by the scheme." />
 <gcsp-greg-navigation page="cases" [panels]="{ cases: casePanel }" />
-<ng-template #cell let-value="value">{{ value }}</ng-template>
+<ng-template #cell let-value="value" let-row let-column="column">@if (column.key === 'employee') {
+  <button gcspButton class="vm-btn vm-btn-ghost gcsp-table-action" variant="ghost" type="button" [disabled]="view().pending || view().uncertain" [attr.data-row-id]="row.id" [attr.aria-label]="rowName(row)" [attr.data-focus-key]="rowName(row)" (click)="open(row.id)">{{ value }}</button>
+} @else { {{ value }} }</ng-template>
 <ng-template #casePanel>
 <section class="case-queue" [attr.aria-busy]="view().pending || view().phase === 'loading' || view().detailPhase === 'loading' ? 'true' : null">
   <p class="case-status" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" data-case-status>{{ view().message }}</p>
@@ -26,19 +28,14 @@
           <option value="status">Status, then deadline</option>
         </select>
       </gcsp-labelled-field>
-      <gcsp-data-table caption="Renewal case queue" [rowAction]="rowAction" [stack]="true" emptyText="No cases to show." [columns]="columns" [rows]="rows()" [cellTemplate]="cell" [disabled]="view().pending || view().uncertain" (opened)="open($event)" />
+      @if (constant().length) { <gcsp-fact-list [rows]="constant()" /> }
+      <gcsp-data-table caption="Renewal case queue" [stack]="true" emptyText="No cases to show." [columns]="columns()" [rows]="rows()" [cellTemplate]="cell" [disabled]="view().pending || view().uncertain" />
     }
     @if (view().selected) {
       <section class="case-detail" [attr.data-case-id]="view().selected">
         @if (view().detail; as detail) {
           <h2 tabindex="-1" data-case-heading>{{ detail.employee }} · {{ detail.reference }}</h2>
           <p class="case-state">{{ detail.status }}</p>
-          <gcsp-fact-list [rows]="detail.facts" />
-          @if (detail.remedy; as remedy) { <section class="case-step"><h3>{{ remedy.title }}</h3><gcsp-fact-list [rows]="remedy.facts" /></section> }
-          <details class="case-history"><summary>Dated case history</summary><ol>
-            @for (event of detail.history; track $index) { <li><gcsp-fact-list [rows]="event" /></li> }
-            @empty { <li>No dated history was supplied.</li> }
-          </ol></details>
         } @else if (view().detailPhase === 'loading') { <h2>Loading selected case</h2>
         } @else { <h2>{{ view().detailPhase === 'stale' ? 'This case has changed' : 'Selected case unavailable' }}</h2>
           <p class="gcsp-note">Read current case options before preparing another update.</p>
@@ -116,6 +113,26 @@
               @if (view().canRetry) { <button gcspButton type="button" (click)="perform('retry')">Retry the same case update</button> }
             }
           </section>
+        }
+        @if (view().review) {
+          <section class="case-step case-confirmation"><h3 tabindex="-1" data-case-review>{{ view().uncertain ? 'Update outcome unknown' : 'Confirm case update' }}</h3>
+            <gcsp-fact-list [rows]="reviewFacts()" />
+            @if (!view().uncertain) {
+              <p>This records the reviewed status, reason{{ view().review?.input?.nextAction === undefined ? '' : ', next action, due time' }} and remedy for this case.</p>
+              <div class="gcsp-actions"><button gcspButton type="button" [disabled]="!view().canConfirm" (click)="perform('confirm')">Confirm case update</button>
+                <button gcspButton variant="ghost" type="button" [disabled]="view().pending" (click)="cancelReview()">Cancel</button></div>
+            } @else { <p>Checking current cases does not prove whether this update was recorded. Retry only if you intend to send the same reviewed update.</p>
+              @if (view().canRetry) { <button gcspButton type="button" (click)="perform('retry')">Retry the same case update</button> }
+            }
+          </section>
+        }
+        @if (view().detail; as detail) {
+          <gcsp-fact-list [rows]="detail.facts" />
+          @if (detail.remedy; as remedy) { <section class="case-step"><h3>{{ remedy.title }}</h3><gcsp-fact-list [rows]="remedy.facts" /></section> }
+          <details class="case-history"><summary>Dated case history</summary><ol>
+            @for (event of detail.history; track $index) { <li><gcsp-fact-list [rows]="event" /></li> }
+            @empty { <li>No dated history was supplied.</li> }
+          </ol></details>
         }
         <div class="gcsp-actions case-step">
           @if (!view().uncertain) { <button gcspButton variant="ghost" type="button" [disabled]="view().pending || view().detailPhase === 'loading'" (click)="perform('refreshOptions')">Refresh case options</button> }

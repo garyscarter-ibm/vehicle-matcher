@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { AuthPort } from '../auth/auth.port';
 import { ButtonDirective } from '../kit/button.directive';
+import { gregTime } from '../kit/friendly-time';
 import { FactListComponent } from '../kit/fact-list.component';
 import { DataTableComponent, DataTableColumn, DataTableRow, DataTableValueObject } from '../kit/data-table.component';
 import { MetricTileComponent } from '../kit/metric-tile.component';
@@ -62,8 +63,7 @@ export class GregDemandComponent {
     return rows.map((row, index) => ({ id: `${row.key}-${index}`, label: row.label, cells: { name: row.label, count: this.countValue(row.count) } }));
   }
   readonly status = computed(() => this.view().demandMessage || (this.view().demandState === 'loading' ? 'Loading the demand figures.' : ''));
-  time(value: string): string { return new Date(value).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric',
-    hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/London', timeZoneName: 'short' }); }
+  time(value: string): string { return gregTime(value); }
   gateLabel(row: GregGroup): string {
     const stock = this.view().demand?.stock;
     return row.code !== 'no-released-stock' || !stock?.unavailable ? row.label

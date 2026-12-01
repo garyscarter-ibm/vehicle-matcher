@@ -10,6 +10,7 @@ export function currentDestination(destination: string, url: string): boolean {
 }
 export function breadcrumbsFor(url: string, roles: readonly Role[]): readonly string[] {
   const path = url.split(/[?#]/)[0].replace(/^\//, '');
+  if (roles.includes('greg') && path === 'greg/cases') return ['Employee car ordering', 'Renewal cases'];
   if (roles.includes('presenter')) {
     const label = path === 'presenter/outbox' ? 'Captured emails' : path === 'comparison' ? 'Route comparison' : null;
     return label ? ['Presenter controls', label] : [];
