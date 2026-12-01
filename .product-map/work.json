@@ -14370,7 +14370,7 @@
         }
       ],
       "note": "Planned: kit car summary, then consumers, then browser case.",
-      "observed_at": "2026-12-01T03:18:39Z",
+      "observed_at": "2026-12-01T03:59:21Z",
       "slices": [
         {
           "id": "kit-stock",
@@ -14395,14 +14395,16 @@
         },
         {
           "id": "browser-case",
-          "status": "in-progress",
+          "status": "complete",
           "title": "Registered shared-car-summary browser case",
-          "observed_at": "2026-12-01T03:18:39Z"
+          "observed_at": "2026-12-01T03:59:21Z",
+          "evidence": "552be2025 reviewed by story lead; case f357 written and registered, node --check and test_run.py pass; case not run"
         },
         {
           "id": "story-checks",
-          "status": "not-started",
-          "title": "Story test set, boundaries, ratchet and Result"
+          "status": "in-progress",
+          "title": "Story test set, boundaries, ratchet and Result",
+          "observed_at": "2026-12-01T03:59:21Z"
         }
       ]
     }
