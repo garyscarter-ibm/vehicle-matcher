@@ -75,11 +75,6 @@ export class ManualStore {
     this.draftValue.set(editableManualDetails(saved)); this.ticks.set({});
     if (this.failureValue()?.status === 'invalid' || this.failureValue()?.code === 'stale-review-details') this.failureValue.set(null);
   }
-  beginDetailsEdit(): boolean {
-    if (!this.owned() || this.busy() || this.resume() || this.unknownAttempt() || this.projection().order
-      || !this.projection().reviewDetails?.editable) return false;
-    this.ticks.set({}); return true;
-  }
   readonly canClaim = computed(() => this.owned() && !this.busy() && !this.unknownAttempt()
     && this.orderValue()?.status === 'not-found' && this.claimValue()?.status === 'not-found' && !!this.handoffValue()?.claimInput);
   private controller = new AbortController();

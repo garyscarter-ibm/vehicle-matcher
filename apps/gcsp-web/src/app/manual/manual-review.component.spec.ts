@@ -74,6 +74,21 @@ describe('manual selected-car review composition', () => {
     const order = Array.from(root.querySelectorAll('.manual-choice button, .manual-choice summary')).map((n) => n.textContent?.trim());
     expect(order.slice(-7)).toEqual(['Continue to order review', 'Change car', 'More options', 'Back', 'Edit choices', 'Cancel review', 'Check current claim']);
   });
+  it('gives the step one primary button and no contact form until Change (FUCQ-355)', () => {
+    fixture.componentRef.setInput('projection', { ...projection(), reviewDetails: details() }); fixture.componentRef.setInput('detailsDraft', draft()); fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const primary = Array.from(root.querySelectorAll('button.gcsp-button')).filter((b) => !b.classList.contains('gcsp-button-ghost'));
+    expect(primary.map((b) => b.textContent?.trim())).toEqual(['Continue to order review']);
+    expect(root.querySelector('#manual-contact-phone')).toBeNull(); expect(root.querySelectorAll('[data-card="details"]')).toHaveLength(1);
+    expect(text()).not.toContain('Save review details'); expect(text()).not.toContain('Return to order review');
+  });
+  it('renders the vehicle and selection as rows with no card or panel containers (FUCQ-355)', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('.gcsp-card, .gcsp-panel, .gcsp-card-body')).toHaveLength(0);
+    expect(root.querySelector('section.manual-vehicle.manual-row #manual-car-name')?.textContent?.trim()).toBe('Pinned BMW');
+    expect(root.querySelector('#manual-review-title')?.textContent?.trim()).toBe('Your selection');
+    expect(root.querySelector('[data-testid="manual-reservation-timer"]')).not.toBeNull();
+  });
   it('keeps every moved action wired to its handler', () => {
     const outputs = { back: vi.fn(), edit: vi.fn(), cancel: vi.fn(), check: vi.fn(), browse: vi.fn() };
     for (const [name, handler] of Object.entries(outputs)) (fixture.componentInstance as unknown as Record<string, { subscribe(fn: () => void): void }>)[name].subscribe(handler);
@@ -107,6 +122,7 @@ const details = (): ManualReviewDetails => ({ binding: { runId: 'run', employeeI
 describe('manual controlled review details composition', () => {
   let fixture: ComponentFixture<ManualReviewDetailsComponent>;
   const root = () => fixture.nativeElement as HTMLElement;
+  const change = () => { root().querySelector<HTMLButtonElement>('button[aria-label="Change your details"]')!.click(); fixture.detectChanges(); };
   beforeEach(async () => {
     await TestBed.configureTestingModule({ imports: [ManualReviewDetailsComponent] }).compileComponents(); fixture = TestBed.createComponent(ManualReviewDetailsComponent);
     fixture.componentRef.setInput('projection', { ...projection(), reviewDetails: details() }); fixture.componentRef.setInput('detailsDraft', draft());
@@ -116,12 +132,12 @@ describe('manual controlled review details composition', () => {
   it('renders plain contract and collection context with zero saved mileage', () => {
     expect(root().textContent).not.toContain('actual-centre'); expect(root().textContent).toContain('Wednesday 2 December 2026'); expect(root().textContent).not.toContain('old-contract');
     expect(root().textContent).toContain('Current BMW'); expect(root().textContent).toContain('12 months'); expect(root().textContent).toContain('0 mi');
-    expect(root().querySelector<HTMLInputElement>('#manual-return-mileage')!.value).toBe('0');
+    change(); expect(root().querySelector<HTMLInputElement>('#manual-return-mileage')!.value).toBe('0');
     expect(root().querySelector<HTMLInputElement>('#manual-return-mileage')!.max).toBe('250000'); expect(root().querySelector('textarea')!.maxLength).toBe(43);
     expect(root().textContent).toContain('43 characters');
   });
   it('emits controlled edits without mutating the saved values and saves only intentionally', () => {
-    const changed = vi.fn(); const saved = vi.fn(); fixture.componentInstance.detailsChange.subscribe(changed); fixture.componentInstance.saveDetails.subscribe(saved);
+    const changed = vi.fn(); const saved = vi.fn(); fixture.componentInstance.detailsChange.subscribe(changed); fixture.componentInstance.saveDetails.subscribe(saved); change();
     const email = root().querySelector<HTMLInputElement>('#manual-contact-email')!; email.value = 'new@example.test'; email.dispatchEvent(new Event('input'));
     expect(changed).toHaveBeenCalledExactlyOnceWith({ ...draft(), contact: { ...draft().contact, email: 'new@example.test' } });
     expect(fixture.componentInstance.projection().reviewDetails!.details.contact.email).toBe('saved@example.test'); expect(saved).not.toHaveBeenCalled();
@@ -132,18 +148,19 @@ describe('manual controlled review details composition', () => {
     fixture.componentRef.setInput('projection', { ...projection(), reviewDetails: { ...details(), reviewDetailsVersion: 0, details: { contact: {}, expectedReturnMileage: null } } });
     fixture.componentRef.setInput('detailsDraft', { contact: { phone: '', email: '' }, expectedReturnMileage: null, specialRequirements: '' }); fixture.detectChanges();
     expect(root().querySelector('fieldset')!.disabled).toBe(false); expect(root().querySelector<HTMLInputElement>('#manual-contact-email')!.required).toBe(true);
-    expect(root().textContent).toContain('Complete and save'); expect(root().textContent).not.toContain('Saved review details');
+    expect(root().textContent).toContain('Complete and save'); expect(root().textContent).not.toContain('saved review details are shown');
     const saved = vi.fn(); fixture.componentInstance.saveDetails.subscribe(saved); root().querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true })); expect(saved).not.toHaveBeenCalled();
   });
   it('distinguishes dirty inputs from saved readback and freezes only the actual saved snapshot', () => {
     fixture.componentRef.setInput('detailsDraft', { ...draft(), contact: { ...draft().contact, email: 'unsaved@example.test' } }); fixture.componentRef.setInput('detailsDirty', true); fixture.detectChanges();
     expect(root().textContent).toContain('unsaved changes'); expect(root().textContent).toContain('saved@example.test');
     fixture.componentRef.setInput('projection', { ...projection(), reviewDetails: { ...details(), frozen: true, editable: false } }); fixture.detectChanges();
-    expect(root().querySelector('form')).toBeNull(); expect(root().textContent).toContain('Frozen review details'); expect(root().textContent).not.toContain('unsaved@example.test');
+    expect(root().querySelector('form')).toBeNull(); expect(root().textContent).toContain('These review details are frozen.'); expect(root().textContent).not.toContain('unsaved@example.test');
+    expect(root().querySelector('button[aria-label="Change your details"]')).toBeNull();
   });
   it('hides replacement mileage and returning contract for a new order', () => {
     fixture.componentRef.setInput('projection', { ...projection(), reviewDetails: { ...details(), mode: 'new', oldContractId: null, currentContract: null } }); fixture.detectChanges();
-    expect(root().querySelector('#manual-return-mileage')).toBeNull(); expect(root().textContent).not.toContain('Returning contract'); expect(root().textContent).toContain('New order');
+    change(); expect(root().querySelector('#manual-return-mileage')).toBeNull(); expect(root().textContent).not.toContain('Returning contract'); expect(root().textContent).not.toContain('Expected return mileage');
   });
   it('associates server field errors with native controls and summary links focus them', async () => {
     document.body.append(root());
@@ -156,9 +173,27 @@ describe('manual controlled review details composition', () => {
     expect(root().querySelector('#manual-contact-email-error')!.textContent).toContain('Supply a contact email address.');
   });
   it.each(['busy', 'resumeRequired'] as const)('blocks edit and save events while %s', (flag) => {
-    fixture.componentRef.setInput(flag, true); fixture.detectChanges(); const changed = vi.fn(); const saved = vi.fn();
+    change(); fixture.componentRef.setInput(flag, true); fixture.detectChanges(); const changed = vi.fn(); const saved = vi.fn();
     fixture.componentInstance.detailsChange.subscribe(changed); fixture.componentInstance.saveDetails.subscribe(saved);
     root().querySelector('input')!.dispatchEvent(new Event('input')); root().querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
     expect(root().querySelector('fieldset')!.disabled).toBe(true); expect(changed).not.toHaveBeenCalled(); expect(saved).not.toHaveBeenCalled();
+  });
+  it('shows one Your details row and no fields until Change opens the same inline form (FUCQ-355)', () => {
+    expect(root().querySelectorAll('[data-card="details"]')).toHaveLength(1); expect(root().querySelector('h2')!.textContent?.trim()).toBe('Your details');
+    expect(root().textContent).toContain('01632 960000'); expect(root().textContent).toContain('saved@example.test'); expect(root().textContent).toContain('Special requirements'); expect(root().textContent).toContain('None');
+    expect(root().querySelector('form')).toBeNull(); expect(root().querySelector('#manual-contact-phone')).toBeNull(); expect(root().textContent).not.toContain('Save review details');
+    change();
+    for (const id of ['manual-contact-phone', 'manual-contact-email', 'manual-return-mileage', 'manual-special-requirements']) expect(root().querySelector('#' + id)).not.toBeNull();
+    expect(root().textContent).toContain('Save review details'); expect(root().textContent).toContain('Discard local edits');
+    change(); expect(root().querySelector('form')).toBeNull();
+  });
+  it('opens the fields by itself for unsaved edits or field errors, and Change cannot hide them', () => {
+    fixture.componentRef.setInput('detailsDraft', { ...draft(), contact: { ...draft().contact, email: 'unsaved@example.test' } }); fixture.componentRef.setInput('detailsDirty', true); fixture.detectChanges();
+    expect(root().querySelector('#manual-contact-email')).not.toBeNull(); expect(root().querySelector<HTMLButtonElement>('button[aria-label="Change your details"]')!.disabled).toBe(true);
+  });
+  it('emits no release, browse or review output from the details row', () => {
+    const spy = vi.fn(); const c = fixture.componentInstance as unknown as Record<string, { subscribe(fn: () => void): void }>;
+    for (const name of ['detailsChange', 'saveDetails', 'discard']) c[name].subscribe(spy);
+    change(); expect(spy).not.toHaveBeenCalled(); expect(Object.keys(c).filter((k) => c[k] && typeof c[k].subscribe === 'function').sort()).toEqual(['detailsChange', 'discard', 'saveDetails']);
   });
 });

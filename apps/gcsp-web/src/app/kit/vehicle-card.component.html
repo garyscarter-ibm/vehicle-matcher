@@ -17,12 +17,14 @@
     <div class="vm-card-facts">
       <details class="gcsp-gallery-fact-section"><summary>Car facts</summary><gcsp-fact-list presentation="source" [rows]="facts()" hideMissing="More details not supplied" /></details>
     </div>
-    <div class="vm-card-decision"><p class="vm-card-gate">{{ eligibility() || 'Decision not supplied' }}</p></div>
+    <div class="vm-card-decision"><p class="vm-card-gate">{{ gateText() }}</p></div>
     <div class="vm-pick" role="group" aria-label="Exact cars" hidden></div>
-    <div class="vm-card-actions">
-      <button gcspButton presentation="source" type="button" data-action-id="review-car" [attr.data-review-id]="memberId()" [attr.data-base-disabled]="reviewDisabled()" [disabled]="reviewDisabled()" [attr.aria-describedby]="reviewDisabled() && reviewReason() ? reasonId : null" (click)="activate('review')">Review this car</button>
-      @if (reviewReason()) { <p class="vm-brief-count vm-feedback-scope" [id]="reasonId">{{ reviewReason() }}</p> }
-      <button gcspButton presentation="source" type="button" variant="ghost" [attr.data-details-id]="memberId()" (click)="activate('details')">Vehicle details</button>
-    </div>
+    @if (!blocked()) {
+      <div class="vm-card-actions">
+        <button gcspButton presentation="source" type="button" data-action-id="review-car" [attr.data-review-id]="memberId()" [attr.data-base-disabled]="reviewDisabled()" [disabled]="reviewDisabled()" [attr.aria-describedby]="reviewDisabled() && reviewReason() ? reasonId : null" (click)="activate('review')">Review this car</button>
+        @if (reviewReason()) { <p class="vm-brief-count vm-feedback-scope" [id]="reasonId">{{ reviewReason() }}</p> }
+        <button gcspButton presentation="source" type="button" variant="ghost" [attr.data-details-id]="memberId()" (click)="activate('details')">Vehicle details</button>
+      </div>
+    }
   </div>
 </article>

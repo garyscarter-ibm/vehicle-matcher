@@ -18,7 +18,7 @@ describe('manual route command and navigation boundary', () => {
   const projection = signal(empty()); const loading = signal(false); const signIn = vi.fn(); const scope = signal<string | null>('employee-scope');
   const detailsDraft = signal<ManualEditableDetails | null>(null); const detailsDirty = signal(false); const canSaveReviewDetails = signal(false);
   const store = { projection, loading, scope, state: computed(() => projection().state), handoff: signal(null), declarations: signal({}), resumeRequired: signal(false), canClaim: signal(false),
-    detailsDraft, detailsDirty, canSaveReviewDetails, readback: signal(null), announcement: signal(''), canDiscardLocalEdits: signal(false), discardLocalEdits: vi.fn(), beginDetailsEdit: vi.fn(), refresh: vi.fn(), setReviewDetails: vi.fn(), saveReviewDetails: vi.fn(),
+    detailsDraft, detailsDirty, canSaveReviewDetails, readback: signal(null), announcement: signal(''), canDiscardLocalEdits: signal(false), discardLocalEdits: vi.fn(), refresh: vi.fn(), setReviewDetails: vi.fn(), saveReviewDetails: vi.fn(),
     enter: vi.fn(), dispose: vi.fn(), release: vi.fn(), checkStatus: vi.fn(), claimSelection: vi.fn(), beginReview: vi.fn(), confirmResume: vi.fn(), setDeclaration: vi.fn(), submit: vi.fn() };
   beforeEach(async () => {
     projection.set(empty()); scope.set('employee-scope'); loading.set(false); detailsDraft.set(null); detailsDirty.set(false); canSaveReviewDetails.set(false); signIn.mockReset();
@@ -49,12 +49,34 @@ describe('manual route command and navigation boundary', () => {
     expect(store.release.mock.calls).toEqual([['back'], ['change'], ['cancel']]);
     expect(navigate.mock.calls.map((args: unknown[]) => args[0])).toEqual(['/stock', '/stock', '/account']);
   });
-  it('reopens details and returns to the same summary without releasing or restarting the review', () => {
-    projection.set({ ...empty(), state: 'review', claim: { hold: { phase: 'order-review' } } as ManualClaim,
-      reviewDetails: { editable: true, reviewDetailsVersion: 1 } as ManualProjection['reviewDetails'] });
-    store.beginDetailsEdit.mockReturnValue(true); fixture.componentInstance.editDetails(); expect(fixture.componentInstance.showSummary()).toBe(false);
-    fixture.componentInstance.continueReview(); expect(fixture.componentInstance.showSummary()).toBe(true);
-    expect(store.release).not.toHaveBeenCalled(); expect(store.beginReview).not.toHaveBeenCalled(); expect(store.submit).not.toHaveBeenCalled();
+  const preview = (version: number): ManualProjection => ({ ...empty(), state: 'preview', canReview: true, claim: { state: 'quoted', hold: { phase: 'preview', mode: 'new', expiresAt: '2026-11-17T18:00:00Z' },
+    quote: { orderUuid: 'exact-car', facts: {}, terms: {}, validUntil: '2026-11-17T18:00:00Z' } } as ManualClaim,
+    reviewDetails: { editable: true, reviewDetailsVersion: version } as ManualProjection['reviewDetails'] });
+  it('saves the unsaved setup details once, then begins review (FUCQ-355)', async () => {
+    projection.set(preview(0)); canSaveReviewDetails.set(true);
+    store.saveReviewDetails.mockImplementation(async () => { projection.set(preview(1)); });
+    await fixture.componentInstance.continueReview();
+    expect(store.saveReviewDetails).toHaveBeenCalledOnce(); expect(store.beginReview).toHaveBeenCalledOnce();
+    expect(store.saveReviewDetails.mock.invocationCallOrder[0]).toBeLessThan(store.beginReview.mock.invocationCallOrder[0]);
+    expect(store.release).not.toHaveBeenCalled(); expect(store.submit).not.toHaveBeenCalled();
+  });
+  it.each(['no new version', 'a failure'] as const)('does not begin review when the save leaves %s', async (kind) => {
+    projection.set(preview(0)); canSaveReviewDetails.set(true);
+    store.saveReviewDetails.mockImplementation(async () => { if (kind === 'a failure') projection.set({ ...preview(1), failure: { status: 'invalid', code: 'x', retryable: false } }); });
+    await fixture.componentInstance.continueReview();
+    expect(store.saveReviewDetails).toHaveBeenCalledOnce(); expect(store.beginReview).not.toHaveBeenCalled();
+  });
+  it('begins review without a save when details are already saved', async () => {
+    projection.set(preview(2)); await fixture.componentInstance.continueReview();
+    expect(store.saveReviewDetails).not.toHaveBeenCalled(); expect(store.beginReview).toHaveBeenCalledOnce();
+  });
+  it('does not save a dirty or unsaveable draft on Continue', async () => {
+    projection.set(preview(0)); detailsDirty.set(true); canSaveReviewDetails.set(true); await fixture.componentInstance.continueReview();
+    expect(store.saveReviewDetails).not.toHaveBeenCalled();
+  });
+  it('keeps the order-review summary on screen with no editing round trip', () => {
+    projection.set({ ...empty(), state: 'review', claim: { hold: { phase: 'order-review' } } as ManualClaim, reviewDetails: { editable: true, reviewDetailsVersion: 1 } as ManualProjection['reviewDetails'] });
+    expect(fixture.componentInstance.showSummary()).toBe(true);
   });
   it('waits for a successful release before edit or browse navigation', async () => {
     projection.set({ ...empty(), state: 'preview', claim: { state: 'quoted', hold: { phase: 'preview', mode: 'replacement', expiresAt: '2026-11-16T18:00:00Z' },

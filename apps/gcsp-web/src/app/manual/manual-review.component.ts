@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, input, output } from '@angular/core';
+import { afterNextRender, Component, computed, effect, ElementRef, inject, Injector, input, output, signal, untracked } from '@angular/core';
 import { ButtonDirective } from '../kit/button.directive';
 import { ErrorSummaryComponent, FieldError } from '../kit/error-summary.component';
 import { FactListComponent, FactRow } from '../kit/fact-list.component';
@@ -6,7 +6,7 @@ import { LabelledFieldComponent } from '../kit/labelled-field.component';
 import { MediaGalleryComponent, MediaGalleryImage } from '../kit/media-gallery.component';
 import { ScreenIntroComponent } from '../kit/screen-intro.component';
 import { manualContextRows, manualCountdown, ManualReadbackSource } from './manual.readback';
-import { manualObject } from './manual.projection';
+import { completeManualDetails, manualObject } from './manual.projection';
 import type { ManualEditableDetails, ManualHandoff, ManualProjection, ManualQuote, ManualRecord } from './manual.types';
 
 const text = (v: unknown): string | null => typeof v === 'string' && !!v.trim() ? v : null;
@@ -65,12 +65,20 @@ const detailControls: Readonly<Record<string, string>> = {
   selector: 'gcsp-manual-review-details',
   imports: [ButtonDirective, ErrorSummaryComponent, FactListComponent, LabelledFieldComponent],
   template: `
-    <section class="manual-details" aria-labelledby="manual-details-title">
-      <h2 id="manual-details-title">Contact and return details</h2>
+    <section class="manual-details manual-row gcsp-summary-section" data-card="details" aria-labelledby="manual-details-title">
+      <h2 id="manual-details-title">Your details</h2>
       @if (projection().reviewDetails; as snapshot) {
         @if (showContext()) { <gcsp-fact-list [rows]="contextRows()" /> }
-        <p id="manual-details-status" role="status">{{ snapshot.frozen ? 'These review details are frozen.' : detailsDirty() ? 'You have unsaved changes. Save your details before placing your order.' : snapshot.reviewDetailsVersion > 0 ? 'Your saved review details are shown below.' : 'Complete and save your review details before placing your order.' }}</p>
-        @if (detailsDraft(); as draft) {
+        @if (!onSummary()) { <p id="manual-details-status" role="status">{{ snapshot.frozen ? 'These review details are frozen.' : detailsDirty() ? 'You have unsaved changes. Save your details before placing your order.' : snapshot.reviewDetailsVersion > 0 ? 'Your saved review details are shown below.' : incomplete() ? 'Complete and save your review details before placing your order.' : 'Your details from setup are shown below. Continue saves them for this review.' }}</p> }
+        <gcsp-fact-list [rows]="savedRows()" presentation="source" className="gcsp-record-facts" />
+        @if (!snapshot.frozen) {
+          <div class="manual-details-change">
+            <button gcspButton variant="ghost" type="button" aria-label="Change your details" [attr.aria-expanded]="open()"
+              [disabled]="!editable() || forced()" (click)="toggle()">Change</button>
+            @if (onSummary()) { <p class="gcsp-field-hint">Keeps your reservation. You tick the declarations again.</p> }
+          </div>
+        }
+        @if (open() && detailsDraft(); as draft) {
           @if (!snapshot.frozen) {
           <form id="manual-details-form" tabindex="-1" (submit)="save($event)" aria-describedby="manual-details-status">
             <gcsp-error-summary [errors]="errors()" />
@@ -101,11 +109,8 @@ const detailControls: Readonly<Record<string, string>> = {
           </form>
           }
         }
-        @if (snapshot.reviewDetailsVersion > 0) {
-          <details><summary>{{ snapshot.frozen ? 'Frozen review details' : 'Saved review details' }}</summary><gcsp-fact-list [rows]="savedRows()" /></details>
-        }
       } @else {
-        <p id="manual-details-status" role="status">Your contact and collection details are unavailable. Check the current claim to try again.</p>
+        @if (!onSummary()) { <p id="manual-details-status" role="status">Your contact and collection details are unavailable. Check the current claim to try again.</p> }
       }
     </section>
   `,
@@ -114,7 +119,7 @@ const detailControls: Readonly<Record<string, string>> = {
 export class ManualReviewDetailsComponent {
   readonly projection = input.required<ManualProjection>();
   readonly detailsDraft = input<ManualEditableDetails | null>(null);
-  readonly showContext = input(true);
+  readonly showContext = input(true); readonly onSummary = input(false);
   readonly detailsDirty = input(false); readonly canSaveDetails = input(false);
   readonly readback = input<ManualReadbackSource | null>(null); readonly canDiscard = input(false);
   readonly discard = output<void>();
@@ -122,7 +127,8 @@ export class ManualReviewDetailsComponent {
   readonly detailsChange = output<ManualEditableDetails>(); readonly saveDetails = output<void>();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
-  private lastErrorKey = '';
+  private lastErrorKey = ''; private lastVersion: number | undefined;
+  private readonly changing = signal(false);
   readonly editable = computed(() => !this.busy() && !this.resumeRequired() && this.projection().reviewDetails?.editable === true && !this.projection().order);
   readonly errors = computed<readonly FieldError[]>(() => {
     const errors = new Map<string, string[]>();
@@ -133,11 +139,17 @@ export class ManualReviewDetailsComponent {
     }
     return Array.from(errors, ([controlId, messages]) => ({ controlId, message: messages.join(' ') }));
   });
+  readonly incomplete = computed(() => {
+    const d = this.projection().reviewDetails; const draft = this.detailsDraft();
+    return !!d && !!draft && d.reviewDetailsVersion === 0 && !completeManualDetails(draft, d.mode, d.constraints);
+  });
+  readonly forced = computed(() => this.detailsDirty() || this.errors().length > 0 || this.incomplete());
+  readonly open = computed(() => !this.projection().reviewDetails?.frozen && (this.changing() || this.forced()));
   readonly mileageHint = computed(() => `From 0 to ${this.projection().reviewDetails?.constraints.maximumReturnMileage} miles.`);
   readonly requirementsHint = computed(() => `Maximum ${this.projection().reviewDetails?.constraints.maximumSpecialRequirements} characters. Requests do not change released stock.`);
   readonly contextRows = computed(() => manualContextRows(this.projection(), this.readback()));
   readonly savedRows = computed<readonly FactRow[]>(() => {
-    const snapshot = this.projection().reviewDetails; if (!snapshot || snapshot.reviewDetailsVersion < 1) return [];
+    const snapshot = this.projection().reviewDetails; if (!snapshot) return [];
     return [
       { label: 'Contact telephone', value: snapshot.details.contact.phone ?? null },
       { label: 'Contact email', value: snapshot.details.contact.email ?? null },
@@ -150,6 +162,19 @@ export class ManualReviewDetailsComponent {
       if (errors.length && key !== this.lastErrorKey) afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('.gcsp-error-summary')?.focus(), { injector: this.injector });
       this.lastErrorKey = key;
     });
+    effect(() => {
+      const version = this.projection().reviewDetails?.reviewDetailsVersion;
+      untracked(() => {
+        if (this.lastVersion !== undefined && version !== this.lastVersion && this.changing()) {
+          this.changing.set(false); afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('.manual-details-change button')?.focus(), { injector: this.injector });
+        }
+        this.lastVersion = version;
+      });
+    });
+  }
+  toggle(): void {
+    const next = !this.changing(); this.changing.set(next);
+    if (next) afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('#manual-contact-phone')?.focus(), { injector: this.injector });
   }
   fieldError(field: string): string { return (this.projection().failure?.reasons ?? []).filter((error) => error.field === field).map((error) => error.reason).join(' '); }
   describedBy(field: string, hint = false): string | null {
@@ -180,7 +205,6 @@ export class ManualReviewDetailsComponent {
 export class ManualReviewComponent {
   readonly projection = input.required<ManualProjection>();
   readonly selection = input<ManualHandoff | null>(null);
-  readonly editingSummary = input(false);
   readonly busy = input(false);
   readonly detailsDraft = input<ManualEditableDetails | null>(null);
   readonly detailsDirty = input(false); readonly canSaveDetails = input(false);

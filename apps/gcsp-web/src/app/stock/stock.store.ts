@@ -80,8 +80,10 @@ export class StockStore {
   readonly failure = computed(() => this.projection()?.failure ?? null);
   readonly pageSize = computed(() => this.narrow() ? 3 : 6);
   readonly limit = computed(() => this.owned() ? this.limitValue() : this.pageSize());
-  readonly pageCars = computed(() => this.cars().slice(0, this.limit()));
-  readonly hasMore = computed(() => this.cars().length > this.pageCars().length);
+  readonly choosableCars = computed(() => this.cars().filter((car) => car.gateStatus !== 'ineligible'));
+  readonly blockedCars = computed(() => this.cars().filter((car) => car.gateStatus === 'ineligible'));
+  readonly pageCars = computed(() => this.choosableCars().slice(0, this.limit()));
+  readonly hasMore = computed(() => this.choosableCars().length > this.pageCars().length);
   readonly selectedId = computed(() => this.owned() ? this.selection() : null);
   readonly selectedCar = computed(() => this.allCars().find((car) => car.id === this.selectedId()) ?? null);
   readonly detail = computed(() => this.selectedCar()?.detail ?? null);

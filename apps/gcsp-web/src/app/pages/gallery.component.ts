@@ -171,6 +171,8 @@ const readyBuddy = (value: ActivityProjection): ActivityResult<ActivityProjectio
       [facts]="[{ label: 'Exterior', value: 'Portimao Blue metallic' }, { label: 'CO2', value: 0, unit: 'g/km' }, { label: 'Confirmation supplied', value: false }, { label: 'Interior', value: null }]"
       (action)="cardOpened.set('Vehicle details selected for the example car')" />
     <p role="status">{{ cardOpened() }}</p>
+    <gcsp-vehicle-card memberId="gallery-blocked-stock" name="BMW 118i M Sport" line="Hatchback" orderNumber="0000002" [images]="[]" [points]="1200" [allowance]="1000"
+      eligibility="Not eligible" [blocked]="true" blockedReason="Not offered under your scheme." [facts]="[{ label: 'Exterior', value: 'Alpine White' }]" />
   </section>
   <section class="gcsp-panel"><h2>Selection and order stages</h2>
     <gcsp-stage-list heading="Your selection" [level]="3" [stages]="selectionStages" />

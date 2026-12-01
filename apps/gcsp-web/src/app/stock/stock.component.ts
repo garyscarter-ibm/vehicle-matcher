@@ -8,6 +8,7 @@ import { OptionListComponent } from '../kit/option-list.component';
 import { ScreenIntroComponent } from '../kit/screen-intro.component';
 import { StatusScreenComponent } from '../kit/status-screen.component';
 import { VehicleCardAction, VehicleCardComponent } from '../kit/vehicle-card.component';
+import { reasonText } from '../preferences/brief.copy';
 import { stockFactRows, stockFilterOptions } from './stock.presentation';
 import { StockControls, StockNavigationSnapshot, StockSort, StockStore } from './stock.store';
 import type { GalleryReservation } from './stock-route.component';
@@ -72,10 +73,8 @@ export class StockComponent {
     const values = [...new Set(this.store.allCars().map(car => car.cost.allowance).filter(value => value !== null))];
     return values.length === 1 ? `Your allowance: ${values[0]!.toLocaleString('en-GB')} points a month` : 'Your allowance: see the terms for each car';
   });
-  readonly countText = computed(() => {
-    const c = this.store.counts();
-    return `${c.records} released cars · ${c.eligible} eligible · ${c.visible} matching · ${c.visibleEligible} eligible matching`;
-  });
+  readonly countText = computed(() => { const n = this.store.cars().length; return `${n} ${n === 1 ? 'car' : 'cars'}`; });
+  readonly blockedHeading = computed(() => { const n = this.store.blockedCars().length; return `${n} ${n === 1 ? 'car' : 'cars'} you can't choose`; });
   readonly detailRows = computed(() => {
     const car = this.store.selectedCar();
     return car ? stockFactRows([...Object.values(car.fields), ...car.emissions,
@@ -141,7 +140,6 @@ export class StockComponent {
     });
   }
 
-  releaseTime(value: string): string { return new Date(value).toLocaleString('en-GB', { timeZone: 'Europe/London' }); }
   private fact(label: string, value: unknown, unit: string | null = null): StockDisplayFact {
     return { key: label, label, value: (value ?? null) as StockData, unit, status: value == null ? 'unknown' : 'known', missingLabel: 'Not supplied' };
   }
@@ -158,6 +156,10 @@ export class StockComponent {
   eligibility(car: StockCar): string {
     return car.gateStatus === 'eligible' ? 'Eligible' : car.gateStatus === 'ineligible' ? 'Not eligible' : 'Needs confirmation';
   }
+  blockedReason(car: StockCar): string {
+    const entry = car.evidence.blockers[0];
+    return (typeof entry === 'string' ? entry : entry ? reasonText(entry, 'blockers') : '') || car.reviewDisabledReason || 'This car is not eligible.';
+  }
   reviewReason(car: StockCar): string | null {
     return car.reviewDisabledReason || this.reviewUnavailableReason()
       || (this.reservation()?.takenIds?.includes(car.id) ? 'This car is no longer available.' : null);
@@ -168,7 +170,7 @@ export class StockComponent {
   showMore(): void {
     const first = this.store.pageCars().length;
     this.store.showMore(); this.publish();
-    this.focus(() => this.host.nativeElement.querySelectorAll<HTMLElement>('gcsp-vehicle-card article')[first]);
+    this.focus(() => this.host.nativeElement.querySelectorAll<HTMLElement>('.gcsp-stock-grid gcsp-vehicle-card article')[first]);
   }
   activate(event: VehicleCardAction): void {
     const car = this.store.allCars().find(car => car.id === event.memberId);

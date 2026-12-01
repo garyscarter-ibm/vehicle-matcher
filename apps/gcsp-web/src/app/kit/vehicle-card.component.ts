@@ -34,6 +34,9 @@ export class VehicleCardComponent {
       default: return 'unknown';
     }
   });
+  readonly blocked = input(false);
+  readonly blockedReason = input<string | null>(null);
+  readonly gateText = computed(() => (this.blocked() && this.blockedReason()) || this.eligibility() || 'Decision not supplied');
   readonly reviewDisabled = input(true);
   readonly disabledReason = input<string | null>(null);
   readonly reviewReason = computed(() => this.reviewDisabled() ? this.disabledReason() || 'This action is not available.' : null);

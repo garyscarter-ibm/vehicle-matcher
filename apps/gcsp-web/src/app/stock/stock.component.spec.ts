@@ -42,17 +42,54 @@ describe('released stock screen', () => {
     const root = fixture.nativeElement as HTMLElement; document.body.append(root); cleanups.push(() => { fixture.destroy(); root.remove(); });
     await fixture.whenStable(); fixture.detectChanges(); return { fixture, root, component: fixture.componentInstance };
   }
+  const grid = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLElement>('.gcsp-stock-grid gcsp-vehicle-card article'));
   const buttons = (root: HTMLElement) => Array.from(root.querySelectorAll<HTMLButtonElement>('button'));
   const button = (root: HTMLElement, text: string) => buttons(root).find(b => b.textContent?.trim() === text)!;
 
   it('renders all released decisions as distinct exact cards and keeps counted options/allowance authoritative', async () => {
     const { root, component } = await screen();
-    expect(root.querySelectorAll('gcsp-vehicle-card')).toHaveLength(6); expect(component.store.allCars()).toHaveLength(8);
-    expect(root.textContent).toContain('8 released cars · 6 eligible · 8 matching · 6 eligible matching');
+    expect(grid(root)).toHaveLength(6); expect(component.store.allCars()).toHaveLength(8);
+    expect(root.textContent).toContain('8 cars');
     expect(root.textContent).toContain('Your allowance: 1,000 points a month'); expect(root.textContent).toContain('No image for this car yet');
     expect(new Set(component.store.allCars().map(car => car.identity.configurationId)).size).toBe(1);
-    expect(root.querySelector('[data-member-id="stock-2"]')?.textContent).toContain('Not eligible');
     expect(root.querySelector<HTMLButtonElement>('[data-member-id="stock-3"] .vm-card-actions button')?.disabled).toBe(true);
+  });
+  it('drops the release history and four-figure count lines for one plain result count', async () => {
+    client.readStock.mockResolvedValue({ status: 'ok', value: { ...stock(), releaseHistory: { runId: 'run-1', observedAt: '2026-11-05T12:00:00.000Z',
+      source: { state: 'current-version-unknown' }, history: { state: 'released', releasedCarCount: 8, releaseCount: 2,
+        latestReleasedAt: '2026-11-05T11:00:00.000Z', sourceVersions: ['source-stock-1'] } } } });
+    const { root, fixture } = await screen(); const text = root.textContent!;
+    for (const gone of ['Release history', 'Latest visible release', 'No confirmed releases', 'released cars ·', 'eligible matching']) expect(text).not.toContain(gone);
+    expect(root.querySelector('[role="status"] .gcsp-note')?.textContent).toBe('8 cars');
+    const search = root.querySelector<HTMLInputElement>('#stock-query')!; search.value = 'BMW car 5'; search.dispatchEvent(new Event('input')); fixture.detectChanges();
+    expect(root.querySelector('[role="status"] .gcsp-note')?.textContent).toBe('1 car');
+  });
+  it('collapses ineligible cars under one heading with one reason line each and no actions', async () => {
+    const source = stock(); const decisions = source.decisions.map(car => car.orderUuid === 'stock-2'
+      ? { ...car, blockers: [{ code: 'driver-ineligible' }] } : car.orderUuid === 'stock-5'
+      ? { ...car, gateStatus: 'ineligible' as const, claimInput: null, blockers: ['Registered to another buddy.'] } : car);
+    client.readStock.mockResolvedValue({ status: 'ok', value: { ...source, decisions, cars: decisions.filter(car => car.gateStatus === 'eligible'), total: 5 } });
+    const { root, component } = await screen();
+    const details = root.querySelector<HTMLDetailsElement>('details.gcsp-stock-blocked')!;
+    expect(details.open).toBe(false); expect(details.querySelector('summary')?.textContent).toBe("2 cars you can't choose");
+    const blocked = Array.from(details.querySelectorAll<HTMLElement>('gcsp-vehicle-card article'));
+    expect(blocked.map(card => card.dataset['memberId'])).toEqual(['stock-2', 'stock-5']);
+    expect(blocked.map(card => card.querySelector('.vm-card-gate')?.textContent))
+      .toEqual(['You are not eligible to drive this car.', 'Registered to another buddy.']);
+    for (const card of blocked) { expect(card.dataset['gate']).toBe('ineligible'); expect(card.querySelectorAll('button')).toHaveLength(0); expect(card.textContent).not.toContain('Not eligible'); }
+    expect(grid(root).map(card => card.getAttribute('data-member-id'))).not.toContain('stock-2');
+    expect(grid(root).some(card => card.getAttribute('data-gate') === 'ineligible')).toBe(false);
+    expect(component.store.blockedCars()).toHaveLength(2);
+  });
+  it('falls back to the review reason when an ineligible car has no blocker and keeps singular wording', async () => {
+    client.readStock.mockResolvedValue({ status: 'ok', value: stock(3) });
+    const { root } = await screen();
+    expect(root.querySelector('details.gcsp-stock-blocked summary')?.textContent).toBe("1 car you can't choose");
+    expect(root.querySelector('details.gcsp-stock-blocked .vm-card-gate')?.textContent).toBe('This car is not eligible.');
+  });
+  it('shows no blocked heading when every matching car can be chosen', async () => {
+    client.readStock.mockResolvedValue({ status: 'ok', value: stock(1) });
+    const { root } = await screen(); expect(root.querySelector('details.gcsp-stock-blocked')).toBeNull();
   });
   it('restores the held-offer action and car-taken refresh notice above the retained cards', async () => {
     client.readStock.mockResolvedValue({ status: 'ok', value: { ...stock(), heldOffer: { offerId: 'offer/1', runId: 'run-1' } } });
@@ -60,12 +97,12 @@ describe('released stock screen', () => {
     expect(button(root, 'View your offer').closest('div[gcspStatusScreen].vm-screen.vm-status')).not.toBeNull();
     expect(button(root, 'View your offer').classList.contains('vm-btn-primary')).toBe(true);
     button(root, 'View your offer').click(); expect(view).toHaveBeenCalledExactlyOnceWith('offer/1');
-    expect(root.querySelectorAll('gcsp-vehicle-card')).toHaveLength(6);
+    expect(grid(root)).toHaveLength(6);
     fixture.componentRef.setInput('reservation', { state: 'failed', blocked: false, selection: null, claim: null, failure: 'car-taken', refresh: 0 });
     fixture.detectChanges(); expect(root.textContent).toContain('This car is no longer available');
     expect(button(root, 'Refresh availability').closest('div[gcspStatusScreen].vm-screen.vm-status')).not.toBeNull();
     expect(button(root, 'Refresh availability').classList.contains('vm-btn-ghost')).toBe(true);
-    expect(root.querySelectorAll('gcsp-vehicle-card')).toHaveLength(6);
+    expect(grid(root)).toHaveLength(6);
     const refreshed = vi.fn(); component.availabilityRefresh.subscribe(refreshed);
     button(root, 'Refresh availability').click(); await fixture.whenStable(); expect(client.readStock).toHaveBeenCalledTimes(2); expect(refreshed).toHaveBeenCalledOnce();
   });
@@ -139,22 +176,23 @@ describe('released stock screen', () => {
     expect(component.store.controls().sort).toBe('points'); expect(root.querySelector('[data-member-id]')?.getAttribute('data-member-id')).toBe('stock-1');
   });
   it('opens in-page exact details and source evidence then returns to the same detail action', async () => {
-    const { root, fixture, component } = await screen(); const origin = root.querySelector<HTMLButtonElement>('[data-details-id="stock-2"]')!;
+    const { root, fixture, component } = await screen(); const origin = root.querySelector<HTMLButtonElement>('[data-details-id="stock-4"]')!;
     origin.focus(); origin.click(); fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
-    expect(root.querySelectorAll('gcsp-vehicle-card')).toHaveLength(0); expect(component.store.selectedId()).toBe('stock-2');
-    expect(root.querySelector('[data-detail-heading]')?.textContent).toBe('BMW car 2'); expect(document.activeElement).toBe(root.querySelector('[data-detail-heading]'));
-    expect(root.textContent).toContain('Order no. 0000002'); expect(root.textContent).toContain('Reference only'); expect(root.textContent).toContain('Lumbar support');
+    expect(root.querySelectorAll('gcsp-vehicle-card')).toHaveLength(0); expect(component.store.selectedId()).toBe('stock-4');
+    expect(root.querySelector('[data-detail-heading]')?.textContent).toBe('BMW car 4'); expect(document.activeElement).toBe(root.querySelector('[data-detail-heading]'));
+    expect(root.textContent).toContain('Order no. 0000004'); expect(root.textContent).toContain('Reference only'); expect(root.textContent).toContain('Lumbar support');
     expect(Array.from(root.querySelectorAll('summary')).map(x => x.textContent)).toContain('Model reference facts');
     button(root, 'Back to released cars').click(); fixture.detectChanges(); await fixture.whenStable();
-    expect(document.activeElement?.getAttribute('data-details-id')).toBe('stock-2'); expect(component.store.pageCars()).toHaveLength(6);
+    expect(document.activeElement?.getAttribute('data-details-id')).toBe('stock-4'); expect(component.store.pageCars()).toHaveLength(6);
   });
   it('pages six or three with focus on first added card and preserves expansion on resize', async () => {
     window.innerWidth = 375; const { root, fixture, component } = await screen();
-    expect(root.querySelectorAll('gcsp-vehicle-card')).toHaveLength(3);
+    expect(grid(root)).toHaveLength(3); expect(root.textContent).toContain('Showing 3 of 7 cars');
     button(root, 'Show more cars').click(); fixture.detectChanges(); await fixture.whenStable();
-    expect(root.querySelectorAll('gcsp-vehicle-card')).toHaveLength(6); expect(document.activeElement?.getAttribute('data-member-id')).toBe('stock-4');
+    expect(grid(root)).toHaveLength(6); expect(document.activeElement?.getAttribute('data-member-id')).toBe('stock-5');
     window.innerWidth = 1440; window.dispatchEvent(new Event('resize')); fixture.detectChanges(); expect(component.store.limit()).toBe(6);
-    button(root, 'Show more cars').click(); fixture.detectChanges(); expect(root.querySelectorAll('gcsp-vehicle-card')).toHaveLength(8);
+    button(root, 'Show more cars').click(); fixture.detectChanges(); expect(grid(root)).toHaveLength(7);
+    expect(root.querySelectorAll('details.gcsp-stock-blocked gcsp-vehicle-card')).toHaveLength(1); expect(root.textContent).toContain('Showing 7 of 7 cars');
   });
   it('emits the source-issued exact review descriptor, never a same-configuration substitute', async () => {
     const { root, component, fixture } = await screen(); const events: StockCar['review'][] = []; component.review.subscribe(event => events.push(event));
@@ -189,16 +227,16 @@ describe('released stock screen', () => {
     fixture.detectChanges(); await fixture.whenStable();
     button(root, 'Back to released cars').click(); fixture.detectChanges(); await fixture.whenStable();
     expect(document.activeElement?.getAttribute('data-details-id')).toBe('stock-1');
-    const selectedId = outcome === 'missing' ? 'stock-missing' : 'stock-2';
+    const selectedId = outcome === 'missing' ? 'stock-missing' : 'stock-4';
     const snapshot = component.store.navigationSnapshot()!;
     fixture.componentRef.setInput('navigation', { ...snapshot, selectedId,
       controls: { ...snapshot.controls, query: outcome === 'filtered' ? 'BMW car 1' : '' } });
     fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
     expect(component.store.selectedId()).toBe(selectedId);
     expect(root.querySelector('[aria-label="Selected vehicle"]')?.textContent)
-      .toContain(outcome === 'missing' ? 'This car is no longer available' : 'BMW car 2');
+      .toContain(outcome === 'missing' ? 'This car is no longer available' : 'BMW car 4');
     button(root, 'Back to released cars').click(); fixture.detectChanges(); await fixture.whenStable();
-    const target = outcome === 'rendered' ? root.querySelector('[data-details-id="stock-2"]') : root.querySelector('#stock-query');
+    const target = outcome === 'rendered' ? root.querySelector('[data-details-id="stock-4"]') : root.querySelector('#stock-query');
     expect(target).not.toBeNull(); expect(document.activeElement).toBe(target);
     expect(document.activeElement?.getAttribute('data-details-id')).not.toBe('stock-1');
     expect(component.store.selectedId()).toBeNull();

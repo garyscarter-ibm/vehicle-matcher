@@ -114,6 +114,13 @@ describe('scoped released stock browse state', () => {
     store.setControls({ query: 'source' }); expect(store.pageCars()).toHaveLength(6);
   });
 
+  it('pages and counts only choosable cars and lists every matching ineligible car apart', async () => {
+    await supply(ok(stock([...Array.from({ length: 8 }, (_, i) => decision(i + 1)), decision(9, 'ineligible'), decision(10, 'needs-confirmation')])));
+    expect(store.choosableCars()).toHaveLength(9); expect(store.pageCars()).toHaveLength(6); expect(store.hasMore()).toBe(true);
+    expect(ids(store.blockedCars())).toEqual(['stock-9']); store.showMore(); expect(store.pageCars()).toHaveLength(9); expect(store.hasMore()).toBe(false);
+    store.setControls({ query: 'Source car 9' }); expect(ids(store.blockedCars())).toEqual(['stock-9']); expect(store.pageCars()).toEqual([]);
+  });
+
   it('stops show-more at the available stock without changing counts', () => {
     for (let i = 0; i < 8; i++) store.showMore();
     expect(store.pageCars()).toHaveLength(20); expect(store.hasMore()).toBe(false); expect(store.counts().visible).toBe(20);

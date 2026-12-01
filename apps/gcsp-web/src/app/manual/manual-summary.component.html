@@ -1,12 +1,14 @@
 <section class="manual-summary gcsp-summary-body" [attr.aria-busy]="busy()">
   <gcsp-screen-intro [title]="title()" />
   @if (projection().order; as order) {
-    <section class="gcsp-panel manual-outcome" aria-labelledby="manual-outcome-title">
-      <h2 id="manual-outcome-title">{{ order.status === 'acknowledged' ? 'Awaiting approval' : order.status === 'refused' ? 'Handoff failed' : 'Handoff pending' }}</h2>
-      <p role="status">{{ outcome() }}</p>
-      <gcsp-fact-list [rows]="[{label:'Order reference',value:order.orderReference},{label:'Car order number',value:order.selection.orderNumber}]" />
-      <gcsp-stage-list heading="Order progress" [stages]="stages()" />
-      <section class="gcsp-summary-next" aria-labelledby="manual-next-title">
+    <section class="manual-outcome" aria-labelledby="manual-outcome-title">
+      <div class="manual-row">
+        <h2 id="manual-outcome-title">{{ order.status === 'acknowledged' ? 'Awaiting approval' : order.status === 'refused' ? 'Handoff failed' : 'Handoff pending' }}</h2>
+        <p role="status">{{ outcome() }}</p>
+        <gcsp-fact-list [rows]="[{label:'Order reference',value:order.orderReference},{label:'Car order number',value:order.selection.orderNumber}]" presentation="source" className="gcsp-record-facts" />
+      </div>
+      <div class="manual-row"><gcsp-stage-list heading="Order progress" [stages]="stages()" /></div>
+      <section class="manual-row gcsp-summary-next" aria-labelledby="manual-next-title">
         <h2 id="manual-next-title">Next steps</h2>
         <ul class="gcsp-summary-steps">
           @if (order.status === 'acknowledged') {
@@ -21,8 +23,8 @@
           }
         </ul>
       </section>
-      @if (order.failure?.reason) { <p>{{ order.failure?.reason }}</p> }
-      <div class="gcsp-actions gcsp-print-hidden">
+      @if (order.failure?.reason) { <p class="manual-row">{{ order.failure?.reason }}</p> }
+      <div class="manual-outcome-actions gcsp-actions gcsp-print-hidden">
         <button gcspButton type="button" (click)="finish.emit()">Finish</button>
         <button gcspButton variant="ghost" type="button" (click)="printOrder()">Print order</button>
         @if (order.status === 'pending') { <button gcspButton variant="ghost" type="button" [disabled]="busy()" (click)="check.emit()">Check order status</button> }
@@ -41,38 +43,27 @@
       <button gcspButton type="button" [disabled]="busy()" (click)="resume.emit()">Continue reviewing this selection</button>
     }
     <div class="manual-layout gcsp-review-layout">
-      <div class="gcsp-review-column">
-        <section class="gcsp-panel manual-vehicle" aria-labelledby="manual-summary-car">
-          <gcsp-media-gallery [name]="vehicle().name" [images]="vehicle().images" placeholder="No image available for this car" />
-          @if (projection().reviewDetails?.orderNumber || vehicle().identity) { <p class="gcsp-note">{{ projection().reviewDetails?.orderNumber ? 'Car order ' + projection().reviewDetails?.orderNumber : vehicle().identity }}</p> }
-          <h2 id="manual-summary-car">{{ vehicle().name }}</h2>
-          <gcsp-fact-list [rows]="vehicle().termRows" />
-          <details><summary>Car facts</summary><gcsp-fact-list [rows]="vehicle().rows" hideMissing="More details not supplied" /></details>
+      <section class="manual-row manual-vehicle" aria-labelledby="manual-summary-car">
+        <gcsp-media-gallery [name]="vehicle().name" [images]="vehicle().images" placeholder="No image available for this car" />
+        @if (projection().reviewDetails?.orderNumber || vehicle().identity) { <p class="gcsp-note">{{ projection().reviewDetails?.orderNumber ? 'Car order ' + projection().reviewDetails?.orderNumber : vehicle().identity }}</p> }
+        <h2 id="manual-summary-car">{{ vehicle().name }}</h2>
+        <gcsp-fact-list [rows]="vehicle().termRows" presentation="source" className="gcsp-record-facts" />
+        <details><summary>Car facts</summary><gcsp-fact-list [rows]="vehicle().rows" hideMissing="More details not supplied" /></details>
+      </section>
+      @for (card of cards(); track card.key) {
+        <section class="manual-row gcsp-summary-section" [attr.data-card]="card.key">
+          <h2 class="gcsp-h2">{{ card.title }}</h2><gcsp-fact-list [rows]="card.rows" presentation="source" className="gcsp-record-facts" />
+          @if (card.edit) {
+            <div class="gcsp-summary-edit gcsp-print-hidden"><button gcspButton variant="ghost" type="button" [attr.aria-label]="card.key === 'points' || card.key === 'collection' ? 'Change order choices: ' + (card.key === 'collection' ? 'collection' : 'term, collection and driver') : card.key === 'driver' ? 'Change order choices: driver' : card.label" [disabled]="busy() || resumeRequired() || !projection().canRelease" (click)="editCard(card.edit)">{{ card.label }}</button><p class="gcsp-field-hint">{{ card.hint }}</p></div>
+          }
         </section>
-        @for (card of cards(); track card.key) {
-          @if (card.key === 'points' || card.key === 'collection') {
-            <section class="gcsp-card gcsp-summary-section" [attr.data-card]="card.key">
-              <div class="gcsp-card-body"><h2 class="gcsp-h2">{{ card.title }}</h2><gcsp-fact-list [rows]="card.rows" />
-                <div class="gcsp-summary-edit gcsp-print-hidden"><button gcspButton variant="ghost" type="button" [attr.aria-label]="'Change order choices: ' + (card.key === 'collection' ? 'collection' : 'term, collection and driver')" [disabled]="!projection().canRelease || busy() || resumeRequired()" (click)="editCard(card.edit)">{{ card.label }}</button><p class="gcsp-field-hint">{{ card.hint }}</p></div>
-              </div>
-            </section>
-          }
+        @if (card.key === 'collection') {
+          <gcsp-manual-review-details [onSummary]="true" [showContext]="false" [readback]="readback()" [canDiscard]="canDiscard()" (discard)="discard.emit()" [projection]="projection()"
+            [detailsDraft]="detailsDraft()" [detailsDirty]="detailsDirty()" [canSaveDetails]="canSaveDetails()" [busy]="busy()" [resumeRequired]="resumeRequired()"
+            (detailsChange)="detailsChange.emit($event)" (saveDetails)="saveDetails.emit()" />
         }
-      </div>
-      <div class="gcsp-review-column">
-        @for (card of cards(); track card.key) {
-          @if (card.key !== 'points' && card.key !== 'collection') {
-            <section class="gcsp-card gcsp-summary-section" [attr.data-card]="card.key">
-              <div class="gcsp-card-body"><h2 class="gcsp-h2">{{ card.title }}</h2><gcsp-fact-list [rows]="card.rows" />
-                <div class="gcsp-summary-edit gcsp-print-hidden"><button gcspButton variant="ghost" type="button" [attr.aria-label]="card.key === 'driver' ? 'Change order choices: driver' : card.label" [disabled]="busy() || resumeRequired() || (card.edit === 'car' || card.edit === 'choices' ? !projection().canRelease : !projection().reviewDetails?.editable)" (click)="editCard(card.edit)">{{ card.label }}</button><p class="gcsp-field-hint">{{ card.hint }}</p></div>
-              </div>
-            </section>
-          }
-        }
-      </div>
-    </div>
-    <section class="gcsp-card gcsp-summary-section gcsp-summary-declarations" aria-labelledby="manual-confirmation-title">
-      <div class="gcsp-card-body">
+      }
+      <section class="manual-row gcsp-summary-section gcsp-summary-declarations" aria-labelledby="manual-confirmation-title">
         <h2 class="gcsp-h2" id="manual-confirmation-title">Before you submit</h2>
         <p id="manual-details-status" role="status">{{ projection().state === 'expired' ? 'Your reservation has expired. Refresh stock to choose again.' : detailsDirty() ? 'You have unsaved changes. Save your details before submitting your order.' : !projection().reviewDetails ? 'Your contact and collection details are unavailable. Check the current claim to try again.' : 'Check your saved details and tick every declaration to submit.' }}</p>
         <form class="manual-submit" (submit)="submitOrder($event)">
@@ -87,8 +78,8 @@
           }
           <button gcspButton type="submit" [disabled]="busy() || resumeRequired() || !projection().canSubmit" aria-describedby="manual-details-status">Submit order</button>
         </form>
-      </div>
-    </section>
+      </section>
+    </div>
     <div class="gcsp-actions gcsp-print-hidden">
       <button gcspButton variant="ghost" type="button" [disabled]="!projection().canRelease || busy()" (click)="browse.emit()">Change car</button>
     </div>

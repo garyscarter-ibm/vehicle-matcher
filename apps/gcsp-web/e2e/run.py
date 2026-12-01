@@ -40,6 +40,7 @@ CASES = {
     'f561': 'apps/gcsp-web/e2e/presenter-parity.test.mjs',
     'f266': 'apps/gcsp-web/e2e/case-close.test.mjs',
     'f520': 'apps/gcsp-web/e2e/manual-review.test.mjs',
+    'f355': 'apps/gcsp-web/e2e/manual-layout.test.mjs',
     'f521': 'apps/gcsp-web/e2e/orders-no-effect-retry.test.mjs',
     'f595': 'apps/gcsp-web/e2e/account-release-parity.test.mjs',
     'f524': 'apps/gcsp-web/e2e/outbox-preview.test.mjs',
