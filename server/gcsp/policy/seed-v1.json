@@ -16691,15 +16691,15 @@
                 "eligibilityModelKey": "U11 iX1|iX1 20"
               },
               "actualCollectionDate": "2026-06-15",
-              "contractEndDate": "2026-12-15",
+              "contractEndDate": "2027-02-13",
               "annualMileage": 8000,
               "months": 6,
               "currentOdometer": {
                 "value": 3100,
                 "unit": "mi"
               },
-              "earliestCollectionDate": "2026-11-18",
-              "latestCollectionDate": "2026-12-15"
+              "earliestCollectionDate": "2027-01-17",
+              "latestCollectionDate": "2027-02-13"
             },
             "previous": {
               "model": "BMW 3 Series Saloon 320i",

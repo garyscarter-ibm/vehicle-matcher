@@ -58,7 +58,7 @@ class CaseCompositionJourneyHttpTest {
     private static final String OPTIONS = TEAM + "/options";
     private static final String UPDATE = TEAM + "/update";
     private static final String CLOCK = API + "/presenter/clock";
-    private static final Instant PAULA_DEADLINE = Instant.parse("2026-12-01T23:59:59.999Z");
+    private static final Instant PAULA_DEADLINE = Instant.parse("2027-01-30T23:59:59.999Z");
     private static final String BRIEF_REQUIRED = "A confirmed brief is required to evaluate suitable available cars.";
 
     private static String ownedSchema;
@@ -210,7 +210,7 @@ class CaseCompositionJourneyHttpTest {
     @Test
     @Order(2)
     void aTickOutsideTheDeadlineWindowOpensNothing() throws Exception {
-        // The profile pins the start to 17 Nov 09:00, the last day outside the 14-day window, so this never skips.
+        // The profile pins the start to 16 Jan 2027 09:00, the last day outside the 14-day window, so this never skips.
         assertEquals(Instant.parse(CaseCompositionProfile.WALL), clockNow());
         assertTrue(Duration.between(clockNow(), PAULA_DEADLINE).compareTo(Duration.ofDays(14)) > 0);
         assertEquals(0, tick().get("opened").asInt());
@@ -225,7 +225,7 @@ class CaseCompositionJourneyHttpTest {
         assertTrue(needed > 0, "the journey must cross the window boundary itself");
         advance(needed + 1);
         tickedAt = clockNow();
-        // Paula and Alex end on 2026-12-01; Sam (2027-03-16, FUCQ-528) and Greg's operator renewal (12-15) are outside.
+        // Paula and Alex end on 2027-01-30; Sam (2027-03-16, FUCQ-528) and Greg's operator renewal (2027-02-13) are outside.
         assertEquals(2, tick().get("opened").asInt());
         assertEquals(0, tick().get("opened").asInt());
         assertEquals(tickedAt, clockNow());
@@ -239,7 +239,7 @@ class CaseCompositionJourneyHttpTest {
         assertEquals("Scheme team", c.get("owner").get("name").asText());
         assertEquals("renewal-deadline", c.get("trigger").get("type").asText());
         assertEquals("open", c.get("status").asText());
-        assertEquals("2026-12-01", c.get("renewalDeadline").asText());
+        assertEquals("2027-01-30", c.get("renewalDeadline").asText());
         assertEquals(1, c.get("history").size());
         assertEquals("system", c.get("history").get(0).get("actorRole").asText());
         assertEquals(tickedAt.plus(Duration.ofHours(24)), Instant.parse(c.get("dueAt").asText()));

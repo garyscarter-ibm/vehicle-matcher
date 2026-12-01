@@ -32,7 +32,7 @@ async function setup({ adapter = createSyntheticManualStockAdapter(), repository
   f.service = createManualClaimsService(f);
   const choices = { mode: 'replacement', oldContractId: `current:${f.context.employeeId}`, slotId: f.context.entitlementSlotId,
     schemeId: f.context.schemeId, driverId: `driver:${f.context.employeeId}`, contractOptionId: 'six-month-8000',
-    requestedCollectionDate: '2026-11-20', collectionLocationId: 'demo-collection-centre', brand: 'bmw',
+    requestedCollectionDate: '2027-01-19', collectionLocationId: 'demo-collection-centre', brand: 'bmw',
     contact: { phone: '01632 960001', email: 'chooser@example.invalid' }, expectedReturnMileage: 6700, specialRequirements: '' };
   const account = await f.service.readAccount(f.context);
   assert.equal((await f.service.saveDraft(f.context, { commandId: 'draft', expectedDraftVersion: 0,
