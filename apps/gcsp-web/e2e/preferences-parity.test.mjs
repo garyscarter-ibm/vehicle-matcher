@@ -152,14 +152,16 @@ async function editorSurface(page) {
   }));
 }
 
-function boundPreviewCards(surface, response, label) {
+// Angular offers only non-ineligible decisions (FUCQ-329, Russell 1 Dec 2026); frozen Node renders them all.
+function boundPreviewCards(surface, response, label, { offeredOnly = false } = {}) {
   assert.equal(response.status, 'ok', `${label} preview succeeded`);
-  const decisions = response.value.decisions;
-  assert.ok(Array.isArray(decisions) && decisions.length > 0, `${label} retains all actual decisions`);
-  const byId = new Map(decisions.map((decision) => [decision.orderUuid, decision]));
-  assert.equal(byId.size, decisions.length, `${label} response UUIDs are unique`);
+  const all = response.value.decisions;
+  assert.ok(Array.isArray(all) && all.length > 0, `${label} retains all actual decisions`);
+  const byId = new Map(all.map((decision) => [decision.orderUuid, decision]));
+  assert.equal(byId.size, all.length, `${label} response UUIDs are unique`);
+  const decisions = offeredOnly ? all.filter((decision) => decision.gateStatus !== 'ineligible') : all;
   assert.equal(new Set(surface.cards.map((card) => card.member)).size, surface.cards.length, `${label} DOM UUIDs are unique`);
-  assert.equal(surface.cards.length, decisions.length, `${label} renders every actual decision exactly once`);
+  assert.equal(surface.cards.length, decisions.length, `${label} renders every ${offeredOnly ? 'offered' : 'actual'} decision exactly once`);
   const expected = decisions.map((decision) => {
     assert.equal(typeof decision.configurationId, 'string', `${label} response binds an exact configuration`);
     assert.ok(decision.configurationId.length > 0);
@@ -249,7 +251,7 @@ test('FUCQ-552: source preferences, real preview, keyboard and accepted exits', 
       await capture(suite, employee, 'angular-editor-1280', employee.locator('.gcsp-brief').first());
       await capture(suite, employee, 'angular-editor-practical-1280', employee.locator('.gcsp-brief-question').first());
       await capture(suite, employee, 'angular-editor-preview-1280', employee.locator('.gcsp-brief-cards article.vm-card').first());
-      suite.receipt.preferences.boundCards = boundPreviewCards(angularEditor, suite.receipt.preferences.preview, 'Angular');
+      suite.receipt.preferences.boundCards = boundPreviewCards(angularEditor, suite.receipt.preferences.preview, 'Angular', { offeredOnly: true });
       completed++;
     });
 
@@ -310,18 +312,22 @@ test('FUCQ-552: source preferences, real preview, keyboard and accepted exits', 
         assert.deepEqual(project(sourceEditor, ['preferences', 'questions']), project(angularEditor, ['preferences', 'questions']),
           'Both actual editors preserve ordered fields, axes, scale ends and chips');
         const nodeCards = boundPreviewCards(sourceEditor, sourceReceipt.preferences.preview, 'Node');
-        const angularCards = boundPreviewCards(angularEditor, suite.receipt.preferences.preview, 'Angular');
+        const angularCards = boundPreviewCards(angularEditor, suite.receipt.preferences.preview, 'Angular', { offeredOnly: true });
         sourceReceipt.preferences.boundCards = nodeCards;
+        const gates = (response) => byMember(response.value.decisions.map((d) => ({ member: d.orderUuid, gate: d.gateStatus })));
+        assert.deepEqual(gates(sourceReceipt.preferences.preview), gates(suite.receipt.preferences.preview), 'Both engines return the same decisions and gates, ineligible included');
+        const nodeOffered = nodeCards.filter((card) => card.gate !== 'ineligible');
         sourceReceipt.preferences.cardComparison = {
+          accepted: 'Angular hides ineligible cars by design (FUCQ-329); cards are compared over offered decisions only.',
           configurationBinding: 'Each unique DOM member UUID binds to configurationId in its own actual preview response; neither DOM independently prints configurationId.',
-          nodeEligible: nodeCards.filter((card) => card.gate === 'eligible'),
+          nodeEligible: nodeOffered.filter((card) => card.gate === 'eligible'),
           angularEligible: angularCards.filter((card) => card.gate === 'eligible'),
-          nodeUnrankedTail: nodeCards.filter((card) => card.gate !== 'eligible'),
+          nodeUnrankedTail: nodeOffered.filter((card) => card.gate !== 'eligible'),
           angularUnrankedTail: angularCards.filter((card) => card.gate !== 'eligible'),
           orderBasis: 'employee-recommendation.md ranks suitable cars only. Node recommendation/index.js:252 and Java Evaluation:214–215 append noneligible decisions in provider order; frozen memory insertion order differs from Java UUID-paged stock. Both original tail orders are retained.',
         };
         const comparison = sourceReceipt.preferences.cardComparison;
-        assert.deepEqual(byMember(nodeCards), byMember(angularCards), 'Every exact candidate, configuration, gate and title matches across engines');
+        assert.deepEqual(byMember(nodeOffered), byMember(angularCards), 'Every offered candidate, configuration, gate and title matches across engines');
         assert.deepEqual(comparison.nodeEligible, comparison.angularEligible, 'Eligible cards preserve the same strict preference/points/UUID ranking');
         assert.deepEqual(byMember(comparison.nodeUnrankedTail), byMember(comparison.angularUnrankedTail), 'All unranked candidates retain their exact membership, configurations, gates and titles');
         sourceReceipt.preferences.humanReview = 'pending';
