@@ -11,4 +11,5 @@ Add a new drift with `_tools/test_drift.py --add "name | concept | kind | arg"`.
 - contract-callers | A changed public signature or contract whose callers' tests were not updated. | contract-callers | 
 - darwin-scratch-guard | A browser test hard-codes the macOS scratch prefix instead of accepting the supervisor's native local root. | regex | \.startsWith\(['"]/private/tmp/
 - chromium-nested-temp | A Linux browser launch inherits nested runner TMPDIR and exceeds the Chromium singleton socket limit. | regex | \.launchServer\(\{
+- demo-renewal-dates | A test holds the shared demo renewal dates | regex | ['"](2026-12-01T23:59:59\.999Z|2027-01-30|2027-02-13)['"]
 - seed-hash-pin | A test pins the sha256 of seed-v1.json | regex | seedSha256|seed-v1\.json['"], *['"][0-9a-f]{64}
