@@ -19,7 +19,7 @@ final class OffersPg implements AutoCloseable {
     private static final AtomicInteger IDS = new AtomicInteger();
     static final String QUOTE = "{\"gateStatus\":\"eligible\",\"snapshot\":{\"facts\":{\"eligibilityModelKey\":"
             + "{\"status\":\"known\",\"value\":\"F70 Sports Hatch|120\"}}},"
-            + "\"terms\":{\"validUntil\":\"2026-12-01T00:00:00.000Z\"}}";
+            + "\"terms\":{\"validUntil\":\"2030-12-31T00:00:00.000Z\"}}";
 
     final String url;
     final String schema;
