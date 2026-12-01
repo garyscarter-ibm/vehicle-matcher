@@ -51,6 +51,21 @@ class ScenarioLifecycleSelectionTest {
         var chosen = selection.read(done);
         assertTrue(chosen.available());
         assertTrue(chosen.declineEnabled());
+        assertFalse(chosen.proposeChangeEnabled(), "the declined journey selects no appointment switch");
+    }
+
+    @Test
+    void theProposedHandoverJourneySelectsOnlyTheProposalSwitchAndRespectsTheSameBoundaries() throws Exception {
+        RunContext preparing = prepared("run-preparing", MainJourneyStart.PROPOSED_HANDOVER_ID, "preparing");
+        assertSame(ScenarioLifecycleSelection.BASELINE, selection.read(preparing), "an unfinished preparation selects nothing");
+        RunContext done = prepared("run-proposed", MainJourneyStart.PROPOSED_HANDOVER_ID, "prepared");
+        var chosen = selection.read(done);
+        assertTrue(chosen.available());
+        assertTrue(chosen.proposeChangeEnabled());
+        assertFalse(chosen.declineEnabled(), "the proposed journey selects no approval switch");
+        assertSame(ScenarioLifecycleSelection.BASELINE, selection.read(RUN), "another run is baseline");
+        assertSame(ScenarioLifecycleSelection.BASELINE, selection.read(new RunContext("other-env", "run-proposed", "test")),
+                "another environment is baseline");
     }
 
     @Test
@@ -58,7 +73,7 @@ class ScenarioLifecycleSelectionTest {
         int n = 0;
         for (JsonNode scenario : fx.file.scenarios()) {
             String id = scenario.path("scenarioId").asText();
-            if (MainJourneyStart.DECLINED_ORDER_ID.equals(id)) continue;
+            if (MainJourneyStart.DECLINED_ORDER_ID.equals(id) || MainJourneyStart.PROPOSED_HANDOVER_ID.equals(id)) continue;
             assertSame(ScenarioLifecycleSelection.BASELINE, selection.read(prepared("run-other-" + n++, id, "prepared")), id);
         }
         assertEquals(9, n);

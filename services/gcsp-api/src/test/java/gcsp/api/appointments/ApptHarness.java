@@ -51,13 +51,19 @@ final class ApptHarness implements AutoCloseable {
     }
 
     static ApptHarness create(boolean live, Consumer<ObjectNode> policyEdit) throws Exception {
+        return create(live, policyEdit, RetainedFileAppointmentPolicy::new);
+    }
+
+    /** policyFor builds the harness's policy over its edited retained file, so a test can bind its own source. */
+    static ApptHarness create(boolean live, Consumer<ObjectNode> policyEdit,
+            java.util.function.Function<Path, AppointmentPolicy> policyFor) throws Exception {
         ApptFixture fx = ApptFixture.create();
         Path dir = Files.createTempDirectory("appt-");
         ObjectNode doc = (ObjectNode) ApptFixture.resource("policy.json").deepCopy();
         policyEdit.accept(doc);
         Path file = dir.resolve("policy.json");
         Files.writeString(file, doc.toString());
-        ApptHarness h = new ApptHarness(fx, dir, new RetainedFileAppointmentPolicy(file), live);
+        ApptHarness h = new ApptHarness(fx, dir, policyFor.apply(file), live);
         h.stages.order(ORDER, "employee-paula", 4);
         h.start();
         h.recordTick(T0);
@@ -79,6 +85,15 @@ final class ApptHarness implements AutoCloseable {
         provider = new Flaky(live ? new LiveAppointmentsStub() : new SyntheticAppointments(fx.pool()));
         service = new AppointmentService(CountingDataSource.wrap(pool, statements), policy, provider, stages, new TickClock(pool),
                 readiness);
+    }
+
+    /** Records the run as prepared by the scenario, with a counted scenario_runs source for the policy to read. */
+    ApptHarness prepared(gcsp.api.scenario.CountingDataSource[] counter, String scenarioId) throws SQLException {
+        fx.update("INSERT INTO scenario_runs (environment_id, run_id, scenario_id, scenario_version, fixture_version, "
+                + "policy_version, preparation_version, state, prepared_at) VALUES (?, 'run-1', ?, 'v', 'f', 'gcsp-policy-v1', 'p', "
+                + "'prepared', now())", ApptFixture.ENV, scenarioId);
+        counter[0] = new gcsp.api.scenario.CountingDataSource(fx.pool(), "scenario_runs");
+        return this;
     }
 
     static ObjectNode value(ObjectNode doc, String key) {

@@ -18,11 +18,15 @@ public final class ScenarioLifecycleSelection {
     /** The only lifecycle switch the declined-order journey selects. */
     public static final String DECLINE_FIELD = "enabled";
 
-    /** available is false when the record could not be read; the baseline switches are all off. */
-    public record Selection(boolean available, boolean declineEnabled) {}
+    public static final String PROPOSE_KEY = "lifecycle.appointments.scenario.v1";
+    /** The only lifecycle switch the proposed-handover-time journey selects. */
+    public static final String PROPOSE_FIELD = "proposeChange";
 
-    public static final Selection BASELINE = new Selection(true, false);
-    public static final Selection UNAVAILABLE = new Selection(false, false);
+    /** available is false when the record could not be read; the baseline switches are all off. */
+    public record Selection(boolean available, boolean declineEnabled, boolean proposeChangeEnabled) {}
+
+    public static final Selection BASELINE = new Selection(true, false, false);
+    public static final Selection UNAVAILABLE = new Selection(false, false, false);
 
     private final Supplier<DataSource> source;
     private volatile DemoPreparationFile loaded;
@@ -51,7 +55,13 @@ public final class ScenarioLifecycleSelection {
         if (definitions == null) loaded = definitions = DemoPreparationFile.load();
         JsonNode scenario = definitions.scenario(scenarioId).orElse(null);
         if (scenario == null) return BASELINE;
-        JsonNode on = scenario.path("inputs").path("lifecycle").path(DECLINE_KEY).path(DECLINE_FIELD);
-        return on.isBoolean() && on.booleanValue() ? new Selection(true, true) : BASELINE;
+        JsonNode lifecycle = scenario.path("inputs").path("lifecycle");
+        boolean decline = on(lifecycle.path(DECLINE_KEY).path(DECLINE_FIELD));
+        boolean propose = on(lifecycle.path(PROPOSE_KEY).path(PROPOSE_FIELD));
+        return decline || propose ? new Selection(true, decline, propose) : BASELINE;
+    }
+
+    private static boolean on(JsonNode value) {
+        return value.isBoolean() && value.booleanValue();
     }
 }

@@ -82,7 +82,7 @@ class PolicyApprovalAdapterTest {
     @Test
     void theSelectedJourneyEnablesOnlyTheDeclineSwitchAndKeepsEveryOtherFieldAndTheVersion() {
         ApprovalPolicy.Policy base = load(adapter("run-1"));
-        var port = selecting(new ScenarioLifecycleSelection.Selection(true, true), new AtomicInteger(), new ArrayList<>());
+        var port = selecting(new ScenarioLifecycleSelection.Selection(true, true, false), new AtomicInteger(), new ArrayList<>());
         ApprovalPolicyPort.Found selected = assertInstanceOf(ApprovalPolicyPort.Found.class,
                 port.forRun(new RunContext("e", "run-2", "a")).entries(V, ApprovalPolicy.KEYS));
         ApprovalPolicyPort.Found plain = assertInstanceOf(ApprovalPolicyPort.Found.class,
@@ -152,7 +152,7 @@ class PolicyApprovalAdapterTest {
                 return copy;
             }
         });
-        var port = new PolicyApprovalAdapter(malformed, NOW, "e", "run-4", run -> new ScenarioLifecycleSelection.Selection(true, true));
+        var port = new PolicyApprovalAdapter(malformed, NOW, "e", "run-4", run -> new ScenarioLifecycleSelection.Selection(true, true, false));
         ApprovalPolicyPort bound = port.forRun(new RunContext("e", "run-4", "a"));
         ApprovalPolicyPort.Found found = assertInstanceOf(ApprovalPolicyPort.Found.class, bound.entries(V, ApprovalPolicy.KEYS));
         assertEquals("yes", found.entries().get(ApprovalPolicy.DECLINE_KEY).get("value").get("enabled").asText());
@@ -178,7 +178,7 @@ class PolicyApprovalAdapterTest {
                 return copy;
             }
         });
-        var port = new PolicyApprovalAdapter(missing, NOW, "e", "run-5", run -> new ScenarioLifecycleSelection.Selection(true, true));
+        var port = new PolicyApprovalAdapter(missing, NOW, "e", "run-5", run -> new ScenarioLifecycleSelection.Selection(true, true, false));
         assertEquals(new ApprovalPolicy.OrderScoped(ApprovalPolicy.UNAVAILABLE),
                 ApprovalPolicy.load(port.forRun(new RunContext("e", "run-5", "a")), V, null));
     }

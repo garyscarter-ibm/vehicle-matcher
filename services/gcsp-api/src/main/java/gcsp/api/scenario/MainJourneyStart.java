@@ -20,7 +20,8 @@ final class MainJourneyStart {
 
     static final String SCENARIO_ID = "main-successful-journey";
     static final String DECLINED_ORDER_ID = "declined-order";
-    private static final Set<String> REVIEWED = Set.of(SCENARIO_ID, DECLINED_ORDER_ID);
+    static final String PROPOSED_HANDOVER_ID = "proposed-handover-time";
+    private static final Set<String> REVIEWED = Set.of(SCENARIO_ID, DECLINED_ORDER_ID, PROPOSED_HANDOVER_ID);
     private static final JsonNodeFactory F = JsonNodeFactory.instance;
     private final BriefService briefs;
     private final PolicyService policy;

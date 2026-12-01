@@ -9,6 +9,7 @@ import javax.sql.DataSource;
 import gcsp.api.clock.ClockResult;
 import gcsp.api.clock.RunClockHolder;
 import gcsp.api.account.AccountSelection;
+import gcsp.api.appointments.AppointmentsWiring;
 import gcsp.api.approvals.ApprovalSelection;
 import gcsp.api.brief.BriefServiceHolder;
 import gcsp.api.notify.MailTransportSelection;
@@ -78,6 +79,9 @@ public class ScenarioWiring {
     @Inject
     ApprovalSelection approvals;
 
+    @ConfigProperty(name = "gcsp.appointments.provider", defaultValue = "none")
+    String appointmentsProvider;
+
     @ConfigProperty(name = "gcsp.allocation.candidates.provider", defaultValue = "none")
     String candidatesProvider;
 
@@ -134,6 +138,9 @@ public class ScenarioWiring {
         ready.add("offer-decisions");
         if (!OrderingSelection.NONE.equals(ordering.mode())) ready.add("order-handoff");
         if (ApprovalSelection.SYNTHETIC.equals(approvals.provider())) ready.add("synthetic-approvals");
+        if (AppointmentsWiring.SYNTHETIC.equals(appointmentsProvider == null ? "" : appointmentsProvider.trim())) {
+            ready.add("synthetic-appointments");
+        }
         return Set.copyOf(ready);
     }
 

@@ -119,7 +119,7 @@ class DeclinedOrderScenarioHttpTest {
     void thePresenterResetDeclinesPaulasAcceptedOrderThenMainApprovesAgain() throws Exception {
         JsonNode catalogue = BuddyJourneySupport.JSON.readTree(BuddyJourneySupport.get(presenter, API + "/presenter/scenarios")
                 .then().statusCode(200).extract().asString()).path("value");
-        assertEquals(10, catalogue.path("scenarios").size());
+        assertEquals(11, catalogue.path("scenarios").size());
         JsonNode entry = entry(catalogue, DECLINED);
         assertTrue(entry.at("/availability/available").asBoolean(), entry.toString());
         assertEquals(0, entry.at("/availability/missingCapabilities").size());

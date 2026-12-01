@@ -206,6 +206,7 @@ public final class AppointmentService implements AutoCloseable {
         return safe(() -> {
             if ("none".equals(provider.mode())) return notConfigured();
             RunContext sys = system(run);
+            AppointmentPolicy bound = policy.forRun(sys);
             int orders = 0;
             int[] counts = new int[5];
             ArrayNode failed = JSON.createArrayNode();
@@ -222,7 +223,7 @@ public final class AppointmentService implements AutoCloseable {
                     orders++;
                     AppointmentResult step;
                     try {
-                        step = progress(sys, now, startup, row);
+                        step = progress(bound, sys, now, startup, row);
                     } catch (RuntimeException | SQLException e) {
                         step = unavailable();
                     }
@@ -263,8 +264,9 @@ public final class AppointmentService implements AutoCloseable {
     }
 
     /** One appointment's tick step: an open op is reconciled first; an awaiting-confirmation one gets its confirm write. */
-    private AppointmentResult progress(RunContext sys, Instant now, boolean startup, Row row) throws SQLException {
-        Got<AppointmentConfig> cfg = config(sys.runId(), row.policyVersion(), now);
+    private AppointmentResult progress(AppointmentPolicy bound, RunContext sys, Instant now, boolean startup, Row row)
+            throws SQLException {
+        Got<AppointmentConfig> cfg = config(bound, sys.runId(), row.policyVersion(), now);
         if (cfg.error != null) return cfg.error;
         if (row.pendingOperationId() != null) {
             Optional<Op> op = loadOp(sys, row.pendingOperationId());
@@ -353,7 +355,7 @@ public final class AppointmentService implements AutoCloseable {
                 return readModel(who, run, prep, orderUuid);
             }
             if (expected != 0) return stale(0);
-            Got<AppointmentConfig> cfg = config(run.runId(), who.policyVersion(), prep.now);
+            Got<AppointmentConfig> cfg = config(prep.policy, run.runId(), who.policyVersion(), prep.now);
             if (cfg.error != null) return cfg.error;
             Seen seen = observe(run, orderUuid, cfg.value);
             if (seen.error != null) return seen.error;
@@ -431,7 +433,7 @@ public final class AppointmentService implements AutoCloseable {
             opId = AppointmentIds.operationId(run.runId(), orderUuid, "accept", p.attempt());
             prior = AppointmentStore.op(c, ctx, opId);
         }
-        Got<AppointmentConfig> cfg = config(run.runId(), p.policyVersion(), prep.now);
+        Got<AppointmentConfig> cfg = config(prep.policy, run.runId(), p.policyVersion(), prep.now);
         if (cfg.error != null) return cfg.error;
         if (prior.isPresent()) {
             String label = "refused".equals(prior.get().state()) ? "blocked" : "repeat";
@@ -488,7 +490,7 @@ public final class AppointmentService implements AutoCloseable {
             opId = AppointmentIds.operationId(run.runId(), orderUuid, "complete", p.attempt());
             prior = AppointmentStore.op(c, ctx, opId);
         }
-        Got<AppointmentConfig> cfg = config(run.runId(), p.policyVersion(), prep.now);
+        Got<AppointmentConfig> cfg = config(prep.policy, run.runId(), p.policyVersion(), prep.now);
         if (cfg.error != null) return cfg.error;
         if (prior.isPresent()) {
             if (!prior.get().open()) return after(who, run, prep, orderUuid, "refused".equals(prior.get().state()) ? "blocked" : "repeat");
@@ -526,7 +528,7 @@ public final class AppointmentService implements AutoCloseable {
     /** Null when the outcome may be recorded now; otherwise the policy's too-early conflict (or unavailable timing). */
     private AppointmentResult tooEarly(Principal who, RunContext run, Prep prep, String orderUuid, Row p, boolean noShow)
             throws SQLException {
-        PolicyResult<OutcomeTiming> timing = policy.timing(run.runId(), p.policyVersion(), prep.now);
+        PolicyResult<OutcomeTiming> timing = prep.policy.timing(run.runId(), p.policyVersion(), prep.now);
         if (timing instanceof PolicyResult.Unavailable<OutcomeTiming> u) {
             return new AppointmentResult.Unavailable(u.code(), u.reason(), u.retryable());
         }
@@ -574,7 +576,7 @@ public final class AppointmentService implements AutoCloseable {
             opId = AppointmentIds.operationId(run.runId(), orderUuid, "no-show", p.attempt());
             prior = AppointmentStore.op(c, ctx, opId);
         }
-        Got<AppointmentConfig> cfg = config(run.runId(), p.policyVersion(), prep.now);
+        Got<AppointmentConfig> cfg = config(prep.policy, run.runId(), p.policyVersion(), prep.now);
         if (cfg.error != null) return cfg.error;
         if (prior.isPresent()) {
             if (!prior.get().open()) return after(who, run, prep, orderUuid, "refused".equals(prior.get().state()) ? "blocked" : "repeat");
@@ -616,7 +618,7 @@ public final class AppointmentService implements AutoCloseable {
         RunContext ctx = employee(run, who);
         String orderUuid = p.orderUuid();
         if (expected != p.version()) return stale(p.version());
-        Got<AppointmentConfig> cfg = config(run.runId(), p.policyVersion(), prep.now);
+        Got<AppointmentConfig> cfg = config(prep.policy, run.runId(), p.policyVersion(), prep.now);
         if (cfg.error != null) return cfg.error;
         Seen seen = observe(run, orderUuid, cfg.value);
         if (seen.error != null) return seen.error;
@@ -851,7 +853,7 @@ public final class AppointmentService implements AutoCloseable {
         if (found.isPresent()) {
             Row p = found.get();
             if (employee && !Access.owns(who, p.employeeId())) return foreignAppointment();
-            Got<AppointmentConfig> cfg = config(run.runId(), p.policyVersion(), prep.now);
+            Got<AppointmentConfig> cfg = config(prep.policy, run.runId(), p.policyVersion(), prep.now);
             if (cfg.error != null) return cfg.error;
             if ("no-show".equals(p.state())) {
                 Seen seen = observe(run, orderUuid, cfg.value);
@@ -862,7 +864,7 @@ public final class AppointmentService implements AutoCloseable {
             }
             return model(run, p, cfg.value, ReadModel.Eligibility.OPEN, List.of(), null);
         }
-        Got<AppointmentConfig> cfg = config(run.runId(), who.policyVersion(), prep.now);
+        Got<AppointmentConfig> cfg = config(prep.policy, run.runId(), who.policyVersion(), prep.now);
         if (cfg.error != null) return cfg.error;
         Seen seen = observe(run, orderUuid, cfg.value);
         if (seen.error != null) return seen.error;
@@ -886,7 +888,8 @@ public final class AppointmentService implements AutoCloseable {
 
     private static final Set<String> NOT_SENT_REASONS = Set.of("opening-stage-not-reached", "opening-stage-not-in-lifecycle");
 
-    private record Prep(Instant now, AppointmentResult error) {}
+    /** policy is this operation's binding: the run's journey is read at most once, whatever the call count. */
+    private record Prep(Instant now, AppointmentResult error, AppointmentPolicy policy) {}
 
     private record Got<T>(T value, AppointmentResult error) {}
 
@@ -895,13 +898,13 @@ public final class AppointmentService implements AutoCloseable {
     private record Offer(List<Slot> slots, JsonNode refused, boolean unsupported) {}
 
     private Prep prepare(Principal who, RunContext run) {
-        if ("none".equals(provider.mode())) return new Prep(null, notConfigured());
+        if ("none".equals(provider.mode())) return new Prep(null, notConfigured(), null);
         Optional<Instant> now = clock.now(run);
-        return now.isEmpty() ? new Prep(null, clockDown()) : new Prep(now.get(), null);
+        return now.isEmpty() ? new Prep(null, clockDown(), null) : new Prep(now.get(), null, policy.forRun(run));
     }
 
-    private Got<AppointmentConfig> config(String runId, String policyVersion, Instant asOf) {
-        PolicyResult<AppointmentConfig> r = policy.config(runId, policyVersion, asOf);
+    private Got<AppointmentConfig> config(AppointmentPolicy bound, String runId, String policyVersion, Instant asOf) {
+        PolicyResult<AppointmentConfig> r = bound.config(runId, policyVersion, asOf);
         if (r instanceof PolicyResult.Ok<AppointmentConfig> ok) return new Got<>(ok.value(), null);
         PolicyResult.Unavailable<AppointmentConfig> u = (PolicyResult.Unavailable<AppointmentConfig>) r;
         return new Got<>(null, new AppointmentResult.Unavailable(u.code(), u.reason(), u.retryable()));

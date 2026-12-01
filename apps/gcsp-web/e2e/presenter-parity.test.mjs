@@ -103,6 +103,8 @@ test('FUCQ-561: presenter console follows the actual signed-in release, inspecti
       await noInternals(presenter);
       const declinedStart = await resetScenarioFromSelector('declined-order');
       assert.equal(declinedStart.currentScenario.name, 'Declined order');
+      const proposedStart = await resetScenarioFromSelector('proposed-handover-time');
+      assert.equal(proposedStart.currentScenario.name, 'Proposed handover time');
       const initialClock = await resetMain();
       await presenter.getByRole('heading', { name: 'Ready for the next release', exact: true }).waitFor();
       assert.equal(await presenter.locator('.gcsp-console-week li').count(), 7);

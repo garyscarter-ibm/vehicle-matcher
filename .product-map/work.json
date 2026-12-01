@@ -14524,7 +14524,7 @@
         "demo-control"
       ],
       "unsliced": false,
-      "observed_at": "2026-12-01T17:10:59Z",
+      "observed_at": "2026-12-01T17:27:40Z",
       "slices": [
         {
           "id": "declined-order",
@@ -14535,8 +14535,10 @@
         },
         {
           "id": "proposed-handover",
-          "status": "not-started",
-          "title": "Retailer-proposed handover journey"
+          "status": "complete",
+          "title": "Retailer-proposed handover journey",
+          "observed_at": "2026-12-01T17:27:40Z",
+          "evidence": "S2 reviewed by story-owner; scenario and appointments packages 158 run, 0 failures; ProposedHandoverScenarioHttpTest executed; browser f561 pending on final commit"
         },
         {
           "id": "integration",

@@ -27,7 +27,7 @@ class ScenarioProviderTest {
         assertEquals("demo-preparation-v2", file.preparationVersion());
         assertEquals(5, file.principals().size());
         assertEquals(14, file.cohort().size());
-        assertEquals(10, file.scenarios().size());
+        assertEquals(11, file.scenarios().size());
         assertEquals(1, file.scenarios().stream().filter(s -> "mechanics".equals(s.get("kind").textValue())).count());
     }
 }
