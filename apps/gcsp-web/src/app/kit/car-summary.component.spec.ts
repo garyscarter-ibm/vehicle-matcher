@@ -53,9 +53,9 @@ describe('CarSummaryComponent', () => {
     expect(root.querySelector('.gcsp-points-n')?.textContent).toBe(figure); expect(root.querySelector('.gcsp-points-unit')?.textContent).toBe(unit);
     expect(root.querySelector(`.gcsp-status.${tone}`)?.textContent).toBe(phrase); fixture.destroy();
   });
-  it('says what is not supplied for null points or allowance and keeps a real zero', async () => {
+  it('says what is not supplied, keeps a known allowance and keeps a real zero', async () => {
     const { fixture, root } = await summary({ points: null, allowance: 1000 });
-    expect(root.textContent).toContain('Monthly points not supplied'); expect(root.textContent).toContain('Allowance not supplied');
+    expect(root.textContent).toContain('Monthly points not supplied'); expect(root.textContent).toContain('1,000 points a month allowance');
     fixture.componentRef.setInput('points', 0); fixture.componentRef.setInput('allowance', null); fixture.detectChanges();
     expect(root.querySelector('.gcsp-points-n')?.textContent).toBe('0'); expect(root.textContent).toContain('Allowance not supplied'); fixture.destroy();
   });
@@ -91,7 +91,8 @@ describe('points phrase', () => {
     [1100, 1300, '1,100 points a month · Within your allowance, 200 points left'],
     [1400, 1300, '1,400 points a month · 100 points over your allowance'],
     [0, null, '0 points a month · Allowance not supplied'],
-    [null, 1300, ' Monthly points not supplied · Allowance not supplied'.trim()],
+    [null, 1300, 'Monthly points not supplied · 1,300 points a month allowance'],
+    [null, null, 'Monthly points not supplied · Allowance not supplied'],
   ] as const)('words %s against %s once for every screen', (points, allowance, expected) => {
     expect(pointsPhraseText(points, allowance)).toBe(expected);
   });

@@ -79,7 +79,7 @@ describe('source vehicle decision layout shell', () => {
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('.vm-card-name')?.textContent).toBe('Car name not supplied');
     expect(root.querySelector('.gcsp-points')).toBeNull();
-    expect(Array.from(root.querySelectorAll('.vm-card-terms .vm-specs:not(.gcsp-vehicle-contribution)'), node => node.textContent)).toEqual(['Monthly points not supplied', 'Allowance not supplied']);
+    expect(Array.from(root.querySelectorAll('.vm-card-terms .vm-specs:not(.gcsp-vehicle-contribution)'), node => node.textContent)).toEqual(['Monthly points not supplied', '1,300 points a month allowance']);
     expect(root.querySelector('.gcsp-vehicle-contribution')?.textContent).toBe('£0 one-off');
     fixture.componentRef.setInput('allowance', null); await fixture.whenStable();
     expect(Array.from(root.querySelectorAll('.vm-card-terms .vm-specs:not(.gcsp-vehicle-contribution)'), node => node.textContent)).toEqual(['Monthly points not supplied', 'Allowance not supplied']);

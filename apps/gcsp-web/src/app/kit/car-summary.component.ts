@@ -6,11 +6,12 @@ export interface PointsPhrase { readonly amount: string | null; readonly unit: s
 const grouped = (value: number): string => value.toLocaleString('en-GB');
 /** The one points phrase: cost, then standing against the allowance. Every screen words it through here. */
 export function pointsPhrase(points: number | null, allowance: number | null | undefined): PointsPhrase {
-  if (points === null || !Number.isFinite(points)) return { amount: null, unit: 'Monthly points not supplied', standing: 'Allowance not supplied', tone: 'unknown' };
+  const known = typeof allowance === 'number' && Number.isFinite(allowance);
+  if (points === null || !Number.isFinite(points)) return { amount: null, unit: 'Monthly points not supplied', standing: known ? `${grouped(allowance as number)} points a month allowance` : 'Allowance not supplied', tone: 'unknown' };
   const amount = grouped(points); const unit = ' points a month';
-  if (allowance == null || !Number.isFinite(allowance)) return { amount, unit, standing: 'Allowance not supplied', tone: 'unknown' };
-  return points > allowance ? { amount, unit, standing: `${grouped(points - allowance)} points over your allowance`, tone: 'over' }
-    : { amount, unit, standing: `Within your allowance, ${grouped(allowance - points)} points left`, tone: 'ok' };
+  if (!known) return { amount, unit, standing: 'Allowance not supplied', tone: 'unknown' };
+  return points > (allowance as number) ? { amount, unit, standing: `${grouped(points - (allowance as number))} points over your allowance`, tone: 'over' }
+    : { amount, unit, standing: `Within your allowance, ${grouped((allowance as number) - points)} points left`, tone: 'ok' };
 }
 /** The phrase as one line, for strings built outside a template. */
 export function pointsPhraseText(points: number | null, allowance: number | null | undefined): string {
