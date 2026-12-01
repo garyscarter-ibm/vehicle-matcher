@@ -144,6 +144,21 @@ export class StockStore {
     this.epoch++; this.controller.abort(); this.controller = new AbortController(); this.loadPromise = null;
     this.resource.set(null); this.limitValue.set(this.pageSize()); return this.load();
   }
+  /** Quiet re-read: keeps controls, limit and selection and swaps the resource only when the new read arrives. */
+  async refresh(): Promise<void> {
+    const scope = this.scope();
+    if (!this.owned() || this.loadPromise || !this.resource()) return;
+    const epoch = this.epoch; const signal = this.controller.signal;
+    const operation = (async () => {
+      let result: unknown;
+      try { result = await this.client.readStock({ signal }); }
+      catch { return; }
+      if (this.destroyed() || epoch !== this.epoch || scope !== this.scope() || !object(result) || result['status'] !== 'ok') return;
+      this.resource.set(projectStock(result));
+    })();
+    this.loadPromise = operation;
+    try { await operation; } finally { if (this.loadPromise === operation) this.loadPromise = null; }
+  }
   setControls(patch: Partial<StockControls>): void {
     if (!this.owned() || !object(patch) || Object.keys(patch).some((key) => !['query', 'series', 'body', 'sort'].includes(key))) return;
     const next = { ...this.controlValue(), ...patch };

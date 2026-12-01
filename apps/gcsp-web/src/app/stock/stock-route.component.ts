@@ -1,6 +1,7 @@
 import { Location } from '@angular/common';
-import { Component, computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, Injectable, signal, untracked, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { LiveRefreshService } from '../live-refresh.service';
 import { ManualStore } from '../manual/manual.store';
 import { ManualClient } from '../manual/manual.client';
 import type { ManualClaim, ManualClaimCommand, ManualHandoff, ManualResult } from '../manual/manual.types';
@@ -147,6 +148,7 @@ export class StockRouteComponent {
   readonly reservation = inject(GalleryReservationController);
   private readonly routePath = this.location.path().split('?')[0];
   readonly navigation = signal<unknown>(record(this.location.getState())[historyKey] ?? null);
+  private readonly stock = viewChild(StockComponent);
   private lastSnapshot: string | undefined;
   private disposed = false;
 
@@ -158,7 +160,10 @@ export class StockRouteComponent {
         this.navigation.set(record(event.state)[historyKey] ?? null);
       }
     });
-    inject(DestroyRef).onDestroy(() => { this.disposed = true; this.reservation.dispose(); subscription.unsubscribe(); });
+    // Skipped while a claim is blocked or opening, so another client's change never disturbs it.
+    const stopRefresh = inject(LiveRefreshService).subscribe(() =>
+      this.disposed || this.reservation.state().blocked || this.openingReview() ? undefined : this.stock()?.store.refresh());
+    inject(DestroyRef).onDestroy(() => { this.disposed = true; stopRefresh(); this.reservation.dispose(); subscription.unsubscribe(); });
   }
 
   saveNavigation(event: { readonly snapshot: StockNavigationSnapshot | null; readonly replace: boolean }): void {

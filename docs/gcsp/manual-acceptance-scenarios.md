@@ -381,3 +381,45 @@ employee/Greg switches with ready accounts and a mechanics reset into a new run.
 walkthrough, remain "not available yet" in the FUCQ-125 catalogue.
 The browser runner matrix is `evidence/fucq-126/ui-browser-plan.md`; dated observations and captures
 must be added after execution, without relabelling mock failure states as real integration proof.
+
+## Operator and audience on separate clients · FUCQ-335
+
+One run, two screens: the operator drives the presenter console on one browser or device, and the audience screen
+shows Paula's journey on another. There is one active run per environment, so both clients join it simply by signing
+in; nothing goes in the URL. Each client signs in on its own, so the presenter never acts through Paula's login.
+
+**Setup.** Start the Java API and Angular site on the shared stack. Use two separate browsers, a private window and a
+normal one, or two devices. Same-browser tabs also work, but they share local storage and so hide the cross-client path.
+
+1. **Operator:** open `/gcsp/presenter`, choose **Sign in**, then the Presenter account. The console shows the demo day
+   and clock.
+2. **Audience:** open `/gcsp/account`, choose **Sign in**, then Paula. Keep Your cars, **Released cars** (`/gcsp/stock`)
+   or Buddy activity on the shared screen.
+3. **Operator:** press **Release tomorrow's cars** (or Advanced, **Next release**). Within a few seconds the audience
+   screen re-reads and shows the released cars, the held car and the activity line. No reload or address change.
+4. **Operator:** **Start again**, then **Confirm**. The audience screen moves to the new run within a few seconds and
+   drops the previous run's cars and offer. An offer link from the previous run no longer shows that offer.
+5. **Reconnect:** reload the audience screen, or take it offline and back. It returns signed in on the same run and
+   catches up with anything the operator did meanwhile.
+
+**Which audience views refresh automatically.** Every view below re-reads on the server run pulse (every 3 seconds
+while the page is visible), on a same-browser presenter action, when the page becomes visible again, on a restored
+page, and every 30 seconds:
+
+| View | Route | Refreshes automatically |
+| --- | --- | --- |
+| Your cars | `/account` | Yes (F550) |
+| Buddy activity | `/activity` | Yes (F550) |
+| Your offer | `/offers/:offerId` | Yes (F550) |
+| Order progress | `/orders` | Yes (F550) |
+| Review your selection, Order summary | `/manual/review`, `/manual/summary` | Yes (F550) |
+| Released cars | `/stock` | Yes (FUCQ-335), except while a reservation is being made or opened |
+| Captured emails (presenter) | `/presenter/outbox` | Yes (F550) |
+| Your preferences | `/preferences` | No: it is an editor and keeps the employee's unsaved changes; reopen it to read again |
+| Renewal help | `/help` | No: not changed by presenter actions |
+
+The pulse is `GET /api/gcsp/v1/run/pulse` (any signed-in role; the caller's own run id and clock version). A hidden
+tab does not poll; it catches up as soon as it is shown. The 3-second interval is an assumed value
+(`RUN_PULSE_INTERVAL_MS` in `apps/gcsp-web/src/app/live-refresh.service.ts`).
+
+**Automated check:** `npm --prefix apps/gcsp-web run test:e2e -- --case f335` (`apps/gcsp-web/e2e/operator-audience.test.mjs`).

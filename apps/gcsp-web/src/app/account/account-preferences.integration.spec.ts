@@ -17,6 +17,7 @@ import { AccountClient } from './account.client';
 import { AccountComponent } from './account.component';
 import { accountSnapshot } from './account.test-data';
 import { AccountProjection } from './account.types';
+import { RunPulseClient } from '../run-pulse.client';
 
 const ready = (employeeId = 'employee-paula'): SessionState => ({ status: 'ready', context: {
   subject: `subject-${employeeId}`, employeeId, environmentId: 'isolated', runId: 'run', roles: ['employee'], policyVersion: 'policy-v1', capabilities: [],
@@ -60,7 +61,7 @@ describe('Account composition with the published preference store and HTTP contr
     });
     TestBed.configureTestingModule({ providers: [provideRouter([]),
       { provide: AuthPort, useValue: { state, getAccessToken: vi.fn().mockResolvedValue('employee-token'), signIn: vi.fn(), retry: vi.fn() } },
-      { provide: RuntimeConfigService, useValue: { load: vi.fn().mockResolvedValue(config) } }, { provide: PORTAL_FETCH, useValue: fetcher }, { provide: ActivityClient, useValue: { readActivity: vi.fn().mockResolvedValue({ status: 'unavailable' }) } },
+      { provide: RuntimeConfigService, useValue: { load: vi.fn().mockResolvedValue(config) } }, { provide: PORTAL_FETCH, useValue: fetcher }, { provide: RunPulseClient, useValue: { read: async () => ({ status: 'unavailable' }) } }, { provide: ActivityClient, useValue: { readActivity: vi.fn().mockResolvedValue({ status: 'unavailable' }) } },
       { provide: AccountClient, useValue: { readAccount, readDraft: vi.fn().mockResolvedValue({ status: 'not-found' }),
         readOffers: vi.fn().mockResolvedValue({ status: 'ok', value: { offers: [] } }), readOrder: vi.fn().mockResolvedValue({ status: 'not-found' }), readOrders: vi.fn().mockResolvedValue({ status: 'ok', value: { failed: [], failedCount: 0, nextAfter: null, pageEvidence: [], orders: [] } }),
         readNotificationEmail: vi.fn().mockResolvedValue({ status: 'ok', value: { version: 1, deliveryEmail: null } }) } },

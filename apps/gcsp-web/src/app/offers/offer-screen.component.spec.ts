@@ -15,6 +15,7 @@ import { OfferStore } from './offer.store';
 import { offerScreenEmployee, offerScreenFixture } from './offer-screen.fixture';
 import { OfferFailure, OfferProjection, OfferRequestOptions, OfferResult } from './offer.types';
 import { actionableOffer, decisionReceipt, followupQuestion, savedFollowup } from './offer-interaction.fixture';
+import { RunPulseClient } from '../run-pulse.client';
 
 describe('native offer read screen', () => {
   let fixture: ComponentFixture<OfferScreenComponent>;
@@ -955,6 +956,7 @@ describe('native offer read screen through the real offer client', () => {
       provideRouter([]),
       { provide: AuthPort, useValue: { state: signal<SessionState>({ status: 'ready', context: offerScreenEmployee }), getAccessToken: async () => 'access-token' } },
       { provide: RuntimeConfigService, useValue: { load: async () => config } }, { provide: PORTAL_FETCH, useValue: fetcher },
+      { provide: RunPulseClient, useValue: { read: async () => ({ status: 'unavailable' }) } },
       { provide: ErrorHandler, useValue: { handleError } },
     ] }).compileComponents();
     const fixture = TestBed.createComponent(OfferScreenComponent);

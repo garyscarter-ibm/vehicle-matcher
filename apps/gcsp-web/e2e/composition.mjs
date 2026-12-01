@@ -48,7 +48,7 @@ function identity(pid) {
 }
 
 export async function startComposition({ caseId = 'f548', ordering = 'synthetic', claims = 'local', scenarioId = null } = {}) {
-  assert.ok(['f340', 'f355', 'f548', 'f549', 'f550', 'f551', 'f552', 'f553', 'f554', 'f555-pending', 'f555-accept', 'f555-decline', 'f555-rejected', 'f555-uncertain', 'f357', 'f357-order', 'f357-offer', 'f556', 'f556-blocked', 'f557', 'f558', 'f561', 'f520', 'f521', 'f595', 'f524', 'f539', 'f559', 'f559-learned', 'f560', 'f339'].includes(caseId));
+  assert.ok(['f340', 'f355', 'f548', 'f549', 'f550', 'f551', 'f552', 'f553', 'f554', 'f555-pending', 'f555-accept', 'f555-decline', 'f555-rejected', 'f555-uncertain', 'f357', 'f357-order', 'f357-offer', 'f556', 'f556-blocked', 'f557', 'f558', 'f561', 'f520', 'f521', 'f595', 'f524', 'f539', 'f559', 'f559-learned', 'f560', 'f339', 'f335'].includes(caseId));
   assert.ok(['synthetic', 'rejected', 'unknown-then-rejected'].includes(ordering));
   assert.ok(['local', 'controlled'].includes(claims));
   assert.ok(scenarioId === null || (caseId === 'f521' && ['normal-success', 'durable-pending'].includes(scenarioId)));
@@ -126,6 +126,7 @@ export async function startComposition({ caseId = 'f548', ordering = 'synthetic'
   let server;
   let browser;
   let browserServer;
+  const isolatedContexts = [];
   let browserTemp;
   let browserLaunchAttempted = false;
   const imageObservers = new Map();
@@ -230,7 +231,7 @@ export async function startComposition({ caseId = 'f548', ordering = 'synthetic'
         writeFileSync(appointmentHost.stop, '{}');
         await Promise.race([api.joined, delay(5000)]);
       }
-    }, () => browser?.close(), () => Promise.all([...imageObservers.values()].map((observer) => observer.stop())),
+    }, () => Promise.all(isolatedContexts.map((owner) => owner.close())), () => browser?.close(), () => Promise.all([...imageObservers.values()].map((observer) => observer.stop())),
       async () => {
         if (!browserServer) return;
         const child = browserServer.process();
@@ -530,8 +531,9 @@ export async function startComposition({ caseId = 'f548', ordering = 'synthetic'
     browser = await type.connect(browserServer.wsEndpoint());
     receipt.browsers.actual = browser.version();
     receipt.browsers.webkit = type.name() === 'webkit' ? 'run' : 'unrun: not selected';
-    const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1280, height: 800 },
-      reducedMotion: 'reduce', locale: 'en-GB', timezoneId: 'Europe/London' });
+    const contextOptions = { ignoreHTTPSErrors: true, viewport: { width: 1280, height: 800 },
+      reducedMotion: 'reduce', locale: 'en-GB', timezoneId: 'Europe/London' };
+    const context = await browser.newContext(contextOptions);
     receipt.browsers.context = 'fresh non-persistent private context; employee and presenter use independent tab sessionStorage';
     function observe(page, label) {
       page.on('pageerror', (error) => receipt.consoleErrors.push({ page: label, message: error.message.slice(0, 300) }));
@@ -541,8 +543,11 @@ export async function startComposition({ caseId = 'f548', ordering = 'synthetic'
           at: Date.now(), method: response.request().method(), path: url.pathname.slice('/api/gcsp/v1'.length), status: response.status() });
       });
     }
-    async function newPage(label, subject, route) {
-      const page = await context.newPage(); observe(page, label);
+    // { isolated: true } opens the page in its own fresh browser context (separate storage), closed with the composition.
+    async function newPage(label, subject, route, { isolated = false } = {}) {
+      const owner = isolated ? await browser.newContext(contextOptions) : context;
+      if (isolated) isolatedContexts.push(owner);
+      const page = await owner.newPage(); observe(page, label);
       imageObservers.set(page, observeImageResponses(page, { origins: [origins.web, origins.api], records: receipt.imageResponses, label }));
       await page.goto(`${origins.web}/gcsp/${route}`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'Sign in', exact: true }).first().click();
