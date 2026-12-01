@@ -31,35 +31,54 @@ Every builder's brief is in `.claude/plans/tamsinor-common-brief.md`.
 - **FUCQ-630 (card 018):** merged at 7f02e54e2. **Not yet closed**: run step C for it, and the Jira push.
 - New Bug FUCQ-628 (card 017, current-vehicle page flicker, reporter Russell, Medium) was imported. Not triaged.
 
-## In flight when this was written (branches and worktrees exist; each agent writes its own Result)
+## State at ~17:15 UTC (updated)
 
-| Card | Jira | Agent | State |
-|---|---|---|---|
-| 015 | FUCQ-627 | story-owner Scooby Doo | Building to plan `.claude/plans/DEV-2026-12-01-tamsinor-015.md`, which ends with a "Rulings" section. Review, then merge. Then do FUCQ-556 AC4 (below). |
-| 012 | FUCQ-624 | bug-fixer Yosemite Sam | **Built** at ff1c3995b. I reviewed the diff and the 390 capture (OK). Runner Doug the Dog is rerunning the specs into `.claude/test-runs/tamsinor-012-review/`. Merge if green. Before merging, read `docs/dev-inbox-ext/before-merge.md` (experience evidence: present in the Result). |
-| 016 | FUCQ-629 | bug-fixer Timone | Building. It adds the `demo-renewal-dates` drift line; keep both lines in `_dev/test-drift.md` on merge. |
-| 019 | FUCQ-631 | bug-fixer Charlie Dog | Building. |
-| 020 | FUCQ-632 | bug-fixer Maximus the Horse | They escalated: the regenerated fixture also picks up FUCQ-321's wording and the f70 data. I ruled: accept the wider re-record (the test compares keys), and build it. |
+**Merged, closed and In Review in Jira (6):**
 
-If the notifications for these agents reach a session that didn't start them, read each card's `## Result` in its worktree under `.claude/worktrees/DEV-2026-12-01-tamsinor-<n>/_dev/in-progress/`. Use `scripts/agent_check.py` only from the session that owns them.
+| Jira | Card | Merge commit |
+|---|---|---|
+| FUCQ-625 | 014 | b2ed6a30a |
+| FUCQ-630 | 018 | 7f02e54e2 |
+| FUCQ-624 | 012 | c4190ad8e |
+| FUCQ-631 | 019 | 87f9dfc87 |
+| FUCQ-632 | 020 | ac69cffc9 |
+| FUCQ-629 | 016 | 6a3679b60 |
+
+Notes on these:
+- FUCQ-632 also re-recorded FUCQ-321's wording and the f70 data. It also mirrored the derivative `name` into `blocks/gcsp/greg/plan/fixtures.js` and `docs/gcsp/shared-contracts.md`. Both were my rulings.
+- After FUCQ-629, f557 and f561 run 14 of 14, and both Node-parity subtests pass. An independent rerun confirmed it (`.claude/test-runs/web-e2e/web-e2e-20261201-170346-a9cec4/suite.log`). **The engineering work on FUCQ-557 and FUCQ-561 is done**; only the human verdicts are left.
+- The two new drift lines, `demo-renewal-dates` and `seed-hash-pin`, are both in `_dev/test-drift.md`.
+- Learnings entry DL-20261201-TAMSINOR-01 covers the NG0203 fault from `node link` for apps/gcsp-web.
+
+**Still building:** card 015, FUCQ-627, with story-owner Scooby Doo, to plan `.claude/plans/DEV-2026-12-01-tamsinor-015.md`, which ends with a "Rulings" section. Branch `dev/DEV-2026-12-01-tamsinor-015`. If its notification doesn't reach you, read the `## Result` in `.claude/worktrees/DEV-2026-12-01-tamsinor-015/_dev/in-progress/DEV-2026-12-01-tamsinor-015.md`. Review the diff and rerun the plan's Java command, then merge, close it, and push its Jira status.
+
+**New Bugs filed this session, untriaged:**
+- FUCQ-638, card 026: the intermittent f555 "Tab keeps focus inside the dialog". It fails on base commits too.
+- FUCQ-639, 027: "Version N" on saved preferences. Check-story warns that its AC2 parity item names no screen.
+- FUCQ-640, 028: policy version on the Greg case queue.
+- FUCQ-641, 029: result id and policy on comparison.
+- FUCQ-628, 017: current-vehicle page flicker, reported by Russell.
+
+**Other new Bugs, not ours:**
+- FUCQ-636, card 024: Java/Angular stock gallery shows no images, High. Outside this run's scope.
+- FUCQ-637, card 025: Paula's hosted contract expired. Its text says GC's poller owns it, because the fix needs Render access. Leave it.
 
 ## Next, in order
 
-1. As each card reports, review its diff and rerun its covering tests, then merge, then run step C (close the card, `drop-branch`, `jira_sync push` for that key only).
-   - `jira_sync push` lists about 300 operations for other issues. **Apply none of them.** That backlog needs a collaborator to look first.
-2. **FUCQ-556 AC4**, once 015 merges. Card vesper-029. In `apps/gcsp-web/e2e/orders-parity.test.mjs`, replace the unconditional declined skip. Select the new declined journey through the presenter scenario selector, then run f556. The journey keys are in 015's Result.
-3. **Rerun f557 and f561**, once 016 merges. If they're green, the engineering work on FUCQ-557 and 561 is done.
-4. Triage 017 (FUCQ-628), then 021 (FUCQ-633), then 022 and 023, which wait on 021, 014 and 015.
-5. After about 5 merges, run the batch: node (for 018 to 020), java (for 014 and 015), web-e2e.
-6. File Bug candidates the builders reported, through the defects skill:
-   - FUCQ-624's siblings: "Version N" on preferences, "Policy" on the Greg case queue, "Result … · Policy" on comparison;
-   - FUCQ-625's per-trigger command loop. Its measurement is already in FUCQ-635, so just name FUCQ-635.
-7. Log in `docs/gcsp/dispatcher-learnings.md`: the shared `node link` for apps/gcsp-web gives NG0203 in `ng test` (cache key 444772cc…). Builders hand-link the older `a02ca099…` install. It recurred today (FUCQ-606, FUCQ-624).
-8. Send one message to Russell (`mcp__opentabs__browser_notify` plus the reply) listing the human verdicts still open:
-   - FUCQ-557 AC5, 558 AC3, 559 AC4, 560 AC4 and 561 AC7, on the 1280 pairs in `docs/gcsp/evidence/offer-and-bell-parity-2026-11-23.md`;
-   - FUCQ-552 AC7;
-   - also flag the ~300 pending Jira operations;
-   - also flag that **prod Node (`gcsp-poc`) still has the 1 Dec dates** (`fixtures.js` requiredBy, `seed-v1.json` validUntil). The live demo may block cars from 2 Dec. Unchecked live.
+1. When 015 merges, do **FUCQ-556 AC4** (card vesper-029):
+   - in `apps/gcsp-web/e2e/orders-parity.test.mjs`, replace the unconditional declined skip;
+   - select the new declined journey with the presenter scenario selector, using the keys from 015's Result;
+   - run f556.
+2. **Batch run:**
+   - node covers 018, 019, 020 and 016. It should come back to the 37 known failures plus the Node 26 load error.
+   - java covers 014 and 015.
+   - web-e2e covers 012, 016 and 015.
+3. Triage 017, then 026 to 029, then 021, which blocks 022 and 023.
+4. **One message to Russell** (`mcp__opentabs__browser_notify` plus the reply):
+   - the human verdicts on FUCQ-557 AC5, 558 AC3, 559 AC4, 560 AC4, 561 AC7 and 552 AC7, on the 1280 pairs in `docs/gcsp/evidence/offer-and-bell-parity-2026-11-23.md`;
+   - the ~300 pending `jira_sync push` operations, none applied;
+   - prod Node (`gcsp-poc`) still has the 1 Dec dates, so it may block cars from 2 Dec. Unchecked live.
+   - FUCQ-626 needs a Jira transition now that the split is imported.
 
 ## Memory added
 
