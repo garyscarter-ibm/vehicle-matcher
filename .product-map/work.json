@@ -14370,7 +14370,7 @@
         }
       ],
       "note": "Planned: kit car summary, then consumers, then browser case.",
-      "observed_at": "2026-12-01T02:45:43Z",
+      "observed_at": "2026-12-01T02:57:44Z",
       "slices": [
         {
           "id": "kit-stock",
@@ -14381,14 +14381,16 @@
         },
         {
           "id": "offer-manual",
-          "status": "in-progress",
+          "status": "complete",
           "title": "Offer and manual review and summary adopt it",
-          "observed_at": "2026-12-01T02:45:43Z"
+          "observed_at": "2026-12-01T02:57:43Z",
+          "evidence": "830dc1d01 + allowance fix reviewed by story lead; kit/stock/offers/manual/preferences specs 802/802"
         },
         {
           "id": "home-activity-orders",
-          "status": "not-started",
-          "title": "Account home, Activity and Order progress adopt it"
+          "status": "in-progress",
+          "title": "Account home, Activity and Order progress adopt it",
+          "observed_at": "2026-12-01T02:57:44Z"
         },
         {
           "id": "browser-case",
