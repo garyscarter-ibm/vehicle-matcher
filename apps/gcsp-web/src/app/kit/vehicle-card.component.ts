@@ -1,8 +1,9 @@
 import { Component, computed, input, output } from '@angular/core';
 import { ButtonDirective } from './button.directive';
+import { CarSummaryComponent } from './car-summary.component';
 import { FactListComponent, FactRow } from './fact-list.component';
 import { MediaGalleryImage } from './media-gallery.component';
-import { MediaWellComponent } from './media-well.component';
+import { orderIdentityRows } from './order-identity';
 
 let vehicleCardSequence = 0;
 
@@ -10,7 +11,7 @@ export interface VehicleCardAction { readonly memberId: string; readonly action:
 
 @Component({
   selector: 'gcsp-vehicle-card',
-  imports: [ButtonDirective, FactListComponent, MediaWellComponent],
+  imports: [ButtonDirective, CarSummaryComponent, FactListComponent],
   templateUrl: './vehicle-card.component.html',
   styleUrl: './vehicle-card.component.css',
 })
@@ -41,6 +42,7 @@ export class VehicleCardComponent {
   readonly disabledReason = input<string | null>(null);
   readonly reviewReason = computed(() => this.reviewDisabled() ? this.disabledReason() || 'This action is not available.' : null);
   readonly facts = input<readonly FactRow[]>([]);
+  readonly factRows = computed<readonly FactRow[]>(() => [...(this.orderNumber() ? orderIdentityRows(null, this.orderNumber()) : []), ...this.facts()]);
   readonly action = output<VehicleCardAction>();
   readonly number = (value: number): string => value.toLocaleString('en-GB');
 

@@ -36,20 +36,12 @@
       @if (store.detailState() === 'loading') {
         <gcsp-status-screen title="Refreshing this car" message="Checking the selected exact car." [busy]="true" [level]="2" />
       } @else if (store.selectedCar(); as car) {
-        <h2 data-detail-heading tabindex="-1">{{ car.name }}</h2>
-        <p class="gcsp-note">Order no. {{ car.identity.orderNumber }}</p>
-        <gcsp-media-gallery [name]="car.name" [images]="images(car)" placeholder="No image for this car yet" />
-        <div class="gcsp-stock-detail-cost">
-          @if (car.cost.value !== null) { <p><strong>{{ car.cost.value.toLocaleString('en-GB') }}</strong> points a month</p> }
-          @else { <p>Monthly points not supplied</p> }
-          @if (car.cost.value !== null && car.cost.allowance !== null) {
-            @if (car.cost.value > car.cost.allowance) { <p class="gcsp-note">{{ (car.cost.value - car.cost.allowance).toLocaleString('en-GB') }} points over your allowance</p> }
-            @else { <p class="gcsp-note">Within your allowance, {{ (car.cost.allowance - car.cost.value).toLocaleString('en-GB') }} points left</p> }
-          } @else { <p class="gcsp-note">Allowance not supplied</p> }
-        </div>
-        <gcsp-fact-list [rows]="detailRows()" />
-        <button gcspButton type="button" [disabled]="!car.reviewAvailable || !!reviewReason(car)" (click)="reviewDetail()">Review this car</button>
-        <p class="gcsp-note">{{ reviewReason(car) || 'Reviewing reserves this exact car while you check its details.' }}</p>
+        <gcsp-car-summary size="full" [name]="car.name" [detailHeading]="true" [points]="car.cost.value" [allowance]="car.cost.allowance">
+          <gcsp-media-gallery carSummaryMedia [name]="car.name" [images]="images(car)" placeholder="No image for this car yet" />
+          <gcsp-fact-list [rows]="detailRows()" />
+          <div class="gcsp-actions"><button gcspButton type="button" [disabled]="!car.reviewAvailable || !!reviewReason(car)" (click)="reviewDetail()">Review this car</button></div>
+          <p class="gcsp-note">{{ reviewReason(car) || 'Reviewing reserves this exact car while you check its details.' }}</p>
+        </gcsp-car-summary>
         @for (section of detailSections(); track section.title) {
           <details><summary>{{ section.title }}</summary><gcsp-fact-list [rows]="section.rows" /></details>
         }

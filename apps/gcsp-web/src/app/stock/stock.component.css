@@ -6,8 +6,6 @@
 .gcsp-stock-grid, .gcsp-stock-blocked-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gcsp-space-4); align-items: stretch; }
 .gcsp-stock-detail { display: grid; gap: var(--gcsp-space-4); min-width: 0; padding: var(--gcsp-space-4); background: var(--gcsp-surface); border: 1px solid var(--gcsp-divider); border-radius: var(--gcsp-radius); overflow-wrap: anywhere; }
 .gcsp-stock-detail > button { justify-self: start; }
-.gcsp-stock-detail h2 { margin: 0; }
-.gcsp-stock-detail h2:focus { outline: 2px solid var(--gcsp-focus); outline-offset: 4px; }
 .gcsp-stock-detail details { border-top: 1px solid var(--gcsp-divider); padding-top: var(--gcsp-space-3); }
 summary { padding: var(--gcsp-space-2) 0; font-weight: var(--gcsp-font-strong-weight); color: var(--gcsp-link); cursor: pointer; }
 summary:focus-visible { outline: 2px solid var(--gcsp-focus); outline-offset: 3px; }
@@ -18,5 +16,3 @@ summary:focus-visible { outline: 2px solid var(--gcsp-focus); outline-offset: 3p
 
 .gcsp-stock-live { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.gcsp-stock-detail-cost { display: grid; gap: var(--gcsp-space-2); }
-.gcsp-stock-detail-cost strong { font-size: var(--gcsp-font-size-figure); font-weight: var(--gcsp-font-strong-weight); }

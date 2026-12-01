@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, Component, computed, DestroyRef, effect, ElementRef, inject, Injector, input, output, signal, untracked } from '@angular/core';
 import { ButtonDirective } from '../kit/button.directive';
+import { CarSummaryComponent } from '../kit/car-summary.component';
 import { FactListComponent } from '../kit/fact-list.component';
 import { LabelledFieldComponent } from '../kit/labelled-field.component';
 import { MediaGalleryComponent, MediaGalleryImage } from '../kit/media-gallery.component';
@@ -32,7 +33,7 @@ const states: Readonly<Record<string, readonly [string, string]>> = {
 
 @Component({
   selector: 'gcsp-stock',
-  imports: [ButtonDirective, FactListComponent, LabelledFieldComponent, MediaGalleryComponent, OptionListComponent,
+  imports: [ButtonDirective, CarSummaryComponent, FactListComponent, LabelledFieldComponent, MediaGalleryComponent, OptionListComponent,
     ScreenIntroComponent, StatusScreenComponent, VehicleCardComponent],
   providers: [StockStore],
   templateUrl: './stock.component.html',
@@ -77,7 +78,7 @@ export class StockComponent {
   readonly blockedHeading = computed(() => { const n = this.store.blockedCars().length; return `${n} ${n === 1 ? 'car' : 'cars'} you can't choose`; });
   readonly detailRows = computed(() => {
     const car = this.store.selectedCar();
-    return car ? stockFactRows([...Object.values(car.fields), ...car.emissions,
+    return car ? stockFactRows([this.fact('Car order number', car.identity.orderNumber), ...Object.values(car.fields), ...car.emissions,
       this.fact('Monthly scheme cost', car.cost.value, 'points a month'), this.fact('Available allowance', car.cost.allowance, 'points a month'),
       this.fact('Scheme contribution', car.contribution?.amount ?? null, car.contribution ? `${car.contribution.currency}/${car.contribution.period}` : null)]) : [];
   });

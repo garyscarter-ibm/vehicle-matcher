@@ -15,13 +15,13 @@ describe('VehicleCardComponent', () => {
     const article = root.querySelector('article')!;
     expect(article.className).toBe('vm-card vm-card-explicit gcsp-card');
     expect(article.tabIndex).toBe(-1);
-    expect(Array.from(article.children).map(child => child.className)).toEqual(['vm-card-media', 'vm-card-body']);
+    expect(Array.from(article.children).map(child => child.tagName.toLowerCase())).toEqual(['gcsp-car-summary']);
+    expect(Array.from(article.querySelector('gcsp-car-summary')!.children).map(child => child.className)).toEqual(['vm-card-media', 'vm-card-body']);
     const body = article.querySelector('.vm-card-body')!;
     expect(Array.from(body.children).map(child => child.className)).toEqual([
-      'vm-card-head', 'gcsp-note', 'vm-card-terms', 'vm-card-facts', 'vm-card-decision', 'vm-pick', 'vm-card-actions',
+      'vm-card-head', 'vm-card-terms', 'vm-card-facts', 'vm-card-decision', 'vm-pick', 'vm-card-actions',
     ]);
     expect(body.querySelector('h3.vm-card-name')?.textContent).toBe('BMW 320i Touring');
-    expect(body.querySelector<HTMLElement>('.vm-score')?.hidden).toBe(true);
     expect(body.querySelector<HTMLDetailsElement>('.vm-card-facts > details.gcsp-gallery-fact-section')?.open).toBe(false);
     expect(body.querySelector('.vm-card-facts summary')?.textContent).toBe('Car facts');
     expect(body.querySelector<HTMLElement>('.vm-pick')?.hidden).toBe(true);
@@ -68,7 +68,7 @@ describe('VehicleCardComponent', () => {
   it('presents caller identity, absent media and missing cost without inventing values', async () => {
     const { fixture, root } = await card();
     expect(root.querySelector('article')?.getAttribute('data-member-id')).toBe('exact-stock-2');
-    expect(root.textContent).toContain('Order no. 0000002'); expect(root.textContent).toContain('No image for this car yet');
+    expect(root.textContent).not.toContain('Order no.'); expect(root.querySelector('.vm-card-facts .vm-fact')?.textContent).toBe('Car order number0000002'); expect(root.textContent).toContain('No image for this car yet');
     expect(root.textContent).toContain('Monthly points not supplied'); expect(root.textContent).toContain('Allowance not supplied');
     expect(root.querySelector<HTMLButtonElement>('.vm-card-actions button')?.disabled).toBe(true);
     expect(root.querySelector('details')?.open).toBe(false); fixture.destroy();
@@ -97,7 +97,7 @@ describe('VehicleCardComponent', () => {
     fixture.componentRef.setInput('facts', [{ label: 'CO2', value: 0, unit: 'g/km' }, { label: 'Test', value: false },
       { label: 'Missing', value: null }, { label: 'Source text', value: '<img src=x>' }]); fixture.detectChanges();
     expect(root.textContent).toContain('0 g/km'); expect(root.textContent).toContain('false'); expect(root.textContent).toContain('More details not supplied');
-    expect(root.querySelectorAll('.vm-card-facts details .vm-facts > .vm-fact')).toHaveLength(3);
+    expect(root.querySelectorAll('.vm-card-facts details .vm-facts > .vm-fact')).toHaveLength(4);
     expect(root.querySelector('.vm-card-facts .vm-facts-more')?.textContent).toBe('More details not supplied');
     expect(root.textContent).toContain('<img src=x>'); expect(root.querySelector('details img')).toBeNull(); fixture.destroy();
   });
