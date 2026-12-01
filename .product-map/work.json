@@ -14218,6 +14218,60 @@
         }
       ],
       "note": "Built on dev/DEV-2026-11-16-016 e273d8461; story test set green; web-e2e browser check and batch pending."
+    },
+    {
+      "id": "FUCQ-355",
+      "title": "Manual route: rows not cards, contact details asked once",
+      "type": "Story",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-355",
+      "branch": "dev/DEV-2026-11-10-GC-033",
+      "component_ids": [
+        "manual-journey"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Mike Wazowski",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-12-01T01:43:18Z",
+          "expires_at": "2026-12-01T01:43:18Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "stopped: waiting on MSG-2026-12-01-quillon-001 (contact-once); Result written"
+        }
+      ],
+      "note": "Slices a and b built and reviewed; f355 browser case written, not run; contact-once waits on MSG-2026-12-01-quillon-001.",
+      "observed_at": "2026-12-01T01:43:18Z",
+      "slices": [
+        {
+          "id": "stock-collapse",
+          "status": "complete",
+          "title": "Released cars: noise lines dropped, ineligible cars collapsed, blocked vehicle-card variant",
+          "observed_at": "2026-12-01T01:35:21Z",
+          "evidence": "ace02130c reviewed by lead: diff vs AC1, stock+vehicle-card specs 207/207, boundaries and ui-ratchet 135/135 green; browser case pending in browser-case slice"
+        },
+        {
+          "id": "manual-rows",
+          "status": "complete",
+          "title": "Manual review, summary and outcome as rows",
+          "observed_at": "2026-12-01T01:39:57Z",
+          "evidence": "dbc771afb reviewed by lead: diff vs AC2, manual specs 151/151, boundaries and ui-ratchet green; browser case pending"
+        },
+        {
+          "id": "contact-once",
+          "status": "blocked",
+          "title": "Contact asked once in setup, Your details row with Change, one exit per step",
+          "observed_at": "2026-12-01T01:39:57Z"
+        },
+        {
+          "id": "browser-case",
+          "status": "in-progress",
+          "title": "Registered manual-layout browser case on the final commit",
+          "observed_at": "2026-12-01T01:43:18Z"
+        }
+      ]
     }
   ]
 }
