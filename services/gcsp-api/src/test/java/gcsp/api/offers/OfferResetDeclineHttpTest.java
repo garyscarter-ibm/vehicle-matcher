@@ -54,6 +54,9 @@ class OfferResetDeclineHttpTest {
     @Inject
     RunClockDocumentClock runClockDocuments;
 
+    @Inject
+    OfferJourneyPolicy journey;
+
     @BeforeEach
     void useTheRunClockForDocuments() {
         QuarkusMock.installMockForType(new RunClockBackedTestClock(runClockDocuments), DocumentClock.class);
@@ -79,6 +82,8 @@ class OfferResetDeclineHttpTest {
                 .extract().response()).get("value");
         String next = done.get("activatedRunId").asText();
         assertNotEquals(RUN, next);
+        // A restart now still has GCSP_RUN_ID=run-1; startup must adopt for the active run, not stop.
+        assertEquals("present", journey.ensure());
 
         copyBuddySeed(next);
         String offer = OfferDecisionJourneySupport.allocate(s, presenter, BRUNO);

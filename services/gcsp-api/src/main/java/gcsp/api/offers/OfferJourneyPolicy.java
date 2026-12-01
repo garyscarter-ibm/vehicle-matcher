@@ -103,7 +103,18 @@ public class OfferJourneyPolicy {
 
     /** Adopts when configured; a bad configuration or a failed adoption throws, which stops startup. */
     String ensure() {
-        return ensure(runId.map(String::strip).orElse(""));
+        return ensure(startupRun());
+    }
+
+    /** The active run, as the clock pass uses: after a reset and restart GCSP_RUN_ID names a retired run. */
+    private String startupRun() {
+        String configured = runId.map(String::strip).orElse("");
+        if (configured.isEmpty() || !persistence.active()) return configured;
+        String active = persistence.guard().currentRun().runId();
+        if (!configured.equals(active)) {
+            LOG.infof("GCSP offer journey policy: GCSP_RUN_ID %s is not the active run; adopting for %s", configured, active);
+        }
+        return active;
     }
 
     String ensure(String run) {
