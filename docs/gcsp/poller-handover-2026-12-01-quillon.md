@@ -201,3 +201,51 @@ Russell is AFK overnight. He said: act on his answers, then pick up stories; if 
 - **Filed FUCQ-610** (Bug, f524 focus ring). Goopy Geer (bug-fixer) is fixing it with `:focus-within` on the frame wrapper.
 - **web-e2e batch at e97de2fbb:** Maximus the Horse is running f554, f355, f539, f357, f550, f555, f556, f551 and f595. Lease is held until 06:33Z; worktree batch-web-e2e-20261201-0435.
 - **Still running:** Yosemite Sam on FUCQ-335, cut-off 06:30Z.
+
+## Final update 05:40 UTC (read this first): poller stopped, no claimable work left
+
+**Merged since 04:45** (all In Progress in Jira, awaiting a collaborator's acceptance):
+- **FUCQ-610:** email preview focus ring, at d141c0c38 and 2b995386f.
+  - Chromium sends the parent page only a window blur when Tab enters a `sandbox=""` frame, so `:focus-within` never matched.
+  - The wrapper now gets `is-frame-focused` from a window blur/focus listener.
+  - f524 passes.
+- **FUCQ-611 (new Bug):** account current car layout, at 94a355db8.
+  - FUCQ-357's car summary had changed the frozen 1.6fr / minmax(320px, 1fr) layout.
+  - The new `--gcsp-car-summary-copy-pad` property is set on the account page only.
+  - f551 passes.
+- **FUCQ-335:** operator and audience on separate clients, at 9dbf39e5d.
+  - New `GET /run/pulse`. Audience screens read it on open and every 3 s.
+  - f335 passes 8/8. f550 and f555 pass on the branch.
+  - On the merge, f335, f551 and f524 pass (20/20).
+
+**Batches:**
+- **Java CI 46577211853 at 71381bb1f:** green, 2402/2405 executed, 0 failures.
+- **web-e2e at e97de2fbb:** red only on f551 (FUCQ-611). The targeted reruns since then are green.
+
+No leases are held. `quillon-node-reference` is removed. Recreate it at e44ed08a9 for the next web-e2e run:
+`git worktree add --detach .claude/worktrees/quillon-node-reference e44ed08a9`
+
+**Not covered:**
+- No full web-e2e on the final head 9dbf39e5d. Only targeted families ran.
+- f552 and f561 are still held for parity decisions.
+
+**Queue is blocked on people or outside systems:**
+- FUCQ-334: impersonation versus own login.
+- FUCQ-336: pacing and pause semantics.
+- FUCQ-337: needs FUCQ-338's ruling.
+- FUCQ-338: recommendation awaits a yes.
+- FUCQ-394: needs prioritising.
+- FUCQ-255: a P4 proposal awaiting collaborator prioritisation.
+- vesper-011, vesper-012 and vesper-013: need an OIDC provider, a recipient and live BMW systems.
+- vesper-004, vesper-005 and 25-001: held for a related_story.
+
+**Decisions for Russell or Gary:**
+- the 3 s pulse interval (FUCQ-335);
+- f552 parity sign-off (FUCQ-607);
+- f561 frozen-reference dates (FUCQ-606);
+- FUCQ-606 option A;
+- FUCQ-350 accepted and selected;
+- FUCQ-338;
+- FUCQ-394;
+- FUCQ-357 copy;
+- the CI monitor fault from 46569954401.
