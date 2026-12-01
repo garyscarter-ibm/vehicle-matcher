@@ -14363,14 +14363,14 @@
           "name": "Lightning McQueen",
           "role": "story-lead",
           "harness": "claude-code",
-          "observed_at": "2026-12-01T02:10:00Z",
-          "expires_at": "2026-12-01T08:00:00Z",
+          "observed_at": "2026-12-01T04:01:03Z",
+          "expires_at": "2026-12-01T04:01:03Z",
           "source": "usget-quillon dispatcher brief",
-          "status": "active"
+          "status": "stopped: slices built and reviewed; waiting on f357 browser run on the final commit"
         }
       ],
-      "note": "Planned: kit car summary, then consumers, then browser case.",
-      "observed_at": "2026-12-01T03:59:21Z",
+      "note": "Kit car summary built and adopted on all six consumers; f357 browser case registered, not run; batch pending.",
+      "observed_at": "2026-12-01T04:00:58Z",
       "slices": [
         {
           "id": "kit-stock",
@@ -14395,16 +14395,17 @@
         },
         {
           "id": "browser-case",
-          "status": "complete",
+          "status": "blocked",
           "title": "Registered shared-car-summary browser case",
-          "observed_at": "2026-12-01T03:59:21Z",
-          "evidence": "552be2025 reviewed by story lead; case f357 written and registered, node --check and test_run.py pass; case not run"
+          "observed_at": "2026-12-01T04:00:58Z",
+          "evidence": "552be2025: case f357 written and registered (node --check, test_run.py 10/10); waiting on its first run on the final commit"
         },
         {
           "id": "story-checks",
-          "status": "in-progress",
+          "status": "complete",
           "title": "Story test set, boundaries, ratchet and Result",
-          "observed_at": "2026-12-01T03:59:21Z"
+          "observed_at": "2026-12-01T04:00:58Z",
+          "evidence": "fe67976cc: card tests set 87 files 1432/1432; ui-ratchet 137/137; check:boundaries pass"
         }
       ]
     }
