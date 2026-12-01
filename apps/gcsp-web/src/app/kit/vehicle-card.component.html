@@ -1,21 +1,8 @@
 <article class="vm-card vm-card-explicit gcsp-card" tabindex="-1" [attr.data-member-id]="memberId()" [attr.data-gate]="gate()" [attr.aria-label]="name()">
-  <gcsp-media-well [name]="name()" [line]="line()" [image]="images().at(0) ?? null" [placeholder]="placeholder()" />
-  <div class="vm-card-body">
-    <div class="vm-card-head"><h3 class="vm-card-name">{{ name() }}</h3><span class="vm-score" hidden title="Preference match score"></span></div>
-    @if (orderNumber()) { <p class="gcsp-note">Order no. {{ orderNumber() }}</p> }
-    <div class="vm-card-terms">
-      <p class="gcsp-points">
-        @if (points() !== null) { <span class="gcsp-points-n">{{ number(points()!) }}</span><span class="gcsp-points-unit"> points a month</span> }
-        @else { <span class="gcsp-points-unit">Monthly points not supplied</span> }
-      </p>
-      @if (points() !== null && allowance() !== null) {
-        @if (points()! > allowance()!) { <p class="gcsp-status is-over">{{ number(points()! - allowance()!) }} points over your allowance</p> }
-        @else { <p class="gcsp-status is-ok">Within your allowance, {{ number(allowance()! - points()!) }} points left</p> }
-      } @else { <p class="gcsp-note">Allowance not supplied</p> }
-      @if (contribution(); as cost) { <p class="gcsp-note">Contribution: {{ number(cost.amount) }} {{ cost.currency }}/{{ cost.period }}</p> }
-    </div>
+  <gcsp-car-summary size="compact" [name]="name()" [line]="line()" [image]="images().at(0) ?? null" [placeholder]="placeholder()" [points]="points()" [allowance]="allowance()">
+    @if (contribution(); as cost) { <p class="gcsp-note">Contribution: {{ number(cost.amount) }} {{ cost.currency }}/{{ cost.period }}</p> }
     <div class="vm-card-facts">
-      <details class="gcsp-gallery-fact-section"><summary>Car facts</summary><gcsp-fact-list presentation="source" [rows]="facts()" hideMissing="More details not supplied" /></details>
+      <details class="gcsp-gallery-fact-section"><summary>Car facts</summary><gcsp-fact-list presentation="source" [rows]="factRows()" hideMissing="More details not supplied" /></details>
     </div>
     <div class="vm-card-decision"><p class="vm-card-gate">{{ gateText() }}</p></div>
     <div class="vm-pick" role="group" aria-label="Exact cars" hidden></div>
@@ -26,5 +13,5 @@
         <button gcspButton presentation="source" type="button" variant="ghost" [attr.data-details-id]="memberId()" (click)="activate('details')">Vehicle details</button>
       </div>
     }
-  </div>
+  </gcsp-car-summary>
 </article>

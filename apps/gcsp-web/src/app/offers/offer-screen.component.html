@@ -56,14 +56,11 @@
         </gcsp-vehicle-decision>
       } @else {
       <article class="vm-card vm-card-explicit" [attr.data-member-id]="vm.memberId" [attr.data-gate]="vm.gateStatus">
-        <gcsp-media-well [name]="vm.name" [line]="vm.genericLine" [image]="vm.genericImage" />
-        <div class="vm-card-body">
-          <div class="vm-card-head"><h2 class="vm-card-name">{{ vm.name }}</h2><span class="vm-score" hidden title="Preference match score"></span></div>
-          <div class="vm-card-terms"><p class="vm-specs">{{ vm.genericTerm }}</p></div>
+        <gcsp-car-summary size="compact" [level]="2" [name]="vm.name" [image]="vm.genericImage" [points]="vm.monthlyPoints" [allowance]="vm.monthlyAllowance">
           <div class="vm-card-facts"><gcsp-fact-list presentation="source" className="vm-facts-pair" hideMissing="More details not supplied" [rows]="vm.genericFacts" /></div>
           <ng-container [ngTemplateOutlet]="cardDecision" />
           <div class="vm-pick" role="group" aria-label="Exact cars" hidden></div><div class="vm-card-actions"></div>
-        </div>
+        </gcsp-car-summary>
       </article>
       }
       </section>

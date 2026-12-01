@@ -31,7 +31,7 @@ describe('source vehicle decision layout shell', () => {
     expect(article.querySelector('.gcsp-vehicle-heading .gcsp-vehicle-context')?.textContent).toBe('Your buddy found a car for you');
     expect(article.querySelector('.vm-card-head h2.gcsp-vehicle-title')?.textContent).toBe('BMW iX1');
     expect(article.querySelector('.gcsp-points')?.textContent).toBe('1,100 points a month');
-    expect(article.querySelector('.vm-card-terms .vm-specs')?.textContent).toBe('1,300 points a month allowance');
+    expect(article.querySelector('.vm-card-terms .vm-specs')?.textContent).toBe('Within your allowance, 200 points left');
     expect(article.querySelector('.gcsp-vehicle-saving')?.textContent).toBe('300 fewer than your current car');
     expect(Array.from(article.querySelector('.gcsp-vehicle-summary')!.children).slice(-3).map(node => node.textContent)).toEqual([
       'Held until 14:30', 'Review & accept', 'Read the supplied decision facts',
@@ -64,7 +64,7 @@ describe('source vehicle decision layout shell', () => {
     await fixture.whenStable();
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('.gcsp-points-n')?.textContent).toBe('0');
-    expect(root.querySelector('.vm-card-terms .vm-specs')?.textContent).toBe('0 points a month allowance');
+    expect(root.querySelector('.vm-card-terms .vm-specs')?.textContent).toBe('Within your allowance, 0 points left');
     expect(root.querySelector('.gcsp-vehicle-saving')).toBeNull();
     expect(root.querySelector('.gcsp-vehicle-contribution')).toBeNull();
     expect(root.querySelector('.gcsp-vehicle-focused')).toBeNull();
@@ -79,9 +79,9 @@ describe('source vehicle decision layout shell', () => {
     const root: HTMLElement = fixture.nativeElement;
     expect(root.querySelector('.vm-card-name')?.textContent).toBe('Car name not supplied');
     expect(root.querySelector('.gcsp-points')).toBeNull();
-    expect(root.querySelector('.vm-card-terms .vm-specs')?.textContent).toBe('Monthly points cost not supplied · 1,300 points a month allowance');
+    expect(Array.from(root.querySelectorAll('.vm-card-terms .vm-specs:not(.gcsp-vehicle-contribution)'), node => node.textContent)).toEqual(['Monthly points not supplied', '1,300 points a month allowance']);
     expect(root.querySelector('.gcsp-vehicle-contribution')?.textContent).toBe('£0 one-off');
     fixture.componentRef.setInput('allowance', null); await fixture.whenStable();
-    expect(root.querySelector('.vm-card-terms .vm-specs')?.textContent).toBe('Monthly points cost not supplied · monthly points allowance not supplied');
+    expect(Array.from(root.querySelectorAll('.vm-card-terms .vm-specs:not(.gcsp-vehicle-contribution)'), node => node.textContent)).toEqual(['Monthly points not supplied', 'Allowance not supplied']);
   });
 });

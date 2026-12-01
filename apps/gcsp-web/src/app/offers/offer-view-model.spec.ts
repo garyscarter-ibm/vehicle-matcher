@@ -58,7 +58,7 @@ describe('offer read presentation projection', () => {
     expect(withoutPrimary.genericImage).toBeNull(); expect(withoutPrimary.images).toEqual([image]);
     const vm = offerViewModel({ ...source, quote: { ...source.quote, facts: { ...source.quote.facts,
       display: { ...source.quote.facts.display, photo: image.src, images: [image] } } } });
-    expect(vm.genericImage).toEqual(image); expect(vm.genericTerm).toBe('295 points a month · 620 points a month allowance');
+    expect(vm.genericImage).toEqual(image); expect(vm.genericFacts[0]).toEqual({ label: 'Car order number', value: '0123456' });
     expect(vm.genericFacts.find(row => row.label === 'Options')?.value).toBe('Heated seats, Parking assistance');
     expect(vm.genericFacts.some(row => ['Mileage', 'Manufacturer'].includes(row.label))).toBe(false);
     expect(JSON.stringify(source)).toBe(before);
@@ -67,7 +67,7 @@ describe('offer read presentation projection', () => {
     const source = offerScreenFixture('superseded'); const vm = offerViewModel({ ...source, quote: { ...source.quote, orderNumber: null,
       terms: { ...source.quote.terms, points: { value: 0, unit: 'points' }, allowanceInputs: {} },
       facts: { ...source.quote.facts, facts: { options: screenFact([]) } } } });
-    expect(vm.genericLine).toBe('Order number not supplied'); expect(vm.genericTerm).toBe('0 points a month · monthly points allowance not supplied');
+    expect(vm.genericFacts[0]).toEqual({ label: 'Car order number', value: null }); expect([vm.monthlyPoints, vm.monthlyAllowance]).toEqual([0, null]);
     expect(vm.genericFacts.find(row => row.label === 'Options')?.value).toBe('None listed');
     expect(vm.genericFacts.find(row => row.label === 'Colour')?.value).toBeNull();
   });

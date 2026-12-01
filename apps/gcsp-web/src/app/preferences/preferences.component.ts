@@ -6,6 +6,7 @@ import { ScreenIntroComponent } from '../kit/screen-intro.component';
 import { StatusScreenComponent } from '../kit/status-screen.component';
 import { FactListComponent, FactRow } from '../kit/fact-list.component';
 import { BriefPreviewCardComponent, BriefPreviewCardView } from '../kit/brief-preview-card.component';
+import { pointsPhraseText } from '../kit/car-summary.component';
 import { ErrorSummaryComponent } from '../kit/error-summary.component';
 import { choiceLabel, reasonText } from './brief.copy';
 import { BriefEditorStore } from './brief-editor.store';
@@ -128,7 +129,7 @@ export class PreferencesComponent {
       : informative && decision['score'] === top ? { text: 'Best match', title: 'Best match: this car fits your preferences better than the other eligible cars.' } : null;
     const points = pointsValue(decision); const allowance = ((decision.terms?.['allowanceInputs'] as Readonly<Record<string, unknown>> | undefined)?.['allowance'] as Readonly<Record<string, unknown>> | undefined)?.['value'];
     const known = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
-    const terms = `${known(points) ? points.toLocaleString('en-GB') + ' points a month' : 'Monthly points cost not supplied'} · ${known(allowance) ? allowance.toLocaleString('en-GB') + ' points a month allowance' : 'monthly points allowance not supplied'}`;
+    const terms = pointsPhraseText(known(points) ? points : null, known(allowance) ? allowance : null);
     const groups = [
       { label: decision.gateStatus === 'eligible' ? 'Why it suits you' : 'Checks passed', kind: 'reasons', entries: decision.reasons.filter(reason => !this.checkCodes.has(String(reason['code']))) },
       { label: 'Why it is not eligible', kind: 'blockers', entries: decision.blockers },

@@ -633,8 +633,8 @@ async function scenarioDetail(s, pages) {
     const row = currentSource.decisions.find((r) => r.orderUuid === expectedRow.orderUuid);
     await selectCar(page, row.orderUuid);
     const shown = await pageState(page);
-    s.checks[`detail-${row.orderNumber}`] = shown.text.includes(`Order no. ${row.orderNumber}`)
-      && !shown.text.includes(`Order no. ${pair.find((r) => r.orderUuid !== row.orderUuid).orderNumber}`)
+    s.checks[`detail-${row.orderNumber}`] = shown.text.includes(row.orderNumber)
+      && !shown.text.includes(pair.find((r) => r.orderUuid !== row.orderUuid).orderNumber)
       && shown.text.includes(row.snapshot.display.name) && shown.text.includes(known(row, 'exterior'))
       && shown.text.includes(`${row.terms.points.value.toLocaleString('en-GB')} points a month`);
     s.checks[`detail-focus-${row.orderNumber}`] = shown.focus.detail;
@@ -648,7 +648,7 @@ async function scenarioDetail(s, pages) {
     await closeDetail(page);
     s.checks[`return-focus-${row.orderNumber}`] = (await pageState(page)).focus.id === row.orderUuid;
     await historyStep(page, -1);
-    await page.until(`return !!$('[data-detail-heading]') && text().includes('Order no. ${row.orderNumber}');`, 5000, 'back restores exact detail');
+    await page.until(`return !!$('[data-detail-heading]') && text().includes('Car order number') && text().includes('${row.orderNumber}');`, 5000, 'back restores exact detail');
     await historyStep(page, 1);
     await page.until(`return !$('.gcsp-stock-detail');`, 5000, 'forward restores gallery');
     await selectCar(page, row.orderUuid);
@@ -729,7 +729,7 @@ async function scenarioOutcomes(s, pages) {
   s.checks.staleRetainsExactSelection = await page.act(`return history.state?.gcspStock?.selectedId === ${JSON.stringify(PAIR[0])} && text().includes('This car needs refreshing') && !$('[data-detail-heading]') && !button('Review this car') && !!button('Refresh availability');`);
   s.observations.outcomes.stale = { read, screen: await pageState(page), screenshot: await page.shot('d-stale-exact-selection.png') };
   await resetStock(); read = await openStock(page, 'reload');
-  s.checks.recoveredOriginalExactCar = read.status === 200 && await page.act(`return text().includes('Order no. 4420001') && !!button('Review this car') && history.state?.gcspStock?.selectedId === ${JSON.stringify(PAIR[0])};`);
+  s.checks.recoveredOriginalExactCar = read.status === 200 && await page.act(`return text().includes('Car order number') && text().includes('4420001') && !!button('Review this car') && history.state?.gcspStock?.selectedId === ${JSON.stringify(PAIR[0])};`);
   s.observations.allBrowserApiCalls = page.calls();
   s.checks.browserNeverWritesClaimsOrOrders = page.calls().every((c) => c.method === 'GET');
 }

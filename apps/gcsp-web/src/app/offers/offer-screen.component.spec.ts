@@ -59,7 +59,7 @@ describe('native offer read screen', () => {
   it('renders exact terms, nested reasons, all details and deliberate review controls without submitting', async () => {
     fixture.componentRef.setInput('offerId', 'offer-1'); await settle(); await load();
     expect(text()).toContain('BMW 330e M Sport Touring'); expect(text()).toContain('295 points a month');
-    expect(text()).toContain('620 points a month allowance'); expect(text()).not.toContain('£12.50 a month');
+    expect(text()).toContain('Within your allowance, 325 points left'); expect(text()).not.toContain('£12.50 a month');
     expect(text()).not.toContain('Required: at least 5'); expect(text()).toContain('Mileage needs confirmation.');
     expect(text()).not.toContain('[object Object]'); expect(text()).not.toMatch(/synthetic|fictional|example data/i);
     expect(fixture.nativeElement.querySelector('[data-offer-action="accept"]').textContent).toContain('Review & accept');
@@ -314,10 +314,11 @@ describe('native offer read screen', () => {
     const host = fixture.nativeElement as HTMLElement; const card = host.querySelector('.gcsp-offer-exact > .vm-card.vm-card-explicit');
     expect(card).not.toBeNull();
     expect(card?.querySelector('h2.vm-card-name')?.textContent).toBe(offer.quote.facts.display.name);
-    expect(card?.querySelector('.vm-card-line')?.textContent).toBe('Order no. 0123456');
-    expect(card?.querySelector('.vm-card-terms')?.textContent?.trim()).toBe('295 points a month · 620 points a month allowance');
+    expect(card?.querySelector('gcsp-car-summary')).not.toBeNull(); expect(card?.textContent).not.toContain('Order no.');
+    expect(card?.querySelector('.vm-card-line')?.textContent).toBe('');
+    expect(Array.from(card?.querySelectorAll('.vm-card-terms p') ?? []).map(row => row.textContent?.trim())).toEqual(['295 points a month', 'Within your allowance, 325 points left']);
     expect(Array.from(card?.querySelectorAll('.vm-fact-label') ?? []).map(row => row.textContent)).toEqual([
-      'Model', 'Derivative', 'Colour', 'Options', 'Body style', 'Fuel', 'Seats', 'Boot', 'Interior', 'Gearbox',
+      'Car order number', 'Model', 'Derivative', 'Colour', 'Options', 'Body style', 'Fuel', 'Seats', 'Boot', 'Interior', 'Gearbox',
     ]);
     expect(card?.textContent).toContain('More details not supplied');
     expect(card?.querySelector('.vm-card-gate')?.textContent).toBe('Eligible');

@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { LiveRefreshService } from '../live-refresh.service';
 import { ButtonDirective } from '../kit/button.directive';
+import { CarSummaryComponent } from '../kit/car-summary.component';
 import { ScreenIntroComponent } from '../kit/screen-intro.component';
 import { StatusScreenComponent } from '../kit/status-screen.component';
 import { activityCopy, activityEvents, collapseAdjacentEvents, exclusionLines, formatActivityTime, offerStateLabel, respondBy, searchLines } from './activity.copy';
@@ -11,7 +12,7 @@ import { ActivityStore } from './activity.store';
 
 @Component({
   selector: 'gcsp-activity',
-  imports: [NgTemplateOutlet, RouterLink, ButtonDirective, ScreenIntroComponent, StatusScreenComponent],
+  imports: [NgTemplateOutlet, RouterLink, ButtonDirective, CarSummaryComponent, ScreenIntroComponent, StatusScreenComponent],
   providers: [ActivityStore],
   templateUrl: './activity.component.html',
   styleUrl: './activity.component.css',

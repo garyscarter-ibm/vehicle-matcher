@@ -573,7 +573,7 @@ test('FUCQ-555: real offer decision support and exits against frozen Main inputs
     await activitySummary.waitFor({ state: 'visible' });
     await activityTimeline.getByRole('heading', { name: 'Activity', exact: true }).waitFor();
     await activityTimeline.locator('.activity-timeline-list li').first().waitFor();
-    const activityOfferState = employee.locator('.activity-offer-state');
+    const activityOfferState = employee.locator('.activity-offer .gcsp-status');
     await activityOfferState.waitFor({ state: 'visible' });
     assert.equal(await activityOfferState.innerText(), 'Declined');
     const buddyStatus = await activitySummary.locator('.activity-badge').innerText();

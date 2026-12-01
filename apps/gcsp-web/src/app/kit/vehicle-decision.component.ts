@@ -1,5 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
+import { pointsPhrase } from './car-summary.component';
 import { FinishLabelComponent } from './finish-label.component';
 import { FinishLabelData } from './finish-shades';
 
@@ -22,11 +23,9 @@ import { FinishLabelData } from './finish-shades';
       @if (layout() === 'focused') { <div class="gcsp-vehicle-heading"><ng-container [ngTemplateOutlet]="heading" /></div> }
       @else { <ng-container [ngTemplateOutlet]="heading" /> }
       <div class="vm-card-terms">
-        @if (finite(points())) {
-          <p class="gcsp-points"><strong class="gcsp-points-n">{{ number(points()) }}</strong> points a month</p>
-          @if (finite(allowance())) { <p class="vm-specs">{{ number(allowance()) }} points a month allowance</p> }
-        } @else {
-          <p class="vm-specs">Monthly points cost not supplied · {{ finite(allowance()) ? number(allowance()) + ' points a month allowance' : 'monthly points allowance not supplied' }}</p>
+        @if (phrase(); as p) {
+          @if (p.amount !== null) { <p class="gcsp-points"><strong class="gcsp-points-n">{{ p.amount }}</strong>{{ p.unit }}</p> } @else { <p class="vm-specs">{{ p.unit }}</p> }
+          <p class="vm-specs">{{ p.standing }}</p>
         }
         @if (contribution()) { <p class="vm-specs gcsp-vehicle-contribution">{{ contribution() }}</p> }
       </div>
@@ -57,6 +56,5 @@ export class VehicleDecisionComponent {
   readonly contribution = input<string | null>(null);
   readonly pointsDifference = input<string | null>(null);
   readonly layout = input<'default' | 'focused'>('default');
-  readonly finite = (value: number | null): boolean => Number.isFinite(value);
-  readonly number = (value: number | null): string => value?.toLocaleString('en-GB') ?? '';
+  readonly phrase = computed(() => pointsPhrase(this.points(), this.allowance()));
 }

@@ -180,7 +180,7 @@ describe('released stock screen', () => {
     origin.focus(); origin.click(); fixture.detectChanges(); await fixture.whenStable(); fixture.detectChanges();
     expect(root.querySelectorAll('gcsp-vehicle-card')).toHaveLength(0); expect(component.store.selectedId()).toBe('stock-4');
     expect(root.querySelector('[data-detail-heading]')?.textContent).toBe('BMW car 4'); expect(document.activeElement).toBe(root.querySelector('[data-detail-heading]'));
-    expect(root.textContent).toContain('Order no. 0000004'); expect(root.textContent).toContain('Reference only'); expect(root.textContent).toContain('Lumbar support');
+    expect(root.textContent).not.toContain('Order no.'); expect(Array.from(root.querySelectorAll('.gcsp-stock-detail dt')).find(dt => dt.textContent === 'Car order number')?.nextElementSibling?.textContent).toBe('0000004'); expect(root.textContent).toContain('Reference only'); expect(root.textContent).toContain('Lumbar support');
     expect(Array.from(root.querySelectorAll('summary')).map(x => x.textContent)).toContain('Model reference facts');
     button(root, 'Back to released cars').click(); fixture.detectChanges(); await fixture.whenStable();
     expect(document.activeElement?.getAttribute('data-details-id')).toBe('stock-4'); expect(component.store.pageCars()).toHaveLength(6);

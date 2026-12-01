@@ -14394,6 +14394,69 @@
         }
       ],
       "observed_at": "2026-12-01T03:35:43Z"
+    },
+    {
+      "id": "FUCQ-357",
+      "title": "One shared car summary component across Paula's screens",
+      "type": "Story",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-357",
+      "branch": "dev/DEV-2026-11-10-GC-035",
+      "component_ids": [
+        "shared-experience"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Lightning McQueen",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-12-01T04:01:03Z",
+          "expires_at": "2026-12-01T04:01:03Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "stopped: slices built and reviewed; waiting on f357 browser run on the final commit"
+        }
+      ],
+      "note": "Kit car summary built and adopted on all six consumers; f357 browser case registered, not run; batch pending.",
+      "observed_at": "2026-12-01T04:00:58Z",
+      "slices": [
+        {
+          "id": "kit-stock",
+          "status": "complete",
+          "title": "Kit car summary, two sizes, adopted by Released cars",
+          "observed_at": "2026-12-01T02:45:43Z",
+          "evidence": "bf5ca979e reviewed by story lead; car-summary, vehicle-card, stock specs 218/218; ui-ratchet 137 pass; check:boundaries pass"
+        },
+        {
+          "id": "offer-manual",
+          "status": "complete",
+          "title": "Offer and manual review and summary adopt it",
+          "observed_at": "2026-12-01T02:57:43Z",
+          "evidence": "830dc1d01 + allowance fix reviewed by story lead; kit/stock/offers/manual/preferences specs 802/802"
+        },
+        {
+          "id": "home-activity-orders",
+          "status": "complete",
+          "title": "Account home, Activity and Order progress adopt it",
+          "observed_at": "2026-12-01T03:18:39Z",
+          "evidence": "1e060cada reviewed by story lead; car-summary, activity-offer, account, activity, orders specs 439/439"
+        },
+        {
+          "id": "browser-case",
+          "status": "blocked",
+          "title": "Registered shared-car-summary browser case",
+          "observed_at": "2026-12-01T04:00:58Z",
+          "evidence": "552be2025: case f357 written and registered (node --check, test_run.py 10/10); waiting on its first run on the final commit"
+        },
+        {
+          "id": "story-checks",
+          "status": "complete",
+          "title": "Story test set, boundaries, ratchet and Result",
+          "observed_at": "2026-12-01T04:00:58Z",
+          "evidence": "fe67976cc: card tests set 87 files 1432/1432; ui-ratchet 137/137; check:boundaries pass"
+        }
+      ]
     }
   ]
 }

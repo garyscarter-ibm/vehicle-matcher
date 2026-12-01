@@ -2,6 +2,8 @@ import { afterNextRender, Component, computed, effect, ElementRef, inject, Injec
 import { ButtonDirective } from '../kit/button.directive';
 import { ErrorSummaryComponent, FieldError } from '../kit/error-summary.component';
 import { FactListComponent, FactRow } from '../kit/fact-list.component';
+import { CarSummaryComponent } from '../kit/car-summary.component';
+import { orderIdentityRows } from '../kit/order-identity';
 import { LabelledFieldComponent } from '../kit/labelled-field.component';
 import { MediaGalleryComponent, MediaGalleryImage } from '../kit/media-gallery.component';
 import { ScreenIntroComponent } from '../kit/screen-intro.component';
@@ -47,13 +49,15 @@ export function manualVehicle(quote: ManualQuote | null, handoff: ManualHandoff 
   const contributionUnknown = manualObject(contribution) && contribution['status'] === 'unknown';
   const noContribution = terms['kind'] === 'employee-scheme' && (contribution === null
     || manualObject(contribution) && contribution['amount'] === 0);
-  const termRows: FactRow[] = [{ label: 'Points per month', value: manualObject(terms['points']) && terms['points']['unit'] === 'points'
-    ? shown(terms['points']['value']) : null }, { label: 'Points allowance', value: manualObject(allowance['allowance'])
-    && allowance['allowance']['unit'] === 'points' ? shown(allowance['allowance']['value']) : null },
-  { label: 'Contribution', value: contributionUnknown ? null : noContribution ? 'None' : manualObject(contribution) && typeof contribution['amount'] === 'number'
+  const count = (record: unknown): number | null => manualObject(record) && record['unit'] === 'points' && typeof record['value'] === 'number' && Number.isFinite(record['value']) ? record['value'] : null;
+  const termRows: FactRow[] = [{ label: 'Contribution', value: contributionUnknown ? null : noContribution ? 'None' : manualObject(contribution) && typeof contribution['amount'] === 'number'
     && text(contribution['currency']) ? `${contribution['amount']} ${contribution['currency']}${text(contribution['period']) ? ` / ${contribution['period']}` : ''}` : null }];
   const orderNumber = quote ? shown(facts['orderNumber']) : handoff?.orderNumber;
-  return { name, images, rows, termRows, identity: orderNumber ? `Car order ${orderNumber}` : '' };
+  return { name, images, rows, termRows, points: count(terms['points']), allowance: count(allowance['allowance']), orderNumber: orderNumber ? String(orderNumber) : null };
+}
+/** The car's detail rows: order number first, then the contribution. The review's own order number wins. */
+export function manualCarFacts(vehicle: ReturnType<typeof manualVehicle>, reviewOrderNumber: string | null | undefined): readonly FactRow[] {
+  return [...orderIdentityRows(null, reviewOrderNumber || vehicle.orderNumber), ...vehicle.termRows];
 }
 
 const detailControls: Readonly<Record<string, string>> = {
@@ -200,7 +204,7 @@ export class ManualReviewDetailsComponent {
 
 @Component({
   selector: 'gcsp-manual-review',
-  imports: [ButtonDirective, FactListComponent, MediaGalleryComponent, ScreenIntroComponent, ManualReviewDetailsComponent],
+  imports: [ButtonDirective, CarSummaryComponent, FactListComponent, MediaGalleryComponent, ScreenIntroComponent, ManualReviewDetailsComponent],
   templateUrl: './manual-review.component.html', styleUrl: './manual-review.component.css',
 })
 export class ManualReviewComponent {
@@ -218,6 +222,7 @@ export class ManualReviewComponent {
   readonly countdown = computed(() => manualCountdown(this.projection()));
   readonly contextRows = computed(() => manualContextRows(this.projection(), this.readback()));
   readonly vehicle = computed(() => manualVehicle(this.projection().claim?.quote ?? null, this.projection().claim ? null : this.selection()));
+  readonly carFacts = computed(() => manualCarFacts(this.vehicle(), this.projection().reviewDetails?.orderNumber));
   readonly quoted = computed(() => !!this.projection().claim);
   readonly hasVehicle = computed(() => this.quoted() || !!this.selection());
 }

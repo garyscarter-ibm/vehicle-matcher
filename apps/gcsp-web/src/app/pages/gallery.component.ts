@@ -4,6 +4,7 @@ import { ReleaseGridComponent } from '../kit/release-grid.component';
 import { MailDetailComponent } from '../kit/mail-detail.component';
 import { friendlyTime } from '../kit/friendly-time';
 import { BriefPreviewCardComponent, BriefPreviewCardView } from '../kit/brief-preview-card.component';
+import { CarSummaryComponent } from '../kit/car-summary.component';
 import { MediaWellComponent } from '../kit/media-well.component';
 import { Component, signal } from '@angular/core';
 import { PreferenceModeComponent } from '../kit/preference-mode.component';
@@ -49,7 +50,7 @@ const buddyPreview = (patch: Partial<ActivityProjection> = {}): ActivityProjecti
   searchEvidence: { status: 'recorded', checks: 1 }, currentOffer: null, offers: [], stateChanges: [], stateChangesEvidence: { status: 'recorded', rejectedReceipts: 0 }, ...patch });
 const galleryOffer: ActivityOffer = { offerRef: { offerId: 'gallery-held' }, state: 'active', displayState: 'active', version: 1, briefVersion: 4, createdAt: '2026-11-22T09:00:00Z', expiresAt: '2026-11-23T12:00:00Z' };
 const readyBuddy = (value: ActivityProjection): ActivityResult<ActivityProjection> => ({ status: 'ok', value });
-@Component({ selector: 'gcsp-gallery', imports: [RangeSliderComponent, CountBarsComponent, ReleaseGridComponent, MailDetailComponent, BriefPreviewCardComponent, NotificationBellComponent, MailStatusChipComponent, GregNavigationComponent, MediaWellComponent, PreferenceCategoryComponent, PreferenceModeComponent, UnderstandingMeterComponent, StarRatingComponent, ButtonDirective, ScreenIntroComponent, StatusScreenComponent, LoadingSkeletonComponent, LabelledFieldComponent, ErrorSummaryComponent, BuddyControlsComponent, DataTableComponent, VehicleCardComponent, FactListComponent, StageListComponent, StageTrackerComponent, FinishLabelComponent, DecisionHighlightsComponent, VehicleDecisionComponent, TabsComponent, SideDrawerComponent, VehicleDetailsComponent, MediaGalleryComponent, CheckboxFieldComponent, OptionListComponent, TaskListComponent, SlotPickerComponent, BuddyStatusComponent, BuddyTileComponent, ActivityTimelineComponent, ActivityOfferComponent], styleUrl: './gallery.component.css', template: `
+@Component({ selector: 'gcsp-gallery', imports: [RangeSliderComponent, CountBarsComponent, ReleaseGridComponent, MailDetailComponent, BriefPreviewCardComponent, NotificationBellComponent, MailStatusChipComponent, GregNavigationComponent, MediaWellComponent, CarSummaryComponent, PreferenceCategoryComponent, PreferenceModeComponent, UnderstandingMeterComponent, StarRatingComponent, ButtonDirective, ScreenIntroComponent, StatusScreenComponent, LoadingSkeletonComponent, LabelledFieldComponent, ErrorSummaryComponent, BuddyControlsComponent, DataTableComponent, VehicleCardComponent, FactListComponent, StageListComponent, StageTrackerComponent, FinishLabelComponent, DecisionHighlightsComponent, VehicleDecisionComponent, TabsComponent, SideDrawerComponent, VehicleDetailsComponent, MediaGalleryComponent, CheckboxFieldComponent, OptionListComponent, TaskListComponent, SlotPickerComponent, BuddyStatusComponent, BuddyTileComponent, ActivityTimelineComponent, ActivityOfferComponent], styleUrl: './gallery.component.css', template: `
   <gcsp-screen-intro title="Angular components" lede="Shared portal components and states." />
   <section class="gcsp-panel"><h2>GCSP notification bell</h2><div class="notification-gallery">
     @for (example of bells; track example.label) { <div class="notification-example" [class.has-panel]="example.open"><h3>{{ example.label }}</h3>
@@ -152,8 +153,22 @@ const readyBuddy = (value: ActivityProjection): ActivityResult<ActivityProjectio
     <gcsp-data-table caption="Example car comparison" [columns]="compareColumns" [rows]="compareRows" [compare]="true" [equalColumns]="true" [captionHidden]="true" />
   </section>
   <section class="gcsp-panel"><h2>Source primary vehicle media</h2>
-    <gcsp-media-well name="BMW Touring" line="Order no. 0123456" [image]="{ src: '/assets/brand-hero/bmw.jpg', alt: 'BMW Touring', caption: 'BMW' }" />
+    <gcsp-media-well name="BMW Touring" line="Touring" [image]="{ src: '/assets/brand-hero/bmw.jpg', alt: 'BMW Touring', caption: 'BMW' }" />
     <gcsp-media-well name="BMW Touring" line="Order number not supplied" />
+  </section>
+  <section class="gcsp-panel vm"><h2>Car summary</h2>
+    <p class="gcsp-note">One car in two sizes. The car order number stays in the details, never in the summary.</p>
+    <article class="vm-card vm-card-explicit gcsp-card"><gcsp-car-summary size="compact" name="BMW Touring" line="Touring" [image]="{ src: '/assets/brand-hero/bmw.jpg', alt: 'BMW Touring', caption: 'BMW' }" [points]="900" [allowance]="1000" status="Order placed" /></article>
+    <article class="vm-card vm-card-explicit gcsp-card"><gcsp-car-summary size="compact" name="BMW 118i M Sport" [points]="1200" [allowance]="1000" /></article>
+    <article class="vm-card vm-card-explicit gcsp-card"><gcsp-car-summary size="compact" name="BMW 118i with no points supplied" [points]="null" [allowance]="null" /></article>
+    <article class="vm-card vm-card-explicit gcsp-card"><gcsp-car-summary size="compact" name="Car with no points on this screen" /></article>
+    <article class="vm-card vm-card-explicit gcsp-card"><gcsp-car-summary size="full" kicker="Your new car" name="BMW Touring" [image]="{ src: '/assets/brand-hero/bmw.jpg', alt: 'BMW Touring', caption: 'BMW' }" [points]="900" [allowance]="1000" status="Order placed">
+      <gcsp-fact-list [rows]="[{ label: 'Car order number', value: '0123456' }, { label: 'Exterior', value: 'Portimao Blue metallic' }]" />
+    </gcsp-car-summary></article>
+    <article class="vm-card vm-card-explicit gcsp-card"><gcsp-car-summary size="full" [level]="3" titleSize="title" kicker="Current car" name="BMW Touring at page-title size, level 3" status="Contract ends in 26 days" /></article>
+    <article class="vm-card vm-card-explicit gcsp-card"><gcsp-car-summary size="full" name="BMW Touring without an image" [points]="1200" [allowance]="1000">
+      <gcsp-fact-list [rows]="[{ label: 'Car order number', value: '0123456' }]" />
+    </gcsp-car-summary></article>
   </section>
   <section class="gcsp-panel"><h2>GCSP tabs</h2>
     <gcsp-tabs label="Car details" [items]="[{ id: 'specification', label: 'Specification', content: specification }, { id: 'equipment', label: 'Selected equipment', content: equipment }]" />

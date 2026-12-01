@@ -309,7 +309,7 @@ test('FUCQ-550: live Java/OIDC screen refresh and frozen status presentation', {
           await link.waitFor();
           assert.equal(decodeURIComponent(new URL(await link.getAttribute('href'), employee.url()).pathname),
             `/gcsp/offers/${state.offer.offerRef.offerId}`);
-          assert.ok((await employee.locator('.activity-offer-name').innerText()).trim());
+          assert.ok((await employee.locator('.activity-offer h3').innerText()).trim());
         } }, evidence);
       await employee.goto(`${suite.origins.web}/gcsp${offerPath(state.offer)}`, { waitUntil: 'domcontentloaded' });
       await readerMatrix(suite, employee, presenter, { name: 'offer', heading: 'Your offer', root: '.gcsp-offer-body',

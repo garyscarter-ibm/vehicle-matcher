@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { BriefPreviewCardComponent, BriefPreviewCardView } from './brief-preview-card.component';
-const view: BriefPreviewCardView = { id: 'exact-1', name: 'Supplied BMW', line: 'Scheme stock', photo: 'https://images.example/car.jpg', caption: 'Supplied caption', terms: '0 points a month · 1,300 points a month allowance', facts: [{ label: 'Boot', value: '500 litres' }, { label: 'Fuel', value: null }], gate: 'eligible', groups: [{ label: 'Why it suits you', entries: ['Estate, the body style you prefer.'] }], score: 92, scoreLabel: null };
+const view: BriefPreviewCardView = { id: 'exact-1', name: 'Supplied BMW', line: 'Scheme stock', photo: 'https://images.example/car.jpg', caption: 'Supplied caption', terms: '0 points a month · Within your allowance, 1,300 points left', facts: [{ label: 'Boot', value: '500 litres' }, { label: 'Fuel', value: null }], gate: 'eligible', groups: [{ label: 'Why it suits you', entries: ['Estate, the body style you prefer.'] }], score: 92, scoreLabel: null };
 const mount = async (value = view) => { const f = TestBed.createComponent(BriefPreviewCardComponent); f.componentRef.setInput('view', value); await f.whenStable(); return f; };
 describe('frozen brief match cards and preview tiles', () => {
   it('renders source card structure and supplied content without actions or a fabricated score', async () => {

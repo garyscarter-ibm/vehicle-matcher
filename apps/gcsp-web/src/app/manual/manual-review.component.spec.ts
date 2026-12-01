@@ -50,8 +50,15 @@ describe('manual selected-car review composition', () => {
     const snapshot = { display: { name: 'BMW 3 Series Touring 320i', photo: '/java.webp' }, facts: { model: { status: 'known', value: '320i', unit: null } }, snapshotVersion: 1 };
     const vehicle = manualVehicle({ ...claim.quote, facts: { facts: snapshot } } as unknown as ManualQuote);
     expect(vehicle.name).toBe('BMW 3 Series Touring 320i'); expect(vehicle.images).toEqual([{ src: '/java.webp', alt: 'BMW 3 Series Touring 320i' }]);
-    expect(vehicle.rows[0].value).toBe('320i'); expect(vehicle.identity).toBe('');
+    expect(vehicle.rows[0].value).toBe('320i'); expect(vehicle.orderNumber).toBeNull();
     expect(manualVehicle({ ...claim.quote, facts: { facts: {} } } as unknown as ManualQuote).name).toBe('Car name not supplied');
+  });
+  it('shows the car through the car summary with the points phrase and Car order number in the details only', () => {
+    const card = (fixture.nativeElement as HTMLElement).querySelector('section.manual-vehicle')!;
+    expect(card.querySelector('gcsp-car-summary.is-full #manual-car-name')).not.toBeNull();
+    expect(card.querySelector('.vm-card-terms')?.textContent).toMatch(/points a month[\s\S]*(Within your allowance, [\d,]+ points left|points over your allowance|Allowance not supplied)/);
+    expect(card.textContent).not.toMatch(/Car order \d/); expect(card.textContent).not.toContain('Points per month');
+    expect(Array.from(card.querySelectorAll('dt'), dt => dt.textContent?.trim())).toContain('Car order number');
   });
   it('uses the shared missing-image frame when no image is supplied', () => {
     const p = projection(); fixture.componentRef.setInput('projection', { ...p, claim: { ...claim, quote: { ...claim.quote, facts: {} } } }); fixture.detectChanges();

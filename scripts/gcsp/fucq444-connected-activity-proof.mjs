@@ -467,7 +467,7 @@ async function openActivity(page, how = `${ORIGINS.web}/gcsp/activity`) {
   return freshDocument(page, how, { ready: ACTIVITY_READY, readPath: '/activity', what: 'current Buddy activity' });
 }
 async function screen(page) {
-  return page.act(`return { text: text(), badge: $('.activity-badge')?.textContent.trim(), offerState: $('.activity-offer-state')?.textContent.trim() ?? null,
+  return page.act(`return { text: text(), badge: $('.activity-badge')?.textContent.trim(), offerState: $('.activity-offer .gcsp-status')?.textContent.trim() ?? null,
     deadline: $('.activity-offer-deadline')?.textContent.trim() ?? null, offerHref: link('View offer')?.getAttribute('href') ?? null,
     controls: [...main.querySelectorAll('button')].filter((b) => !b.disabled).map((b) => b.textContent.trim()),
     image: $('.activity-offer img') ? { src: $('.activity-offer img').getAttribute('src'), complete: $('.activity-offer img').complete, width: $('.activity-offer img').naturalWidth } : null,

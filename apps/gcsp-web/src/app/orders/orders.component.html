@@ -17,12 +17,14 @@
     }
     @if (p.selection.order; as order) {
       <section class="order-summary" aria-labelledby="order-summary-title">
-        <div class="order-media">@if (photo(); as src) { <img [src]="src" [alt]="p.vehicle?.name || 'Your ordered car'" (error)="imageFailed()" /> }
-          @else { <p class="gcsp-note">No image available for this car</p> }</div>
-        <div class="order-summary-copy"><p class="gcsp-note">Your order</p><h2 id="order-summary-title">{{ p.vehicle?.name || 'Car details not supplied' }}</h2>
+        <gcsp-car-summary size="full" kicker="Your order" headingId="order-summary-title" [name]="p.vehicle?.name || 'Car details not supplied'">
+          <div carSummaryMedia class="vm-card-media order-media" [class.has-photo]="!!photo()">
+            @if (photo(); as src) { <img class="vm-card-photo" [src]="src" [alt]="p.vehicle?.name || 'Your ordered car'" (error)="imageFailed()" /> }
+            <span class="vm-card-soon">No image available for this car</span><span class="vm-card-line"></span>
+          </div>
           <gcsp-fact-list [rows]="[{ label: 'Order reference', value: shown(order.source?.['orderReference']) }, { label: 'Car order number', value: order.source?.orderNumber }]" />
           @if (state()?.snapshot?.status !== 'ok') { <p class="gcsp-note">{{ failureMessage(state()?.snapshot) }}</p> }
-        </div>
+        </gcsp-car-summary>
       </section>
       <div class="order-feedback" aria-live="polite">
         @if (refreshMessage()) { <p>{{ refreshMessage() }}</p> }

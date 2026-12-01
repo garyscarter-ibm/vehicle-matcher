@@ -435,6 +435,10 @@
       "max_lines": 2
     },
     {
+      "path": "apps/gcsp-web/src/app/kit/car-summary.component.css",
+      "max_lines": 9
+    },
+    {
       "path": "apps/gcsp-web/src/styles/node-gcsp.css",
       "max_lines": 7157
     }

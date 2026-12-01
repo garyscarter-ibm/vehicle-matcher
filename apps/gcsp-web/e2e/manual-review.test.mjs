@@ -77,8 +77,10 @@ async function assertReview(suite, page, car, width, stage) {
   await until(async () => (await name.innerText()) === car.name, `${width}: the selected-car card shows ${car.name}`);
   const text = await card.innerText();
   for (const absent of ['Car name not supplied', 'No image available for this car']) assert.ok(!text.includes(absent), `${width} ${stage}: card has no "${absent}"`);
-  const identity = await card.locator('p.gcsp-note').first().innerText();
-  assert.equal(identity, `Car order ${car.orderNumber}`, `${width}: exact plain car identity, saw "${identity}"`);
+  const rows = await card.locator('dl dt').evaluateAll((labels) => labels.map((label) => [label.textContent.trim(), label.nextElementSibling?.textContent.trim()]));
+  const identity = rows.find(([label]) => label === 'Car order number')?.[1];
+  assert.equal(identity, car.orderNumber, `${width}: the details list Car order number ${car.orderNumber}, saw "${identity}"`);
+  assert.ok(!/Car order \d/.test(text), `${width}: no "Car order N" note outside the details`);
   const image = card.locator('img.vm-card-photo');
   await image.waitFor();
   await until(() => image.evaluate((node) => node.complete && node.naturalWidth > 0), `${width}: the supplied photo loads`);
