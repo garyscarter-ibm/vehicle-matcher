@@ -37,6 +37,18 @@ class OfferMessagesTest {
     }
 
     @Test
+    void htmlOpensWithGreetingAndLinkIsShortLabelOverSameHref() {
+        OfferMessage m = render(offer("active", EXPIRES, "MINI Cooper S", 1250, null), "Alex Example", Optional.empty());
+        String body = m.htmlBody().substring(m.htmlBody().indexOf("<main"));
+        assertTrue(body.substring(body.indexOf('>') + 1)
+                .startsWith("<h1 style=\"font-size:26px;line-height:1.25\">Alex, your vehicle offer is ready to review</h1>"), body);
+        assertFalse(m.htmlBody().contains("GCSP employee vehicle scheme"));
+        assertTrue(m.htmlBody().contains("href=\"/gcsp/offers/off-1\">View offer</a>"), m.htmlBody());
+        assertTrue(m.htmlBody().contains("<p style=\"font-size:12px;word-break:break-all\">/gcsp/offers/off-1</p>"));
+        assertTrue(m.textBody().startsWith("Alex, your vehicle offer is ready to review\n\nMINI Cooper S\n\n"));
+    }
+
+    @Test
     void deadlineIsLondonLocalTime() {
         OfferMessage m = render(offer("active", Instant.parse("2027-07-01T12:05:00Z"), "Car", null, null), "A B", Optional.empty());
         assertTrue(m.textBody().contains("Respond by 13:05 on Thursday 1 July."), m.textBody());
