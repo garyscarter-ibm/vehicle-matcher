@@ -104,7 +104,7 @@ async function prepare(suite, employee, variant, record) {
 
 async function release(suite, employee, presenter, record) {
   let clock = good(await suite.call(presenter, 'GET', '/presenter/controls'), 'Actual reset clock');
-  const target = input.stock.releaseAt;
+  const target = suite.walkthroughReleaseAt;
   const beforeTick = new Date(Date.parse(target) - clock.controls.step.value * 1000).toISOString();
   assert.ok(Date.parse(clock.now) < Date.parse(beforeTick));
   await showAdvanced(presenter);
