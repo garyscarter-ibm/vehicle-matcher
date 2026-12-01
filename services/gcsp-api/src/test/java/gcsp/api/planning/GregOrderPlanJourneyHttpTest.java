@@ -331,13 +331,16 @@ class GregOrderPlanJourneyHttpTest {
                 assertTrue(LocalDate.parse(collection).isAfter(LocalDate.parse(window.get("latestCollectionDate").asText())));
                 window.put("latestCollectionDate", collection);
             }
+            // The fixed requiredBy fact (2026-12-01) has also passed on a run clock two days ahead of wall time.
+            ((ObjectNode) varied.at("/employeeFacts/requiredBy")).put("value", collection + "T23:59:59.999Z");
             ObjectNode roundTrip = varied.deepCopy();
             List<ObjectNode> originalWindows = paulaCollectionWindows(originalPaula.record());
             List<ObjectNode> restoredWindows = paulaCollectionWindows(roundTrip);
             for (int i = 0; i < windows.size(); i++) {
                 restoredWindows.get(i).set("latestCollectionDate", originalWindows.get(i).get("latestCollectionDate"));
             }
-            assertEquals(originalPaula.record(), roundTrip, "only the two identified collection-window paths differ");
+            ((ObjectNode) roundTrip.at("/employeeFacts/requiredBy")).set("value", originalPaula.record().at("/employeeFacts/requiredBy/value"));
+            assertEquals(originalPaula.record(), roundTrip, "only the two identified collection-window paths and requiredBy differ");
             inputOwned = true;
             replacePaulaRecord(varied, originalPaula.version());
             assertEquals(new AccountInput(varied, originalPaula.version() + 1), accountInput("employee-paula"));
