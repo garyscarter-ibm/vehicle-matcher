@@ -8,7 +8,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
 
-/** Renders the offer email, word for word as server/gcsp/notify/templates.js renderOfferMessage. */
+/** Renders the offer email; the legacy server/gcsp/notify/templates.js still opens its HTML with a product-name line. */
 public final class OfferMessages {
 
     private static final DateTimeFormatter DEADLINE = DateTimeFormatter
@@ -64,7 +64,7 @@ public final class OfferMessages {
                 + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + subject
                 + "</title></head><body style=\"margin:0;background:#f5f6f6;color:#1f2328;font-family:Arial,sans-serif;"
                 + "line-height:1.6\"><main style=\"max-width:600px;margin:0 auto;padding:24px;background:#fff;"
-                + "overflow-wrap:anywhere\"><p style=\"font-size:14px;color:#4e545d\">GCSP employee vehicle scheme</p>"
+                + "overflow-wrap:anywhere\">"
                 + "<h1 style=\"font-size:26px;line-height:1.25\">" + escape(heading) + "</h1>" + photo
                 + "<h2 style=\"font-size:20px\">" + escape(vehicle) + "</h2>" + summary
                 + (missing.isEmpty() ? "" : "<p>" + escape(missing) + "</p>") + action

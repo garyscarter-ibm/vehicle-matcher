@@ -14,6 +14,11 @@ async function until(check, label, timeout = 15000) {
   assert.fail(label);
 }
 const button = (page, name) => page.getByRole('button', { name, exact: true });
+const moreNames = ['Back', 'Edit choices', 'Cancel review', 'Check current claim'];
+async function reachable(page, name) {
+  if (moreNames.includes(name) && !await page.locator('details.manual-more-options[open]').count()) await page.getByText('More options', { exact: true }).click();
+  return button(page, name);
+}
 const claimCommand = claim => ({ holdId: claim.hold.holdId, expectedHoldVersion: claim.hold.version,
   expectedDraftVersion: claim.quote.draftVersion });
 const releasePaths = ['/manual/claim', '/manual/claim/review', '/manual/claim/release', '/manual/order', '/manual/review-details'];
@@ -96,7 +101,7 @@ async function saveDetails(page) {
 }
 async function refresh(page) {
   const response = page.waitForResponse(row => row.request().method() === 'GET' && new URL(row.url()).pathname.endsWith('/manual/claim'));
-  await button(page, 'Check current claim').click(); await response; await settled(page);
+  await (await reachable(page, 'Check current claim')).click(); await response; await settled(page);
 }
 async function continueReview(page, label = 'Continue to order review') {
   await button(page, label).click();
@@ -156,8 +161,8 @@ test('FUCQ-554: authoritative manual review, six-card summary and safe navigatio
     for (const [width, height] of [[1280, 800], [375, 812]]) {
       await employee.setViewportSize({ width, height }); await capture(suite, employee, `angular-review-${width}`);
     }
-    await button(employee, 'Back').focus();
-    assert.equal(await button(employee, 'Back').evaluate(node => node === document.activeElement), true, 'Back receives keyboard focus');
+    const back = await reachable(employee, 'Back'); await back.focus();
+    assert.equal(await back.evaluate(node => node === document.activeElement), true, 'Back receives keyboard focus');
     await employee.setViewportSize({ width: 1280, height: 800 });
   });
   await check('AC6: local discard restores saved details and a real conflict loads the newer saved values', async () => {
@@ -279,7 +284,7 @@ test('FUCQ-554: authoritative manual review, six-card summary and safe navigatio
     for (const [name, reason] of [['Back', 'back'], ['Change car', 'change'], ['Cancel review', 'cancel']]) {
       held = await reserve(); const before = journal.at('/manual/claim/release').length;
       const response = employee.waitForResponse(row => row.request().method() === 'POST' && new URL(row.url()).pathname.endsWith('/manual/claim/release'));
-      await button(employee, name).focus(); await button(employee, name).press('Enter'); assert.equal((await response).status(), 200);
+      const target = await reachable(employee, name); await target.focus(); await target.press('Enter'); assert.equal((await response).status(), 200);
       await until(() => journal.at('/manual/claim/release').length === before + 1, 'Exactly one release command');
       const { commandId, ...input } = journal.at('/manual/claim/release').at(-1).body;
       assert.ok(commandId); assert.deepEqual(input, { ...claimCommand(held.claim), reason });

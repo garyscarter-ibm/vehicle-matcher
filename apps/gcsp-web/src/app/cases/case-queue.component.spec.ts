@@ -43,7 +43,7 @@ describe('actual Greg route, native controls and case focus', () => {
   const settle = async () => { harness.detectChanges(); await harness.fixture.whenStable(); harness.detectChanges(); };
   const wait = async (assertion: () => void) => { await vi.waitFor(async () => { await settle(); assertion(); }); };
   function button(label: string): HTMLButtonElement {
-    const found = Array.from(root().querySelectorAll('button')).find(b => b.textContent!.trim() === label); if (!found) throw new Error(`Missing ${label}`); return found;
+    const found = Array.from(root().querySelectorAll('button')).find(b => (label === 'Open' ? b.matches('button[data-row-id]') : b.textContent!.trim() === label)); if (!found) throw new Error(`Missing ${label}`); return found;
   }
   async function enter() { page = await harness.navigateByUrl('/greg/cases', CaseQueueComponent); await wait(() => expect(page.view().phase).toBe('ready')); }
   async function open() { await enter(); button('Open').click(); await wait(() => expect(page.view().detailPhase).toBe('ready')); }
@@ -56,7 +56,7 @@ describe('actual Greg route, native controls and case focus', () => {
     await enter(); expect(TestBed.inject(Router).url).toBe('/greg/cases');
     expect(root().querySelectorAll('[role=tab]')).toHaveLength(6); expect(root().querySelector('[role=tab][aria-selected=true]')?.textContent).toBe('Renewal cases');
     expect(harness.routeDebugElement!.injector.get(ActivatedRoute).snapshot.data).toEqual({ title: 'Employee cases', roles: ['greg'] });
-    expect(root().querySelectorAll('h1')).toHaveLength(1); expect(text()).toContain('Renewal cases'); expect(text()).toContain('Greg'); expect(text()).toContain('2026-12-01'); expect(text()).toContain('UTC');
+    expect(root().querySelectorAll('h1')).toHaveLength(1); expect(text()).toContain('Renewal cases'); expect(text()).toContain('Greg'); expect(text()).toContain('2026-12-01'); expect(text()).toContain('15 Nov 2026, 12:00 GMT'); expect(text()).not.toContain('UTC');
     expect(root().querySelector('img')).toBeNull(); expect(routes.find(r => r.path === 'help')?.data).toEqual({ title: 'Renewal help', roles: ['employee'] });
     expect(routes.find(r => r.path === 'offers/:offerId')?.loadComponent).toBeTypeOf('function'); expect(client.updateCase).not.toHaveBeenCalled();
   });
@@ -91,7 +91,7 @@ describe('actual Greg route, native controls and case focus', () => {
   });
   it('focuses selected heading, shows facts/history/feasibility and returns Close focus to its named Open', async () => {
     await open(); expect(document.activeElement).toBe(root().querySelector('[data-case-heading]'));
-    const table = root().querySelector('gcsp-data-table')!; expect(table.querySelector('.gcsp-table-wrap.is-stack')).not.toBeNull(); expect(table.querySelector('button')?.getAttribute('aria-label')).toBe('Open case for Paula'); expect(table.querySelectorAll('thead th')).toHaveLength(8);
+    const table = root().querySelector('gcsp-data-table')!; expect(table.querySelector('.gcsp-table-wrap.is-stack')).not.toBeNull(); expect(table.querySelector('button')?.getAttribute('aria-label')).toBe('Open case for Paula'); expect(table.querySelectorAll('thead th')).toHaveLength(7);
     expect(text()).toContain('Paula · 12345678'); expect(text()).toContain('Dated case history'); expect(text()).toContain('Please help');
     expect(text()).toContain('No suitable stock'); expect(text()).toContain('Preference confirmation unavailable'); expect(text()).toContain('Charging access not confirmed'); expect(text()).not.toContain('charging-unconfirmed');
     const status = root().querySelector<HTMLSelectElement>(`#${page.control('status')}`)!;
@@ -154,8 +154,36 @@ describe('actual Greg route, native controls and case focus', () => {
   it('leaves the queue Due cell empty for a closed case and filled for an open one', async () => {
     client.readQueue.mockResolvedValue(queue([record({ caseId: 'closed-1', status: 'closed', employeeName: 'Closed', nextAction: 'Old step', dueAt: at }), record({ caseId: 'open-1', employeeName: 'Open' })]));
     await enter();
-    const due = (name: string) => root().querySelector(`tbody tr:has(button[aria-label="Open case for ${name}"]) td[data-label="Due (UTC)"]`)!.textContent!.trim();
-    expect(due('Open')).toContain('2026-11-15'); expect(due('Closed')).toBe('');
+    const due = (name: string) => root().querySelector(`tbody tr:has(button[aria-label="Open case for ${name}"]) td[data-label="Due"]`)!.textContent!.trim();
+    expect(due('Open')).toBe('15 Nov 2026, 12:00 GMT'); expect(due('Closed')).toBe('');
+  });
+  it('lifts columns that are the same on every visible row above the table and brings them back when values differ', async () => {
+    const a = record({ caseId: 'a', employeeName: 'Ann' }); const b = record({ caseId: 'b', employeeName: 'Ben' });
+    client.readQueue.mockResolvedValue(queue([a, b])); await enter();
+    const heads = () => Array.from(root().querySelectorAll('thead th'), th => th.textContent!.trim());
+    expect(heads()).toEqual(['Employee', 'Renewal deadline (calendar date)']);
+    const lifted = Array.from(root().querySelectorAll('.case-queue > gcsp-fact-list dt, gcsp-fact-list dt'), dt => dt.textContent!.trim());
+    for (const label of ['Opened from', 'Reason', 'Status', 'Owner', 'Due']) expect(lifted).toContain(label);
+    expect(root().querySelector('gcsp-fact-list')!.compareDocumentPosition(root().querySelector('gcsp-data-table')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(text()).toContain('15 Nov 2026, 12:00 GMT');
+    client.readQueue.mockResolvedValue(queue([a, record({ caseId: 'b', employeeName: 'Ben', status: 'in-progress', reason: 'Other', dueAt: '2026-11-16T12:00:00.000Z' })]));
+    await page.perform('refresh'); await settle();
+    expect(heads()).toEqual(['Employee', 'Renewal deadline (calendar date)', 'Reason', 'Status', 'Due']);
+    expect(Array.from(root().querySelectorAll('gcsp-fact-list dt'), dt => dt.textContent!.trim())).toEqual(expect.arrayContaining(['Opened from', 'Owner']));
+  });
+  it('opens the case from the row name with a named button and keeps focus on Close', async () => {
+    client.readQueue.mockResolvedValue(queue([record({ caseId: 'a', employeeName: 'Ann' }), record({ caseId: 'b', employeeName: 'Ben' })]));
+    client.readOptions.mockResolvedValueOnce(ok(options(record({ caseId: 'a', employeeName: 'Ann' }))));
+    await enter(); const name = root().querySelector<HTMLButtonElement>('tbody th button')!;
+    expect(name.textContent!.trim()).toBe('Ann · A'); expect(name.getAttribute('aria-label')).toBe('Open case for Ann');
+    expect(root().querySelectorAll('thead th')).toHaveLength(2); expect(root().querySelector('tbody td button')).toBeNull();
+    name.focus(); name.click(); await wait(() => expect(page.view().detailPhase).toBe('ready'));
+    expect(client.readOptions.mock.calls.at(-1)?.[0]).toBe('a'); button('Close case').click(); await settle();
+    expect(document.activeElement).toBe(name);
+  });
+  it('puts the update form before the meta facts in the case detail', async () => {
+    await open(); const form = root().querySelector('[data-case-editor]')!; const facts = root().querySelector('.case-detail > gcsp-fact-list')!;
+    expect(form.compareDocumentPosition(facts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
   it('offers authentication recovery only for a retryable authentication failure', async () => {
     await open(); client.readQueue.mockResolvedValueOnce(unavailable()); await page.perform('refresh'); await settle();

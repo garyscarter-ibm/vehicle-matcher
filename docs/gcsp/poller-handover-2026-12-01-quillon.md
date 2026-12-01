@@ -1,0 +1,83 @@
+# Poller hand-over: quillon (usget), 1 Dec 2026, about 00:35 UTC
+
+Russell is AFK overnight. He said: act on his answers, then pick up stories; if no work is left, stop the poller (no inbox mail will come). Read `docs/gcsp/poller-handover-2026-11-30-quillon.md` first for older context.
+
+## Russell's rulings (30 Nov, chat)
+
+- FUCQ-377: Greg's plan uses Paula's car names (FUCQ-279 rule); the "Greg orders (Production)" request wording stays. Recorded as a Jira comment and in the card's `decided`.
+- FUCQ-403: add the `ui:` line as the poller decides. Done (`ui: mediaWell, mediaGallery`).
+- FUCQ-338: Russell asked for a recommendation. It's posted as a Jira comment (minimal history fields, nothing invented) and awaits his yes. Not built.
+- 15 incomplete stories: retire any made obsolete by the Angular build, and populate the rest by best judgement unless the work is critical and needs a human.
+
+## Done tonight
+
+- Merged and closed:
+  - FUCQ-403 (02385b3a0): Orders and Account photos use cover.
+  - FUCQ-353 (d34efa342): one "Save and continue".
+  - FUCQ-296 (bf7f94ca7): comparison headline.
+  - FUCQ-377 (e6ac1a390): Greg's plan names.
+  - FUCQ-352 (28d8b9a2a): no product-name line in the offer email.
+  - All five stay In Progress in Jira until the web-e2e and Java batches cover them.
+- Retired as Rejected in Jira, with a reason comment on each: FUCQ-305, FUCQ-283 (duplicate of 353), FUCQ-294 and FUCQ-298.
+- Populated in Jira and on the cards: FUCQ-352, 353, 350, 356, 355, 357, 296, 281 and 307.
+- Not populated: FUCQ-394 (evidence bloat). The card says it's deferred until a collaborator prioritises it; question left for Russell.
+- Filed **FUCQ-603** (DEV-2026-12-01-quillon-001, Bug, High). The seeded ordering terms `validUntil` was `2026-12-01T00:00Z`, so terms, accept and manual order return 503 from midnight. This caused the Java CI failure (DocumentsJourneyHttpTest) and 10 offers failures. Fix: extend to 2030-12-31.
+
+## Running at hand-over
+
+- Hippety Hopper: FUCQ-603 fix (bug-fixer). Merge it first: it unblocks the Java batch and FUCQ-539.
+- Mater: FUCQ-281, review action hierarchy (implementer).
+- Henery Hawk: FUCQ-539 is built (2f80b4899, Result fa2ec264e), status waiting. After FUCQ-603 merges, rerun `gcsp.api.offers.**` on the branch (merge gcsp-poc-dev into it), then merge. Its browser case f539 is written but unrun.
+- Rapunzel: web-e2e batch at base 87ad43a58, lease `batch web-e2e`.
+  - Attempt 1 was a setup fault (Playwright headless-shell 1223 missing). It is not a result, so record nothing for it.
+  - Attempt 2 runs with `GCSP_E2E_BROWSER_PATH` set to the 1255 headless shell. Single-family reruns were in progress.
+  - Record its batches.md line, then release the lease and drop worktree `batch-web-e2e-20261201-0003`.
+- Java CI run 46539157433 at 938e5a733 ended red: 1 error (DocumentsJourneyHttpTest, caused by FUCQ-603), 1042 of about 2380 tests ran.
+  - The java lease is still held. Record a red line naming FUCQ-603, release the lease, and dispatch CI again after FUCQ-603 merges: `gh workflow run f555-java-ci.yml --ref gcsp-poc-dev -f mode=canonical`.
+
+## Claimed, not started
+
+- FUCQ-356 (DEV-2026-11-10-GC-034, 5 pts): case queue layout, worktree made, In Progress in Jira.
+
+## Queue after that (populated, unclaimed)
+
+- FUCQ-307 (5): measure first.
+- FUCQ-350 (8): seed the demand cohort.
+- FUCQ-355 (13): build after 353 and 281.
+- FUCQ-357 (13): build after 355.
+
+## Known
+
+- GregOrderPlanJourneyHttpTest fails on base too.
+- A one-off Angular NG0203 failure passed on rerun; probably the shared node cache was in use by two runs at once.
+- The new e2e cases named in cards (followup-handoff is written; save-continue, comparison-headline and offer-email-copy are not) are left to the browser batch owner.
+
+## Update 00:50 UTC: web-e2e batch needs setup (no result recorded)
+
+- Attempt 2 (Playwright 1255 headless shell) still failed on setup, not on product. The Node parity families assert "frozen reference required" because `GCSP_NODE_REFERENCE` wasn't set. Evidence logs are under `.claude/test-runs/quillon-batch-web-e2e-20261201/` and `.claude/test-runs/web-e2e/`.
+- No batches.md line was recorded. Rapunzel was told to release the lease and drop the batch worktree.
+- Rapunzel's alone reruns are not results either: the Node reference was still missing. Two failures look like real test or style mismatches and need a look on a correct run:
+  - f266 (`case-close.test.mjs` assertGregClosed, "The open entry keeps both" Next action and Due (UTC) on the Open history entry).
+  - f524 (`outbox-preview.test.mjs`: the focused iframe outline is `none`).
+- For a correct local run, set these before `npm run test:e2e`:
+  - `GCSP_NODE_REFERENCE=/Users/usget/Claude/vehicle-matcher/.claude/worktrees/quillon-node-reference`: a clean detached checkout at e44ed08a9, made 00:45 UTC. Remove it with `git worktree remove` when done.
+  - `GCSP_E2E_PG_MODULE=/Users/usget/Library/Caches/gcsp-test-stack/node/ce2f2e5a0c6256be373fe242/node_modules/pg/lib/index.js`
+  - `GCSP_E2E_BROWSER_PATH=~/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell`
+- f557 also fails at `keytool -importcert` into trust.p12. This is not yet diagnosed.
+- Run the batch after FUCQ-603 merges. The expired terms break any family that accepts or orders.
+- CI's browser mode registers only 18 families, not f266, f524 or f539, so those new cases need the local run.
+
+## Update 01:05 UTC
+
+- Merged and closed since the first hand-over: FUCQ-281 (a7d14cab6), FUCQ-356 (ae1a67f9a), FUCQ-307 (7f69bf564, docs only: measured, no CSS cut; a retail-theme CSS trim is proposed in docs/gcsp/page-weight-2026-12-01.md and not filed).
+- Running:
+  - Hippety Hopper: FUCQ-603 (edits in the worktree, not yet committed).
+  - Mickey Mouse: FUCQ-350 cohort (story-lead). It touches run-wide count tests, PresenterScenarioMainHttpTest and DemoPreparationTest.
+  - Mike Wazowski: FUCQ-355 (story-lead, 3 slices).
+  - Henery Hawk: FUCQ-539, built and waiting for FUCQ-603.
+- Stopped: Marvin the Martian (FUCQ-377 done).
+- Still to do after FUCQ-603 merges:
+  1. Redispatch Java CI and claim the java lease at the new base.
+  2. Rebase FUCQ-539 on base, rerun the offers tests and merge it.
+  3. Run web-e2e locally with the settings in the 00:50 update.
+- Queue left: FUCQ-357 (13), after FUCQ-355.

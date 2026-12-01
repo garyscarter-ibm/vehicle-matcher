@@ -43,7 +43,7 @@ describe('Greg demand screen', () => {
   it('shows supplied exact and complementary band labels with source/version context and no derived total', () => {
     expect(text()).toContain('12 recorded'); expect(text()).toContain('fewer than 5'); expect(text()).toContain('5 or more');
     expect(text()).toContain('G21 Touring'); expect(text()).toContain('Estate'); expect(text()).toContain('Seats at least 5');
-    expect(text()).toContain('policy-1'); expect(text()).toContain('brief-7'); expect(text()).toContain('digest-1'); expect(text()).toContain('16 Nov 2026');
+    expect(text()).toContain('policy-1'); expect(text()).toContain('brief-7'); expect(text()).toContain('digest-1'); expect(text()).toContain('16 Nov 2026, 12:00 GMT');
     expect(text()).toContain('Other cells may also be withheld'); expect(text()).toContain('do not add them together');
     expect(root().querySelectorAll('table caption').length).toBe(7); expect(root().querySelectorAll('th[scope="col"]').length).toBeGreaterThan(10);
     expect(text()).not.toContain('Clock version'); expect(root().querySelectorAll('input')).toHaveLength(0);

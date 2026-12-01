@@ -142,7 +142,9 @@ export function createOrderPlanOperations({ repository, policy, identity, clock,
     const models = new Map();
     const derivatives = catalog.value.derivatives.map((d) => {
       if (!models.has(d.modelId)) models.set(d.modelId, d.production.model);
-      return { derivativeId: d.derivativeId, modelId: d.modelId, model: d.production.model, derivative: d.production.derivative };
+      const names = new Set(catalog.value.configurations.filter((c) => c.derivativeId === d.derivativeId).map((c) => c.display.name));
+      return { derivativeId: d.derivativeId, modelId: d.modelId, model: d.production.model, derivative: d.production.derivative,
+        ...(names.size === 1 ? { name: [...names][0] } : {}) };
     });
     return ok({ forecastBasis: 'expressed-saved-demand', editableKeys: [...base.editable], currency: catalog.value.currency, derivatives,
       models: [...models].map(([modelId, model]) => ({ modelId, model })) });

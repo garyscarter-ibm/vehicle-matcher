@@ -23,6 +23,7 @@ describe('native account choices form', () => {
     readStock.mockReset().mockImplementation(async () => ({ status: 'ok', value: { total: 0, decisions: [], cars: [], versions: { draft: current.draftVersion, context: current.contextVersion } } }));
     TestBed.configureTestingModule({ providers: [{ provide: AuthPort, useValue: { state, recovery: signal(null) } }, { provide: AccountClient, useValue: { readAccount, readDraft, saveDraft, readStock } }] });
   });
+  const action = (root: HTMLElement, label: string) => Array.from(root.querySelectorAll('button')).find((node) => node.textContent?.trim() === label);
   async function form(draft: ManualDraft = current) {
     const fixture = TestBed.createComponent(AccountChoicesComponent);
     fixture.componentRef.setInput('account', accountSnapshot()); fixture.componentRef.setInput('savedDraft', draft); fixture.componentRef.setInput('intent', intent);
@@ -107,15 +108,49 @@ describe('native account choices form', () => {
     }
     expect(saveDraft).not.toHaveBeenCalled(); expect(readStock).not.toHaveBeenCalled();
   });
-  it('keeps Save choices on screen with the authoritative refreshed eligible count and invalidates it on edits', async () => {
+  it('offers one primary Save and continue and the quiet Save and return, without Save choices or Find a car', async () => {
+    const fixture = await form(); const root: HTMLElement = fixture.nativeElement;
+    const labels = Array.from(root.querySelectorAll('.choices-actions button')).map((node) => node.textContent?.trim());
+    expect(labels).toEqual(['Save and continue', 'Save and return']);
+    expect(action(root, 'Save and continue')?.getAttribute('type')).toBe('submit');
+    expect(root.textContent).not.toContain('Save choices'); expect(root.textContent).not.toContain('Find a car');
+  });
+  it('Save and continue saves, checks availability and moves on; Save and return saves and goes back', async () => {
+    const fixture = await form(); const root: HTMLElement = fixture.nativeElement;
+    const back = vi.fn(); const next = vi.fn(); fixture.componentInstance.back.subscribe(back); fixture.componentInstance.continueToStock.subscribe(next);
+    fixture.componentInstance.update('specialRequirements', 'Call on arrival'); await fixture.whenStable();
+    action(root, 'Save and return')?.click(); await fixture.whenStable();
+    expect(saveDraft).toHaveBeenCalledTimes(1); expect(readStock).not.toHaveBeenCalled(); expect(back).toHaveBeenCalledTimes(1); expect(next).not.toHaveBeenCalled();
+    action(root, 'Save and continue')?.click(); await fixture.whenStable();
+    expect(readStock).toHaveBeenCalledTimes(1); expect(next).toHaveBeenCalledTimes(1); expect(back).toHaveBeenCalledTimes(1);
+  });
+  it('keeps Paula on setup with the focused error summary when Save and continue fails validation', async () => {
+    const fixture = await form(); const root: HTMLElement = fixture.nativeElement; document.body.append(root);
+    const next = vi.fn(); fixture.componentInstance.continueToStock.subscribe(next);
+    fixture.componentInstance.update('expectedReturnMileage', 99999999); await fixture.whenStable();
+    action(root, 'Save and continue')?.click(); await fixture.whenStable(); await Promise.resolve();
+    const summary = root.querySelector<HTMLElement>('.gcsp-error-summary');
+    expect(summary?.hidden).toBe(false); expect(document.activeElement).toBe(summary);
+    expect(saveDraft).not.toHaveBeenCalled(); expect(readStock).not.toHaveBeenCalled(); expect(next).not.toHaveBeenCalled();
+    expect(root.querySelector('#choices-panel form')).toBeTruthy(); root.remove();
+  });
+  it('keeps the failure state and stays on setup when Save and continue cannot save', async () => {
+    saveDraft.mockResolvedValue({ status: 'uncertain' });
+    const fixture = await form(); const root: HTMLElement = fixture.nativeElement;
+    const next = vi.fn(); fixture.componentInstance.continueToStock.subscribe(next);
+    fixture.componentInstance.update('specialRequirements', 'Call on arrival'); await fixture.whenStable();
+    action(root, 'Save and continue')?.click(); await fixture.whenStable();
+    expect(root.querySelector('[role="alert"].gcsp-field-error')?.textContent).toContain('Saving is not yet confirmed');
+    expect(fixture.componentInstance.reviewRequired()).toBe(true); expect(next).not.toHaveBeenCalled(); expect(readStock).not.toHaveBeenCalled();
+  });
+  it('shows the authoritative refreshed eligible count after Save and continue and invalidates it on edits', async () => {
     readStock.mockImplementation(async () => ({ status: 'ok', value: { total: 3, decisions: [], carIds: ['a', 'b', 'c'],
       versions: { draft: current.draftVersion, context: current.contextVersion } } }));
     const fixture = await form(); const root: HTMLElement = fixture.nativeElement;
     const back = vi.fn(); const next = vi.fn(); fixture.componentInstance.back.subscribe(back); fixture.componentInstance.continueToStock.subscribe(next);
     fixture.componentInstance.update('specialRequirements', 'Call on arrival'); await fixture.whenStable();
-    const save = Array.from(root.querySelectorAll('button')).find((node) => node.textContent?.trim() === 'Save choices');
-    expect(save).toBeTruthy(); save?.click(); await fixture.whenStable();
-    expect(saveDraft).toHaveBeenCalledTimes(1); expect(readStock).toHaveBeenCalledTimes(1); expect(back).not.toHaveBeenCalled(); expect(next).not.toHaveBeenCalled();
+    action(root, 'Save and continue')?.click(); await fixture.whenStable();
+    expect(saveDraft).toHaveBeenCalledTimes(1); expect(readStock).toHaveBeenCalledTimes(1); expect(back).not.toHaveBeenCalled(); expect(next).toHaveBeenCalledTimes(1);
     expect(root.textContent).toContain('Availability refreshed (3 eligible cars)');
     fixture.componentInstance.updateContact('phone', '01632 960001'); await fixture.whenStable();
     expect(root.textContent).not.toContain('Availability refreshed');

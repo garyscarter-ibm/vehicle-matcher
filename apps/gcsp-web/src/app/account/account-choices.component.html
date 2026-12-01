@@ -89,8 +89,7 @@
             <p class="gcsp-note" role="status">Availability refreshed ({{ eligibleCount() }} eligible cars)</p>
           }
           <div class="gcsp-actions choices-actions">
-            <button gcspButton variant="ghost" type="button" [disabled]="reviewRequired()" (click)="save(false, false)">Save choices</button>
-            <button gcspButton type="submit" [disabled]="reviewRequired()">Find a car</button>
+            <button gcspButton type="submit" [disabled]="reviewRequired()">Save and continue</button>
             <button gcspButton variant="ghost" type="button" [disabled]="reviewRequired()" (click)="save(false)">Save and return</button>
           </div>
         </fieldset>

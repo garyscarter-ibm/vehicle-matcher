@@ -52,6 +52,9 @@ describe('native employee order progress screen', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('img')?.getAttribute('src')).toBe('/actual-car.webp');
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('h1')).toHaveLength(1);
   });
+  it('fills the 16:9 order photo frame by cropping rather than letterboxing', async () => {
+    await render(); expect(getComputedStyle((fixture.nativeElement as HTMLElement).querySelector('.order-media img')!).objectFit).toBe('cover');
+  });
   it('maps supplied approval states and puts ownership, Next and blocked reason only on the current stage', async () => {
     client.readStages.mockResolvedValueOnce(ok({ ...identity, contractVersion: 'lifecycle.stages.v1', schemaVersion: 1,
       stageList: ['selection', 'sales-manager-approval', 'preparation', 'declined'], stages: [

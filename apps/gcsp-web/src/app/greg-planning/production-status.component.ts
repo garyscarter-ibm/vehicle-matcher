@@ -24,9 +24,11 @@ export class ProductionStatusComponent {
     const timing = raw ? [raw.supplies.length ? `Confirmed: ${raw.supplies.map(s => s.eligibleFrom
       ? `${s.quantity} due ${this.date(s.eligibleFrom)}` : `${s.quantity} awaiting release queue; arrival date pending`).join('; ')}` : '',
       raw.delayUntil ? `${raw.outstandingQuantity} delayed until ${this.date(raw.delayUntil)}: ${raw.reason ?? ''}` : ''].filter(Boolean).join('. ') : '';
-    return { id: r.id, label: `${r.model} ${r.derivative}`, cells: { car: `${r.model} ${r.derivative}`, stage: r.stage,
+    return { id: r.id, label: this.car(r.model, r.derivative), cells: { car: this.car(r.model, r.derivative), stage: r.stage,
       requested: quantity('Requested'), confirmed: quantity('Confirmed'), released: quantity('Released to stock'), timing: timing || r.message || 'Awaiting production response' } };
   }) ?? []);
+  // Production's own model and derivative stay the request keys; only the label takes the shared car name.
+  car(model: unknown, derivative: unknown): string { return this.store.plan()?.cars.find(c => c.model === model && c.derivative === derivative)?.name ?? `${model} ${derivative}`; }
   readonly queueRequests = computed(() => this.store.orders()?.requests.filter(r => r.supplies.some(s => !s.queued)) ?? []);
   constructor() { effect(() => { this.store.scope(); this.model.set(''); this.derivative.set(''); this.quantity.set('1'); }); }
   text(event: Event): string { return (event.target as HTMLInputElement).value; }
