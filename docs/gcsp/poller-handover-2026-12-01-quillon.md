@@ -81,3 +81,15 @@ Russell is AFK overnight. He said: act on his answers, then pick up stories; if 
   2. Rebase FUCQ-539 on base, rerun the offers tests and merge it.
   3. Run web-e2e locally with the settings in the 00:50 update.
 - Queue left: FUCQ-357 (13), after FUCQ-355.
+
+## Update 01:25 UTC
+
+- FUCQ-539 merged at b1599bd79 and closed (story Java set 236/0 after FUCQ-603). Jira stays In Progress: its browser case f539 is still unrun.
+- Claimed FUCQ-339 (DEV-2026-11-10-GC-020, 3 pts, best-match marker on Paula's preview cards). Story-lead Wyldstyle is building it in its worktree.
+- Not claimable tonight without a human:
+  - FUCQ-334: whether acting-user setup means impersonation, against own-login separation.
+  - FUCQ-336: pacing, pause/reset and ownership semantics.
+  - FUCQ-337: needs FUCQ-338's current-car ruling first.
+  - vesper-011/012/013: need a registered OIDC provider, an agreed recipient and live BMW systems.
+  - FUCQ-394: needs prioritisation.
+- FUCQ-335 (13 pts) is buildable but shares stock files with FUCQ-355, so it waits for 355 to merge. FUCQ-357 also follows 355.
