@@ -46,6 +46,7 @@ CASES = {
     'f595': 'apps/gcsp-web/e2e/account-release-parity.test.mjs',
     'f524': 'apps/gcsp-web/e2e/outbox-preview.test.mjs',
     'f539': 'apps/gcsp-web/e2e/followup-handoff.test.mjs',
+    'f335': 'apps/gcsp-web/e2e/operator-audience.test.mjs',
 }
 
 
