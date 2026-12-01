@@ -101,3 +101,10 @@ Russell is AFK overnight. He said: act on his answers, then pick up stories; if 
   - f557's keytool setup failure passed alone, 7/7.
 - Filed **FUCQ-604** (Bug, High, parent FUCQ-110) and fixed it at 99b23ff7f by deleting the duplicate block. The cases specs pass, 139/139, and the new assertion fails on the old template. Jira stays In Progress until f266 passes.
 - Lease `batch web-e2e @841f8eea` (until 03:31Z) is held for Goofy, who is running the unrun families in four chunks in worktree `batch-web-e2e-20261201-0135`. Evidence goes to `.claude/test-runs/quillon-batch-web-e2e-20261201c/`. After the report: record a batches.md line, release the lease and drop that worktree.
+
+## Update 01:50 UTC
+
+- FUCQ-339 merged at 973318956 and closed. It stays In Progress in Jira until its browser case f339 runs. Goofy was asked to run it as chunk E at 299ef7339.
+- Java CI 46550321706 at 6dc17b484 was red: 1826 run, 1 failed (GregOrderPlanJourneyHttpTest cart-hold case: no car Paula may claim). The line is recorded and the java lease is released.
+- Filed **FUCQ-605** (Bug, Medium, P3, DEV-2026-12-01-quillon-003) for that failure; it is probably another fixed date that has now passed, like FUCQ-603. Road Runner, a bug-fixer, is working on it in its worktree.
+- After FUCQ-605 merges, dispatch Java CI again with `gh workflow run f555-java-ci.yml --ref gcsp-poc-dev -f mode=canonical`, claiming the java lease first.
