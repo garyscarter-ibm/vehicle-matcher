@@ -4363,3 +4363,13 @@ Observed outcome: the F593 scoped repair passed and was merged/pushed at f31e1b1
 - **Cause:** unknown, probably that the default 1g heap is too small for multi-package Quarkus test sets. Uncertain.
 - **Action:** pass `--heap 2g` for multi-package sets. Mitigation only.
 - **Proposed framework improvement:** `java-test` should size the heap from the number of selected packages, or story briefs should name `--heap 2g`.
+
+
+### 2026-12-01 21:30 UTC · garyscarter-ibm-corvin · DL-20261117-GCC-009 · Historical activity cleared without inferring acceptance
+
+- A resumed fixed66 dispatcher found its ignored current-state pointers still at18November. Fresh native Jira returns all66 InReview; bounded local card review found all66 archived (55built/10partial/1withoutResult), no current Story worker, and12 legacy same-login Story leases without poller identity. Those12 are reporting-held/execution-unverified rather than active; a mailbox ownership question preserves checkpoints and asks the relevant poller for disposition. Native statuses and Story acceptance are unchanged. Older missing-proof summaries are historical, not fresh failure diagnoses. Applied mitigation: current receipt/aliases use this pass; proposed improvement remains explicit dispatcher identity and cleanup-aware claim lifecycle.
+- Current shared instructions route peer mail only through dev_mail.py; the old local-file-channel directive is marked historical. Existing incoming messages were acknowledged through that helper. No Story was claimed outside the explicit66, no hosted data/settings changed, and no test/build or OneDrive access occurred. Red batch lines remain red; archived cards/InReview do not grant acceptance or batch clearance.
+
+### 2026-12-01 21:30 UTC · garyscarter-ibm-corvin · DL-20261201-GCC-001 · Setup updater mixed older unversioned adapters with newer tooling
+
+- Setup check reported four managed test-stack adapters stale. The normal installed0.16.4 updater preserved the project's newer versioned tools (test_stack1.2.2 versus bundled1.0.0), but replaced four unversioned adapters and their managed hashes with older bundled copies. No test/runtime started. Dispatcher restored only those five updater-modified paths from the observed pre-update shared base746ff2dda and verified they have no working diff; peer/mail changes were preserved. This is a verified rollback, not a framework fix. Proposed improvement: version a compatible tool/adapter set together and refuse versionless adapter downgrades when retaining a newer core; a content mismatch alone must not mean upgrade. No new product gate or Story scope.
