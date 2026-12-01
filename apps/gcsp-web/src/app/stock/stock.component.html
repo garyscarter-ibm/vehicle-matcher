@@ -13,13 +13,6 @@
     </section>
   }
   @if (store.allCars().length) { <p class="gcsp-stock-allowance">{{ allowance() }}</p> }
-  @if (store.releaseHistory(); as release) {
-    <section aria-label="Release history">
-      @if (release.history.state === 'none-visible') { <p class="gcsp-note">No confirmed releases are visible to you yet.</p> }
-      @else { <p class="gcsp-note">Release history: {{ release.history.releasedCarCount }} cars in {{ release.history.releaseCount }} releases visible to you.</p> }
-      @if (release.history.latestReleasedAt) { <p class="gcsp-note">Latest visible release: <time [attr.datetime]="release.history.latestReleasedAt">{{ releaseTime(release.history.latestReleasedAt) }}</time></p> }
-    </section>
-  }
   @if (store.projection()?.source?.heldOffer) {
     <div gcspStatusScreen presentation="source" title="You already have a car offer" message="Your buddy is holding a car for you. Decide on that offer before reserving another car." [level]="2" [announcement]="null">
       @if (offerId(); as id) { <button gcspButton presentation="source" type="button" (click)="viewOffer.emit(id)">View your offer</button> }
@@ -84,11 +77,21 @@
         <gcsp-vehicle-card [memberId]="car.id" [name]="car.name" [line]="line(car)" [orderNumber]="car.identity.orderNumber" [images]="images(car)" [points]="car.cost.value" [allowance]="car.cost.allowance" [contribution]="car.contribution" [eligibility]="eligibility(car)" [reviewDisabled]="!car.reviewAvailable || !!reviewReason(car)" [disabledReason]="reviewReason(car)" [facts]="cardFacts(car)" (action)="activate($event)" />
       }
     </div>
-    @if (store.cars().length > store.pageSize()) {
+    @if (store.choosableCars().length > store.pageSize()) {
       <div class="gcsp-stock-paging">
-        <p class="gcsp-note" role="status">Showing {{ store.pageCars().length }} of {{ store.cars().length }} cars</p>
+        <p class="gcsp-note" role="status">Showing {{ store.pageCars().length }} of {{ store.choosableCars().length }} cars</p>
         @if (store.hasMore()) { <button gcspButton type="button" variant="ghost" (click)="showMore()">Show more cars</button> }
       </div>
+    }
+    @if (store.blockedCars().length) {
+      <details class="gcsp-stock-blocked">
+        <summary>{{ blockedHeading() }}</summary>
+        <div class="gcsp-stock-blocked-grid">
+          @for (car of store.blockedCars(); track car.id) {
+            <gcsp-vehicle-card [memberId]="car.id" [name]="car.name" [line]="line(car)" [orderNumber]="car.identity.orderNumber" [images]="images(car)" [points]="car.cost.value" [allowance]="car.cost.allowance" [contribution]="car.contribution" [eligibility]="eligibility(car)" [blocked]="true" [blockedReason]="blockedReason(car)" [facts]="cardFacts(car)" />
+          }
+        </div>
+      </details>
     }
   }
   @if (store.state() !== 'choices-invalid') { <div><button gcspButton type="button" variant="ghost" [disabled]="reservation()?.blocked === true" (click)="back.emit()">Back to your choices</button></div> }

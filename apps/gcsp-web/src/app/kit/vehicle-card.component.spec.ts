@@ -116,4 +116,20 @@ describe('VehicleCardComponent', () => {
     expect(first.root.querySelector(`#${firstReason}`)?.textContent).toBe('Confirm this exact car.');
     expect(firstControl.disabled).toBe(true); first.fixture.destroy(); second.fixture.destroy();
   });
+  it('blocked card says the reason once, has no actions and keeps the gate marker', async () => {
+    const { fixture, root } = await card();
+    fixture.componentRef.setInput('eligibility', 'Not eligible'); fixture.componentRef.setInput('disabledReason', 'This car is not eligible.');
+    fixture.componentRef.setInput('blocked', true); fixture.componentRef.setInput('blockedReason', 'Not offered under your scheme.'); fixture.detectChanges();
+    expect(root.querySelector('article')?.getAttribute('data-gate')).toBe('ineligible');
+    expect(root.querySelector('.vm-card-gate')?.textContent).toBe('Not offered under your scheme.');
+    expect(root.querySelectorAll('button')).toHaveLength(0); expect(root.querySelector('.vm-card-actions')).toBeNull();
+    expect(root.textContent).not.toContain('Not eligible'); expect(root.textContent).not.toContain('This car is not eligible.'); fixture.destroy();
+  });
+  it('blocked without a reason falls back to the supplied eligibility and the default card is unchanged', async () => {
+    const { fixture, root } = await card();
+    fixture.componentRef.setInput('eligibility', 'Not eligible'); fixture.componentRef.setInput('blockedReason', 'Ignored unless blocked'); fixture.detectChanges();
+    expect(root.querySelector('.vm-card-gate')?.textContent).toBe('Not eligible'); expect(root.querySelectorAll('.vm-card-actions button')).toHaveLength(2);
+    fixture.componentRef.setInput('blocked', true); fixture.componentRef.setInput('blockedReason', null); fixture.detectChanges();
+    expect(root.querySelector('.vm-card-gate')?.textContent).toBe('Not eligible'); expect(root.querySelectorAll('button')).toHaveLength(0); fixture.destroy();
+  });
 });
