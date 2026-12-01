@@ -8,11 +8,16 @@
       "writes": "none",
       "message": "Preview only. Nothing is saved, published or ordered.",
       "activePolicyVersion": "gcsp-policy-v1",
-      "draftPolicyVersion": "preview-072658e4a98cdebe2c472b72",
+      "draftPolicyVersion": "preview-5edc79cabf1f71679d35b1ff",
       "changes": [
         {
           "key": "orderPlan.derivativeBounds",
           "value": [
+            {
+              "derivativeId": "f70-hatch-120",
+              "min": 0,
+              "max": 2
+            },
             {
               "derivativeId": "g20-saloon-320i",
               "min": 0,
@@ -38,16 +43,16 @@
       ],
       "plan": {
         "contractVersion": "1.0.0",
-        "planId": "order-plan-a694a1b2a7c37452dbed1a157f6aff8318077061d7a446a6a4eb0dfd4b161a75",
+        "planId": "order-plan-a9b35cffc7e94960f73628e5c030c2f7bfe7ac6352dfbbe49a74810adc82fe2f",
         "runId": "demo-5bf5c4dfd63f50a06b66661943d25cad",
         "asOf": "2026-11-05T09:00:00.000Z",
         "versions": {
-          "forecast": "24ffdae6d9dec3afdef436b9b6e5d9a35369154355bed8261d69c331f0bcd8f3",
-          "cohort": "0fb6116f8de0629adb29af5d437dd8fa00288441864a537b7e196fb338557cde",
-          "policy": "preview-072658e4a98cdebe2c472b72",
+          "forecast": "69516204686f0388ed0da1be0c90161b137b9cc97082edee0563abf5b094314e",
+          "cohort": "fea45d449b9ff42038c09b8f2cc924cbb67fc11ad541e4ef6f18e28c29ff8f7e",
+          "policy": "preview-5edc79cabf1f71679d35b1ff",
           "stock": "a486c73a2beb9e256fddde3acca645f379b814277033dd61175291a4ec2b2feb",
           "supply": "ccd0fa18528bea8dbcbfab17fad46aa8a38c6652a01ed0255ab08930b3aa7e84",
-          "catalog": "preview-072658e4a98cdebe2c472b72:order-plan-catalog.v1",
+          "catalog": "preview-5edc79cabf1f71679d35b1ff:order-plan-catalog.v1",
           "clock": "1"
         },
         "limitations": [
@@ -69,12 +74,17 @@
           },
           "complete": true,
           "optimalWithinDeclaredModel": true,
-          "visited": 72,
-          "feasibleCount": 13,
-          "matchingSteps": 13
+          "visited": 216,
+          "feasibleCount": 24,
+          "matchingSteps": 24
         },
         "status": "feasible",
         "quantities": [
+          {
+            "derivativeId": "f70-hatch-120",
+            "modelId": "f70-hatch",
+            "quantity": 0
+          },
           {
             "derivativeId": "g20-saloon-320i",
             "modelId": "g20-saloon",
@@ -97,6 +107,10 @@
           }
         ],
         "modelQuantities": [
+          {
+            "modelId": "f70-hatch",
+            "quantity": 0
+          },
           {
             "modelId": "g20-saloon",
             "quantity": 0
@@ -157,6 +171,10 @@
         },
         "bindingConstraints": [
           {
+            "id": "derivative:f70-hatch-120:min",
+            "detail": "Quantity meets minimum 0."
+          },
+          {
             "id": "derivative:g20-saloon-320i:min",
             "detail": "Quantity meets minimum 0."
           },
@@ -170,6 +188,10 @@
           },
           {
             "id": "derivative:g61-i5-40:min",
+            "detail": "Quantity meets minimum 0."
+          },
+          {
+            "id": "model:f70-hatch:min",
             "detail": "Quantity meets minimum 0."
           },
           {
@@ -187,6 +209,11 @@
             "kind": "zero-new-orders-baseline",
             "status": "infeasible",
             "quantities": [
+              {
+                "derivativeId": "f70-hatch-120",
+                "modelId": "f70-hatch",
+                "quantity": 0
+              },
               {
                 "derivativeId": "g20-saloon-320i",
                 "modelId": "g20-saloon",
@@ -221,9 +248,14 @@
             "status": "feasible",
             "quantities": [
               {
+                "derivativeId": "f70-hatch-120",
+                "modelId": "f70-hatch",
+                "quantity": 1
+              },
+              {
                 "derivativeId": "g20-saloon-320i",
                 "modelId": "g20-saloon",
-                "quantity": 1
+                "quantity": 0
               },
               {
                 "derivativeId": "g20-saloon-330e",
@@ -243,8 +275,12 @@
             ],
             "modelQuantities": [
               {
-                "modelId": "g20-saloon",
+                "modelId": "f70-hatch",
                 "quantity": 1
+              },
+              {
+                "modelId": "g20-saloon",
+                "quantity": 0
               },
               {
                 "modelId": "g21-touring",
@@ -278,7 +314,7 @@
               "basis": "unmatched-supply-within-horizon",
               "bySource": [
                 {
-                  "sourceId": "order:g20-saloon-320i",
+                  "sourceId": "order:f70-hatch-120",
                   "quantity": 1
                 },
                 {
@@ -287,7 +323,7 @@
                 }
               ]
             },
-            "spendMinor": 12300000,
+            "spendMinor": 11700000,
             "currency": "GBP",
             "orderQuantity": 3,
             "objective": {
@@ -306,6 +342,10 @@
             },
             "bindingConstraints": [
               {
+                "id": "derivative:g20-saloon-320i:min",
+                "detail": "Quantity meets minimum 0."
+              },
+              {
                 "id": "derivative:g20-saloon-330e:min",
                 "detail": "Quantity meets minimum 0."
               },
@@ -315,6 +355,10 @@
               },
               {
                 "id": "derivative:g61-i5-40:min",
+                "detail": "Quantity meets minimum 0."
+              },
+              {
+                "id": "model:g20-saloon:min",
                 "detail": "Quantity meets minimum 0."
               },
               {
@@ -335,7 +379,7 @@
             "basis": "Plausible four-month synthetic planning horizon that covers the demo renewals; revisable through trials. Not a BMW procurement rule.",
             "source": "docs/gcsp/shared-contracts.md#order-plan--fucq-117",
             "sourceDate": "2026-11-07",
-            "policyVersion": "preview-072658e4a98cdebe2c472b72",
+            "policyVersion": "preview-5edc79cabf1f71679d35b1ff",
             "effectiveFrom": "2026-11-04T00:00:00.000Z"
           },
           {
@@ -346,7 +390,7 @@
             "basis": "Synthetic 200,000 GBP hard procurement envelope for the demo catalogue; no BMW budget or cost claim.",
             "source": "docs/gcsp/shared-contracts.md#order-plan--fucq-117",
             "sourceDate": "2026-11-07",
-            "policyVersion": "preview-072658e4a98cdebe2c472b72",
+            "policyVersion": "preview-5edc79cabf1f71679d35b1ff",
             "effectiveFrom": "2026-11-04T00:00:00.000Z"
           },
           {
@@ -357,12 +401,17 @@
             "basis": "Synthetic UK planning currency. Every catalogue unit cost must use this currency.",
             "source": "docs/gcsp/shared-contracts.md#order-plan--fucq-117",
             "sourceDate": "2026-11-07",
-            "policyVersion": "preview-072658e4a98cdebe2c472b72",
+            "policyVersion": "preview-5edc79cabf1f71679d35b1ff",
             "effectiveFrom": "2026-11-04T00:00:00.000Z"
           },
           {
             "key": "orderPlan.modelBounds",
             "value": [
+              {
+                "modelId": "f70-hatch",
+                "min": 0,
+                "max": 2
+              },
               {
                 "modelId": "g20-saloon",
                 "min": 0,
@@ -384,12 +433,17 @@
             "basis": "Synthetic per-model order limits over the orderPlan.catalog.v1 model ids; a model bound sums its sibling derivatives. Revisable through trials.",
             "source": "docs/gcsp/shared-contracts.md#order-plan--fucq-117",
             "sourceDate": "2026-11-07",
-            "policyVersion": "preview-072658e4a98cdebe2c472b72",
+            "policyVersion": "preview-5edc79cabf1f71679d35b1ff",
             "effectiveFrom": "2026-11-04T00:00:00.000Z"
           },
           {
             "key": "orderPlan.derivativeBounds",
             "value": [
+              {
+                "derivativeId": "f70-hatch-120",
+                "min": 0,
+                "max": 2
+              },
               {
                 "derivativeId": "g20-saloon-320i",
                 "min": 0,
@@ -413,10 +467,10 @@
             ],
             "unit": "new vehicles per derivative",
             "status": "assumed",
-            "basis": "Greg edited this synthetic order-plan constraint.",
+            "basis": "Greg edited this order-plan constraint.",
             "source": "greg-order-plan-constraints",
             "sourceDate": "2026-11-05",
-            "policyVersion": "preview-072658e4a98cdebe2c472b72",
+            "policyVersion": "preview-5edc79cabf1f71679d35b1ff",
             "effectiveFrom": "2026-11-04T00:00:00.000Z"
           },
           {
@@ -431,7 +485,7 @@
             "basis": "Prefer acceptable renewal coverage, then reduce unmatched stock; budget stays a hard limit. Not measured employee utility weights.",
             "source": "docs/gcsp/shared-contracts.md#order-plan--fucq-117",
             "sourceDate": "2026-11-07",
-            "policyVersion": "preview-072658e4a98cdebe2c472b72",
+            "policyVersion": "preview-5edc79cabf1f71679d35b1ff",
             "effectiveFrom": "2026-11-04T00:00:00.000Z"
           },
           {
@@ -442,7 +496,7 @@
             "basis": "Assumed eight-week production-to-release planning input; not a BMW delivery promise (round-2).",
             "source": "docs/gcsp/shared-contracts.md#policy-catalogue-and-provenance",
             "sourceDate": "2026-11-04",
-            "policyVersion": "preview-072658e4a98cdebe2c472b72",
+            "policyVersion": "preview-5edc79cabf1f71679d35b1ff",
             "effectiveFrom": "2026-11-04T00:00:00.000Z"
           }
         ],
@@ -457,12 +511,12 @@
       },
       "activePlan": {
         "contractVersion": "1.0.0",
-        "planId": "order-plan-76a8e648ced23df065631adacffa2c94c3bf66939a86c09172757564f635587c",
+        "planId": "order-plan-1e528581a306114369869ba1654df5739366d61a6fd84bb4dce36c0bcbcf23fc",
         "runId": "demo-5bf5c4dfd63f50a06b66661943d25cad",
         "asOf": "2026-11-05T09:00:00.000Z",
         "versions": {
-          "forecast": "a01c49a8998ef7ebc17a307a283c4cdd5a2c6f38adc6a694ea46e185a4fd3490",
-          "cohort": "0fb6116f8de0629adb29af5d437dd8fa00288441864a537b7e196fb338557cde",
+          "forecast": "c19a6726783d877e77ed4ae9d984881e482fb86be19a61f39f5981d714d46298",
+          "cohort": "fea45d449b9ff42038c09b8f2cc924cbb67fc11ad541e4ef6f18e28c29ff8f7e",
           "policy": "gcsp-policy-v1",
           "stock": "a486c73a2beb9e256fddde3acca645f379b814277033dd61175291a4ec2b2feb",
           "supply": "ccd0fa18528bea8dbcbfab17fad46aa8a38c6652a01ed0255ab08930b3aa7e84",
@@ -488,12 +542,17 @@
           },
           "complete": true,
           "optimalWithinDeclaredModel": true,
-          "visited": 144,
-          "feasibleCount": 52,
-          "matchingSteps": 29
+          "visited": 432,
+          "feasibleCount": 113,
+          "matchingSteps": 59
         },
         "status": "feasible",
         "quantities": [
+          {
+            "derivativeId": "f70-hatch-120",
+            "modelId": "f70-hatch",
+            "quantity": 0
+          },
           {
             "derivativeId": "g20-saloon-320i",
             "modelId": "g20-saloon",
@@ -516,6 +575,10 @@
           }
         ],
         "modelQuantities": [
+          {
+            "modelId": "f70-hatch",
+            "quantity": 0
+          },
           {
             "modelId": "g20-saloon",
             "quantity": 0
@@ -571,6 +634,10 @@
         },
         "bindingConstraints": [
           {
+            "id": "derivative:f70-hatch-120:min",
+            "detail": "Quantity meets minimum 0."
+          },
+          {
             "id": "derivative:g20-saloon-320i:min",
             "detail": "Quantity meets minimum 0."
           },
@@ -580,6 +647,10 @@
           },
           {
             "id": "derivative:g61-i5-40:min",
+            "detail": "Quantity meets minimum 0."
+          },
+          {
+            "id": "model:f70-hatch:min",
             "detail": "Quantity meets minimum 0."
           },
           {
@@ -597,6 +668,11 @@
             "kind": "zero-new-orders-baseline",
             "status": "feasible",
             "quantities": [
+              {
+                "derivativeId": "f70-hatch-120",
+                "modelId": "f70-hatch",
+                "quantity": 0
+              },
               {
                 "derivativeId": "g20-saloon-320i",
                 "modelId": "g20-saloon",
@@ -619,6 +695,10 @@
               }
             ],
             "modelQuantities": [
+              {
+                "modelId": "f70-hatch",
+                "quantity": 0
+              },
               {
                 "modelId": "g20-saloon",
                 "quantity": 0
@@ -664,6 +744,10 @@
             },
             "bindingConstraints": [
               {
+                "id": "derivative:f70-hatch-120:min",
+                "detail": "Quantity meets minimum 0."
+              },
+              {
                 "id": "derivative:g20-saloon-320i:min",
                 "detail": "Quantity meets minimum 0."
               },
@@ -677,6 +761,10 @@
               },
               {
                 "id": "derivative:g61-i5-40:min",
+                "detail": "Quantity meets minimum 0."
+              },
+              {
+                "id": "model:f70-hatch:min",
                 "detail": "Quantity meets minimum 0."
               },
               {
@@ -698,6 +786,7 @@
                 "renewalAt": "2027-02-15T23:59:59.999Z",
                 "gates": [
                   "allowance-exceeded",
+                  "derivative-representation-not-fully-eligible:f70-hatch-120",
                   "derivative-representation-not-fully-eligible:g20-saloon-320i",
                   "derivative-representation-not-fully-eligible:g20-saloon-330e",
                   "derivative-representation-not-fully-eligible:g61-i5-40",
@@ -715,9 +804,14 @@
             "status": "feasible",
             "quantities": [
               {
+                "derivativeId": "f70-hatch-120",
+                "modelId": "f70-hatch",
+                "quantity": 1
+              },
+              {
                 "derivativeId": "g20-saloon-320i",
                 "modelId": "g20-saloon",
-                "quantity": 1
+                "quantity": 0
               },
               {
                 "derivativeId": "g20-saloon-330e",
@@ -737,8 +831,12 @@
             ],
             "modelQuantities": [
               {
-                "modelId": "g20-saloon",
+                "modelId": "f70-hatch",
                 "quantity": 1
+              },
+              {
+                "modelId": "g20-saloon",
+                "quantity": 0
               },
               {
                 "modelId": "g21-touring",
@@ -772,12 +870,12 @@
               "basis": "unmatched-supply-within-horizon",
               "bySource": [
                 {
-                  "sourceId": "order:g20-saloon-320i",
+                  "sourceId": "order:f70-hatch-120",
                   "quantity": 1
                 }
               ]
             },
-            "spendMinor": 8100000,
+            "spendMinor": 7500000,
             "currency": "GBP",
             "orderQuantity": 2,
             "objective": {
@@ -796,11 +894,19 @@
             },
             "bindingConstraints": [
               {
+                "id": "derivative:g20-saloon-320i:min",
+                "detail": "Quantity meets minimum 0."
+              },
+              {
                 "id": "derivative:g20-saloon-330e:min",
                 "detail": "Quantity meets minimum 0."
               },
               {
                 "id": "derivative:g61-i5-40:min",
+                "detail": "Quantity meets minimum 0."
+              },
+              {
+                "id": "model:g20-saloon:min",
                 "detail": "Quantity meets minimum 0."
               },
               {
@@ -850,6 +956,11 @@
             "key": "orderPlan.modelBounds",
             "value": [
               {
+                "modelId": "f70-hatch",
+                "min": 0,
+                "max": 2
+              },
+              {
                 "modelId": "g20-saloon",
                 "min": 0,
                 "max": 4
@@ -876,6 +987,11 @@
           {
             "key": "orderPlan.derivativeBounds",
             "value": [
+              {
+                "derivativeId": "f70-hatch-120",
+                "min": 0,
+                "max": 2
+              },
               {
                 "derivativeId": "g20-saloon-320i",
                 "min": 0,
@@ -954,25 +1070,36 @@
             "derivativeId": "g20-saloon-320i",
             "modelId": "g20-saloon",
             "model": "3 Series Saloon",
-            "derivative": "320i"
+            "derivative": "320i",
+            "name": "BMW 3 Series Saloon 320i"
           },
           {
             "derivativeId": "g20-saloon-330e",
             "modelId": "g20-saloon",
             "model": "3 Series Saloon",
-            "derivative": "330e"
+            "derivative": "330e",
+            "name": "BMW 3 Series Saloon 330e"
           },
           {
             "derivativeId": "g21-touring-320i",
             "modelId": "g21-touring",
             "model": "3 Series Touring",
-            "derivative": "320i"
+            "derivative": "320i",
+            "name": "BMW 3 Series Touring 320i"
           },
           {
             "derivativeId": "g61-i5-40",
             "modelId": "g61-i5",
             "model": "i5 Touring",
-            "derivative": "eDrive40"
+            "derivative": "eDrive40",
+            "name": "BMW i5 eDrive40 Touring"
+          },
+          {
+            "derivativeId": "f70-hatch-120",
+            "modelId": "f70-hatch",
+            "model": "1 Series Sports Hatch",
+            "derivative": "120",
+            "name": "BMW 1 Series Sports Hatch 120"
           }
         ],
         "models": [
@@ -987,12 +1114,16 @@
           {
             "modelId": "g61-i5",
             "model": "i5 Touring"
+          },
+          {
+            "modelId": "f70-hatch",
+            "model": "1 Series Sports Hatch"
           }
         ]
       },
       "learned": {
         "status": "fallback",
-        "label": "Synthetic-trained model",
+        "label": "Learned model",
         "recommended": false,
         "submittable": false,
         "reason": "no-active-model",
@@ -1009,10 +1140,10 @@
       "stock"
     ],
     "current": {
-      "planId": "order-plan-76a8e648ced23df065631adacffa2c94c3bf66939a86c09172757564f635587c",
+      "planId": "order-plan-1e528581a306114369869ba1654df5739366d61a6fd84bb4dce36c0bcbcf23fc",
       "versions": {
-        "forecast": "a01c49a8998ef7ebc17a307a283c4cdd5a2c6f38adc6a694ea46e185a4fd3490",
-        "cohort": "0fb6116f8de0629adb29af5d437dd8fa00288441864a537b7e196fb338557cde",
+        "forecast": "c19a6726783d877e77ed4ae9d984881e482fb86be19a61f39f5981d714d46298",
+        "cohort": "fea45d449b9ff42038c09b8f2cc924cbb67fc11ad541e4ef6f18e28c29ff8f7e",
         "policy": "gcsp-policy-v1",
         "stock": "a486c73a2beb9e256fddde3acca645f379b814277033dd61175291a4ec2b2feb",
         "supply": "ccd0fa18528bea8dbcbfab17fad46aa8a38c6652a01ed0255ab08930b3aa7e84",
@@ -1029,15 +1160,15 @@
       "preview": false,
       "plan": {
         "contractVersion": "1.0.0",
-        "planId": "order-plan-0a1ef28b523ac84e217b39795e4bf3b3abe280a22e52dc71924840a9e30a9300",
+        "planId": "order-plan-033fae1b800d85614cf37e0dd9f22a453218c3aafb9f0185420c48116bcac18e",
         "runId": "demo-5bf5c4dfd63f50a06b66661943d25cad",
         "asOf": "2026-11-05T09:01:00.000Z",
         "versions": {
-          "forecast": "aa98996770300f1b0219551e63bb3bbf30533c23b759e8be2329df04e0b68682",
-          "cohort": "0fb6116f8de0629adb29af5d437dd8fa00288441864a537b7e196fb338557cde",
+          "forecast": "5e7c5a0606eb773dd2cd95586bcab6635cf58d2131a2db8beb7173773a06097b",
+          "cohort": "fea45d449b9ff42038c09b8f2cc924cbb67fc11ad541e4ef6f18e28c29ff8f7e",
           "policy": "gcsp-policy-v1",
           "stock": "a486c73a2beb9e256fddde3acca645f379b814277033dd61175291a4ec2b2feb",
-          "supply": "8e25c1d313b29fb9ac6113d0cd71571513888f8b1eda641d49124b84db8b118e",
+          "supply": "d153cf008027b041ce4556d7dc2d0e3e81c6dd35fa7568d66801bce7c5b48f19",
           "catalog": "gcsp-policy-v1:order-plan-catalog.v1",
           "clock": "2"
         },
@@ -1060,12 +1191,17 @@
           },
           "complete": true,
           "optimalWithinDeclaredModel": true,
-          "visited": 144,
-          "feasibleCount": 52,
-          "matchingSteps": 53
+          "visited": 432,
+          "feasibleCount": 113,
+          "matchingSteps": 114
         },
         "status": "feasible",
         "quantities": [
+          {
+            "derivativeId": "f70-hatch-120",
+            "modelId": "f70-hatch",
+            "quantity": 0
+          },
           {
             "derivativeId": "g20-saloon-320i",
             "modelId": "g20-saloon",
@@ -1088,6 +1224,10 @@
           }
         ],
         "modelQuantities": [
+          {
+            "modelId": "f70-hatch",
+            "quantity": 0
+          },
           {
             "modelId": "g20-saloon",
             "quantity": 0
@@ -1143,6 +1283,10 @@
         },
         "bindingConstraints": [
           {
+            "id": "derivative:f70-hatch-120:min",
+            "detail": "Quantity meets minimum 0."
+          },
+          {
             "id": "derivative:g20-saloon-320i:min",
             "detail": "Quantity meets minimum 0."
           },
@@ -1156,6 +1300,10 @@
           },
           {
             "id": "derivative:g61-i5-40:min",
+            "detail": "Quantity meets minimum 0."
+          },
+          {
+            "id": "model:f70-hatch:min",
             "detail": "Quantity meets minimum 0."
           },
           {
@@ -1178,6 +1326,11 @@
             "status": "feasible",
             "quantities": [
               {
+                "derivativeId": "f70-hatch-120",
+                "modelId": "f70-hatch",
+                "quantity": 0
+              },
+              {
                 "derivativeId": "g20-saloon-320i",
                 "modelId": "g20-saloon",
                 "quantity": 0
@@ -1199,6 +1352,10 @@
               }
             ],
             "modelQuantities": [
+              {
+                "modelId": "f70-hatch",
+                "quantity": 0
+              },
               {
                 "modelId": "g20-saloon",
                 "quantity": 0
@@ -1254,6 +1411,10 @@
             },
             "bindingConstraints": [
               {
+                "id": "derivative:f70-hatch-120:min",
+                "detail": "Quantity meets minimum 0."
+              },
+              {
                 "id": "derivative:g20-saloon-320i:min",
                 "detail": "Quantity meets minimum 0."
               },
@@ -1267,6 +1428,10 @@
               },
               {
                 "id": "derivative:g61-i5-40:min",
+                "detail": "Quantity meets minimum 0."
+              },
+              {
+                "id": "model:f70-hatch:min",
                 "detail": "Quantity meets minimum 0."
               },
               {
@@ -1290,9 +1455,14 @@
             "status": "feasible",
             "quantities": [
               {
+                "derivativeId": "f70-hatch-120",
+                "modelId": "f70-hatch",
+                "quantity": 1
+              },
+              {
                 "derivativeId": "g20-saloon-320i",
                 "modelId": "g20-saloon",
-                "quantity": 1
+                "quantity": 0
               },
               {
                 "derivativeId": "g20-saloon-330e",
@@ -1312,8 +1482,12 @@
             ],
             "modelQuantities": [
               {
-                "modelId": "g20-saloon",
+                "modelId": "f70-hatch",
                 "quantity": 1
+              },
+              {
+                "modelId": "g20-saloon",
+                "quantity": 0
               },
               {
                 "modelId": "g21-touring",
@@ -1347,12 +1521,12 @@
               "basis": "unmatched-supply-within-horizon",
               "bySource": [
                 {
-                  "sourceId": "order:g20-saloon-320i",
+                  "sourceId": "order:f70-hatch-120",
                   "quantity": 1
                 }
               ]
             },
-            "spendMinor": 3900000,
+            "spendMinor": 3300000,
             "currency": "GBP",
             "orderQuantity": 1,
             "objective": {
@@ -1371,6 +1545,10 @@
             },
             "bindingConstraints": [
               {
+                "id": "derivative:g20-saloon-320i:min",
+                "detail": "Quantity meets minimum 0."
+              },
+              {
                 "id": "derivative:g20-saloon-330e:min",
                 "detail": "Quantity meets minimum 0."
               },
@@ -1380,6 +1558,10 @@
               },
               {
                 "id": "derivative:g61-i5-40:min",
+                "detail": "Quantity meets minimum 0."
+              },
+              {
+                "id": "model:g20-saloon:min",
                 "detail": "Quantity meets minimum 0."
               },
               {
@@ -1433,6 +1615,11 @@
             "key": "orderPlan.modelBounds",
             "value": [
               {
+                "modelId": "f70-hatch",
+                "min": 0,
+                "max": 2
+              },
+              {
                 "modelId": "g20-saloon",
                 "min": 0,
                 "max": 4
@@ -1459,6 +1646,11 @@
           {
             "key": "orderPlan.derivativeBounds",
             "value": [
+              {
+                "derivativeId": "f70-hatch-120",
+                "min": 0,
+                "max": 2
+              },
               {
                 "derivativeId": "g20-saloon-320i",
                 "min": 0,
@@ -1543,10 +1735,41 @@
       },
       "replan": {
         "status": "replanned",
-        "submittedPlanId": "order-plan-a694a1b2a7c37452dbed1a157f6aff8318077061d7a446a6a4eb0dfd4b161a75",
+        "submittedPlanId": "order-plan-a9b35cffc7e94960f73628e5c030c2f7bfe7ac6352dfbbe49a74810adc82fe2f",
         "submittedAt": "2026-11-05T09:00:00.000Z",
-        "currentPlanId": "order-plan-0a1ef28b523ac84e217b39795e4bf3b3abe280a22e52dc71924840a9e30a9300",
-        "changes": [],
+        "currentPlanId": "order-plan-033fae1b800d85614cf37e0dd9f22a453218c3aafb9f0185420c48116bcac18e",
+        "changes": [
+          {
+            "key": "orderPlan.derivativeBounds",
+            "value": [
+              {
+                "derivativeId": "f70-hatch-120",
+                "min": 0,
+                "max": 2
+              },
+              {
+                "derivativeId": "g20-saloon-320i",
+                "min": 0,
+                "max": 3
+              },
+              {
+                "derivativeId": "g20-saloon-330e",
+                "min": 0,
+                "max": 2
+              },
+              {
+                "derivativeId": "g21-touring-320i",
+                "min": 2,
+                "max": 3
+              },
+              {
+                "derivativeId": "g61-i5-40",
+                "min": 0,
+                "max": 2
+              }
+            ]
+          }
+        ],
         "requests": [
           {
             "requestId": "request-ade349d7c5a96254209c384d655646ab",
@@ -1587,25 +1810,36 @@
             "derivativeId": "g20-saloon-320i",
             "modelId": "g20-saloon",
             "model": "3 Series Saloon",
-            "derivative": "320i"
+            "derivative": "320i",
+            "name": "BMW 3 Series Saloon 320i"
           },
           {
             "derivativeId": "g20-saloon-330e",
             "modelId": "g20-saloon",
             "model": "3 Series Saloon",
-            "derivative": "330e"
+            "derivative": "330e",
+            "name": "BMW 3 Series Saloon 330e"
           },
           {
             "derivativeId": "g21-touring-320i",
             "modelId": "g21-touring",
             "model": "3 Series Touring",
-            "derivative": "320i"
+            "derivative": "320i",
+            "name": "BMW 3 Series Touring 320i"
           },
           {
             "derivativeId": "g61-i5-40",
             "modelId": "g61-i5",
             "model": "i5 Touring",
-            "derivative": "eDrive40"
+            "derivative": "eDrive40",
+            "name": "BMW i5 eDrive40 Touring"
+          },
+          {
+            "derivativeId": "f70-hatch-120",
+            "modelId": "f70-hatch",
+            "model": "1 Series Sports Hatch",
+            "derivative": "120",
+            "name": "BMW 1 Series Sports Hatch 120"
           }
         ],
         "models": [
@@ -1620,12 +1854,16 @@
           {
             "modelId": "g61-i5",
             "model": "i5 Touring"
+          },
+          {
+            "modelId": "f70-hatch",
+            "model": "1 Series Sports Hatch"
           }
         ]
       },
       "learned": {
         "status": "fallback",
-        "label": "Synthetic-trained model",
+        "label": "Learned model",
         "recommended": false,
         "submittable": false,
         "reason": "no-active-model",
@@ -1642,7 +1880,7 @@
       "writes": "none",
       "message": "Preview only. Nothing is saved, published or ordered.",
       "activePolicyVersion": "gcsp-policy-v1",
-      "draftPolicyVersion": "preview-b1512b1df1049fb6c655b8a1",
+      "draftPolicyVersion": "preview-d630e5dcc3c072b75a2acb7e",
       "changes": [
         {
           "key": "orderPlan.budgetMinor",
@@ -1651,6 +1889,11 @@
         {
           "key": "orderPlan.modelBounds",
           "value": [
+            {
+              "modelId": "f70-hatch",
+              "min": 0,
+              "max": 2
+            },
             {
               "modelId": "g20-saloon",
               "min": 0,
@@ -1671,16 +1914,16 @@
       ],
       "plan": {
         "contractVersion": "1.0.0",
-        "planId": "order-plan-52a5ec2fabf57b0076aba8c7a23f7a6af8a363fc098127bd8ffde95448416a08",
+        "planId": "order-plan-099e97a568d7ce4d69577c35ed5705c83ec5c47114c16d4d593764efd752a32c",
         "runId": "demo-5bf5c4dfd63f50a06b66661943d25cad",
         "asOf": "2026-11-05T09:01:00.000Z",
         "versions": {
-          "forecast": "4f811178ac3b16b6dcb4cb8c9e80e0aeac1793f83820de7a90fa726d7d2cba0c",
-          "cohort": "0fb6116f8de0629adb29af5d437dd8fa00288441864a537b7e196fb338557cde",
-          "policy": "preview-b1512b1df1049fb6c655b8a1",
+          "forecast": "44e0bd0153162074c573931c34394108238dda5c9f10d1805aec020bf89959e4",
+          "cohort": "fea45d449b9ff42038c09b8f2cc924cbb67fc11ad541e4ef6f18e28c29ff8f7e",
+          "policy": "preview-d630e5dcc3c072b75a2acb7e",
           "stock": "a486c73a2beb9e256fddde3acca645f379b814277033dd61175291a4ec2b2feb",
-          "supply": "8e25c1d313b29fb9ac6113d0cd71571513888f8b1eda641d49124b84db8b118e",
-          "catalog": "preview-b1512b1df1049fb6c655b8a1:order-plan-catalog.v1",
+          "supply": "d153cf008027b041ce4556d7dc2d0e3e81c6dd35fa7568d66801bce7c5b48f19",
+          "catalog": "preview-d630e5dcc3c072b75a2acb7e:order-plan-catalog.v1",
           "clock": "2"
         },
         "limitations": [
@@ -1701,14 +1944,14 @@
             "matchingSteps": 2000000
           },
           "complete": true,
-          "visited": 144
+          "visited": 432
         },
         "status": "infeasible",
         "quantities": [],
         "conflicts": [
           {
             "id": "budget",
-            "detail": "Spend 45900000 exceeds 5000000 GBP minor units."
+            "detail": "Spend 52500000 exceeds 5000000 GBP minor units."
           },
           {
             "id": "model:g20-saloon:max",
@@ -1730,7 +1973,7 @@
             "basis": "Plausible four-month synthetic planning horizon that covers the demo renewals; revisable through trials. Not a BMW procurement rule.",
             "source": "docs/gcsp/shared-contracts.md#order-plan--fucq-117",
             "sourceDate": "2026-11-07",
-            "policyVersion": "preview-b1512b1df1049fb6c655b8a1",
+            "policyVersion": "preview-d630e5dcc3c072b75a2acb7e",
             "effectiveFrom": "2026-11-04T00:00:00.000Z"
           },
           {
@@ -1738,10 +1981,10 @@
             "value": 5000000,
             "unit": "GBP minor units",
             "status": "assumed",
-            "basis": "Greg edited this synthetic order-plan constraint.",
+            "basis": "Greg edited this order-plan constraint.",
             "source": "greg-order-plan-constraints",
             "sourceDate": "2026-11-05",
-            "policyVersion": "preview-b1512b1df1049fb6c655b8a1",
+            "policyVersion": "preview-d630e5dcc3c072b75a2acb7e",
             "effectiveFrom": "2026-11-04T00:00:00.000Z"
           },
           {
@@ -1752,12 +1995,17 @@
             "basis": "Synthetic UK planning currency. Every catalogue unit cost must use this currency.",
             "source": "docs/gcsp/shared-contracts.md#order-plan--fucq-117",
             "sourceDate": "2026-11-07",
-            "policyVersion": "preview-b1512b1df1049fb6c655b8a1",
+            "policyVersion": "preview-d630e5dcc3c072b75a2acb7e",
             "effectiveFrom": "2026-11-04T00:00:00.000Z"
           },
           {
             "key": "orderPlan.modelBounds",
             "value": [
+              {
+                "modelId": "f70-hatch",
+                "min": 0,
+                "max": 2
+              },
               {
                 "modelId": "g20-saloon",
                 "min": 0,
@@ -1776,15 +2024,20 @@
             ],
             "unit": "new vehicles per model",
             "status": "assumed",
-            "basis": "Greg edited this synthetic order-plan constraint.",
+            "basis": "Greg edited this order-plan constraint.",
             "source": "greg-order-plan-constraints",
             "sourceDate": "2026-11-05",
-            "policyVersion": "preview-b1512b1df1049fb6c655b8a1",
+            "policyVersion": "preview-d630e5dcc3c072b75a2acb7e",
             "effectiveFrom": "2026-11-04T00:00:00.000Z"
           },
           {
             "key": "orderPlan.derivativeBounds",
             "value": [
+              {
+                "derivativeId": "f70-hatch-120",
+                "min": 0,
+                "max": 2
+              },
               {
                 "derivativeId": "g20-saloon-320i",
                 "min": 0,
@@ -1811,7 +2064,7 @@
             "basis": "Synthetic per-derivative order limits over the orderPlan.catalog.v1 derivative ids; small enough for the exhaustive demo search. Revisable through trials.",
             "source": "docs/gcsp/shared-contracts.md#order-plan--fucq-117",
             "sourceDate": "2026-11-07",
-            "policyVersion": "preview-b1512b1df1049fb6c655b8a1",
+            "policyVersion": "preview-d630e5dcc3c072b75a2acb7e",
             "effectiveFrom": "2026-11-04T00:00:00.000Z"
           },
           {
@@ -1826,7 +2079,7 @@
             "basis": "Prefer acceptable renewal coverage, then reduce unmatched stock; budget stays a hard limit. Not measured employee utility weights.",
             "source": "docs/gcsp/shared-contracts.md#order-plan--fucq-117",
             "sourceDate": "2026-11-07",
-            "policyVersion": "preview-b1512b1df1049fb6c655b8a1",
+            "policyVersion": "preview-d630e5dcc3c072b75a2acb7e",
             "effectiveFrom": "2026-11-04T00:00:00.000Z"
           },
           {
@@ -1837,7 +2090,7 @@
             "basis": "Assumed eight-week production-to-release planning input; not a BMW delivery promise (round-2).",
             "source": "docs/gcsp/shared-contracts.md#policy-catalogue-and-provenance",
             "sourceDate": "2026-11-04",
-            "policyVersion": "preview-b1512b1df1049fb6c655b8a1",
+            "policyVersion": "preview-d630e5dcc3c072b75a2acb7e",
             "effectiveFrom": "2026-11-04T00:00:00.000Z"
           }
         ],
@@ -1869,15 +2122,15 @@
       },
       "activePlan": {
         "contractVersion": "1.0.0",
-        "planId": "order-plan-0a1ef28b523ac84e217b39795e4bf3b3abe280a22e52dc71924840a9e30a9300",
+        "planId": "order-plan-033fae1b800d85614cf37e0dd9f22a453218c3aafb9f0185420c48116bcac18e",
         "runId": "demo-5bf5c4dfd63f50a06b66661943d25cad",
         "asOf": "2026-11-05T09:01:00.000Z",
         "versions": {
-          "forecast": "aa98996770300f1b0219551e63bb3bbf30533c23b759e8be2329df04e0b68682",
-          "cohort": "0fb6116f8de0629adb29af5d437dd8fa00288441864a537b7e196fb338557cde",
+          "forecast": "5e7c5a0606eb773dd2cd95586bcab6635cf58d2131a2db8beb7173773a06097b",
+          "cohort": "fea45d449b9ff42038c09b8f2cc924cbb67fc11ad541e4ef6f18e28c29ff8f7e",
           "policy": "gcsp-policy-v1",
           "stock": "a486c73a2beb9e256fddde3acca645f379b814277033dd61175291a4ec2b2feb",
-          "supply": "8e25c1d313b29fb9ac6113d0cd71571513888f8b1eda641d49124b84db8b118e",
+          "supply": "d153cf008027b041ce4556d7dc2d0e3e81c6dd35fa7568d66801bce7c5b48f19",
           "catalog": "gcsp-policy-v1:order-plan-catalog.v1",
           "clock": "2"
         },
@@ -1900,12 +2153,17 @@
           },
           "complete": true,
           "optimalWithinDeclaredModel": true,
-          "visited": 144,
-          "feasibleCount": 52,
-          "matchingSteps": 53
+          "visited": 432,
+          "feasibleCount": 113,
+          "matchingSteps": 114
         },
         "status": "feasible",
         "quantities": [
+          {
+            "derivativeId": "f70-hatch-120",
+            "modelId": "f70-hatch",
+            "quantity": 0
+          },
           {
             "derivativeId": "g20-saloon-320i",
             "modelId": "g20-saloon",
@@ -1928,6 +2186,10 @@
           }
         ],
         "modelQuantities": [
+          {
+            "modelId": "f70-hatch",
+            "quantity": 0
+          },
           {
             "modelId": "g20-saloon",
             "quantity": 0
@@ -1983,6 +2245,10 @@
         },
         "bindingConstraints": [
           {
+            "id": "derivative:f70-hatch-120:min",
+            "detail": "Quantity meets minimum 0."
+          },
+          {
             "id": "derivative:g20-saloon-320i:min",
             "detail": "Quantity meets minimum 0."
           },
@@ -1996,6 +2262,10 @@
           },
           {
             "id": "derivative:g61-i5-40:min",
+            "detail": "Quantity meets minimum 0."
+          },
+          {
+            "id": "model:f70-hatch:min",
             "detail": "Quantity meets minimum 0."
           },
           {
@@ -2018,6 +2288,11 @@
             "status": "feasible",
             "quantities": [
               {
+                "derivativeId": "f70-hatch-120",
+                "modelId": "f70-hatch",
+                "quantity": 0
+              },
+              {
                 "derivativeId": "g20-saloon-320i",
                 "modelId": "g20-saloon",
                 "quantity": 0
@@ -2039,6 +2314,10 @@
               }
             ],
             "modelQuantities": [
+              {
+                "modelId": "f70-hatch",
+                "quantity": 0
+              },
               {
                 "modelId": "g20-saloon",
                 "quantity": 0
@@ -2094,6 +2373,10 @@
             },
             "bindingConstraints": [
               {
+                "id": "derivative:f70-hatch-120:min",
+                "detail": "Quantity meets minimum 0."
+              },
+              {
                 "id": "derivative:g20-saloon-320i:min",
                 "detail": "Quantity meets minimum 0."
               },
@@ -2107,6 +2390,10 @@
               },
               {
                 "id": "derivative:g61-i5-40:min",
+                "detail": "Quantity meets minimum 0."
+              },
+              {
+                "id": "model:f70-hatch:min",
                 "detail": "Quantity meets minimum 0."
               },
               {
@@ -2130,9 +2417,14 @@
             "status": "feasible",
             "quantities": [
               {
+                "derivativeId": "f70-hatch-120",
+                "modelId": "f70-hatch",
+                "quantity": 1
+              },
+              {
                 "derivativeId": "g20-saloon-320i",
                 "modelId": "g20-saloon",
-                "quantity": 1
+                "quantity": 0
               },
               {
                 "derivativeId": "g20-saloon-330e",
@@ -2152,8 +2444,12 @@
             ],
             "modelQuantities": [
               {
-                "modelId": "g20-saloon",
+                "modelId": "f70-hatch",
                 "quantity": 1
+              },
+              {
+                "modelId": "g20-saloon",
+                "quantity": 0
               },
               {
                 "modelId": "g21-touring",
@@ -2187,12 +2483,12 @@
               "basis": "unmatched-supply-within-horizon",
               "bySource": [
                 {
-                  "sourceId": "order:g20-saloon-320i",
+                  "sourceId": "order:f70-hatch-120",
                   "quantity": 1
                 }
               ]
             },
-            "spendMinor": 3900000,
+            "spendMinor": 3300000,
             "currency": "GBP",
             "orderQuantity": 1,
             "objective": {
@@ -2211,6 +2507,10 @@
             },
             "bindingConstraints": [
               {
+                "id": "derivative:g20-saloon-320i:min",
+                "detail": "Quantity meets minimum 0."
+              },
+              {
                 "id": "derivative:g20-saloon-330e:min",
                 "detail": "Quantity meets minimum 0."
               },
@@ -2220,6 +2520,10 @@
               },
               {
                 "id": "derivative:g61-i5-40:min",
+                "detail": "Quantity meets minimum 0."
+              },
+              {
+                "id": "model:g20-saloon:min",
                 "detail": "Quantity meets minimum 0."
               },
               {
@@ -2273,6 +2577,11 @@
             "key": "orderPlan.modelBounds",
             "value": [
               {
+                "modelId": "f70-hatch",
+                "min": 0,
+                "max": 2
+              },
+              {
                 "modelId": "g20-saloon",
                 "min": 0,
                 "max": 4
@@ -2299,6 +2608,11 @@
           {
             "key": "orderPlan.derivativeBounds",
             "value": [
+              {
+                "derivativeId": "f70-hatch-120",
+                "min": 0,
+                "max": 2
+              },
               {
                 "derivativeId": "g20-saloon-320i",
                 "min": 0,
@@ -2394,25 +2708,36 @@
             "derivativeId": "g20-saloon-320i",
             "modelId": "g20-saloon",
             "model": "3 Series Saloon",
-            "derivative": "320i"
+            "derivative": "320i",
+            "name": "BMW 3 Series Saloon 320i"
           },
           {
             "derivativeId": "g20-saloon-330e",
             "modelId": "g20-saloon",
             "model": "3 Series Saloon",
-            "derivative": "330e"
+            "derivative": "330e",
+            "name": "BMW 3 Series Saloon 330e"
           },
           {
             "derivativeId": "g21-touring-320i",
             "modelId": "g21-touring",
             "model": "3 Series Touring",
-            "derivative": "320i"
+            "derivative": "320i",
+            "name": "BMW 3 Series Touring 320i"
           },
           {
             "derivativeId": "g61-i5-40",
             "modelId": "g61-i5",
             "model": "i5 Touring",
-            "derivative": "eDrive40"
+            "derivative": "eDrive40",
+            "name": "BMW i5 eDrive40 Touring"
+          },
+          {
+            "derivativeId": "f70-hatch-120",
+            "modelId": "f70-hatch",
+            "model": "1 Series Sports Hatch",
+            "derivative": "120",
+            "name": "BMW 1 Series Sports Hatch 120"
           }
         ],
         "models": [
@@ -2427,12 +2752,16 @@
           {
             "modelId": "g61-i5",
             "model": "i5 Touring"
+          },
+          {
+            "modelId": "f70-hatch",
+            "model": "1 Series Sports Hatch"
           }
         ]
       },
       "learned": {
         "status": "fallback",
-        "label": "Synthetic-trained model",
+        "label": "Learned model",
         "recommended": false,
         "submittable": false,
         "reason": "no-active-model",
