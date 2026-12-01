@@ -344,6 +344,8 @@ export async function startComposition({ caseId = 'f548', ordering = 'synthetic'
       GCSP_APPROVALS_PROVIDER: caseId === 'f556-blocked' ? 'none' : 'synthetic',
       GCSP_DOCUMENTS_PROVIDER: 'synthetic', GCSP_APPOINTMENTS_PROVIDER: 'synthetic', GCSP_RETURNS_PROVIDER: 'synthetic',
     } : {};
+    // FUCQ-627: the f561 selector checks start the Declined order journey, which needs the synthetic approvals provider.
+    const selectorProviders = caseId === 'f561' ? { GCSP_APPROVALS_PROVIDER: 'synthetic', GCSP_APPOINTMENTS_PROVIDER: 'synthetic' } : {};
     const casePolicy = (key, edits) => {
       const source = readFileSync(path.join(ROOT, 'server/gcsp/policy/seed-v1.json'));
       const policy = JSON.parse(source); const matches = policy.assumptions.filter((row) => row.key === key);
@@ -383,6 +385,7 @@ export async function startComposition({ caseId = 'f548', ordering = 'synthetic'
       GCSP_SUPPLY_PROVIDER: 'tranche-plan', GCSP_SUPPLY_TRANCHE_PLAN_FILE: planFile,
       GCSP_ALLOCATION_CANDIDATES_PROVIDER: 'recommendation',
       ...ordersProviders,
+      ...selectorProviders,
       GCSP_CLAIMS_SWEEP_INTERVAL: '10m', GCSP_NOTIFY_DRAIN_INTERVAL: '10m',
       GCSP_PUBLIC_BASE_URL: caseId === 'f561' ? origins.web : 'https://gcsp-proof.example.test',
     };

@@ -13,11 +13,14 @@ import gcsp.api.policy.PolicyRead;
 import gcsp.api.policy.PolicyResult;
 import gcsp.api.policy.PolicyService;
 import gcsp.api.supply.GeneratedSupplyProvider;
+import java.util.Set;
 
-/** Main's frozen input only: actual brief commands, with no released stock, holds, offers or notifications. */
+/** A reviewed journey's frozen input only: actual brief commands, with no released stock, holds, offers or notifications. */
 final class MainJourneyStart {
 
     static final String SCENARIO_ID = "main-successful-journey";
+    static final String DECLINED_ORDER_ID = "declined-order";
+    private static final Set<String> REVIEWED = Set.of(SCENARIO_ID, DECLINED_ORDER_ID);
     private static final JsonNodeFactory F = JsonNodeFactory.instance;
     private final BriefService briefs;
     private final PolicyService policy;
@@ -38,32 +41,38 @@ final class MainJourneyStart {
         this.generated = generated;
     }
 
+    /** The one reviewed-loader allowlist: Main plus the journeys that reuse its starting inputs. */
+    static boolean supports(String scenarioId) {
+        return REVIEWED.contains(scenarioId);
+    }
+
     ClockResult load(RunContext run, ScenarioCatalogue.Entry scenario) {
         if (scenario.mechanics()) return ClockResult.ok(F.objectNode());
-        if (!SCENARIO_ID.equals(scenario.scenarioId())) return unavailable("scenario-loader-unavailable");
+        String id = scenario.scenarioId();
+        if (!supports(id)) return unavailable("scenario-loader-unavailable");
         var time = clock.now(run.environmentId(), run.runId());
         if (time.isEmpty()) return unavailable("scenario-clock-unavailable");
         PolicyRead current = new PolicyRead(run.runId(), time.get().now().toString(), null);
         PolicyResult active = policy.getActiveVersion(current);
         if (!active.ok()) return unavailable("scenario-brief-policy-unavailable");
         PolicyRead read = new PolicyRead(run.runId(), current.asOf(), active.policyVersion());
-        JsonNode input = file.scenario(SCENARIO_ID).orElseThrow().path("inputs").path("briefs").get(0);
+        JsonNode selected = file.scenario(id).orElseThrow();
+        JsonNode input = selected.path("inputs").path("briefs").get(0);
         String employee = file.person(input.path("principalId").asText()).orElseThrow().path("employeeId").asText();
-        BriefResult paula = confirm(run, read, active.policyVersion(), employee, input.path("principalId").asText(), input, "main");
+        BriefResult paula = confirm(run, read, active.policyVersion(), employee, input.path("principalId").asText(), input, "main", id);
         if (!(paula instanceof BriefResult.Ok)) return paula == null ? unavailable("scenario-brief-policy-unavailable") : failure(paula);
         for (JsonNode person : file.cohort()) {
-            String id = person.path("employeeId").asText();
-            BriefResult done = confirm(run, read, active.policyVersion(), id, id, person.path("brief"), "main:cohort:" + id);
+            String who = person.path("employeeId").asText();
+            BriefResult done = confirm(run, read, active.policyVersion(), who, who, person.path("brief"), "main:cohort:" + who, id);
             if (!(done instanceof BriefResult.Ok)) return done == null ? unavailable("scenario-brief-policy-unavailable") : failure(done);
         }
         if (generated != null) {
-            JsonNode scenarioInput = file.scenario(SCENARIO_ID).orElseThrow();
             JsonNode tranche = null;
-            for (JsonNode candidate : scenarioInput.path("inputs").path("stockTranches")) {
+            for (JsonNode candidate : selected.path("inputs").path("stockTranches")) {
                 if ("generated-stock".equals(candidate.path("source").asText())) { tranche = candidate; break; }
             }
             if (tranche == null) return unavailable("scenario-generated-tranche-unavailable");
-            ClockResult prepared = generated.prepare(run, active.policyVersion(), time.get().now(), scenarioInput, tranche);
+            ClockResult prepared = generated.prepare(run, active.policyVersion(), time.get().now(), selected, tranche);
             if (!prepared.ok()) return prepared;
         }
         return ClockResult.ok(F.objectNode().put("briefVersion", 1));
@@ -71,8 +80,8 @@ final class MainJourneyStart {
 
     /** Saves then confirms one frozen brief input through the actual brief commands; null when the policy cannot shape it. */
     private BriefResult confirm(RunContext run, PolicyRead read, String policyVersion, String employee, String principal,
-            JsonNode input, String command) {
-        ObjectNode content = content(policy, read, input, "scenario:" + SCENARIO_ID);
+            JsonNode input, String command, String scenarioId) {
+        ObjectNode content = content(policy, read, input, "scenario:" + scenarioId);
         if (content == null) return null;
         BriefScope scope = new BriefScope(run.environmentId(), run.runId(), employee, principal, policyVersion);
         ObjectNode draft = F.objectNode().put("commandId", "scenario-start:" + command + ":draft")

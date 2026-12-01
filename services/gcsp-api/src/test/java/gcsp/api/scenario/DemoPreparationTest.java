@@ -144,7 +144,7 @@ class DemoPreparationTest {
         ScenarioService s = fx.service();
         JsonNode catalogue = ((ClockResult.Ok) s.catalogue(fx.presenter(RUN))).value();
         assertEquals("gcsp-scenario-catalogue-v1", catalogue.get("catalogueVersion").textValue());
-        assertEquals(9, catalogue.get("scenarios").size());
+        assertEquals(10, catalogue.get("scenarios").size());
         for (JsonNode e : catalogue.get("scenarios")) {
             boolean mechanics = "mechanics".equals(e.get("kind").textValue());
             assertEquals(mechanics, e.get("availability").get("available").booleanValue());

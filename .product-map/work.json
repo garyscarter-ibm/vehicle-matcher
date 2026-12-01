@@ -14511,6 +14511,39 @@
           "evidence": "f335 browser run on final commit not run (brief: no web-e2e); batch full suites pending"
         }
       ]
+    },
+    {
+      "id": "FUCQ-627",
+      "title": "Java demo scenarios for a declined order and a retailer-proposed handover time",
+      "type": "Story",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-627",
+      "branch": "dev/DEV-2026-12-01-tamsinor-015",
+      "component_ids": [
+        "demo-control"
+      ],
+      "unsliced": false,
+      "observed_at": "2026-12-01T17:10:59Z",
+      "slices": [
+        {
+          "id": "declined-order",
+          "status": "complete",
+          "title": "Declined-order journey",
+          "observed_at": "2026-12-01T17:10:59Z",
+          "evidence": "S1 reviewed by story-owner; 103 tests in scenario, approvals, presenter and clock packages pass, DeclinedOrderScenarioHttpTest executed; browser f561 pending on final commit"
+        },
+        {
+          "id": "proposed-handover",
+          "status": "not-started",
+          "title": "Retailer-proposed handover journey"
+        },
+        {
+          "id": "integration",
+          "status": "not-started",
+          "title": "Integration: final validation, presenter spec and f561"
+        }
+      ]
     }
   ]
 }

@@ -50,7 +50,7 @@ public final class ScenarioCatalogue {
         for (JsonNode s : file.scenarios()) {
             boolean mechanics = "mechanics".equals(s.get("kind").textValue());
             List<String> missing = new ArrayList<>();
-            boolean reviewed = MainJourneyStart.SCENARIO_ID.equals(s.path("scenarioId").asText());
+            boolean reviewed = MainJourneyStart.supports(s.path("scenarioId").asText());
             if (!mechanics) s.get("requiredCapabilities").forEach(c -> {
                 if (!reviewed || !capabilities.contains(c.textValue())) missing.add(c.textValue());
             });
