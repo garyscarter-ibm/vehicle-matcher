@@ -65,6 +65,28 @@ describe('manual selected-car review composition', () => {
     fixture.componentRef.setInput('selection', { orderUuid: 'selected', snapshot: { display: {} } } as unknown as ManualHandoff);
     fixture.detectChanges(); expect(text()).not.toContain('Reserve this car to review'); expect(button('Continue to order review').disabled).toBe(true);
   });
+  it('shows only the primary action and Change car outside the More options disclosure', () => {
+    const root = fixture.nativeElement as HTMLElement; const more = root.querySelector('details.manual-more-options')!;
+    expect(more.querySelector('summary')?.textContent?.trim()).toBe('More options');
+    const outside = Array.from(root.querySelectorAll('.manual-choice > button, .manual-choice > .gcsp-actions button')).map((b) => b.textContent?.trim());
+    expect(outside).toEqual(['Continue to order review', 'Change car']);
+    expect(Array.from(more.querySelectorAll('button')).map((b) => b.textContent?.trim())).toEqual(['Back', 'Edit choices', 'Cancel review', 'Check current claim']);
+    const order = Array.from(root.querySelectorAll('.manual-choice button, .manual-choice summary')).map((n) => n.textContent?.trim());
+    expect(order.slice(-7)).toEqual(['Continue to order review', 'Change car', 'More options', 'Back', 'Edit choices', 'Cancel review', 'Check current claim']);
+  });
+  it('keeps every moved action wired to its handler', () => {
+    const outputs = { back: vi.fn(), edit: vi.fn(), cancel: vi.fn(), check: vi.fn(), browse: vi.fn() };
+    for (const [name, handler] of Object.entries(outputs)) (fixture.componentInstance as unknown as Record<string, { subscribe(fn: () => void): void }>)[name].subscribe(handler);
+    for (const label of ['Back', 'Edit choices', 'Cancel review', 'Check current claim', 'Change car']) button(label).click();
+    for (const handler of Object.values(outputs)) expect(handler).toHaveBeenCalledOnce();
+  });
+  it('keeps disabled and busy states on the moved actions', () => {
+    fixture.componentRef.setInput('projection', { ...projection(), canRelease: false }); fixture.detectChanges();
+    for (const label of ['Back', 'Edit choices', 'Cancel review']) expect(button(label).disabled).toBe(true);
+    expect(button('Check current claim').disabled).toBe(false);
+    fixture.componentRef.setInput('busy', true); fixture.detectChanges();
+    for (const label of ['Back', 'Edit choices', 'Cancel review', 'Check current claim', 'Change car']) expect(button(label).disabled).toBe(true);
+  });
   it('requires a deliberate recovery action and blocks review/release while unresolved', () => {
     const resume = vi.fn(); fixture.componentInstance.resume.subscribe(resume);
     fixture.componentRef.setInput('projection', { ...projection(), state: 'resume-required', canReview: false }); fixture.detectChanges();

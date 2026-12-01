@@ -31,12 +31,17 @@
           <button gcspButton type="button" [disabled]="busy() || (editingSummary() ? detailsDirty() || !projection().reviewDetails?.editable || !projection().reviewDetails?.reviewDetailsVersion : !projection().canReview)" (click)="continue.emit()">{{ editingSummary() ? 'Return to order review' : 'Continue to order review' }}</button>
         }
         <div class="gcsp-actions">
-          <button gcspButton variant="ghost" type="button" [disabled]="!projection().canRelease || busy()" (click)="back.emit()">Back</button>
-          <button gcspButton variant="ghost" type="button" [disabled]="!projection().canRelease || busy()" (click)="cancel.emit()">Cancel review</button>
-          <button gcspButton variant="ghost" type="button" [disabled]="!projection().canRelease || busy()" (click)="edit.emit()">Edit choices</button>
           <button gcspButton variant="ghost" type="button" [disabled]="quoted() ? !projection().canRelease || busy() : busy()" (click)="browse.emit()">Change car</button>
         </div>
-        <button gcspButton variant="ghost" type="button" [disabled]="busy()" (click)="check.emit()">Check current claim</button>
+        <details class="manual-more-options">
+          <summary>More options</summary>
+          <div class="gcsp-actions">
+            <button gcspButton variant="ghost" type="button" [disabled]="!projection().canRelease || busy()" (click)="back.emit()">Back</button>
+            <button gcspButton variant="ghost" type="button" [disabled]="!projection().canRelease || busy()" (click)="edit.emit()">Edit choices</button>
+            <button gcspButton variant="ghost" type="button" [disabled]="!projection().canRelease || busy()" (click)="cancel.emit()">Cancel review</button>
+            <button gcspButton variant="ghost" type="button" [disabled]="busy()" (click)="check.emit()">Check current claim</button>
+          </div>
+        </details>
       </section>
     </div>
   }

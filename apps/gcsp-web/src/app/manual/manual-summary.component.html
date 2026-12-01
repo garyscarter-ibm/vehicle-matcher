@@ -90,10 +90,15 @@
       </div>
     </section>
     <div class="gcsp-actions gcsp-print-hidden">
-      <button gcspButton variant="ghost" type="button" [disabled]="busy() || resumeRequired()" (click)="back.emit()">Back</button>
       <button gcspButton variant="ghost" type="button" [disabled]="!projection().canRelease || busy()" (click)="browse.emit()">Change car</button>
-      <button gcspButton variant="ghost" type="button" [disabled]="!projection().canRelease || busy()" (click)="cancel.emit()">Cancel review</button>
-      <button gcspButton variant="ghost" type="button" [disabled]="busy()" (click)="check.emit()">Check current claim</button>
     </div>
+    <details class="manual-more-options gcsp-print-hidden">
+      <summary>More options</summary>
+      <div class="gcsp-actions">
+        <button gcspButton variant="ghost" type="button" [disabled]="busy() || resumeRequired()" (click)="back.emit()">Back</button>
+        <button gcspButton variant="ghost" type="button" [disabled]="!projection().canRelease || busy()" (click)="cancel.emit()">Cancel review</button>
+        <button gcspButton variant="ghost" type="button" [disabled]="busy()" (click)="check.emit()">Check current claim</button>
+      </div>
+    </details>
   }
 </section>

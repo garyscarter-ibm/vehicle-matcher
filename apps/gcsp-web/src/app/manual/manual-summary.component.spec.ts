@@ -24,6 +24,16 @@ describe('manual final review and actual outcome composition', () => {
     fixture.componentRef.setInput('projection', projection()); fixture.detectChanges(); });
   afterEach(() => { fixture.destroy(); TestBed.resetTestingModule(); });
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
+  it('keeps Change car visible and moves Back, Cancel review and Check current claim into More options', () => {
+    const root = fixture.nativeElement as HTMLElement; const more = root.querySelector('details.manual-more-options')!;
+    const handlers = { back: vi.fn(), cancel: vi.fn(), check: vi.fn(), browse: vi.fn() };
+    for (const [name, handler] of Object.entries(handlers)) (fixture.componentInstance as unknown as Record<string, { subscribe(fn: () => void): void }>)[name].subscribe(handler);
+    expect(more.querySelector('summary')?.textContent?.trim()).toBe('More options');
+    expect(Array.from(root.querySelectorAll('.manual-summary > .gcsp-actions button')).map((b) => b.textContent?.trim())).toEqual(['Change car']);
+    expect(Array.from(more.querySelectorAll('button')).map((b) => b.textContent?.trim())).toEqual(['Back', 'Cancel review', 'Check current claim']);
+    for (const b of Array.from(root.querySelectorAll<HTMLButtonElement>('.manual-summary > .gcsp-actions button, details.manual-more-options button'))) b.click();
+    for (const handler of Object.values(handlers)) expect(handler).toHaveBeenCalledOnce();
+  });
   it('reads back six cards with mapped edit controls before explicit submission', () => {
     const root = fixture.nativeElement as HTMLElement;
     const headings = Array.from(root.querySelectorAll('h2')).map((node) => node.textContent?.trim());
