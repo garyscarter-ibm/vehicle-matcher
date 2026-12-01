@@ -140,3 +140,18 @@ Russell is AFK overnight. He said: act on his answers, then pick up stories; if 
   - the hiding is recorded as an accepted divergence.
   The question is on FUCQ-607 in Jira.
 - FUCQ-606: Cecil Turtle hit the turn limit mid-run and was resumed to finish the runs and commit.
+
+## Update 03:50 UTC
+
+- **Merged and closed:**
+  - FUCQ-607 (a8c90b83d): test-only fixes for f266, f539 and f339.
+  - FUCQ-606 (8a8430dd1): the cohort, Greg included, shifted +60 days. Interim, good until about 2027-01-23 wall time. Java 391/0; Angular account 175/175.
+  - FUCQ-350 (519b0d2db): partial. 14 non-login cohort employees make Greg's brief and demand counts exact. The offer tiles still read "fewer than 5". Java 173/0 after merging 606.
+- **Java CI 46569954401** is dispatched at 4979d260d (FUCQ-606 included; FUCQ-350 not). The java lease is held until 05:38Z. Next: download artifacts, record the batches.md line, release the lease.
+- **web-e2e:** Captain Flack is running 4 chunks at 527e7ec6e, with lease until 05:40Z and worktree batch-web-e2e-20261201-0350. Next: record the line, release the lease, drop the worktree.
+- **For Russell or Gary:**
+  - f552 parity sign-off (FUCQ-607 comment).
+  - FUCQ-606 option A (dates relative to the run clock).
+  - FUCQ-350: accepted offer counted as both accepted and selected?
+  - FUCQ-338 recommendation.
+  - FUCQ-394 priority.
