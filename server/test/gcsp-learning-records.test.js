@@ -667,7 +667,7 @@ test('retained small synthetic dataset reproduces its full policy input and pass
   const fixture = JSON.parse(await readFile(new URL('./fixtures/gcsp-learning-dataset.json', import.meta.url), 'utf8'));
   const snapshot = await prepareLearning(learningSource({ 'learning.cohortSize': 3, 'learning.cycles': 2 }));
   for (const [path, expected] of [
-    ['../gcsp/policy/seed-v1.json', '23ce0fef1d65e9e54c3b6ddc65361f2abd92e0bb8071c05b4f9797daafad4591'],
+    ['../gcsp/policy/seed-v1.json', 'ed30da9c9e7e4a43d3873b260edd54e0b0a7ecd2ffbde613bc0ac9b8b41dea85'],
     ['../gcsp/predict/records/policy-definitions.json', 'c083ed58abcde595ac0cbf077b319b9102795506efb736c980d5f0cdba840143'],
   ]) assert.equal(createHash('sha256').update(await readFile(new URL(path, import.meta.url))).digest('hex'), expected);
   assert.equal(learningDefinitions.digest, 'a49f54884322f5993faf510aa8f5cea6e4a9c02e9fae2d2ddfefd350a69d7782');

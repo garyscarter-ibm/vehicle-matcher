@@ -9,10 +9,10 @@ const T1 = '2026-11-05T09:01:00.000Z';
 const BASIS = 'deterministic-acceptable-matching-before-renewal';
 // Long names on purpose: the panel must wrap them.
 const CATALOGUE = [
-  { id: 'g20-saloon-320i', modelId: 'g20-saloon', model: '3 Series Saloon', derivative: '320i', cost: 3900000, max: 3 },
-  { id: 'g20-saloon-330e', modelId: 'g20-saloon', model: '3 Series Saloon', derivative: '330e', cost: 4600000, max: 2 },
-  { id: 'g21-touring-320i', modelId: 'g21-touring', model: '3 Series Touring', derivative: '320i', cost: 4200000, max: 3 },
-  { id: 'g61-i5-40', modelId: 'g61-i5', model: 'i5 Touring', derivative: 'eDrive40 M Sport Pro with Technology Plus and Comfort Packs', cost: 6200000, max: 2 },
+  { id: 'g20-saloon-320i', modelId: 'g20-saloon', model: '3 Series Saloon', derivative: '320i', name: 'BMW 3 Series Saloon 320i', cost: 3900000, max: 3 },
+  { id: 'g20-saloon-330e', modelId: 'g20-saloon', model: '3 Series Saloon', derivative: '330e', name: 'BMW 3 Series Saloon 330e', cost: 4600000, max: 2 },
+  { id: 'g21-touring-320i', modelId: 'g21-touring', model: '3 Series Touring', derivative: '320i', name: 'BMW 3 Series Touring 320i', cost: 4200000, max: 3 },
+  { id: 'g61-i5-40', modelId: 'g61-i5', model: 'i5 Touring', derivative: 'eDrive40 M Sport Pro with Technology Plus and Comfort Packs', name: 'BMW i5 eDrive40 Touring', cost: 6200000, max: 2 },
 ];
 const MODEL_MAX = { 'g20-saloon': 4, 'g21-touring': 3, 'g61-i5': 2 };
 const TOURING = 'g21-touring-320i';
@@ -50,7 +50,7 @@ const learnedAvailable = (base) => {
     differences: differencesFor(base, plan) };
 };
 const presentation = () => ({ forecastBasis: 'expressed-saved-demand', editableKeys: ['orderPlan.modelBounds', 'orderPlan.derivativeBounds', 'orderPlan.budgetMinor'],
-  currency: 'GBP', derivatives: CATALOGUE.map((d) => ({ derivativeId: d.id, modelId: d.modelId, model: d.model, derivative: d.derivative })),
+  currency: 'GBP', derivatives: CATALOGUE.map((d) => ({ derivativeId: d.id, modelId: d.modelId, model: d.model, derivative: d.derivative, name: d.name })),
   models: Object.keys(MODEL_MAX).map((modelId) => ({ modelId, model: CATALOGUE.find((d) => d.modelId === modelId).model })) });
 
 const provenance = (policyVersion, { budget = 20000000, derivativeMax = {}, modelMin = {} } = {}) => {

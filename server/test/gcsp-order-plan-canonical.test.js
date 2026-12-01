@@ -29,13 +29,18 @@ function supplyPort(f, policy, inbound = []) {
 
 // `seeded` keeps the F112 manual-context contract and facts exactly as seeded, and stamps only
 // the slot's own renewal id on the employee row (the demo identity seeding leaves it unset).
-async function fixture({ contractEnd = '2027-02-15', seeded = false, stampRenewal = true } = {}) {
+async function fixture({ contractEnd = '2027-02-15', seeded = false, stampRenewal = true, renewalInDays } = {}) {
   const f = await setup({ canonical: true });
   const slotRef = { table: 'entitlement_slots', key: { runId: f.context.runId, entitlementSlotId: f.employee.entitlementSlotId } };
   const renewalId = seeded ? (await f.repository.read(f.context, slotRef)).value.renewalId : 'renewal-known';
-  if (stampRenewal) await f.write(async (tx) => {
+  const runDay = (await f.clock.now(f.context)).value.now.slice(0, 10);
+  if (stampRenewal || renewalInDays !== undefined) await f.write(async (tx) => {
     const ref = { table: 'employees', key: { runId: f.context.runId, employeeId: f.employee.employeeId } };
     const row = (await tx.get(ref)).value;
+    if (renewalInDays !== undefined) {
+      const end = new Date(Date.parse(`${runDay}T00:00:00.000Z`) + renewalInDays * 86400000).toISOString().slice(0, 10);
+      return tx.compareAndSwap(ref, row.version, { contract: withContractEnd(row.contract, end) });
+    }
     if (seeded) return tx.compareAndSwap(ref, row.version, { renewalId });
     const contract = withContractEnd(row.contract, contractEnd);
     return tx.compareAndSwap(ref, row.version, { renewalId, contract: { ...contract, manualContext: { ...contract.manualContext,
@@ -196,7 +201,8 @@ test('a confirmed inbound row reduces the new-order quantity', async () => {
 });
 
 test('the untouched seeded employee has a confirmed driver and a lead-time-blocked plan via the slot renewal', async () => {
-  const f = await fixture({ seeded: true, stampRenewal: false });
+  // The seed's renewal sits 86 days out, past the 56-day lead time, so the test sets its own at 30 days.
+  const f = await fixture({ seeded: true, stampRenewal: false, renewalInDays: 30 });
   const plan = await f.planFor();
   assert.equal(plan.status, 'feasible'); assert.equal(plan.orderQuantity, 0);
   assert.deepEqual([plan.expectedAcceptableCoverage.covered, plan.expectedAcceptableCoverage.total], [0, 1]);

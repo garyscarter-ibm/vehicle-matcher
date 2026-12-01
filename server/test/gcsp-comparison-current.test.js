@@ -14,7 +14,7 @@ import { validContact } from '../gcsp/manual-context/index.js';
 // FUCQ-576: current central policy selected on 2026-11-23; complete causal ledger:
 // docs/gcsp/evidence/fucq-576/field-causality.md (source lineage 94a9eaf0/ac6bccdc).
 const fixturePolicyPin = Object.freeze({
-  seedSha256: '23ce0fef1d65e9e54c3b6ddc65361f2abd92e0bb8071c05b4f9797daafad4591',
+  seedSha256: 'ed30da9c9e7e4a43d3873b260edd54e0b0a7ecd2ffbde613bc0ac9b8b41dea85',
   policyVersion: 'gcsp-policy-v1',
   policyHash: 'c0106882da69259021845df1a26128b218ac7dc7b79d5b528fe3806af7dff994',
 });

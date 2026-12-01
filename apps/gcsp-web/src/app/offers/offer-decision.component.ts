@@ -25,6 +25,8 @@ export class OfferDecisionComponent {
   readonly state = this.store.state;
   readonly offer = this.store.offer;
   readonly isPending = computed(() => { const offer = this.offer(); return !!offer && offerPresentationState(offer) === 'pending'; });
+  /** A declined offer's follow-up has its own status check, so this one is omitted there. */
+  readonly followupChecks = computed(() => { const offer = this.offer(); return offer?.state === 'declined' && !!offer.followup; });
   readonly prefix = `offer-decision-${++sequence}`;
   private readonly drawer = viewChild(SideDrawerComponent);
   private readonly element: ElementRef<HTMLElement> = inject(ElementRef);

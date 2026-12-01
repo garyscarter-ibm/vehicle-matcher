@@ -40,6 +40,12 @@ describe('OfferFollowup source action composition', () => {
     const button = Array.from(root.querySelectorAll('button')).find(button => button.textContent?.includes('Open this offer'))!;
     source(button); const opened = vi.fn(); fixture.componentInstance.offerOpened.subscribe(opened); button.click(); expect(opened).toHaveBeenCalledWith('offer-2');
   });
+  it('keeps the saved answer visible, with one status action and no quote or version text', async () => {
+    const { root } = await render('ready', savedFollowup());
+    expect(root.textContent).toContain('Change saved'); expect(root.textContent).toMatch(/Body\s*style\s*SUV/);
+    expect(root.textContent).not.toMatch(/version|Quote source|No new match score/i);
+    expect(Array.from(root.querySelectorAll('button')).filter(button => /^Check /.test(button.textContent ?? '')).map(button => button.textContent?.trim())).toEqual(['Check next-offer status']);
+  });
   it('renders the confirmed Activity exit as a source anchor with the existing route', async () => {
     const { root } = await render('ready', savedFollowup()); const link = root.querySelector('a[data-followup-link="activity"]');
     source(link); expect(link?.getAttribute('href')).toBe('/activity');

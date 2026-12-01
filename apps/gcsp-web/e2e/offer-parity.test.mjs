@@ -577,7 +577,13 @@ test('FUCQ-555: real offer decision support and exits against frozen Main inputs
       comparison: 'Actual values retained side by side; no timestamp normalization or added timestamp parity assertion.' };
     assert.equal(brief.brief.briefVersion, question.briefVersion + 1, 'Exactly one new brief version was saved');
     assert.equal(brief.brief.preferences.body.value, option.value);
-    await employee.setViewportSize({ width: 390, height: 844 }); await suite.screenshot(employee, 'saved-followup-390');
+    for (const [width, height] of [[1280, 800], [390, 844]]) {
+      await employee.setViewportSize({ width, height }); await suite.screenshot(employee, `saved-followup-${width}`, { fullPage: true });
+    }
+    assert.match(await followup.innerText(), /Body style\s*\n?\s*\S+/, 'The saved answer stays on screen');
+    assert.equal(await followup.getByRole('button', { name: /^Check (current state|next-offer status)$/ }).count()
+      + await employee.locator('[data-offer-action="check"]').count(), 1, 'One status action after the change is saved');
+    assert.doesNotMatch(await followup.innerText(), /version \d|Quote source|No new match score/i);
     const activityResponse = employee.waitForResponse((response) => response.request().method() === 'GET'
       && response.url() === `${suite.apiBase}/activity`);
     await followup.getByRole('link', { name: 'See buddy activity', exact: true }).click();
