@@ -62,7 +62,7 @@ export class MailPresentation {
 }
 export const mailPresentation = new MailPresentation();
 
-@Component({ selector: 'gcsp-mail-detail', imports: [ButtonDirective], host: { style: 'display: contents' }, templateUrl: './mail-detail.component.html' })
+@Component({ selector: 'gcsp-mail-detail', imports: [ButtonDirective], host: { style: 'display: contents' }, templateUrl: './mail-detail.component.html', styleUrl: './mail-detail.component.css' })
 export class MailDetailComponent extends MailPresentation {
   readonly message = input.required<OutboxMessage>();
   readonly showHeading = input(true);

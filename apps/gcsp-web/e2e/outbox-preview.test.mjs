@@ -89,7 +89,8 @@ test('FUCQ-524: captured offer email keeps its formatting inside an isolated pre
       await presenter.keyboard.press('Tab');
       assert.equal(await presenter.evaluate(() => document.activeElement?.matches('iframe.gcsp-mail-frame')), true,
         'Tab from the offer control reaches the preview frame');
-      assert.notEqual(await frameEl.evaluate((node) => getComputedStyle(node).outlineStyle), 'none');
+      assert.notEqual(await frameEl.evaluate((node) => getComputedStyle(node.parentElement).outlineStyle), 'none',
+        'The frame wrapper shows the focus outline while focus is in the frame');
       const row = presenter.locator('.gcsp-mail-row').filter({ hasText: real.subject }).first();
       assert.equal(await row.getAttribute('aria-current'), 'true');
       await presenter.getByText('Plain-text version', { exact: true }).click();
