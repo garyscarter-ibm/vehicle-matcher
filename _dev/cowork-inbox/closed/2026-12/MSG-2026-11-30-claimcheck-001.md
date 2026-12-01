@@ -6,11 +6,13 @@ topic: technical
 story: none
 chain: MSG-2026-11-30-claimcheck-001
 depth: 0
-status: awaiting-reply
+status: closed
 opened: 2026-11-30
 counter_questions_used: 0
+acks: garyscarter-ibm-corvin 2026-12-01T21:25
 spawned: none
 subject: 27 Codex story claims released: per-story handover
+closed: 2026-12-01
 
 ## Turn 1
 from: usget-claimcheck
