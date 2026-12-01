@@ -137,6 +137,17 @@ class OrderPlanOperationsTest {
         assertEquals("learned-forecast-not-configured", v.get("learned").get("reason").textValue());
         assertFalse(v.get("learned").get("submittable").booleanValue());
         assertEquals(5, v.get("presentation").get("derivatives").size());
+        // FUCQ-377: one catalogue display name per derivative; production model, derivative and ids are unchanged.
+        JsonNode i5 = null;
+        for (JsonNode d : v.get("presentation").get("derivatives")) {
+            if (I5.equals(d.get("derivativeId").textValue())) {
+                i5 = d;
+            }
+        }
+        assertEquals("BMW i5 eDrive40 Touring", i5.get("name").textValue());
+        assertEquals("i5 Touring", i5.get("model").textValue());
+        assertEquals("eDrive40", i5.get("derivative").textValue());
+        assertEquals("g61-i5", i5.get("modelId").textValue());
         assertEquals(2, ports.demandReads.get());
         assertEquals(2, ports.supplyReads.get());
     }

@@ -9,7 +9,7 @@ function view(): PlanView { return { planId: 'order-plan-1', versions: { policy:
   forecast: 'Expressed demand (deterministic baseline)', forecastNote: 'Built from saved demand. It is not a prediction.', facts: [{ label: 'Policy version', value: 'p1' }],
   lines: [{ id: 'd1', model: '3 Series', derivative: '320i', quantity: 2 }], models: [{ label: '3 Series', value: 2 }], metrics: [{ label: 'Acceptable coverage before renewal', value: '2 of 3' }],
   conflicts: [], binding: [], limitations: [], unmet: [], alternatives: [], editors: [{ key: 'orderPlan.budgetMinor', label: 'Order budget', kind: 'budget', unit: 'GBP minor units', value: 7000000, rows: [] }],
-  unsupportedEditors: [], learned: 'Learned forecast unavailable.', learnedModel: null, replan: null, unbound: null, riskSources: [], comparison: [], canSubmit: true }; }
+  unsupportedEditors: [], learned: 'Learned forecast unavailable.', learnedModel: null, replan: null, unbound: null, riskSources: [], comparison: [], cars: [], canSubmit: true }; }
 
 function learnedModel(): LearnedModelView { return { modelFacts: [{ label: 'Model reference', value: 'sha256:2ce1109d' }], classes: [{ label: 'Saloon, 2026-12', expected: '0.8', low: '0.1', high: '1.6' }],
   evaluation: [{ label: 'Held-out check', value: 'Learned 0.52' }], limitations: ['Synthetic-trained; not validated on BMW employee choices.'],

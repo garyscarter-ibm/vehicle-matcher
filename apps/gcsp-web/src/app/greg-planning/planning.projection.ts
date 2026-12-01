@@ -54,8 +54,10 @@ export function validSubmission(v: unknown): v is ProductionSubmissionDto {
 const bad = <T>(): PlanningResult<T> => ({ status: 'unavailable', code: 'planning-response-malformed', reason: 'The service returned incomplete planning information.', retryable: true });
 function nameOf(p: PlanningRecord, kind: 'model' | 'derivative', id: unknown): string {
   const match = rows(p[kind === 'model' ? 'models' : 'derivatives']).find(r => r[`${kind}Id`] === id);
-  return match ? (kind === 'model' ? String(match['model']) : [match['model'], match['derivative']].filter(text).join(' ')) : String(id);
+  return match ? (kind === 'model' ? String(match['model']) : text(match['name']) ? match['name'] : [match['model'], match['derivative']].filter(text).join(' ')) : String(id);
 }
+// A "code:derivativeId" gate names the derivative by its shared car name, not its id.
+const gate = (g: string, p: PlanningRecord): string => { const at = g.indexOf(':'); return at < 0 || !g.startsWith('derivative-representation-not-fully-eligible:') ? words(g) : `${words(g.slice(0, at))}: ${nameOf(p, 'derivative', g.slice(at + 1))}`; };
 const one = (v: number): string => v.toFixed(1);
 const count = (v: unknown): string => typeof v === 'number' && Number.isFinite(v) ? Number.isInteger(v) ? String(v) : one(v) : 'Not supplied';
 const signed = (v: unknown): string => typeof v === 'number' && Number.isFinite(v) ? `${v > 0 ? '+' : ''}${count(v)}` : 'Not supplied';
@@ -164,9 +166,10 @@ export function projectPlan(input: unknown): PlanningResult<PlanView> {
     forecast: forecast === 'expressed-saved-demand' ? 'Expressed demand (deterministic baseline)' : String(forecast ?? 'Source not supplied'),
     forecastNote: forecast === 'expressed-saved-demand' ? 'Built from what employees have saved and confirmed they need. It is not a prediction.' : null,
     facts: [{ label: 'Plan for', value: plan.asOf }, { label: 'Plan reference', value: plan.planId }, ...Object.entries(plan.versions).map(([key, v]) => ({ label: `${words(key)} version`, value: v }))],
+    cars: rows(p['derivatives']).filter(d => text(d['model']) && text(d['derivative']) && text(d['name'])).map(d => ({ model: String(d['model']), derivative: String(d['derivative']), name: String(d['name']) })),
     lines: feasible ? lines(plan.quantities, p) : [], models: feasible ? rows(plan['modelQuantities']).map(r => ({ label: nameOf(p, 'model', r['modelId']), value: shown(r['quantity']) })) : [],
     metrics: metrics(plan), conflicts: constraints(plan['conflicts']), binding: constraints(plan['bindingConstraints']), limitations: strings(plan['limitations']),
-    unmet: rows(plan['unmetNeeds']).map(n => ({ label: `Renewal ${shown(n['renewalAt']) ?? 'date not supplied'}`, reasons: strings(n['gates']).map(words), constraints: strings(n['constraintIds']) })),
+    unmet: rows(plan['unmetNeeds']).map(n => ({ label: `Renewal ${shown(n['renewalAt']) ?? 'date not supplied'}`, reasons: strings(n['gates']).map(g => gate(g, p)), constraints: strings(n['constraintIds']) })),
     alternatives: rows(plan['alternatives']).map(a => alternative(a, p)), editors: edit.editors, unsupportedEditors: edit.unsupported,
     learned: learnedNote, learnedModel: learnedView,
     replan: text(replan['status']) ? words(replan['status']) : null,

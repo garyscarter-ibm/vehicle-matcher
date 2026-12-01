@@ -65,6 +65,7 @@ export interface PlanView {
   readonly unsupportedEditors: readonly string[]; readonly learned: string | null; readonly learnedModel: LearnedModelView | null; readonly replan: string | null;
   readonly unbound: string | null; readonly riskSources: readonly PlanningFact[];
   readonly comparison: readonly { readonly label: string; readonly current: string | number | null; readonly preview: string | number | null }[];
+  readonly cars: readonly { readonly model: string; readonly derivative: string; readonly name: string }[];
   readonly canSubmit: boolean;
 }
 export interface ProductionRequestView {
