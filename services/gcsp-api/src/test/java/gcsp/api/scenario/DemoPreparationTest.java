@@ -430,16 +430,21 @@ class DemoPreparationTest {
         ClockResult done = s.reset(fx.presenter(RUN), req);
         assertTrue(done.ok(), done.toString());
         String next = ScenarioService.newRunId(ScenarioFixture.ENV, RUN, "main-real");
-        assertEquals(1, fx.count("SELECT count(*) FROM briefs WHERE run_id = ?", next));
-        assertEquals("estate", fx.text("SELECT content->'preferences'->'body'->>'value' FROM briefs WHERE run_id = ?", next));
+        assertEquals(15, fx.count("SELECT count(*) FROM briefs WHERE run_id = ?", next));
+        assertEquals(1, fx.count("SELECT count(*) FROM briefs WHERE run_id = ? AND buddy->>'searchConsent' = 'true'", next));
+        assertEquals(14, fx.count("SELECT count(*) FROM briefs WHERE run_id = ? AND buddy->>'holdConsent' = 'false' "
+                + "AND buddy->>'searchConsent' = 'false' AND brief_version = 1 AND employee_id LIKE 'employee-cohort-%'", next));
+        assertEquals("estate", fx.text("SELECT content->'preferences'->'body'->>'value' FROM briefs WHERE run_id = ? "
+                + "AND employee_id = 'employee-paula'", next));
         assertEquals(1, fx.count("SELECT count(*) FROM briefs CROSS JOIN LATERAL jsonb_object_keys(content->'preferences') "
-                + "WHERE run_id = ?", next));
-        assertEquals("true", fx.text("SELECT buddy->>'searchConsent' FROM briefs WHERE run_id = ?", next));
+                + "WHERE run_id = ? AND employee_id = 'employee-paula'", next));
+        assertEquals("true", fx.text("SELECT buddy->>'searchConsent' FROM briefs WHERE run_id = ? "
+                + "AND employee_id = 'employee-paula'", next));
         assertEquals(0, fx.count("SELECT count(*) FROM buddy_offers WHERE run_id = ?", next));
         assertEquals(0, fx.count("SELECT count(*) FROM stock_cars WHERE run_id = ?", next));
         assertTrue(mainJourneyService().startup(ScenarioFixture.ENV, next).ok());
         assertTrue(s.reset(fx.presenter(next), req).ok());
-        assertEquals(1, fx.count("SELECT count(*) FROM briefs WHERE run_id = ?", next));
+        assertEquals(15, fx.count("SELECT count(*) FROM briefs WHERE run_id = ?", next));
     }
 
     @Test
@@ -466,12 +471,13 @@ class DemoPreparationTest {
         assertEquals(MainJourneyStart.SCENARIO_ID, recovered.path("scenario").path("scenarioId").asText());
         assertEquals(expectedStart, recovered.path("clock").path("now").asText());
         assertEquals("prepared", fx.text("SELECT state FROM scenario_runs WHERE run_id = ?", next));
-        assertEquals("estate", fx.text("SELECT content->'preferences'->'body'->>'value' FROM briefs WHERE run_id = ?", next));
-        assertEquals(1, fx.count("SELECT count(*) FROM briefs WHERE run_id = ?", next));
+        assertEquals("estate", fx.text("SELECT content->'preferences'->'body'->>'value' FROM briefs WHERE run_id = ? "
+                + "AND employee_id = 'employee-paula'", next));
+        assertEquals(15, fx.count("SELECT count(*) FROM briefs WHERE run_id = ?", next));
         assertEquals(1, fx.count("SELECT count(*) FROM run_resets"));
         assertTrue(mainJourneyService().startup(ScenarioFixture.ENV, next).ok());
         assertTrue(restarted.reset(fx.presenter(next), req).ok());
-        assertEquals(1, fx.count("SELECT count(*) FROM briefs WHERE run_id = ?", next));
+        assertEquals(15, fx.count("SELECT count(*) FROM briefs WHERE run_id = ?", next));
         assertEquals(expectedStart, ((ClockResult.Ok) fx.clock().state(fx.presenter(next))).value().path("now").asText());
     }
 
