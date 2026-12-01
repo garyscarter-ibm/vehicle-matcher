@@ -86,6 +86,10 @@ brief/account/clock, then saves through the editor and follows Activity and an a
 Supply the frozen reference below; this family fails an omitted comparison rather than claiming a pair.
 Run once on the final committed source. Screenshots await human parity review; full suites remain in the batch.
 
+Select the FUCQ-339 best-match hierarchy with `npm --prefix apps/gcsp-web run test:e2e -- --case f339`. It signs Paula in through
+the real composition and checks the existing Best match/Recommended mark, response order, ties, empty states, absent image and
+long name at 1280/375; empty, tie and no-image states vary only the preview response in the browser.
+
 Use `_tools/test_stack.py node link --app <absolute-app-path>` for the lockfile-keyed install first.
 The only added development dependency is `playwright-core@1.60.0`; Node's test runner owns the tests. Install
 its matching Chromium browser once using the team's normal local browser setup. No browser download happens
