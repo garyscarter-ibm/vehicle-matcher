@@ -240,7 +240,7 @@ No leases are held. `quillon-node-reference` is removed. Recreate it at e44ed08a
 - vesper-004, vesper-005 and 25-001: held for a related_story.
 
 **Decisions for Russell or Gary:**
-- the 3 s pulse interval (FUCQ-335);
+- ~~the 3 s pulse interval (FUCQ-335)~~: Russell kept 3 s, 1 Dec 2026 08:27 UTC;
 - f552 parity sign-off (FUCQ-607);
 - f561 frozen-reference dates (FUCQ-606);
 - FUCQ-606 option A;

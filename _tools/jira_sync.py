@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-VERSION = "1.10.0"      # first, so the update check finds it within its first lines, ahead of the long docstring
+VERSION = "1.11.0"      # first, so the update check finds it within its first lines, ahead of the long docstring
 __doc__ = """jira_sync.py -- the story sync between a Jira-backed project's Jira issues and its dev inbox. Vendored into a
 project's `_tools/` by project-scaffolding, beside scaffold_git.py and dev_mail.py, which it loads by path (sys.path is
 never touched): `inbox.git_tool` in .claude/scaffolding.json names the first (default _tools/scaffold_git.py).
@@ -15,7 +15,11 @@ Subcommands (exit 0 done, 2 refused, 3 git or tool failure)
                            independent of the watermark. Fetch every page before pull --reconcile-bugs <version>.
   pull --issues FILE [--now ISO]
                            FILE is the JSON the poller got from searchJiraIssuesUsingJql: the tool's whole response
-                           ({"data": {"issues": [...]}} or {"issues": [...]}) or a bare list of issues. After a
+                           ({"data": {"issues": [...]}} or {"issues": [...]}) or a bare list of issues. Jira leaves out
+                           the `issuelinks` and `attachment` keys of an issue that has none, so such an issue is unknown
+                           (a Bug is then not imported or updated) unless the file's outermost object carries the witness
+                           {"view": "full", "fetched_fields": ["issuelinks", "attachment"], "issues": [...]} (see Fetched
+                           fields below): then an absent key means an empty list. After a
                            scaffold_git pull, under the checkout mutex, each issue is
                              new (no story in _dev/ carries `jira: <KEY>`): imported as _dev/code-inbox/<id>.md under a
                                create-only lease refs/leases/jira/<KEY> ({key, story, login, client, host, taken}); the
@@ -107,7 +111,8 @@ Subcommands (exit 0 done, 2 refused, 3 git or tool failure)
   audit --issues FILE [--origins FILE ...] [--check] [--plan JQL_JSON --complete]
                            the parenting check, offline. FILE holds every page of `jql`'s `audit` query (unparented
                            non-Epics and open Bugs). A Story/Task needs an Epic parent. A Bug needs its origin (bug_origin's
-                           rule: one native story link) and that Story's Epic as parent; with origin unknown it needs some
+                           rule: a stated Related story that is a native Story link wins; with none stated, exactly one
+                           native story link) and that Story's Epic as parent; with origin unknown it needs some
                            parent (`backlog.triage_epic` when configured) and is listed in `origin_unknown`. A parent that
                            is the triage Epic, or on a Bug labelled `origin-unknown`, is provisional: once the origin is
                            linked, set_parent moves it. Rejected,
@@ -122,7 +127,8 @@ Subcommands (exit 0 done, 2 refused, 3 git or tool failure)
                            --complete attests complete pagination; explicit partial-page metadata is always refused.
                            A first/config-changed/new-day pass is full; deltas query all updated project issue types,
                            including origin Stories whose Epic or type changed. Only changed candidates/dependants
-                           are evaluated. Input must contain requested fields and fresh origin dependencies (fetch
+                           are evaluated. Input must contain requested fields (an issue Jira sent without `issuelinks` counts
+                           only under the Fetched fields witness below) and fresh origin dependencies (fetch
                            unknown ones and rerun the same plan with --origins). Missing dependencies leave the cache
                            unrecorded; stale plans refuse. `cache` reports recorded, mode, evaluated keys and retained
                            candidate/origin counts. Main report lists newly evaluated rows; `outstanding` retains all
@@ -134,6 +140,17 @@ Subcommands (exit 0 done, 2 refused, 3 git or tool failure)
                            current evidence. No --plan preserves the original stateless offline audit.
                            `jql --now ISO` overrides captured audit start for deterministic/replayed planning.
   status                   print the state file and the import leases (refs/leases/jira/*).
+
+Fetched fields (SCAF-91): the poller may save, beside the issues, what it actually requested for every issue in that file:
+  {"view": "full", "fetched_fields": ["issuelinks", "attachment"], "issues": [...]}   (also beside `data`, or with
+  {"issues": {"nodes": [...]}}; a bare list has nowhere to put it). It is read from the file's outermost object only, never
+  from `data`, `issues` or an issue, and only when `view` is exactly "full" and `fetched_fields` is a list of nonempty
+  strings; anything else grants nothing. Only the names `issuelinks` and `attachment` are honoured (others and wildcards
+  are ignored). For an issue whose `fields` lack such a key, the witness makes it an empty list; a key that is present
+  but null or not a list stays unknown, a present list is read as before, and no other field is ever inferred. The
+  witness does not prove the page is complete (an incomplete page is still refused, and `--complete` attests nothing
+  about fields), the plan's `fields` is not a witness, and it leaves every other check (scalar fields, labels, origin
+  dependencies, endpoint types) in force. One witness covers one file: it is never carried to --origins or another file.
 
 State: <shared checkout>/.claude/jira-sync.json, per machine, kept out of git (scaffold_git's LOCAL_FILES):
   {"last_pass": "yyyy-MM-dd HH:mm", "commented": {"SCAF-12": "goal,validate"}, "told": {"SCAF-12": "<digest>"},
@@ -153,7 +170,10 @@ Fields: Jira owns a story's title, kind, design_impact, requested, epic, priorit
 preconditions, security, adoption, goal, acceptance, files_or_areas, decided, out_of_scope and validate; git owns the
 claim (story_points, claimed_by, status). Bugs also carry work_item_type, related_story, story_link_basis,
 reproduction_steps, expected_behaviour, actual_behaviour, optional environment and evidence metadata. Native configured
-Story links are independent from the Epic parent and blocking links. Missing or conflicting origin is unresolved.
+Story links are independent from the Epic parent and blocking links. A stated Related story that passes the
+same-project, Story-type and native-link checks is the origin even when other native Story links exist; with nothing
+stated, exactly one native Story link is the origin, none is "originating Story not established", and two or more are
+"conflicting originating Stories" (all unresolved).
 The description is read by markdown headings: Goal, Acceptance criteria (or
 Acceptance), Files or areas, Decided, Out of scope, Validate, and optional Security and Adoption. Any other line of a story (suggested_approach, say) is
 left as it is. Text before the first heading is the
@@ -229,8 +249,8 @@ HEADINGS = {"goal": "goal", "acceptance criteria": "acceptance", "acceptance": "
             "areas": "files_or_areas", "decided": "decided", "out of scope": "out_of_scope", "validate": "validate",
             "validation": "validate"}
 BUG_FIELDS = ("related_story", "story_link_basis", "reproduction_steps", "expected_behaviour", "actual_behaviour")
-BUG_RECONCILIATION_VERSION = 1
-PARENTING_AUDIT_VERSION = 1
+BUG_RECONCILIATION_VERSION = 2
+PARENTING_AUDIT_VERSION = 2
 SECTION_WORDS.update({"related_story": "Related story", "story_link_basis": "Story link basis",
                       "reproduction_steps": "Steps to reproduce", "expected_behaviour": "Expected behaviour",
                       "actual_behaviour": "Actual behaviour", "environment": "Environment"})
@@ -431,11 +451,31 @@ def raw_fields_of(f):
     return out
 
 
-def parse_issue(raw):
-    """The parts of an issue the sync reads, as a flat dict. Raises ValueError for something that is not an issue."""
+WITNESSABLE_FIELDS = ("issuelinks", "attachment")
+
+
+def witnessed_fields(data):
+    """The list fields a file's outermost object vouches were fetched in a full view (SCAF-91), as a frozenset of
+    `issuelinks`/`attachment`. Anything but view "full" with a list of nonempty strings vouches for nothing."""
+    if not isinstance(data, dict) or data.get("view") != "full":
+        return frozenset()
+    names = data.get("fetched_fields")
+    if not isinstance(names, list) or not all(isinstance(n, str) and n for n in names):
+        return frozenset()
+    return frozenset(n for n in names if n in WITNESSABLE_FIELDS)
+
+
+def parse_issue(raw, fetched_fields=()):
+    """The parts of an issue the sync reads, as a flat dict. Raises ValueError for something that is not an issue.
+    `fetched_fields`: the names the input witnessed as fetched in a full view; an absent `issuelinks` or `attachment`
+    key among them is a known empty list (raw_fields stays as Jira sent it)."""
     if not isinstance(raw, dict) or not isinstance(raw.get("key"), str) or not KEY_RE.match(raw["key"]):
         raise ValueError("not a Jira issue: %r" % (str(raw)[:60],))
     f = raw.get("fields") if isinstance(raw.get("fields"), dict) else {}
+
+    def list_known(name):
+        return isinstance(f.get(name), list) or (isinstance(raw.get("fields"), dict) and name not in f and
+                                                 name in fetched_fields)
     desc = f.get("description")
     status = f.get("status")
     cat = ((status.get("statusCategory") or {}).get("key") if isinstance(status, dict) else None) or ""
@@ -477,7 +517,7 @@ def parse_issue(raw):
             "issue_type": _name(f.get("issuetype")),
             "subtask": bool(isinstance(f.get("issuetype"), dict) and f["issuetype"].get("subtask")),
             "relationships": relationships, "attachments": attachments,
-            "attachments_known": isinstance(f.get("attachment"), list),
+            "attachments_known": list_known("attachment"),
             "description": unescape_md(_text_of_adf(desc) if isinstance(desc, dict) else (desc or "")),
             "status": _name(status), "status_category": cat,
             "labels": [l for l in (f.get("labels") or []) if isinstance(l, str)],
@@ -485,20 +525,22 @@ def parse_issue(raw):
             "reporter": _name(f.get("reporter")), "parent": parent.get("key") if isinstance(parent, dict) else None,
             "blockers": blockers,
             "audit_known": (all(k in f for k in ("summary", "description", "status", "issuetype", "labels",
-                                                  "issuelinks", "updated")) and
+                                                  "updated")) and
                             bool(_name(f.get("issuetype"))) and bool(_name(status)) and bool(cat) and
-                            isinstance(f.get("labels"), list) and isinstance(f.get("issuelinks"), list) and
+                            isinstance(f.get("labels"), list) and list_known("issuelinks") and
                             bool(wall(f.get("updated")))),
             "origin_known": bool(_name(f.get("issuetype"))) and bool(wall(f.get("updated")))}
 
 
 def read_issues(path):
-    """The issues in the poller's file: the tool's whole response or a bare list."""
+    """The issues in the poller's file: the tool's whole response or a bare list. The outermost object's full-view
+    `fetched_fields` witness (see the module doc) is applied to every issue in this file, and to no other."""
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, ValueError) as e:
         raise Refused("cannot read %s: %s" % (path, e))
+    witnessed = witnessed_fields(data)          # the outermost object only, before any unwrapping
     containers = []
     if isinstance(data, dict) and isinstance(data.get("data"), dict):
         containers.append(data)
@@ -521,7 +563,7 @@ def read_issues(path):
         raise Refused("%s holds no list of issues (expected a list, or an object with `issues`)" % path)
     out = []
     for raw in data:
-        out.append(parse_issue(raw))
+        out.append(parse_issue(raw, witnessed))
     return out
 
 
@@ -631,7 +673,10 @@ def label_value(labels, prefix, allowed):
 
 
 def bug_origin(issue, rec, key_to_story, secs):
-    """Keep origin independent from hierarchy and blockers; conflicting candidates hold implementation."""
+    """Keep origin independent from hierarchy and blockers. A stated Related story that is a same-project Story in the
+    native Relates set is the origin even when other native Story links exist; with nothing stated, exactly one native
+    Story link is the origin, none is "originating Story not established", and two or more are "conflicting originating
+    Stories", which hold implementation."""
     project = rec["project"] + "-"
     native = {r["key"] for r in issue.get("relationships", [])
               if r["link_type"].casefold() == (rec.get("story_link_type") or "Relates").casefold()
@@ -654,6 +699,7 @@ def bug_origin(issue, rec, key_to_story, secs):
             return "unresolved: Related story names an issue that is not a Story"
         if stated not in native:
             return "unresolved: configured native Story link missing or linked issue type unconfirmed; fetch its issue type"
+        return stated
     if len(native) != 1:
         return "unresolved: " + ("conflicting originating Stories" if native else "originating Story not established")
     return next(iter(native))
@@ -1123,7 +1169,9 @@ def planned_audit(root, sg, rec, issues, plan, complete):
                 raise Refused("parenting audit plan is stale or changed; rerun jql and its query")
             if any(not i.get("origin_known") if i.get("role") == "origin" else not i.get("audit_known")
                    for i in issues):
-                raise Refused("parenting audit input is not hydrated; fetch all requested fields before recording")
+                raise Refused("parenting audit input is not hydrated; fetch all requested fields before recording "
+                              "(an issue with no links is hydrated only when the file's fetched_fields witness "
+                              "names issuelinks)")
             old = state.get("parenting_audit") or {}
             full = plan["mode"] == "full"
             candidates = {} if full else dict(old["candidates"])
@@ -1639,7 +1687,8 @@ class Pass:
                     issue.get("attachments_known") is False):
                 known = self.known.get(issue["key"])
                 self.fail(issue, known[0] if known else None, "hydrate",
-                          "attachment metadata is unknown; fetch fields ['attachment'] with view 'full' before pull")
+                          "attachment metadata is unknown; fetch fields ['attachment'] with view 'full' before pull "
+                          "(and name attachment in the file's fetched_fields witness if Jira omits an empty list)")
                 continue
             if issue["key"] in self.known:
                 self.known_issue(issue)
