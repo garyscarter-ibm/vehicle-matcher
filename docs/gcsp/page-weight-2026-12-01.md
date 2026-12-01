@@ -28,7 +28,7 @@ about 0.61 MB JS, each with the same 256 kB stylesheet.
 
 ## Proof: /account loads no Greg or comparison code
 
-`routes.ts` now has 16 `loadComponent` routes (the card said 12), and each is a separate lazy entry chunk in the stats. Walking `stats.json` `outputs[].imports` from the
+`routes.ts` now has 13 `loadComponent` routes (the card said 12; poller recount 1 Dec), and each is a separate lazy entry chunk in the stats. Walking `stats.json` `outputs[].imports` from the
 account entry (static `import-statement` edges, minus the initial graph):
 
 - the 13 account chunks hold 31 source modules; none path-matches `greg` or `comparison`;
