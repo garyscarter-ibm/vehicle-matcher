@@ -3,7 +3,7 @@ import test from 'node:test';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { ROOT, startComposition } from './composition.mjs';
+import { ROOT, showAdvanced, startComposition } from './composition.mjs';
 
 const policy = JSON.parse(readFileSync(path.join(ROOT, 'server/gcsp/policy/seed-v1.json'), 'utf8'));
 const assumption = (key) => {
@@ -14,8 +14,8 @@ const noShowSeconds = assumption('lifecycle.appointments.outcomeTiming.v1').noSh
 const returnOutcomeSeconds = assumption('lifecycle.return.outcome.v1').delaySecondsAfterSlotEnd;
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-async function until(check, message) {
-  const deadline = Date.now() + 15000;
+async function until(check, message, timeout = 15000) {
+  const deadline = Date.now() + timeout;
   while (Date.now() < deadline) { if (await check()) return; await delay(150); }
   assert.fail(message);
 }
@@ -71,7 +71,7 @@ async function refreshOrders(suite, page) {
 async function screenshots(suite, page, label, widths = [1280, 390], beforeCapture) {
   const captures = {};
   for (const width of widths) {
-    await page.setViewportSize({ width, height: width === 1280 ? 800 : 844 });
+    await page.setViewportSize({ width, height: width === 1280 ? 800 : width === 375 ? 812 : 844 });
     await beforeCapture?.(width);
     captures[width] = await suite.screenshot(page, `${label}-${width}`, { fullPage: true });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, `${label}: no horizontal overflow at ${width}`);
@@ -207,10 +207,74 @@ async function documentTasks(suite, employee, orderUuid, state) {
   }
 }
 
+// FUCQ-627: starts a journey through Advanced > Scenario > Reset scenario, then returns the console to Basic.
+async function startJourney(suite, presenter, scenarioId) {
+  const before = (await suite.call(presenter, 'GET', '/presenter/controls')).body.value;
+  await showAdvanced(presenter);
+  await presenter.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption(scenarioId);
+  await presenter.getByRole('button', { name: 'Reset scenario', exact: true }).click();
+  await presenter.getByRole('button', { name: 'Confirm reset', exact: true }).click();
+  let current;
+  await until(async () => {
+    const response = await suite.call(presenter, 'GET', '/presenter/scenarios/current');
+    current = response.body.value;
+    return response.status === 200 && current.runId !== before.runId && current.currentScenario?.scenarioId === scenarioId;
+  }, `The selector reset must prepare and activate ${scenarioId}`, 30000);
+  const mode = presenter.locator('.gcsp-console-mode');
+  if (await mode.getAttribute('aria-pressed') === 'true') await mode.click();
+  await until(async () => await mode.getAttribute('aria-pressed') === 'false', 'Presenter returns to Basic after the selector reset');
+  return current.runId;
+}
+// Releases through Advanced Next release (Basic stays "Waiting for preferences" off Main), then Paula accepts in Angular.
+async function releaseAndAccept(suite, employee, presenter, runId) {
+  await showAdvanced(presenter);
+  const before = (await read(suite, presenter, '/presenter/controls')).clockVersion;
+  const release = presenter.getByRole('button', { name: 'Next release', exact: true });
+  await until(() => release.isEnabled(), 'Advanced Next release is available on the journey', 30000);
+  await release.click();
+  await until(async () => (await read(suite, presenter, '/presenter/controls')).clockVersion > before, 'The public Next release completes', 30000);
+  let offer;
+  await until(async () => {
+    const activity = await suite.call(employee, 'GET', '/activity');
+    offer = activity.body.value?.currentOffer;
+    return activity.status === 200 && offer?.state === 'active';
+  }, 'The actual release produces an active offer for Paula', 30000);
+  const projection = await read(suite, employee, `/offers/${encodeURIComponent(offer.offerRef.offerId)}`, 'Actual journey offer');
+  await employee.goto(`${suite.origins.web}/gcsp/offers/${encodeURIComponent(offer.offerRef.offerId)}`, { waitUntil: 'domcontentloaded' });
+  await acceptOnPage(employee, async (response, sent, body) => {
+    suite.receipt.orders.acceptance = { status: response.status(), sent, body };
+    assert.equal(response.status(), 200); assert.equal(body.status, 'ok');
+    assert.equal(sent.runId, runId); assert.equal(sent.decision, 'accept');
+    assert.equal(sent.expectedOfferVersion, projection.offerVersion);
+  });
+  assert.equal(posts(suite, '/decision').length, 1);
+  return offer.orderUuid;
+}
+// Real approval ticks until the actual order leaves in-progress, with the blocked variant's bound.
+async function approveByTicks(suite, employee, presenter, orderUuid, runId, label) {
+  const route = '/orders/progress' + query(orderUuid);
+  let stages = await read(suite, employee, route, `Initial ${label} order`);
+  const ticks = Object.values(assumption('lifecycle.approval.ticks.v1')).reduce((total, value) => total + value, 0) + stages.stageList.length;
+  for (let count = 0; count < ticks && stages.outcome === 'in-progress'; count++) {
+    const clock = await tick(suite, presenter);
+    await command(suite, presenter, '/presenter/approvals/ticks', {
+      commandId: randomUUID(), tickId: randomUUID(), now: clock.now, clockVersion: Number(clock.clockVersion),
+    });
+    stages = await read(suite, employee, route, `${label} approval tick ${count + 1}`);
+  }
+  suite.receipt.orders.states[label] = stages;
+  assert.equal(stages.orderUuid, orderUuid); assert.equal(stages.runId, runId);
+  assert.equal(stages.employeeId, suite.input.initialBrief.brief.employeeId);
+  return stages;
+}
+async function reachableByKeyboard(page, link) {
+  await link.focus();
+  assert.equal(await link.evaluate((node) => node === document.activeElement), true, 'The help link is keyboard focusable');
+}
+
 test('FUCQ-556: real Orders tracker, tasks, handover keyboard booking and missed-attempt rebooking', { timeout: 300000 }, async () => {
   const suite = await startComposition({ caseId: 'f556' });
   suite.receipt.orders = { reads: [], commands: [], uiCommands: [], states: {}, pairs: {}, uncovered: [
-    { state: 'change-proposed / Can\'t make it? Get help', reason: 'Canonical lifecycle.appointments.scenario.v1.proposeChange=false; no general retained policy-file selector is exposed.' },
     { state: 'human-reviewed parity', reason: 'Captured same-state pairs require a human verdict; browser assertions cannot provide it.' },
   ] };
   try {
@@ -388,9 +452,77 @@ test('FUCQ-556: real Orders tracker, tasks, handover keyboard booking and missed
   } finally { await suite.close(); }
 });
 
-test('FUCQ-556: actual declined approval offers Help', {
-  skip: 'The existing approvals file seam requires the accepted order composed policyVersion; no supported exporter supplies it. Base-seed version rewriting is not a legitimate input. Original declined connected criterion remains pending.',
-}, () => {});
+const frozenPairGap = (state) => ({ state, reason: 'The frozen Node reference has no declined-order or proposed-handover-time journey, and its seed keeps declineScenario and proposeChange off; rewriting frozen policy inputs is not a legitimate input.' });
+
+test('FUCQ-556: actual declined order offers Get help', { timeout: 180000 }, async () => {
+  const suite = await startComposition({ caseId: 'f556-declined' });
+  suite.receipt.orders = { reads: [], commands: [], uiCommands: [], states: {}, pairs: {}, uncovered: [frozenPairGap('frozen Node declined pair')] };
+  try {
+    const employee = await suite.newPage('employee', 'demo-paula', 'account');
+    const presenter = await suite.newPage('presenter', 'demo-presenter', 'presenter');
+    const runId = await startJourney(suite, presenter, 'declined-order');
+    const orderUuid = await releaseAndAccept(suite, employee, presenter, runId);
+    const stages = await approveByTicks(suite, employee, presenter, orderUuid, runId, 'declined');
+    assert.equal(stages.outcome, 'declined');
+    assert.equal(stages.stages.find((row) => row.stage === 'sales-manager approval')?.state, 'declined');
+    await openOrders(suite, employee);
+    suite.receipt.orders.tracker = await tracker(employee, stages);
+    const help = employee.locator('section.order-stages').getByRole('link', { name: 'Get help', exact: true });
+    assert.equal(await help.count(), 1, 'The declined order offers one Get help link in Your order');
+    assert.match(await help.getAttribute('href'), /\/gcsp\/help$/);
+    await reachableByKeyboard(employee, help);
+    suite.receipt.orders.pairs.declined = { angular: await screenshots(suite, employee, 'angular-declined-help', [1280, 375]) };
+    await help.focus(); await employee.keyboard.press('Enter');
+    await until(() => new URL(employee.url()).pathname.endsWith('/gcsp/help'), 'Keyboard Enter on Get help opens Help');
+    assert.deepEqual(suite.receipt.consoleErrors, []);
+    suite.receipt.checks['orders-declined-help'] = true;
+  } catch (error) {
+    suite.receipt.failure = { name: error.name, message: error.message.slice(0, 1000) }; throw error;
+  } finally { await suite.close(); }
+});
+
+test('FUCQ-556: actual proposed handover time offers Can\'t make it? Get help', { timeout: 240000 }, async () => {
+  const suite = await startComposition({ caseId: 'f556-proposed' });
+  suite.receipt.orders = { reads: [], commands: [], uiCommands: [], states: {}, pairs: {}, uncovered: [frozenPairGap('frozen Node proposed pair')] };
+  try {
+    const employee = await suite.newPage('employee', 'demo-paula', 'account');
+    const presenter = await suite.newPage('presenter', 'demo-presenter', 'presenter');
+    const runId = await startJourney(suite, presenter, 'proposed-handover-time');
+    const orderUuid = await releaseAndAccept(suite, employee, presenter, runId);
+    const stages = await approveByTicks(suite, employee, presenter, orderUuid, runId, 'proposed');
+    assert.equal(stages.outcome, 'sent-to-ordering');
+    const open = await read(suite, employee, '/appointments' + query(orderUuid), 'Open handover');
+    assert.equal(open.state, 'not-requested'); assert.equal(open.eligibility?.eligible, true);
+    const slot = open.offeredSlots[0]; assert.ok(slot?.slotId);
+    await openOrders(suite, employee);
+    await reviewedAction(suite, employee, employee.locator('ul.gcsp-slot-picker').first().getByRole('button').first(), 'Request this handover time?', '/appointments/request',
+      { orderUuid, slotId: slot.slotId, expectedVersion: open.version });
+    const requested = await read(suite, employee, '/appointments' + query(orderUuid), 'Requested handover readback');
+    assert.equal(requested.state, 'requested'); assert.equal(requested.requestedSlot.slotId, slot.slotId);
+    await tick(suite, presenter, new Date(Date.parse((await read(suite, presenter, '/presenter/clock')).now) + confirmationSeconds * 1000).toISOString());
+    const proposed = await read(suite, employee, '/appointments' + query(orderUuid), 'Proposed handover readback');
+    suite.receipt.orders.states.proposedAppointment = proposed;
+    assert.equal(proposed.state, 'change-proposed'); assert.equal(proposed.booked, false);
+    assert.notEqual(proposed.proposedSlot.slotId, slot.slotId, 'The proposal differs from the requested slot');
+    assert.equal(proposed.owner, 'employee');
+    assert.equal(proposed.orderUuid, orderUuid); assert.equal(proposed.runId, runId);
+    await openOrders(suite, employee);
+    const handover = employee.locator('section[aria-labelledby="handover-title"]');
+    assert.match(await handover.innerText(), /New time proposed:/);
+    const help = handover.getByRole('link', { name: 'Can\'t make it? Get help', exact: true });
+    assert.equal(await help.count(), 1, 'The proposed time offers one Can\'t make it? Get help link in Handover');
+    assert.match(await help.getAttribute('href'), /\/gcsp\/help$/);
+    await reachableByKeyboard(employee, help);
+    const accept = handover.getByRole('button', { name: 'Accept new handover time', exact: true });
+    suite.receipt.orders.acceptButtonPresent = await accept.count() === 1;
+    if (proposed.proposalId) { assert.equal(await accept.count(), 1); await reachableByKeyboard(employee, accept); }
+    suite.receipt.orders.pairs.proposed = { angular: await screenshots(suite, employee, 'angular-proposed-help', [1280, 375]) };
+    assert.deepEqual(suite.receipt.consoleErrors, []);
+    suite.receipt.checks['orders-proposed-help'] = true;
+  } catch (error) {
+    suite.receipt.failure = { name: error.name, message: error.message.slice(0, 1000) }; throw error;
+  } finally { await suite.close(); }
+});
 
 for (const variant of ['blocked']) {
   test(`FUCQ-556: actual ${variant} approval offers its source Orders treatment`, { timeout: 120000 }, async () => {
