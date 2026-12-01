@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccountClient } from '../account/account.client';
 import { AuthPort, RecoveryNotice, SessionState } from '../auth/auth.port';
 import { ManualClient } from './manual.client';
+import { ManualRouteComponent } from './manual-route.component';
 import { ManualStore } from './manual.store';
 import type { ManualClaim, ManualEditableDetails, ManualHandoff, ManualOrder, ManualReviewDetails, ManualScope, ManualTerms } from './manual.types';
 
@@ -112,6 +113,35 @@ describe('manual claim and ordering command lane', () => {
     expect(store.declarations()).toEqual({ read: true, return: true });
     expect(store.beginDetailsEdit()).toBe(true);
     expect(store.declarations()).toEqual({}); expect(store.projection().claim?.hold).toEqual(hold); expect(client.release).not.toHaveBeenCalled();
+  });
+  it('clears the ticked declaration when Change opens on the rendered summary, whether or not a save follows (FUCQ-609)', async () => {
+    const fixture = TestBed.createComponent(ManualRouteComponent); const root = fixture.nativeElement as HTMLElement;
+    const settle = async () => { await fixture.whenStable(); fixture.detectChanges(); fixture.detectChanges(); };
+    await settle(); Array.from(root.querySelectorAll('button')).find((b) => b.textContent?.includes('Continue reviewing'))!.click(); await settle();
+    const ticked = () => root.querySelectorAll('[id^="manual-declaration-"]:checked').length;
+    const tick = async () => { root.querySelector<HTMLInputElement>('#manual-declaration-0')!.click(); await settle(); expect(ticked()).toBe(1); };
+    const change = () => root.querySelector<HTMLButtonElement>('button[aria-label="Change your details"]')!;
+    const type = async (field: string, value: string) => { const input = root.querySelector<HTMLInputElement>(field)!; input.value = value; input.dispatchEvent(new Event('input')); await settle(); };
+    // The e2e's first edit re-types the saved phone: nothing is dirty, so no save follows and the form stays open.
+    await tick(); change().click(); await settle(); expect(ticked()).toBe(0); expect(store.declarations()).toEqual({});
+    await type('#manual-contact-phone', '01234 567890'); expect(client.saveReviewDetails).not.toHaveBeenCalled(); expect(root.querySelector('#manual-contact-phone')).not.toBeNull();
+    // Declarations ticked while the form is still open are cleared by the next details edit.
+    await tick(); await type('#manual-return-mileage', '20001'); expect(ticked()).toBe(0);
+    root.querySelector<HTMLButtonElement>('form#manual-details-form button[type="submit"]')!.click(); await settle();
+    expect(client.saveReviewDetails).toHaveBeenCalledOnce(); expect(ticked()).toBe(0);
+    await tick(); change().click(); await settle(); expect(ticked()).toBe(0); expect(root.querySelector('#manual-contact-phone')).not.toBeNull();
+    expect(client.release).not.toHaveBeenCalled(); expect(client.review).not.toHaveBeenCalled(); expect(client.claim).not.toHaveBeenCalled();
+    fixture.destroy();
+  });
+  it('unticks the rendered declaration when Change opens before the tick was ever rendered, as on a throttled background page (FUCQ-609)', async () => {
+    const fixture = TestBed.createComponent(ManualRouteComponent); const root = fixture.nativeElement as HTMLElement;
+    const settle = async () => { await fixture.whenStable(); fixture.detectChanges(); fixture.detectChanges(); };
+    await settle(); Array.from(root.querySelectorAll('button')).find((b) => b.textContent?.includes('Continue reviewing'))!.click(); await settle();
+    // No change detection between the tick and Change: the checkbox binding goes false -> false, so only the DOM still holds the tick.
+    root.querySelector<HTMLInputElement>('#manual-declaration-0')!.click();
+    root.querySelector<HTMLButtonElement>('button[aria-label="Change your details"]')!.click(); await settle();
+    expect(store.declarations()).toEqual({}); expect(root.querySelectorAll('[id^="manual-declaration-"]:checked')).toHaveLength(0);
+    fixture.destroy();
   });
   it('refuses to begin a details edit, and keeps the ticks, while a resume is required', async () => {
     await store.enter(); expect(store.state()).toBe('resume-required'); expect(store.beginDetailsEdit()).toBe(false);

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { afterNextRender, Component, computed, inject, Injector, input, output } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { StageListComponent } from '../kit/stage-list.component';
 import { manualCountdown, manualReadbackCards, ManualReadbackSource, ManualEditIntent } from './manual.readback';
@@ -28,6 +28,7 @@ export class ManualSummaryComponent {
   readonly discard = output<void>(); readonly back = output<void>(); readonly cancel = output<void>();
   readonly finish = output<void>();
   private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
   readonly stages = computed(() => this.projection().order?.progress.stages.map((stage) => ({ ...stage, name: this.stageLabel(stage.name) })) ?? []);
   printOrder(): void { if (this.projection().order) { try { this.document.defaultView?.print(); } catch { /* Printing cannot alter the saved order. */ } } }
   editCard(intent: ManualEditIntent | undefined): void {
@@ -56,9 +57,12 @@ export class ManualSummaryComponent {
       && (event.target as HTMLFormElement).reportValidity()) this.submit.emit();
   }
   changeDeclaration(id: string, event: Event): void {
+    const box = event.target as HTMLInputElement;
     if (!this.busy() && !this.resumeRequired() && !this.projection().order && this.projection().state === 'review') {
-      this.declarationChange.emit({ id, checked: (event.target as HTMLInputElement).checked });
+      this.declarationChange.emit({ id, checked: box.checked });
     }
+    // An unchanged [checked] binding writes nothing, so a clear before the next render would leave the native tick.
+    afterNextRender(() => { box.checked = this.declarations()[id] === true; }, { injector: this.injector });
   }
   stageLabel(value: string): string { return ({ 'sales-manager approval': 'Sales manager approval', 'sent to ordering': 'Sent to ordering', 'selection received': 'Selection received' } as Record<string, string>)[value] ?? value; }
 }
