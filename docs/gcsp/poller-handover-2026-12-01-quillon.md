@@ -51,3 +51,18 @@ Russell is AFK overnight. He said: act on his answers, then pick up stories; if 
 - GregOrderPlanJourneyHttpTest fails on base too.
 - A one-off Angular NG0203 failure passed on rerun; probably the shared node cache was in use by two runs at once.
 - The new e2e cases named in cards (followup-handoff is written; save-continue, comparison-headline and offer-email-copy are not) are left to the browser batch owner.
+
+## Update 00:50 UTC: web-e2e batch needs setup (no result recorded)
+
+- Attempt 2 (Playwright 1255 headless shell) still failed on setup, not on product. The Node parity families assert "frozen reference required" because `GCSP_NODE_REFERENCE` wasn't set. Evidence logs are under `.claude/test-runs/quillon-batch-web-e2e-20261201/` and `.claude/test-runs/web-e2e/`.
+- No batches.md line was recorded. Rapunzel was told to release the lease and drop the batch worktree.
+- Rapunzel's alone reruns are not results either: the Node reference was still missing. Two failures look like real test or style mismatches and need a look on a correct run:
+  - f266 (`case-close.test.mjs` assertGregClosed, "The open entry keeps both" Next action and Due (UTC) on the Open history entry).
+  - f524 (`outbox-preview.test.mjs`: the focused iframe outline is `none`).
+- For a correct local run, set these before `npm run test:e2e`:
+  - `GCSP_NODE_REFERENCE=/Users/usget/Claude/vehicle-matcher/.claude/worktrees/quillon-node-reference`: a clean detached checkout at e44ed08a9, made 00:45 UTC. Remove it with `git worktree remove` when done.
+  - `GCSP_E2E_PG_MODULE=/Users/usget/Library/Caches/gcsp-test-stack/node/ce2f2e5a0c6256be373fe242/node_modules/pg/lib/index.js`
+  - `GCSP_E2E_BROWSER_PATH=~/Library/Caches/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-mac-arm64/chrome-headless-shell`
+- f557 also fails at `keytool -importcert` into trust.p12. This is not yet diagnosed.
+- Run the batch after FUCQ-603 merges. The expired terms break any family that accepts or orders.
+- CI's browser mode registers only 18 families, not f266, f524 or f539, so those new cases need the local run.
