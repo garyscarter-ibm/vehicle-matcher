@@ -17,4 +17,4 @@ th, td { text-align: left; vertical-align: top; padding: var(--gcsp-space-2); bo
 caption { text-align: left; padding-bottom: var(--gcsp-space-3); font-weight: var(--gcsp-font-strong-weight); }
 @media (max-width: 800px) { .followup-cars { grid-template-columns: minmax(0, 1fr); } }
 .followup-importance { display: block; color: var(--gcsp-text-muted); }
-@media (max-width: 640px) { th:first-child { width: 40%; } }
+@media (max-width: 640px) { th, td { padding-inline: var(--gcsp-space-1); overflow-wrap: break-word; } th:first-child { width: 28%; } }
