@@ -108,3 +108,15 @@ Russell is AFK overnight. He said: act on his answers, then pick up stories; if 
 - Java CI 46550321706 at 6dc17b484 was red: 1826 run, 1 failed (GregOrderPlanJourneyHttpTest cart-hold case: no car Paula may claim). The line is recorded and the java lease is released.
 - Filed **FUCQ-605** (Bug, Medium, P3, DEV-2026-12-01-quillon-003) for that failure; it is probably another fixed date that has now passed, like FUCQ-603. Road Runner, a bug-fixer, is working on it in its worktree.
 - After FUCQ-605 merges, dispatch Java CI again with `gh workflow run f555-java-ci.yml --ref gcsp-poc-dev -f mode=canonical`, claiming the java lease first.
+
+## Update 02:05 UTC
+
+- **Merged and closed:**
+  - FUCQ-605 (1dba414e2): a test-only fix. Paula's seeded requiredBy of 2026-12-01 had passed on the advanced run clock.
+  - FUCQ-355 (cf46a0b8c): ruled inline-keep-hold. Specs pass, 392/392. Its browser cases f355, f554 and f520 are unrun.
+- Filed **FUCQ-606** (Bug, High). Paula, Alex and Jordan's seeded renewal dates end on 2026-12-01, so the demo blocks every car from 2 Dec, wall time. Building option B (shift +365 days), with Cecil Turtle as bug-fixer. Option A (dates relative to the run clock) is recommended as the lasting fix and awaits Russell.
+- **Web-e2e rerun at 841f8eea is red** (batches.md 01:56): f266, f539, f524, f552, f561, f340 and f339 each failed alone. Barney McGrew is triaging them read-only into date, stale test, regression or test bug.
+- Claimed FUCQ-357 (13 points, shared car summary). Lightning McQueen is the story-lead.
+- After FUCQ-606 merges:
+  - claim the java lease and dispatch Java CI;
+  - then rerun web-e2e for the failing families plus f355, f554 and f520.
