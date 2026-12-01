@@ -4356,3 +4356,10 @@ Observed outcome: the F593 scoped repair passed and was merged/pushed at f31e1b1
 - **Cause:** unknown. The symlinked install may break Angular injection.
 - **Action:** builders hand-link the older install, as a mitigation only.
 - **Proposed framework improvement:** `test_stack node link` should verify that `ng test` boots, or install Angular deps unsymlinked.
+
+### 2026-12-01 17:46 UTC · usget-tamsinor · DL-20261201-TAMSINOR-02 · Multi-package Java set OOMs at the default 1g test heap; passes at 2g
+- **Evidence:** FUCQ-627 (DEV-2026-12-01-tamsinor-015). Focused Java set of 301 tests (scenario, approvals, appointments, presenter, supply and the wiring set) hit OutOfMemoryError at `test_stack.py java-test`'s default 1g test heap, with 8 failures. Rerun with `--heap 2g` gave 301 run, 0 failures, 0 errors, 1 standing skip. The dispatcher reran and confirmed.
+- **Impact:** story-level Java sets that span several packages fail spuriously at the default heap.
+- **Cause:** unknown, probably that the default 1g heap is too small for multi-package Quarkus test sets. Uncertain.
+- **Action:** pass `--heap 2g` for multi-package sets. Mitigation only.
+- **Proposed framework improvement:** `java-test` should size the heap from the number of selected packages, or story briefs should name `--heap 2g`.
