@@ -14345,6 +14345,49 @@
           "observed_at": "2026-12-01T01:43:18Z"
         }
       ]
+    },
+    {
+      "id": "FUCQ-350",
+      "title": "Seed a demand cohort large enough to clear Greg's \"<5\" privacy band",
+      "type": "Story",
+      "status": "In Progress",
+      "original_status": "In Progress",
+      "url": "https://ibm-consulting.atlassian.net/browse/FUCQ-350",
+      "branch": "dev/DEV-2026-11-10-GC-028",
+      "component_ids": [
+        "greg-operations",
+        "demo-control"
+      ],
+      "unsliced": false,
+      "workers": [
+        {
+          "name": "Mickey Mouse",
+          "role": "story-lead",
+          "harness": "claude-code",
+          "observed_at": "2026-12-01T02:20:00Z",
+          "expires_at": "2026-12-01T04:45:00Z",
+          "source": "usget-quillon dispatcher brief",
+          "status": "active"
+        }
+      ],
+      "slices": [
+        {
+          "id": "cohort-briefs",
+          "status": "not-started",
+          "title": "Non-login cohort briefs confirmed through BriefService clear the demand band"
+        },
+        {
+          "id": "cohort-offers",
+          "status": "not-started",
+          "title": "Cohort offer history (accepted, declined, expired, selected) through real services"
+        },
+        {
+          "id": "integration",
+          "status": "not-started",
+          "title": "Story test set and Result on the final commit"
+        }
+      ],
+      "observed_at": "2026-12-01T02:13:06Z"
     }
   ]
 }
