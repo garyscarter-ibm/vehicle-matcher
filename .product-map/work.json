@@ -14524,7 +14524,7 @@
         "demo-control"
       ],
       "unsliced": false,
-      "observed_at": "2026-12-01T17:27:40Z",
+      "observed_at": "2026-12-01T17:38:27Z",
       "slices": [
         {
           "id": "declined-order",
@@ -14542,8 +14542,10 @@
         },
         {
           "id": "integration",
-          "status": "not-started",
-          "title": "Integration: final validation, presenter spec and f561"
+          "status": "complete",
+          "title": "Integration: final validation, presenter spec and f561",
+          "observed_at": "2026-12-01T17:38:27Z",
+          "evidence": "final Java set 301 run 0 failures (2g heap), presenter spec 34/34, f561 5 of 7 with AC7 Node-parity known red FUCQ-629; selector resets both journeys passed on 7754904b8"
         }
       ]
     }
