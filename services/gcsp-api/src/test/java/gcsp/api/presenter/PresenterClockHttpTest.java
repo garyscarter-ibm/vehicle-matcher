@@ -149,6 +149,24 @@ class PresenterClockHttpTest {
     }
 
     @Test
+    void theRunPulseFollowsAPresenterAdvanceForEverySignedInRole() {
+        given().get("/api/gcsp/v1/run/pulse").then().statusCode(401);
+        PresenterClockSupport.as(employee).get("/api/gcsp/v1/run/pulse?runId=run-2").then().statusCode(400)
+                .body("code", equalTo("unsupported-query"));
+        long v = version();
+        for (String who : new String[] {employee, greg, presenter}) {
+            PresenterClockSupport.as(who).get("/api/gcsp/v1/run/pulse").then().statusCode(200)
+                    .header("Cache-Control", "no-store").body("status", equalTo("ok"))
+                    .body("value.runId", equalTo("run-1")).body("value.clockVersion", equalTo((int) v))
+                    .body(not(containsString("subject")));
+        }
+        post(presenter, "/clock/advance", "{\"commandId\":\"" + id("pulse") + "\",\"expectedClockVersion\":" + v
+                + ",\"bySeconds\":5}").then().statusCode(200);
+        PresenterClockSupport.as(employee).get("/api/gcsp/v1/run/pulse").then().statusCode(200)
+                .body("value.runId", equalTo("run-1")).body("value.clockVersion", equalTo((int) v + 1));
+    }
+
+    @Test
     void badBodiesAre400WithFieldReasonsAndUnknownFieldsRefused() {
         post(presenter, "/clock/advance", "{\"commandId\":\"c\",\"expectedClockVersion\":1}").then().statusCode(400)
                 .body("code", equalTo("invalid-clock-command")).body("reasons.field", hasItem("bySeconds"));

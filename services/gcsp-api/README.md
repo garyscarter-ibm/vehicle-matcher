@@ -239,6 +239,7 @@ the principal needs environment, run and policy version, else `unavailable/not-c
 | `GET /q/health/live` | Liveness. |
 | `GET /api/gcsp/v1/greg/policy`, `POST /api/gcsp/v1/greg/policy/publish`, `POST .../preview` | Greg only. Active policy projection, publish a successor (`200`, `400` with reasons, `403`, `409`, `422` without persistence, `503`), preview is `422`. |
 | `GET /api/gcsp/v1/context` | `{"status":"ok","value":{subject,roles,environmentId,runId,employeeId?,policyVersion,capabilities}}` |
+| `GET /api/gcsp/v1/run/pulse` | Any signed-in role: `{"status":"ok","value":{runId,clockVersion,now}}` for the caller's run; `409 stale-run` once that run is replaced. Separate clients poll it to notice another client's release, tick or reset (FUCQ-335). |
 | `GET /api/gcsp/v1/presenter/outbox` | Presenter only, read-only. Safe notification fields, never a payload or an address. |
 | `GET`, `POST /api/gcsp/v1/manual/notification-email` | Employee only, own address only. POST sets it with `expectedVersion`. |
 | `GET /api/gcsp/v1/documents` | Employee only: the caller's own document orders. Any query parameter is 400 `unsupported-query`. |

@@ -99,7 +99,7 @@ class AuthRouteTableHttpTest {
                 + "/presenter/production/responses,/presenter/production/reconcile,/presenter/returns/progress", P);
         // Shared reads: every mapped role may read, and each is still scoped by its own token.
         allow("GET /orders/progress,/orders/progress/all,/documents/readiness,/return-plan,/appointments,"
-                + "/vehicle-evidence/{rest:.*},/vehicle-images/{file},/context", E, G, P);
+                + "/vehicle-evidence/{rest:.*},/vehicle-images/{file},/context,/run/pulse", E, G, P);
     }
 
     @ConfigProperty(name = "gcsp.test.signing-jwk")
