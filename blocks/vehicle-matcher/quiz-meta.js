@@ -63,7 +63,7 @@ export const BUDGET_BANDS = {
  */
 export const PILL_LABEL = {
   regions: {
-    europe: 'UK & Europe', mea: 'Africa & Middle East', apac: 'Asia & Pacific', americas: 'Americas',
+    europe: 'UK & Europe', uk: 'UK only', mea: 'Africa & Middle East', apac: 'Asia & Pacific', americas: 'Americas',
   },
   fuel: {
     petrol: 'Petrol', diesel: 'Diesel', phev: 'Plug-in hybrid', ev: 'Electric', open: 'Any fuel',

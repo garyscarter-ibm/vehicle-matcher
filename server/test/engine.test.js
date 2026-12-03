@@ -572,3 +572,20 @@ test('noPriceTieBreak: equal cars keep their feed order instead of ranking by pr
   assert.deepEqual(rankCars({ ...base, budget: 'any' }, [...pool].reverse(), { ...defaults, noPriceTieBreak: true })
     .map((r) => r.car.id), ['cheap', 'dear']);
 });
+
+test('"The UK only" narrows Europe to GB retailers, only while Europe is also picked', () => {
+  const [a, b, c] = CARS;
+  const pool = [
+    { ...a, region: 'europe', country: 'GB' },
+    { ...b, region: 'europe', country: 'DE' },
+    { ...c, region: 'apac', country: 'JP' },
+  ];
+  const ids = (regions) => rankCars({ ...base, budget: 'any', regions }, pool).map((r) => r.car.id).sort();
+  assert.deepEqual(ids(['europe', 'uk']), [a.id]);
+  assert.deepEqual(ids(['europe']), [a.id, b.id].sort());
+  // Other chosen regions are untouched by it.
+  assert.deepEqual(ids(['europe', 'uk', 'apac']), [a.id, c.id].sort());
+  // Without Europe the option means nothing, and "uk" alone is not a region.
+  assert.deepEqual(ids(['apac', 'uk']), [c.id]);
+  assert.deepEqual(ids(['uk']), ids([]));
+});

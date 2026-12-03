@@ -272,9 +272,10 @@ function whyProse(car, answers, tradeOffs) {
   if (powers.length === 1 && powers[0] === car.fuel) {
     asked.push(`It's ${RRMC_FUEL[car.fuel]}, like you asked for.`);
   }
-  const regions = asList(answers.regions);
+  const regions = asList(answers.regions).filter((r) => r !== 'uk');
   if (car.region && regions.includes(car.region) && regions.length < 4) {
-    asked.push(`It's held in ${RRMC_REGION[car.region]}.`);
+    const ukOnly = car.region === 'europe' && asList(answers.regions).includes('uk');
+    asked.push(`It's held in ${ukOnly ? 'the UK' : RRMC_REGION[car.region]}.`);
   }
   if (answers.handDrive && car.handDrive === answers.handDrive) {
     asked.push(`It's configured in ${DRIVE_PROSE[car.handDrive]}.`);

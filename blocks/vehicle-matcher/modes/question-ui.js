@@ -244,6 +244,7 @@ export function renderOptionList(q, answers, { onChange, onPick } = {}) {
           if (q.max && selected.size >= q.max) return;
           selected.add(opt.value);
         }
+        syncRequires();
         answers[q.id] = [...selected];
         optionButtons.forEach(({ button, value }) => {
           button.classList.toggle('is-selected', selected.has(value));
@@ -266,9 +267,22 @@ export function renderOptionList(q, answers, { onChange, onPick } = {}) {
         onPick?.();
       }
     });
-    optionButtons.push({ button: btn, value: opt.value });
+    optionButtons.push({ button: btn, value: opt.value, opt });
     list.append(btn);
   });
+
+  // An option with `requires` only shows while that other option is picked, and clears with it.
+  function syncRequires() {
+    optionButtons.forEach(({ button, opt }) => {
+      if (!opt.requires) return;
+      const on = selected.has(opt.requires);
+      button.hidden = !on;
+      if (!on) selected.delete(opt.value);
+    });
+  }
+  const before = selected.size;
+  syncRequires();
+  if (q.multi && selected.size !== before) answers[q.id] = [...selected];
 
   return { list, selected };
 }

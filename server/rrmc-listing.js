@@ -172,5 +172,6 @@ export function projectRRMCListing(v, rates = null) {
     link: rrmcListingUrl(v),
     handDrive: rrmcHandDrive(v),
     region: rrmcRegion(v),
+    country: rrmcCountry(v) || undefined,
   };
 }

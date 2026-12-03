@@ -613,7 +613,7 @@ const ALL_REGIONS = ['europe', 'mea', 'apac', 'americas'];
 
 /** True when the regions answer narrows the search: some regions picked, not all four. */
 function specificRegions(answers) {
-  const regions = Array.isArray(answers.regions) ? answers.regions : [];
+  const regions = Array.isArray(answers.regions) ? answers.regions.filter((r) => r !== 'uk') : [];
   return regions.length > 0 && !ALL_REGIONS.every((r) => regions.includes(r));
 }
 
@@ -634,6 +634,9 @@ function passesHardFilters(car, answers, tuning) {
   if (wrongHandDrive(car, answers)) return false;
   // Location is hard: with regions narrowed, a car outside them or of unknown region is dropped.
   if (specificRegions(answers) && !answers.regions.includes(car.region)) return false;
+  // "The UK only" narrows Europe to UK retailers; cars in other chosen regions are unaffected.
+  if (car.region === 'europe' && answers.regions?.includes('uk') && answers.regions.includes('europe')
+    && car.country !== 'GB') return false;
   return true;
 }
 

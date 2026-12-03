@@ -1003,6 +1003,7 @@
   .vm-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+.vm-option[hidden] { display: none; }
 .vm-option {
   font-family: var(--vm-font-body);
   font-size: var(--vm-text-body);
