@@ -1556,7 +1556,7 @@ function flowQuestions(ctx) {
   return ctx.brand === 'rrmc' ? ctx.questions.filter((q) => q.id !== 'budget') : ctx.questions;
 }
 
-const ROLL_MS = 500;
+const ROLL_MS = 800;
 const ROLL_EASE = 'cubic-bezier(0.22, 0.61, 0.24, 1)';
 
 /** RRMC: the old question and pills roll off as the new ones roll on from the right (dir 1; -1
@@ -2256,6 +2256,8 @@ async function renderResults(root, ctx, answers, { frame = false } = {}) {
     ctx.editReturnIndex = null;
     window.history.replaceState(null, '', window.location.pathname);
     ctx.showIntro();
+    // RRMC's page goes back to its first opening (see index.html's vmRrmcReset).
+    if (rrmc) window.vmRrmcReset?.();
   });
   // RRMC's end panel has the two pills only; the share link stays for the other brands.
   actions.append(...(rrmc ? [] : [share]), tweak, retake);

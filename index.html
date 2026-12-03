@@ -758,6 +758,22 @@ main {
           e.currentTarget.classList.add('is-active');
           reveal();
         });
+        // "Begin again" (the end screen) hands back here: the opening's first view, the benefits band
+        // unfolded and the tool rolled back up, then the page scrolled to the top.
+        window.vmRrmcReset = () => {
+          if (window.vmRrmcReset.busy) return;
+          window.vmRrmcReset.busy = true;
+          roll.classList.remove('is-open', 'is-instant');
+          rollInner.inert = true;
+          benefits.classList.remove('is-collapsed');
+          opening.classList.remove('is-ready', 'is-building');
+          headline.classList.remove('is-away');
+          root.querySelector('.rr-pill-primary')?.classList.remove('is-active');
+          journeyView.querySelector('.rr-pill')?.classList.remove('is-active');
+          showView(introView, { focus: false });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          setTimeout(() => { window.vmRrmcReset.busy = false; }, 600);
+        };
         const nav = root.querySelector('.demo-nav');
         // The Spirit of Ecstasy cross-fades in over the RR mark as the bar shrinks.
         const soe = document.createElement('img');
