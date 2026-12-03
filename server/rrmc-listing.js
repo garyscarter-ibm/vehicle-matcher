@@ -46,7 +46,7 @@ export function parseRRMCPage(body) {
 }
 
 /* Retailer country (ISO 3166 alpha-2) → the regions question's values. A country
-   not listed has no region, so the regions filter never drops its cars. */
+   not listed has no region, so a narrowed regions answer drops its cars. */
 const REGION_CODES = {
   europe: 'GB IE FR DE IT ES PT NL BE LU CH AT MC LI AD SM VA MT DK NO SE FI IS PL CZ SK HU '
     + 'SI HR RS BA ME MK AL GR CY BG RO MD UA BY LT LV EE RU TR GI JE GG IM',

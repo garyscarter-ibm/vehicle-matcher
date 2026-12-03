@@ -631,11 +631,9 @@ function passesHardFilters(car, answers, tuning) {
   }
   if (answers.people === 'crew' && (car.seats < crewSeats || car.boot < crewBoot)) return false;
   if (answers.people === 'family' && car.seats < familySeats) return false;
-  // Drive side binds hard only when location doesn't: with specific regions it's a score penalty.
-  if (!specificRegions(answers) && wrongHandDrive(car, answers)) return false;
-  // Same rule for region: a car whose retailer region is unknown is never dropped.
-  const regions = Array.isArray(answers.regions) ? answers.regions : [];
-  if (regions.length && car.region && !regions.includes(car.region)) return false;
+  if (wrongHandDrive(car, answers)) return false;
+  // Location is hard: with regions narrowed, a car outside them or of unknown region is dropped.
+  if (specificRegions(answers) && !answers.regions.includes(car.region)) return false;
   return true;
 }
 
@@ -706,10 +704,6 @@ export function rankCars(answers, cars, tuning = DEFAULT_TUNING) {
       // win when no 7-seater exists) — so it's stock-safe, not a hard filter.
       if (answers.people === 'crew' && car.seats < tuning.practicality.crewBonusSeats) {
         ratio *= tuning.crewSeatShortfall ?? 1;
-      }
-      // Wrong drive side within the regions asked for: ranks below the right side, never hidden.
-      if (specificRegions(answers) && wrongHandDrive(car, answers)) {
-        ratio *= tuning.handDriveShortfall ?? 0.8;
       }
       const tasteRatio = tasteTotal ? tasteWeighted / tasteTotal : 0;
       return {

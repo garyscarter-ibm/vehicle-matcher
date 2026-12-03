@@ -474,13 +474,15 @@ test('quiz answer keys line up with what the engine reads', () => {
   assert.ok(!ids.includes('boot'), 'the boot question was folded into people/primaryUse');
 });
 
-test('regions filter drops cars from unchosen regions but keeps ones of unknown region', () => {
+test('regions are a hard filter: unchosen and unknown regions drop once the search is narrowed', () => {
   const [a, b, c] = CARS;
   const pool = [{ ...a, region: 'europe' }, { ...b, region: 'apac' }, { ...c }];
   const ids = (answers) => rankCars({ ...base, budget: 'any', ...answers }, pool).map((r) => r.car.id);
-  assert.deepEqual(ids({ regions: ['europe'] }).sort(), [a.id, c.id].sort());
-  assert.equal(ids({ regions: ['europe', 'apac'] }).length, ids({}).length);
+  assert.deepEqual(ids({ regions: ['europe'] }), [a.id]);
+  assert.deepEqual(ids({ regions: ['europe', 'apac'] }).sort(), [a.id, b.id].sort());
+  // Nothing narrowed (none, or all four): nobody is excluded, so unknown-region cars stay.
   assert.deepEqual(ids({ regions: [] }).sort(), ids({}).sort());
+  assert.equal(ids({ regions: ['europe', 'mea', 'apac', 'americas'] }).length, 3);
 });
 
 test('rrmcRegion reads the retailer country in its common shapes', () => {
@@ -518,19 +520,16 @@ test('rrmcHandDrive takes the car\'s own steering first, else the retailer count
   assert.equal(rrmcHandDrive({ dealer: {} }), undefined);
 });
 
-test('drive side is a hard filter only when the regions answer is not specific', () => {
+test('drive side is a hard filter whatever regions are picked', () => {
   const [a, b] = CARS;
   const pool = [{ ...a, region: 'europe', handDrive: 'rhd' }, { ...b, region: 'europe', handDrive: 'lhd' }];
-  const run = (answers) => rankCars({ ...base, budget: 'any', handDrive: 'rhd', ...answers }, pool);
-  // No regions, or all four: the wrong side is dropped.
-  assert.deepEqual(run({}).map((r) => r.car.id), [a.id]);
-  assert.deepEqual(run({ regions: ['europe', 'mea', 'apac', 'americas'] }).map((r) => r.car.id), [a.id]);
-  // Specific regions: the wrong side stays, scored below what it would be on the right side.
-  const soft = run({ regions: ['europe'] });
-  assert.equal(soft.length, 2);
-  const lhd = soft.find((r) => r.car.id === b.id).score;
-  const unpenalised = rankCars({ ...base, budget: 'any', regions: ['europe'] }, pool).find((r) => r.car.id === b.id).score;
-  assert.ok(lhd < unpenalised, `${lhd} should be below ${unpenalised}`);
+  const run = (answers) => rankCars({ ...base, budget: 'any', handDrive: 'rhd', ...answers }, pool).map((r) => r.car.id);
+  assert.deepEqual(run({}), [a.id]);
+  assert.deepEqual(run({ regions: ['europe', 'mea', 'apac', 'americas'] }), [a.id]);
+  assert.deepEqual(run({ regions: ['europe'] }), [a.id]);
+  // A car whose drive side is unknown is never dropped for it.
+  const unknown = [{ ...a, region: 'europe', handDrive: undefined }];
+  assert.equal(rankCars({ ...base, budget: 'any', handDrive: 'rhd', regions: ['europe'] }, unknown).length, 1);
 });
 
 test('rrmcPriceGBP converts the dealer\'s local price at today\'s rate, else the feed\'s GBP', () => {
