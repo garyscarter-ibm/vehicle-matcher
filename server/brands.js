@@ -943,7 +943,7 @@ export const BRANDS = {
     budget: { min: 60000, max: 1000000, default: [180000, 320000], openTop: true, minGap: 20000 },
     tuning: mergeTuning(RRMC_TUNING),
     questions: {
-      drop: ['charging'],
+      drop: ['charging', 'mileage'],
       add: [
         {
           // Filters on the retailer's region (rrmc-listing.js).
@@ -966,10 +966,10 @@ export const BRANDS = {
           ],
         },
       ],
-      // The nine screens, front to back; the budget slider rides inside the price-range screen.
+      // The eight screens, front to back; the budget slider rides inside the price-range screen.
       order: [
         'regions', 'bodyStyles', 'fuel', 'people', 'primaryUse',
-        'mileage', 'style', 'priorities', 'budgetGate', 'budget',
+        'style', 'priorities', 'budgetGate', 'budget',
       ],
     },
   },
