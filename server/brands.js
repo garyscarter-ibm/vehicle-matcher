@@ -576,12 +576,12 @@ const RRMC_TUNING = {
   // Never hard-exclude a Rolls on seats/boot: the 4-seat cars are the driver's
   // choices, not a disqualification. Floors near the range floor.
   hardFilter: { crewBoot: 200, crewSeats: 4, familySeats: 4 },
-  // Price never ranks a car for its own sake: with no range set it only breaks ties, dearest first.
+  // Price never ranks a car for its own sake, not even to break a tie (noPriceTieBreak).
   // Suggestion rows (handlePreview's `suggest`) lean towards the high end; the ceiling tops the stock.
   noBudgetPriceCeiling: 800000,
   noBudgetPriceLean: 0,
   suggestionPriceLean: 0.5,
-  tieBreakHighPrice: true,
+  noPriceTieBreak: true,
   reasons: {
     roadtrip: () => 'A touring car built to cover a continent in silence',
     city: () => 'A presence on any street, and quieter than you would believe',

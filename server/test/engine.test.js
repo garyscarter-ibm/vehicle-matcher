@@ -5,6 +5,7 @@ import {
   matchCars, rankCars, budgetRange, unmetWants, tradeOffs, STRETCH_FACTOR, MAX_SHOWN,
 } from '../engine.js';
 import { CARS } from '../data.js';
+import { brandTuning } from '../brands.js';
 import { rrmcRegion, rrmcListingUrl, rrmcHandDrive, rrmcPriceGBP, rrmcMiles, projectRRMCListing } from '../rrmc-listing.js';
 import { BUDGET_BANDS, QUESTIONS } from '../questions.js';
 
@@ -557,4 +558,17 @@ test('rrmcMiles converts kilometre readings, by the reading\'s units or else the
   assert.equal(rrmcMiles({ odometer: { value: 100, units: 'mi' }, dealer: { odometerUnit: 'km' } }), 100);
   assert.equal(rrmcMiles({ odometer: {} }), 0);
   assert.equal(projectRRMCListing({ id: 1, odometer: { value: 1000, units: 'km' } }).mileage, 621);
+});
+
+test('noPriceTieBreak: equal cars keep their feed order instead of ranking by price', () => {
+  const [a] = CARS;
+  const twin = (id, priceMin) => ({ ...a, id, priceMin, priceMax: priceMin, prestigeRank: undefined });
+  const pool = [twin('dear', 90000), twin('cheap', 40000)];
+  const order = (answers, tuning) => rankCars({ ...base, ...answers }, pool, tuning).map((r) => r.car.id);
+  const defaults = brandTuning('bmw');
+  // By default the cheaper car wins the tie; with price off the feed order stands, either way round.
+  assert.deepEqual(order({ budget: 'any' }, defaults), ['cheap', 'dear']);
+  assert.deepEqual(order({ budget: 'any' }, { ...defaults, noPriceTieBreak: true }), ['dear', 'cheap']);
+  assert.deepEqual(rankCars({ ...base, budget: 'any' }, [...pool].reverse(), { ...defaults, noPriceTieBreak: true })
+    .map((r) => r.car.id), ['cheap', 'dear']);
 });

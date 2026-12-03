@@ -113,7 +113,7 @@ function scoreBudget(car, answers, tuning) {
   const range = budgetRange(answers);
   if (!range) {
     // No budget limit: optionally lean towards higher-value cars (0..1 of the dimension). RRMC's
-    // ranking leans 0, so price only breaks ties; its suggestion rows ask for a lean (handlePreview).
+    // ranking leans 0, so price plays no part; its suggestion rows ask for a lean (handlePreview).
     const ceiling = tuning?.noBudgetPriceCeiling;
     const lean = tuning?.noBudgetPriceLean ?? 1;
     if (ceiling && lean && (!answers.budgetGate || answers.budgetGate === 'no')) {
@@ -725,14 +725,14 @@ export function rankCars(answers, cars, tuning = DEFAULT_TUNING) {
       };
     })
     // Fit first, then taste — so within a group of equally suitable cars the
-    // buyer's stated preferences pick the order. Price and name remain as the
-    // final deterministic tie-break (dearest first where the brand's tuning asks).
+    // buyer's stated preferences pick the order. Price then name are the final
+    // deterministic tie-break, unless the brand's tuning turns price off.
     .sort(
       (a, b) =>
         b.score - a.score ||
         (a.car.prestigeRank ?? Infinity) - (b.car.prestigeRank ?? Infinity) ||
         b.taste - a.taste ||
-        (tuning.tieBreakHighPrice ? b.car.priceMin - a.car.priceMin : a.car.priceMin - b.car.priceMin) ||
+        (tuning.noPriceTieBreak ? 0 : a.car.priceMin - b.car.priceMin) ||
         a.car.name.localeCompare(b.car.name),
     );
 }
