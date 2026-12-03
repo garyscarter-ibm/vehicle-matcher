@@ -202,6 +202,13 @@ main {
                   <a class="rr-pill" href="#" onclick="return false">Explore bespoke</a>
                 </div>
               </div>
+              <div class="rr-view rr-view-building" data-view="building" inert>
+                <h2 class="rr-opening-title rr-results-title">The matcher is building your profile</h2>
+                <p class="rr-opening-copy">If you’d like to change any of your answers, you can go back by selecting below.</p>
+                <div class="rr-pills">
+                  <a class="rr-pill rr-change-answers" href="#" role="button">Change my answers</a>
+                </div>
+              </div>
               <div class="rr-view rr-view-journey" data-view="journey" inert>
                 <p class="rr-opening-copy">Allow us to walk you through a few simple questions. We’ll score your results and select your<br class="rr-br"> perfect match from our collection.</p>
                 <div class="rr-pills">
@@ -628,6 +635,7 @@ main {
         const introView = root.querySelector('.rr-view[data-view="intro"]');
         const journeyView = root.querySelector('.rr-view[data-view="journey"]');
         const resultsView = root.querySelector('.rr-view[data-view="results"]');
+        const buildingView = root.querySelector('.rr-view[data-view="building"]');
         const headline = root.querySelector('#rr-opening-title');
         const benefits = root.querySelector('.rr-benefits-wrap');
         const views = root.querySelector('.rr-views');
@@ -636,7 +644,7 @@ main {
         backings.className = 'rr-backings';
         backings.setAttribute('aria-hidden', 'true');
         const layerFor = {};
-        for (let n = 1; n <= 9; n += 1) {
+        for (let n = 1; n <= 10; n += 1) {
           const layer = document.createElement('div');
           layer.className = 'rr-backing';
           layer.dataset.step = String(n);
@@ -721,7 +729,8 @@ main {
             v.inert = !on;
           });
           // "Make it your own" brings its own headline; the other views share the opening one.
-          headline.classList.toggle('is-away', next === resultsView);
+          headline.classList.toggle('is-away', next === resultsView || next === buildingView);
+          opening.classList.toggle('is-building', next === buildingView);
           fitViews();
           setTimeout(() => views.classList.remove('is-morphing'), 500);
           if (focus) next.querySelector('.rr-pill')?.focus({ preventScroll: true });
@@ -732,13 +741,20 @@ main {
           benefits.classList.add('is-collapsed');
           showView(journeyView);
         });
-        // When results appear the panel reads "Make it your own"; back on a question, the journey view.
+        // The panel follows the matcher: "building your profile" over the loading frame, "Make it your
+        // own" once results show, the journey view on a question.
         const watchResults = () => {
-          const onResults = !!tool.querySelector('.vm-results:not(.vm-results-skeleton)');
-          if (onResults === resultsView.classList.contains('is-current')) return;
-          showView(onResults ? resultsView : journeyView, { focus: false });
+          const want = tool.querySelector('.vm-rrmc-loading') ? buildingView
+            : tool.querySelector('.vm-results:not(.vm-results-skeleton)') ? resultsView : journeyView;
+          if (want.classList.contains('is-current')) return;
+          showView(want, { focus: false });
         };
         new MutationObserver(watchResults).observe(tool, { childList: true, subtree: true });
+        // The loading frame listens for this and returns to the last question.
+        buildingView.querySelector('.rr-change-answers').addEventListener('click', (e) => {
+          e.preventDefault();
+          document.dispatchEvent(new CustomEvent('vm-rrmc-change-answers'));
+        });
         journeyView.querySelector('.rr-pill').addEventListener('click', (e) => {
           e.preventDefault();
           e.currentTarget.classList.add('is-active');

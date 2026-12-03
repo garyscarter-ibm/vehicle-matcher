@@ -37,6 +37,9 @@ const HASH_KEY = 'm';
 // podium, so the questionnaire's own lines live here rather than there.
 const RRMC_COPY = {
   lastNext: 'Finish',
+  loadingTitle: 'Making your matches...',
+  readyTitle: 'Your matches are ready...',
+  findMine: 'Find my ideal Rolls-Royce',
   previewHeading: 'Your shortlist so far',
   previewRegion: ({ retailer }) => `Your shortlist so far, from ${retailer}`,
   tailHeading: 'Explore the full range of Rolls-Royce provenance',
@@ -61,6 +64,14 @@ const RRMC_COPY = {
   searchedWider: ({ model, miles, where }) => 'We looked further afield. '
     + `The ${model} at ${where} suits you more closely, and it is ${miles}.`,
 };
+
+/** Loading frame timing: the least time it stays up, the gap between dots, and the "ready" beat before the CTA. */
+const RRMC_LOADING_MS = 2200;
+const RRMC_DOT_MS = 220;
+const RRMC_READY_BEAT_MS = 900;
+const RRMC_DOTS = 9;
+/** Fired by the white section's "Change my answers" pill (index.html) while the loading frame shows. */
+const RRMC_CHANGE_EVENT = 'vm-rrmc-change-answers';
 
 /** RRMC tiles' "12,400 Miles – Petrol" line (as matchCard prints it), for the preview strip. */
 function rrmcTileLine(car) {
@@ -1615,7 +1626,7 @@ function renderQuestion(root, ctx, index) {
       if (target > index) return ctx.showQuestion(target);
     }
     if (index + 1 < total) ctx.showQuestion(index + 1);
-    else ctx.showResults(ctx.answers, { updateHash: true });
+    else ctx.showResults(ctx.answers, { updateHash: true, frame: true });
   };
 
   const isSlider = q.type === 'slider';
@@ -1793,6 +1804,63 @@ function renderIntroSkeleton(root) {
 }
 
 /**
+ * RRMC's loading frame (Figma "Priorities" 1 to 3) between the last question and the results: title,
+ * Spirit of Ecstasy and nine dots that become the CTA. data-step 10 is the purple backing layer.
+ */
+function renderRrmcLoading(root, ctx) {
+  root.replaceChildren();
+  const screen = el('div', 'vm-screen vm-rrmc-loading');
+  screen.dataset.qid = 'loading';
+  screen.dataset.step = '10';
+  screen.setAttribute('role', 'status');
+  screen.setAttribute('aria-busy', 'true');
+  const title = el('h2', 'vm-question', RRMC_COPY.loadingTitle);
+  const dots = el('div', 'vm-rrmc-dots');
+  dots.setAttribute('aria-hidden', 'true');
+  const dotEls = Array.from({ length: RRMC_DOTS }, () => el('span', 'vm-rrmc-dot'));
+  dots.append(...dotEls);
+  const slot = el('div', 'vm-rrmc-slot');
+  slot.append(dots);
+  screen.append(title, el('div', 'vm-rrmc-mark'), slot);
+  root.append(screen);
+
+  // "Change my answers" (in the white section above) goes back to the last question.
+  ctx.dropChange?.();
+  const onChange = () => ctx.showQuestion(visibleQuestions(flowQuestions(ctx), ctx.answers).length - 1);
+  document.addEventListener(RRMC_CHANGE_EVENT, onChange, { once: true });
+  ctx.dropChange = () => document.removeEventListener(RRMC_CHANGE_EVENT, onChange);
+
+  const light = (n) => dotEls.forEach((d, i) => d.classList.toggle('is-on', i < n));
+  return {
+    /** Lights the first eight dots one by one; the ninth waits for the results. */
+    start() {
+      let n = 0;
+      const tick = setInterval(() => {
+        n += 1;
+        light(n);
+        if (n >= RRMC_DOTS - 1) clearInterval(tick);
+      }, RRMC_DOT_MS);
+    },
+    ready() {
+      light(RRMC_DOTS);
+      screen.classList.add('is-ready');
+      title.textContent = RRMC_COPY.readyTitle;
+      screen.removeAttribute('aria-busy');
+    },
+    /** Swaps the dots for the CTA; resolves when it is pressed. */
+    offer() {
+      return new Promise((resolve) => {
+        const cta = el('button', 'vm-rrmc-cta', RRMC_COPY.findMine);
+        cta.type = 'button';
+        cta.addEventListener('click', () => { ctx.dropChange?.(); resolve(); }, { once: true });
+        slot.replaceChildren(cta);
+        cta.focus({ preventScroll: true });
+      });
+    },
+  };
+}
+
+/**
  * Skeleton placeholder for the results page, shown while /api/match is in
  * flight. Mirrors the real layout — kicker, title, one big hero card, a 2-up
  * row of compact tiles — so the load reads as "this page, arriving" rather
@@ -1892,8 +1960,17 @@ function fillNearbyBand(band, ctx, nearby) {
   band.append(track);
 }
 
-async function renderResults(root, ctx, answers) {
-  renderResultsSkeleton(root);
+async function renderResults(root, ctx, answers, { frame = false } = {}) {
+  // RRMC's last question hands over through a full loading frame; every other entry gets the skeleton.
+  const loadingFrame = frame && ctx.brand === 'rrmc';
+  const frameShownAt = Date.now();
+  // Going back to a question (or starting again) bumps this, so a run left behind never paints over it.
+  ctx.runSeq = (ctx.runSeq || 0) + 1;
+  const run = ctx.runSeq;
+  const stale = () => run !== ctx.runSeq;
+  const loader = loadingFrame ? renderRrmcLoading(root, ctx) : null;
+  if (loader) loader.start();
+  else renderResultsSkeleton(root);
   // RRMC's "Why this one?" panel phrases each car against these.
   setRrmcAnswers(answers, ctx.questions);
 
@@ -1950,10 +2027,11 @@ async function renderResults(root, ctx, answers) {
       title: 'We couldn’t reach the matcher.',
       message: 'The matching service didn’t respond. Check your connection and try again.',
       retryLabel: 'Try again',
-      onRetry: () => renderResults(root, ctx, answers),
+      onRetry: () => renderResults(root, ctx, answers, { frame: loadingFrame }),
     });
     return;
   }
+  if (loader && stale()) return;
 
   /*
    * Give the national search a moment to catch up before painting.
@@ -1970,6 +2048,18 @@ async function renderResults(root, ctx, answers) {
     nearbyPromise.catch(() => null),
     new Promise((resolve) => { setTimeout(() => resolve(null), GRACE_MS); }),
   ]);
+
+  // Hold the loading frame for its minimum so a warm API doesn't flash it, then "ready", then the CTA.
+  if (loader) {
+    const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+    await wait(Math.max(0, RRMC_LOADING_MS - (Date.now() - frameShownAt)));
+    if (stale()) return;
+    loader.ready();
+    await wait(RRMC_READY_BEAT_MS);
+    if (stale()) return;
+    await loader.offer();
+    if (stale()) return;
+  }
 
   root.replaceChildren();
   const screen = el('div', 'vm-screen vm-results');
@@ -2301,13 +2391,13 @@ function mount(root, ctx) {
   // the Back/Next nav.
   ctx.mountPreview = (screen, section) => screen.append(section);
 
-  ctx.showIntro = () => renderIntro(root, ctx);
-  ctx.showQuestion = (i) => renderQuestion(root, ctx, i);
-  ctx.showResults = (answers, { updateHash = false } = {}) => {
+  ctx.showIntro = () => { ctx.runSeq = (ctx.runSeq || 0) + 1; renderIntro(root, ctx); };
+  ctx.showQuestion = (i) => { ctx.runSeq = (ctx.runSeq || 0) + 1; renderQuestion(root, ctx, i); };
+  ctx.showResults = (answers, { updateHash = false, frame = false } = {}) => {
     if (updateHash) {
       window.history.replaceState(null, '', `#${HASH_KEY}=${encodeAnswers(answers)}`);
     }
-    renderResults(root, ctx, answers);
+    renderResults(root, ctx, answers, { frame });
   };
 
   // The question set lives behind the API, so load it before rendering.

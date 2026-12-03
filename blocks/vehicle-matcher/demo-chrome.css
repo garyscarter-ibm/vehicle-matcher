@@ -541,6 +541,12 @@
 .rr-view-journey .rr-opening-copy { margin-bottom: 44px; }
 /* "Make it your own" (the end screen): its own headline, two lines of copy, one pill. */
 .rr-view-results .rr-opening-copy { margin-bottom: 44px; }
+/* "Building your profile" (Priorities frames, 1440 wide): 22px between title, copy and pill, copy 14px / 0.0325em. */
+.rr-view-building .rr-results-title { margin-bottom: 21px; }
+.rr-view-building .rr-opening-copy { margin-bottom: 22px; letter-spacing: 0.0325em; }
+/* That view's section is 435px tall: 109px above the title, 117px below the pill. */
+.rr-opening { transition: padding 0.45s cubic-bezier(0.22, 0.61, 0.36, 1); }
+.rr-opening.is-building { padding-top: clamp(40px, 7.57vw, 109px); padding-bottom: clamp(48px, 8.13vw, 117px); }
 .rr-results-title { margin-bottom: 20px; }
 /* The shared headline fades out while the results view shows its own. */
 .rr-opening-title { transition: opacity 0.25s ease, max-height 0.45s ease, margin 0.45s ease; max-height: 120px; }
@@ -869,33 +875,38 @@
   overflow: hidden;
   background: #1d2a44;
 }
-/* The photo blurs 2px, as in the frame; the extra inset keeps the blur's soft edge out of view. */
+/* SoEE.jpg is a 1448 x 818 export with a white keyline; sized 12px wider and nudged 6px so it is cropped
+   off, and held 2px soft as in the frame (the extra inset keeps the blur's own edge out of view). */
 .vm-rrmc .demo-tool .vm-rrmc-band::before {
   content: "";
   position: absolute;
   inset: -6px;
-  background: url('../../assets/rrmc-opening/Q9.jpg') center / cover no-repeat;
+  background: url('../../assets/rrmc-opening/SoEE.jpg') center / calc(100% + 12px) auto no-repeat;
   filter: blur(2px);
 }
-/* The frame's 76px strip eases the grey above into the photo (76 / 1440 of the window wide). */
+/* SoEES.png: the frame's 76px strip, solid grey at its top fading clear, easing the rows into the photo. */
 .vm-rrmc .demo-tool .vm-rrmc-band::after {
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 5.28vw;
-  background: linear-gradient(#f7f7f7, rgba(247, 247, 247, 0));
+  aspect-ratio: 1442 / 76;
+  background: url('../../assets/rrmc-opening/SoEES.png') top / 100% 100% no-repeat;
 }
 .vm-rrmc .demo-tool .vm-results .vm-disclaimer { display: none; }
 
-/* Back left, Next right, 160 x 42 outlined pills; the dots sit between them. */
+/* Back left, Next right, 160 x 42 outlined pills; the dots sit dead centre of the bar. */
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-nav {
   position: absolute;
   inset: auto 0 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   max-width: none;
   margin: 0;
   padding: 24px clamp(20px, 6.1vw, 88px) 0;
 }
+.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-nav > .vm-btn:first-child { justify-self: start; }
+.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-nav > .vm-btn:last-child { justify-self: end; }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-nav > .vm-btn {
   min-width: 160px;
   height: 42px;
@@ -919,9 +930,61 @@
 }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-dot.is-on { background: #ffffff; }
 @media (max-width: 719px) {
+  .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-nav { display: flex; }
   .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-dots { display: none; }
   .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-nav > .vm-btn { min-width: 120px; }
 }
+
+/* Loading frame (Figma "Priorities" 1 to 3, 1440 wide): 695px panel, title box 235px down, mark 47px under it, then dots or pill. */
+.vm-rrmc .demo-tool:has(.vm-screen[data-step="10"]) { --q-h: 48.26vw; }
+/* LI.png is the frame's 1440 x 695 photo; LS.png the shader over it (rgb 41 20 51 at 80%), pinned to the top like the question steps. */
+.rr-backing[data-step="10"] {
+  background:
+    url('../../assets/rrmc-opening/LS.png') center top / 100% auto no-repeat,
+    url('../../assets/rrmc-opening/LI.png') center top / 100% auto no-repeat,
+    #291433;
+}
+/* [data-qid] in these selectors keeps them above the question screens' own rules. The panel already pads 46px. */
+.demo-shell.vm-rrmc .demo-tool .vehicle-matcher .vm-screen.vm-rrmc-loading[data-qid] {
+  justify-content: flex-start;
+  align-items: center;
+  padding-block: max(40px, calc(16.3vw - clamp(32px, 3.2vw, 46px))) 0;
+}
+.demo-shell.vm-rrmc .demo-tool .vm-screen.vm-rrmc-loading[data-qid] .vm-question { max-width: none; margin: 0 0 47px; white-space: nowrap; }
+.vm-rrmc-mark {
+  flex: none;
+  width: 49px;
+  height: 66px;
+  background: url('../../assets/brand-logos/SoE.svg') center / contain no-repeat;
+}
+/* The pill's top is 46px under the mark; the dots sit 16px lower inside the same 52px slot. */
+.vm-rrmc-slot { position: relative; display: flex; flex: none; justify-content: center; width: 300px; max-width: 100%; height: 52px; margin-top: 46px; }
+.vm-rrmc-dots { display: flex; gap: 16px; align-self: flex-start; margin-top: 16px; }
+.vm-rrmc-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.28); transition: background 0.3s ease; }
+.vm-rrmc-dot.is-on { background: rgba(255, 255, 255, 0.72); }
+.vm-rrmc-loading.is-ready .vm-rrmc-dot.is-on { background: #ffffff; }
+.vm-rrmc-cta {
+  box-sizing: border-box;
+  width: 300px;
+  max-width: 100%;
+  height: 52px;
+  padding: 0;
+  border: 1px solid #ffffff;
+  border-radius: 30px;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 300;
+  letter-spacing: 0.062em;
+  text-transform: uppercase;
+  cursor: pointer;
+  animation: vm-rrmc-cta-in 0.4s ease both;
+}
+.vm-rrmc-cta:hover { background: rgba(255, 255, 255, 0.14); }
+@keyframes vm-rrmc-cta-in { from { opacity: 0; } }
+@media (max-width: 719px) { .demo-shell.vm-rrmc .demo-tool .vm-screen.vm-rrmc-loading[data-qid] .vm-question { white-space: normal; text-align: center; } }
+@media (prefers-reduced-motion: reduce) { .vm-rrmc-cta { animation: none; } .vm-rrmc-dot, .rr-opening { transition: none; } }
 
 /* ================= tool section ================= */
 
