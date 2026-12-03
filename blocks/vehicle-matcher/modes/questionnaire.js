@@ -52,6 +52,10 @@ const RRMC_COPY = {
   emptyNote: ({ retailer }) => `Nothing at ${retailer} answers that brief just now. `
     + "Widen the brief and we'll look again.",
   driveHeading: 'Further afield',
+  ownHeading: 'Make it your own',
+  ownCopy: 'All Provenance vehicles are eligible for upgrading by our team of dedicated engineers.\n'
+    + 'Explore your options for customisation as a part of our Provenance programme.',
+  ownPill: 'Explore bespoke',
   disclaimer: 'An unofficial tool, not affiliated with or endorsed by Rolls-Royce Motor Cars. '
     + 'Prices and specifications are indicative, and the retailer will confirm every detail.',
   notHappyTitle: 'Not happy with your matches?',
@@ -438,10 +442,10 @@ function renderRefine(
   const working = el('aside', 'vm-working');
   working.hidden = true;
 
-  // RRMC: a full-width photo band between the rows and the "Not happy" panel (the frame's bonnet).
+  // RRMC: the end screen's bonnet band follows the "Not happy" panel, then "Make it your own" closes the page.
   const band = ctx.brand === 'rrmc' ? el('div', 'vm-rrmc-band') : null;
   if (band) band.setAttribute('aria-hidden', 'true');
-  host.append(notice, briefBlock, refineBlock, hereGroup, awayGroup, ...(band ? [band] : []), working);
+  host.append(notice, briefBlock, refineBlock, hereGroup, awayGroup, working, ...(band ? [band] : []));
 
   /*
    * Survivors of everything the buyer has said, drawn from the WHOLE pool so a
@@ -1860,6 +1864,19 @@ function renderRrmcLoading(root, ctx) {
   };
 }
 
+/** RRMC's closing "Make it your own" block: headline, two lines of copy, one outlined pill. */
+function renderRrmcOwn() {
+  const own = el('section', 'vm-rrmc-own');
+  own.append(
+    el('h2', 'vm-rrmc-own-title', RRMC_COPY.ownHeading),
+    el('p', 'vm-rrmc-own-copy', RRMC_COPY.ownCopy),
+    el('a', 'vm-rrmc-own-pill', RRMC_COPY.ownPill),
+  );
+  own.querySelector('.vm-rrmc-own-pill').setAttribute('href', '#');
+  own.querySelector('.vm-rrmc-own-pill').addEventListener('click', (e) => e.preventDefault());
+  return own;
+}
+
 /**
  * Skeleton placeholder for the results page, shown while /api/match is in
  * flight. Mirrors the real layout — kicker, title, one big hero card, a 2-up
@@ -2243,6 +2260,8 @@ async function renderResults(root, ctx, answers, { frame = false } = {}) {
   // RRMC's end panel has the two pills only; the share link stays for the other brands.
   actions.append(...(rrmc ? [] : [share]), tweak, retake);
   screen.append(actions);
+  // The pills sit above the bonnet band, so the band moves out of the list to follow them.
+  if (rrmc) screen.append(...screen.querySelectorAll('.vm-rrmc-band'), renderRrmcOwn());
 
   // Authorable: right for a public demo, wrong on a retailer's own site (see
   // copyRow). A blank "Disclaimer" row removes it; an authored one replaces it.

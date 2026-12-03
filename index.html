@@ -196,11 +196,8 @@ main {
                 </div>
               </div>
               <div class="rr-view rr-view-results" data-view="results" inert>
-                <h2 class="rr-opening-title rr-results-title">Make it your own</h2>
-                <p class="rr-opening-copy">All Provenance vehicles are eligible for upgrading by our team of dedicated engineers.<br class="rr-br"> Explore your options for customisation as a part of our Provenance programme.</p>
-                <div class="rr-pills">
-                  <a class="rr-pill" href="#" onclick="return false">Explore bespoke</a>
-                </div>
+                <h2 class="rr-opening-title rr-results-title">Your ideal Rolls-Royce motorcars are ready</h2>
+                <p class="rr-opening-copy">This selection of your top 3 vehicles have been carefully matched to everything you told us<br class="rr-br"> about yourself. Scroll down to see what they are.</p>
               </div>
               <div class="rr-view rr-view-building" data-view="building" inert>
                 <h2 class="rr-opening-title rr-results-title">The matcher is building your profile</h2>
@@ -728,9 +725,10 @@ main {
             v.classList.toggle('is-current', on);
             v.inert = !on;
           });
-          // "Make it your own" brings its own headline; the other views share the opening one.
+          // The results and building views bring their own headlines; the others share the opening one.
           headline.classList.toggle('is-away', next === resultsView || next === buildingView);
           opening.classList.toggle('is-building', next === buildingView);
+          opening.classList.toggle('is-ready', next === resultsView);
           fitViews();
           setTimeout(() => views.classList.remove('is-morphing'), 500);
           if (focus) next.querySelector('.rr-pill')?.focus({ preventScroll: true });
@@ -741,8 +739,8 @@ main {
           benefits.classList.add('is-collapsed');
           showView(journeyView);
         });
-        // The panel follows the matcher: "building your profile" over the loading frame, "Make it your
-        // own" once results show, the journey view on a question.
+        // The panel follows the matcher: "building your profile" over the loading frame, "your ideal
+        // Rolls-Royce" once results show, the journey view on a question.
         const watchResults = () => {
           const want = tool.querySelector('.vm-rrmc-loading') ? buildingView
             : tool.querySelector('.vm-results:not(.vm-results-skeleton)') ? resultsView : journeyView;

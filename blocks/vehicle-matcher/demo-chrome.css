@@ -539,8 +539,11 @@
 }
 /* "Begin your journey": one short paragraph, then a single pill 44px below it. */
 .rr-view-journey .rr-opening-copy { margin-bottom: 44px; }
-/* "Make it your own" (the end screen): its own headline, two lines of copy, one pill. */
-.rr-view-results .rr-opening-copy { margin-bottom: 44px; }
+/* End screen's top panel ("Your ideal Rolls-Royce motorcars are ready"): title and two lines of copy, 435px tall,
+   134px above the title and 136 below the copy. */
+.rr-view-results .rr-results-title { margin-bottom: 22px; }
+.rr-view-results .rr-opening-copy { margin-bottom: 0; letter-spacing: 0.0356em; }
+.rr-opening.is-ready { padding-top: clamp(40px, 9.34vw, 135px); padding-bottom: clamp(48px, 9.44vw, 136px); }
 /* "Building your profile" (Priorities frames, 1440 wide): 22px between title, copy and pill, copy 14px / 0.0325em. */
 .rr-view-building .rr-results-title { margin-bottom: 21px; }
 .rr-view-building .rr-opening-copy { margin-bottom: 22px; letter-spacing: 0.0325em; }
@@ -871,7 +874,7 @@
 .vm-rrmc .demo-tool .vm-results .vm-working-label { display: none; }
 .vm-rrmc .demo-tool .vm-rrmc-band {
   position: relative;
-  aspect-ratio: 1440 / 810;
+  aspect-ratio: 1440 / 812;
   overflow: hidden;
   background: #1d2a44;
 }
@@ -884,13 +887,15 @@
   background: url('../../assets/rrmc-opening/SoEE.jpg') center / calc(100% + 12px) auto no-repeat;
   filter: blur(2px);
 }
-/* SoEES.png: the frame's 76px strip, solid grey at its top fading clear, easing the rows into the photo. */
+/* SoEES.png's alpha is the frame's 76px fade; masking white through it eases the white "Not happy" panel into the photo. */
 .vm-rrmc .demo-tool .vm-rrmc-band::after {
   content: "";
   position: absolute;
   inset: 0 0 auto;
   aspect-ratio: 1442 / 76;
-  background: url('../../assets/rrmc-opening/SoEES.png') top / 100% 100% no-repeat;
+  background: #ffffff;
+  -webkit-mask: url('../../assets/rrmc-opening/SoEES.png') top / 100% 100% no-repeat;
+  mask: url('../../assets/rrmc-opening/SoEES.png') top / 100% 100% no-repeat;
 }
 .vm-rrmc .demo-tool .vm-results .vm-disclaimer { display: none; }
 

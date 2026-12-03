@@ -175,7 +175,7 @@
 /* ---- the closing note and the three pills, as the Figma desktop frame: centred 20px note, 260 x 40 pills ---- */
 .vm.vm-rrmc .vm-results .vm-working {
   margin: 0;
-  padding: clamp(64px, 10.8vw, 156px) var(--vm-space-6) 0;
+  padding: clamp(64px, 10.6vw, 153px) var(--vm-space-6) 0;
   border-top: none;
   background: #ffffff;
   text-align: center;
@@ -204,7 +204,7 @@
   justify-content: center;
   gap: 28px;
   margin: 0;
-  padding: 36px var(--vm-space-6) clamp(56px, 8vw, 106px);
+  padding: 30px var(--vm-space-6) clamp(64px, 10.76vw, 155px);
   background: #ffffff;
 }
 .vm.vm-rrmc .vm-results .vm-actions .vm-btn {
@@ -224,6 +224,50 @@
   text-transform: uppercase;
 }
 .vm.vm-rrmc .vm-results .vm-actions .vm-btn:hover { background: var(--vm-surface-alt); }
+.vm.vm-rrmc .vm-results .vm-working-text { letter-spacing: 0.0356em; }
+
+/* "Make it your own", under the bonnet band (End Screen, 1440 wide): 505px tall, 150px above the title, 155 below the pill. */
+.vm.vm-rrmc .vm-results .vm-rrmc-own {
+  padding: clamp(64px, 10.4vw, 150px) var(--vm-space-6) clamp(64px, 10.76vw, 155px);
+  background: #ffffff;
+  color: var(--vm-ink);
+  text-align: center;
+}
+.vm.vm-rrmc .vm-results .vm-rrmc-own-title {
+  max-width: 527px;
+  margin: 0 auto 18px;
+  font-size: clamp(24px, 2.36vw, 34px);
+  font-weight: 300;
+  letter-spacing: 0.075em;
+  line-height: 1.265;
+  text-transform: uppercase;
+}
+.vm.vm-rrmc .vm-results .vm-rrmc-own-copy {
+  max-width: 690px;
+  margin: 0 auto 31px;
+  font-size: 14px;
+  letter-spacing: 0.0356em;
+  line-height: 28px;
+  white-space: pre-line;
+}
+.vm.vm-rrmc .vm-results .vm-rrmc-own-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 300px;
+  max-width: 100%;
+  height: 52px;
+  border: 1px solid #000000;
+  border-radius: 30px;
+  color: #000000;
+  font-size: 15px;
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.vm.vm-rrmc .vm-results .vm-rrmc-own-pill:hover { background: var(--vm-surface-alt); }
 .vm.vm-rrmc .vm-results .vm-disclaimer {
   margin: var(--vm-space-8) 0 0;
   font-size: 12px;
