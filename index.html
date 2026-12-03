@@ -798,6 +798,8 @@ main {
           settle = setTimeout(() => nav.classList.remove('is-why-moving'), 750);
           nav.classList.toggle('is-why-open', e.detail.open);
           veil.classList.toggle('is-open', e.detail.open);
+          // The white "Why this one?" panel also dims the page behind it; the sheet panel does not.
+          if (e.detail.open) veil.classList.toggle('is-scrim', Boolean(e.detail.split));
         };
         window.addEventListener('vm-why-panel', window.vmWhyChrome);
         window.addEventListener('scroll', () => {

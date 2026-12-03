@@ -2707,6 +2707,91 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
   font-size: 24px;
   letter-spacing: 0;
 }
+/* "Why this one?" as a white split (frame "Why This One", 1480 wide): the copy on the left half, the car's
+   photo on the right, 485px tall with the photo exactly 3:2, 236px down the screen. */
+.vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) {
+  top: max(132px, 15.95vw);
+  left: 0;
+  right: 0;
+  width: auto;
+  height: auto;
+  min-height: max(420px, 32.77vw);
+  max-height: calc(100vh - max(132px, 15.95vw));
+  padding: 82px calc(49.05% + 75px) 66px 75px;
+  background: #ffffff;
+  color: #292929;
+  box-shadow: none;
+}
+.vm.vm-rrmc .vm-rrmc-why-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 49.05%;
+  height: 100%;
+  object-fit: cover;
+}
+.vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-close {
+  top: 20px;
+  right: calc(49.05% + 20px);
+  border-color: rgba(41, 41, 41, 0.4);
+  color: #292929;
+}
+.vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-close:focus-visible { outline-color: #292929; }
+/* Title 34px Light; the lead sentences 23px Ultralight on a 29px line, 6px under the title. */
+.vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-title {
+  padding: 0;
+  color: #292929;
+  font-size: 34px;
+  font-weight: 300;
+  letter-spacing: -0.016em;
+  line-height: 41px;
+}
+.vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-body > .vm-rrmc-why-prose:not(.vm-rrmc-why-sub ~ *) {
+  margin-top: 6px;
+  font-size: 23px;
+  font-weight: 100;
+  letter-spacing: -0.018em;
+  line-height: 29px;
+}
+/* "HOWEVER...": 17px Light capitals 17px under the lead; its copy 16px Ultralight on 21px lines, 5px below. */
+.vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-sub {
+  margin: 17px 0 0;
+  color: #292929;
+  font-size: 17px;
+  font-weight: 300;
+  letter-spacing: 0;
+  line-height: 20px;
+  text-transform: uppercase;
+}
+.vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-body > .vm-rrmc-why-sub ~ .vm-rrmc-why-prose {
+  max-width: 380px;
+  margin-top: 5px;
+  font-size: 16px;
+  font-weight: 100;
+  letter-spacing: 0.033em;
+  line-height: 21px;
+}
+.vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-price { color: #292929; font-weight: 300; }
+/* The link sits at the foot of the copy, flush with the left margin's mirror, 24px Ultralight. */
+.vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-foot { justify-content: flex-end; padding-top: 24px; }
+.vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-more {
+  color: #292929;
+  font-size: 24px;
+  font-weight: 100;
+  letter-spacing: 0;
+  line-height: 29px;
+}
+.vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-foot > .vm-rrmc-why-prose.is-no-drawbacks {
+  color: #292929;
+  margin-right: auto;
+}
+/* Narrow windows: the photo drops away and the copy takes the full width. */
+@media (max-width: 760px) {
+  .vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) { min-height: 0; padding: 72px 28px 40px; }
+  .vm.vm-rrmc .vm-rrmc-why-photo { display: none; }
+  .vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-close { right: 16px; }
+}
 /* "View Options": the same panel, but a non-scrolling column; the title (and the ✕) stay put
    while the tiles scroll beneath, a whole row per step. */
 .vm.vm-rrmc .vm-rrmc-why-panel.is-wide {

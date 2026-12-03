@@ -166,8 +166,8 @@ export function mediaWell(car, extraClass = '') {
 const DRIVE_PROSE = { lhd: 'Left-Hand-Drive', rhd: 'Right-Hand-Drive' };
 
 /** Tells the host page the panel is rolling on or off, so its chrome can move in step (index.html). */
-function announceWhyPanel(open) {
-  window.dispatchEvent(new CustomEvent('vm-why-panel', { detail: { open } }));
+function announceWhyPanel(open, split = false) {
+  window.dispatchEvent(new CustomEvent('vm-why-panel', { detail: { open, split } }));
 }
 
 /** The open RRMC panel's teardown, so opening another swaps the content in place. */
@@ -178,7 +178,7 @@ const rrmcLocation = (name) => (name || 'RRMC').replace(/Rolls-Royce Motor Cars\
 
 /** RRMC's purple side panel ("Why this one?", "View Options"): rolls in from the right and settles
  *  pinned to the screen's right edge. One per block, one size; `wide` marks the tiles panel. */
-function openRrmcPanel(trigger, { heading, content, wide = false }) {
+function openRrmcPanel(trigger, { heading, content, wide = false, split = null }) {
   // On the block root, not inside a results area: those are CSS containers, which would trap position: fixed.
   const host = trigger.closest('.vm') || document.body;
   let panel = host.querySelector(':scope > .vm-rrmc-why-panel');
@@ -191,13 +191,22 @@ function openRrmcPanel(trigger, { heading, content, wide = false }) {
   }
   closeRrmcPanel?.({ restoreFocus: false, keepOpen: true });
   panel.classList.toggle('is-wide', wide);
+  panel.classList.toggle('is-split', Boolean(split));
+  // The split panel's photo is the car's own picture, shown in the right-hand half.
+  let photo = null;
+  if (split?.photo) {
+    photo = el('img', 'vm-rrmc-why-photo');
+    photo.src = split.photo;
+    photo.alt = '';
+    photo.addEventListener('error', () => photo.remove());
+  }
 
   const close = el('button', 'vm-rrmc-why-close', '✕');
   close.type = 'button';
   close.setAttribute('aria-label', 'Close');
   const title = el('h3', 'vm-rrmc-why-title', heading);
   title.id = 'vm-rrmc-why-title';
-  panel.replaceChildren(close, title, ...content);
+  panel.replaceChildren(...(photo ? [photo] : []), close, title, ...content);
   panel.scrollTop = 0;
 
   const onKey = (e) => { if (e.key === 'Escape') shut(); };
@@ -207,7 +216,7 @@ function openRrmcPanel(trigger, { heading, content, wide = false }) {
     trigger.setAttribute('aria-expanded', 'false');
     if (!keepOpen) {
       panel.classList.remove('is-open');
-      announceWhyPanel(false);
+      announceWhyPanel(false, Boolean(split));
     }
     if (restoreFocus && trigger.isConnected) trigger.focus();
   }
@@ -218,7 +227,7 @@ function openRrmcPanel(trigger, { heading, content, wide = false }) {
   // A frame's pause so a first open starts off-screen right and rolls in to the right edge.
   requestAnimationFrame(() => requestAnimationFrame(() => {
     panel.classList.add('is-open');
-    announceWhyPanel(true);
+    announceWhyPanel(true, Boolean(split));
     // The tiles panel doesn't scroll itself: focus its scroller so arrows and Space still scroll.
     (panel.querySelector('.vm-rrmc-alt-scroll') || panel).focus({ preventScroll: true });
   }));
@@ -338,7 +347,7 @@ function openWhyPanel(trigger, match) {
   const body = el('div', 'vm-rrmc-why-body');
   if (asked.length) body.append(prose(asked));
   body.append(prose(facts));
-  if (drawbacks.length) body.append(el('h4', 'vm-rrmc-why-sub', 'What are the drawbacks?'), prose(drawbacks));
+  if (drawbacks.length) body.append(el('h4', 'vm-rrmc-why-sub', 'However...'), prose(drawbacks));
   // The foot of the panel: with no drawbacks (and so no heading), the one line saying so sits
   // bottom-left, and the listing link bottom-right.
   const foot = el('div', 'vm-rrmc-why-foot');
@@ -356,7 +365,11 @@ function openWhyPanel(trigger, match) {
     more.rel = 'noopener noreferrer';
     foot.append(more);
   }
-  openRrmcPanel(trigger, { heading: 'Why this one?', content: foot.firstChild ? [body, foot] : [body] });
+  openRrmcPanel(trigger, {
+    heading: 'Why this one?',
+    content: foot.firstChild ? [body, foot] : [body],
+    split: { photo: car.photo },
+  });
 }
 
 /** One alternative version, with only an "Explore the full range" tile's lines: name, miles and fuel,

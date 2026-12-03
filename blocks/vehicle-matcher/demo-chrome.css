@@ -302,6 +302,16 @@
   transition: opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 .vm-rrmc .demo-nav-veil.is-open { opacity: 1; }
+/* "Why this one?" (End Screen frame "Why This One"): 33% black over the page, the bar left bright. */
+.vm-rrmc .demo-nav-veil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.33);
+  opacity: 0;
+  transition: opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.vm-rrmc .demo-nav-veil.is-scrim::after { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .vm-rrmc .demo-nav-veil,
   .vm-rrmc .demo-nav.is-why-moving::after { transition: none; }
