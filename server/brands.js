@@ -955,8 +955,9 @@ export const BRANDS = {
             { value: 'mea', label: 'Africa & The Middle East' },
             { value: 'apac', label: 'Asia & The Pacific' },
             { value: 'americas', label: 'The Americas' },
-            // Shown only while The UK & Europe is picked (`requires`), and narrows it to UK retailers.
-            { value: 'uk', label: 'The UK only', requires: 'europe' },
+            // Shown only while The UK & Europe is picked (`requires`), narrows it to UK retailers, and
+            // rolls the other regions away meanwhile (`rollsUp`).
+            { value: 'uk', label: 'The UK only', requires: 'europe', rollsUp: ['mea', 'apac', 'americas'] },
           ],
         },
         {

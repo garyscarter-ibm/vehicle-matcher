@@ -244,7 +244,7 @@ export function renderOptionList(q, answers, { onChange, onPick } = {}) {
           if (q.max && selected.size >= q.max) return;
           selected.add(opt.value);
         }
-        syncRequires();
+        syncRequires({ animate: true });
         answers[q.id] = [...selected];
         optionButtons.forEach(({ button, value }) => {
           button.classList.toggle('is-selected', selected.has(value));
@@ -271,14 +271,54 @@ export function renderOptionList(q, answers, { onChange, onPick } = {}) {
     list.append(btn);
   });
 
-  // An option with `requires` only shows while that other option is picked, and clears with it.
-  function syncRequires() {
-    optionButtons.forEach(({ button, opt }) => {
-      if (!opt.requires) return;
-      const on = selected.has(opt.requires);
-      button.hidden = !on;
-      if (!on) selected.delete(opt.value);
+  // An option with `requires` shows only while that option is picked and clears with it; its
+  // `rollsUp` options roll away meanwhile (and clear), then return when it goes.
+  const ms = (n) => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : n);
+  let timer = 0;
+  const wantShown = () => {
+    const rolled = new Set();
+    optionButtons.forEach(({ opt }) => {
+      if (opt.rollsUp && selected.has(opt.requires)) opt.rollsUp.forEach((v) => rolled.add(v));
     });
+    return optionButtons.map(({ opt }) => (!opt.requires || selected.has(opt.requires)) && !rolled.has(opt.value));
+  };
+  function syncRequires({ animate = false } = {}) {
+    clearTimeout(timer);
+    list.style.height = '';
+    list.style.overflow = '';
+    list.style.transition = '';
+    const shown = wantShown();
+    optionButtons.forEach(({ button, value }, i) => {
+      button.classList.remove('is-fading', 'is-entering');
+      if (!shown[i]) selected.delete(value);
+    });
+    const apply = () => {
+      optionButtons.forEach(({ button }, i) => { button.hidden = !shown[i]; });
+      list.classList.toggle('is-narrowed', optionButtons.some(({ opt }) => opt.rollsUp && selected.has(opt.requires)));
+    };
+    const changed = optionButtons.filter(({ button }, i) => button.hidden === shown[i]);
+    if (!animate || !ms(1) || !changed.length || !list.isConnected) { apply(); return; }
+    // Fade the leavers, then roll the list to its new height while the arrivals fade in.
+    const h0 = list.getBoundingClientRect().height;
+    changed.forEach(({ button }) => { if (!button.hidden) button.classList.add('is-fading'); });
+    timer = setTimeout(() => {
+      apply();
+      changed.forEach(({ button }) => button.classList.remove('is-fading'));
+      const arrivals = changed.filter(({ button }) => !button.hidden);
+      arrivals.forEach(({ button }) => button.classList.add('is-entering'));
+      const h1 = list.getBoundingClientRect().height;
+      list.style.height = `${h0}px`;
+      list.style.overflow = 'hidden';
+      list.getBoundingClientRect();
+      list.style.transition = 'height 0.4s cubic-bezier(0.22, 0.61, 0.36, 1)';
+      list.style.height = `${h1}px`;
+      arrivals.forEach(({ button }) => button.classList.remove('is-entering'));
+      timer = setTimeout(() => {
+        list.style.height = '';
+        list.style.overflow = '';
+        list.style.transition = '';
+      }, 420);
+    }, ms(250));
   }
   const before = selected.size;
   syncRequires();

@@ -752,8 +752,8 @@
 /* A pill has room for one line, so the long sub-lines stay out of it. */
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-option-sub { display: none; }
 /* An odd last answer sits centred on its own row; the 5th pill (The UK only) is odd and last once shown,
-   and while it is hidden the fourth pill is simply even, so nothing else moves. */
-.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-option:last-child:nth-child(odd) {
+   and while it is hidden the fourth pill is simply even. Once the others roll away it pairs with Europe. */
+.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-options:not(.is-narrowed) .vm-option:last-child:nth-child(odd) {
   grid-column: 1 / -1;
   justify-self: center;
   width: 300px;

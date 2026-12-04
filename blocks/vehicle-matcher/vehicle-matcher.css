@@ -1017,8 +1017,10 @@
   border-radius: var(--vm-radius);
   padding: var(--vm-space-4);
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, opacity 0.3s ease;
 }
+.vm-option.is-fading { opacity: 0; pointer-events: none; transition-duration: 0.25s; }
+.vm-option.is-entering { opacity: 0; transition: none; }
 
 /* Hover is a quiet neutral — a faint tint and a slightly darker edge. It used
    to jump straight to full ink, which shouted next to the unselected boxes. */
