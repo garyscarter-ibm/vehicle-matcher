@@ -677,27 +677,34 @@ main {
         const roll = document.getElementById('demo-tool-roll');
         const rollInner = roll.firstElementChild;
         rollInner.inert = true;
+        // Holds the footer's top border on the window's bottom edge. The panel, benefits band and view
+        // heights are all still transitioning, so the footer is re-read each frame until they settle.
+        const footer = root.querySelector('.demo-footer');
+        const footerToEdge = (ms = 900) => {
+          const t0 = performance.now();
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const events = ['wheel', 'touchstart', 'keydown'];
+          let stop = false;
+          const halt = () => { stop = true; };
+          const detach = () => events.forEach((ev) => window.removeEventListener(ev, halt));
+          events.forEach((ev) => window.addEventListener(ev, halt, { passive: true }));
+          const frame = (now) => {
+            // A wheel, touch or key press hands the scroll back to the reader.
+            if (stop) { detach(); return; }
+            const y = window.scrollY;
+            const want = Math.max(y + footer.getBoundingClientRect().top - window.innerHeight, 0);
+            window.scrollTo(0, y + (want - y) * (reduced ? 1 : 0.2));
+            if (now - t0 < ms) requestAnimationFrame(frame);
+            else detach();
+          };
+          requestAnimationFrame(frame);
+        };
         const reveal = (animate = true) => {
           benefits.classList.add('is-collapsed');
           rollInner.inert = false;
           if (!animate) { roll.classList.add('is-instant'); roll.classList.add('is-open'); return; }
-          const start = window.scrollY;
           roll.classList.add('is-open');
-          // Keep the growing panel in view: its bottom edge at the window's bottom, its top clear of the nav.
-          const top = roll.getBoundingClientRect().top + start;
-          const want = top + rollInner.scrollHeight - window.innerHeight;
-          const target = Math.min(Math.max(want, start), top - 110);
-          if (target <= start || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            if (target > start) window.scrollTo(0, target);
-            return;
-          }
-          const t0 = performance.now();
-          const step = (now) => {
-            const k = Math.min((now - t0) / 600, 1);
-            window.scrollTo(0, start + (target - start) * (1 - (1 - k) ** 3));
-            if (k < 1) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
+          footerToEdge();
         };
         if (/[#&]m=/.test(window.location.hash)) {
           // A shared link skips the opening: the journey view shows and the panel is already open.
@@ -746,6 +753,8 @@ main {
             : tool.querySelector('.vm-results:not(.vm-results-skeleton)') ? resultsView : journeyView;
           if (want.classList.contains('is-current')) return;
           showView(want, { focus: false });
+          // The last question's hand-over to the loading frame: the footer settles on the window's bottom edge.
+          if (want === buildingView) footerToEdge();
         };
         new MutationObserver(watchResults).observe(tool, { childList: true, subtree: true });
         // The loading frame listens for this and returns to the last question.

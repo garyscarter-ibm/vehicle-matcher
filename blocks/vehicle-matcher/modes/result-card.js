@@ -420,7 +420,8 @@ function openOptionsPanel(trigger, match, { baseName }) {
   } else {
     scroll.append(el('p', 'vm-rrmc-why-none', 'This is the only version we hold at the moment.'));
   }
-  openRrmcPanel(trigger, { heading: `Rolls-Royce ${baseName}`, content: [scroll], wide: true });
+  const heading = [car.year, baseName].filter(Boolean).join(' ');
+  openRrmcPanel(trigger, { heading, content: [scroll], wide: true, split: { photo: car.photo } });
 }
 
 const EXTENDED = /\bExtended\b/i;

@@ -2708,15 +2708,18 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
   letter-spacing: 0;
 }
 /* "Why this one?" as a white split (frame "Why This One", 1480 wide): the copy on the left half, the car's
-   photo on the right, 485px tall with the photo exactly 3:2, 236px down the screen. */
+   photo on the right, 485px tall with the photo exactly 3:2, centred in the window. */
 .vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) {
-  top: max(132px, 15.95vw);
+  /* Pinned 132px clear of the top and bottom with auto margins: it sits centred in the window. */
+  top: 132px;
+  bottom: 132px;
+  margin-block: auto;
   left: 0;
   right: 0;
   width: auto;
-  height: auto;
-  min-height: max(420px, 32.77vw);
-  max-height: calc(100vh - max(132px, 15.95vw));
+  height: fit-content;
+  min-height: min(max(420px, 32.77vw), calc(100vh - 264px));
+  max-height: calc(100vh - 264px);
   padding: 82px calc(49.05% + 75px) 66px 75px;
   background: #ffffff;
   color: #292929;
@@ -2801,6 +2804,41 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
   padding-bottom: 24px;
 }
 .vm.vm-rrmc .vm-rrmc-why-panel.is-wide .vm-rrmc-why-title { flex: none; font-size: 28px; }
+/* As a white split (frame "New Options Shaded", 1475 wide): tiles on the left 37.45%, the car's photo
+   on the right 62.55%, 614px tall, centred in the window. The page behind is dimmed by index.html. */
+.vm.vm-rrmc .vm-rrmc-why-panel.is-wide.is-split {
+  top: 132px;
+  bottom: 132px;
+  margin-block: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: min(max(480px, 41.63vw), calc(100vh - 264px));
+  padding: 48px calc(62.55% + 78px) 40px 78px;
+  background: #ffffff;
+  color: #292929;
+  box-shadow: none;
+}
+.vm.vm-rrmc .vm-rrmc-why-panel.is-wide .vm-rrmc-why-photo { width: 62.55%; }
+.vm.vm-rrmc .vm-rrmc-why-panel.is-wide.is-split .vm-rrmc-why-close {
+  top: 20px;
+  right: calc(62.55% + 20px);
+  border-color: rgba(41, 41, 41, 0.4);
+  color: #292929;
+}
+.vm.vm-rrmc .vm-rrmc-why-panel.is-wide.is-split .vm-rrmc-why-close:focus-visible { outline-color: #292929; }
+.vm.vm-rrmc .vm-rrmc-why-panel.is-wide.is-split .vm-rrmc-why-title {
+  padding: 0;
+  color: #292929;
+  font-size: 36px;
+  letter-spacing: 0.05em;
+  line-height: 44px;
+  text-transform: uppercase;
+}
+@media (max-width: 760px) {
+  .vm.vm-rrmc .vm-rrmc-why-panel.is-wide.is-split { padding: 72px 28px 32px; }
+  .vm.vm-rrmc .vm-rrmc-why-panel.is-wide.is-split .vm-rrmc-why-close { right: 16px; }
+}
 /* A size container, so rows can be cut to exactly half its height. The 6px padding (bled back
    out sideways) keeps tile focus rings clear of the scroller's clipping edge. */
 .vm.vm-rrmc .vm-rrmc-alt-scroll {
@@ -2819,40 +2857,37 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
 /* Styled bars take their own space (rather than floating over the tiles), so the gap is exact. */
 .vm.vm-rrmc .vm-rrmc-alt-scroll::-webkit-scrollbar { width: 4px; }
 .vm.vm-rrmc .vm-rrmc-alt-scroll::-webkit-scrollbar-track { background: transparent; }
-.vm.vm-rrmc .vm-rrmc-alt-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.4); border-radius: 2px; }
+.vm.vm-rrmc .vm-rrmc-alt-scroll::-webkit-scrollbar-thumb { background: rgba(41, 41, 41, 0.35); border-radius: 2px; }
 @supports not selector(::-webkit-scrollbar) {
-  .vm.vm-rrmc .vm-rrmc-alt-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.4) transparent; }
+  .vm.vm-rrmc .vm-rrmc-alt-scroll { scrollbar-width: thin; scrollbar-color: rgba(41, 41, 41, 0.35) transparent; }
 }
 /* Focused by script only, so arrows and Space scroll the tiles; no ring needed. */
 .vm.vm-rrmc .vm-rrmc-alt-scroll:focus { outline: none; }
-/* 3 x 2 window: two rows plus one gap fill the scroller. The 100px floor stops a very short
+/* 2 x 3 window: three rows plus two gaps fill the scroller. The 100px floor stops a very short
    window crushing the text; it then shows fewer than six instead. */
 .vm.vm-rrmc .vm-rrmc-alt-grid {
-  --vm-alt-gap: 28px;
+  --vm-alt-gap: 20px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: max(100px, calc((100cqh - var(--vm-alt-gap)) / 2));
-  gap: var(--vm-alt-gap) 36px;
-}
-@container (max-width: 440px) {
-  .vm.vm-rrmc .vm-rrmc-alt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: max(100px, calc((100cqh - 2 * var(--vm-alt-gap)) / 3));
+  gap: var(--vm-alt-gap) 12px;
 }
 .vm.vm-rrmc .vm-rrmc-alt {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  color: #ffffff;
+  color: #292929;
   text-decoration: none;
   scroll-snap-align: start;
 }
-.vm.vm-rrmc a.vm-rrmc-alt:focus-visible { outline: 2px solid #ffffff; outline-offset: 4px; }
+.vm.vm-rrmc a.vm-rrmc-alt:focus-visible { outline: 2px solid #292929; outline-offset: 4px; }
 /* The photo takes whatever height the row leaves after the text. */
 .vm.vm-rrmc .vm-rrmc-alt-media {
   position: relative;
   flex: 1 1 0;
   min-height: 0;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(41, 41, 41, 0.08);
 }
 .vm.vm-rrmc .vm-rrmc-alt-photo {
   position: absolute;
@@ -2864,7 +2899,18 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
 }
 .vm.vm-rrmc .vm-rrmc-alt-body { flex: none; padding-top: var(--vm-space-2); }
 .vm.vm-rrmc .vm-rrmc-alt-body p { margin: 0; }
-.vm.vm-rrmc .vm-rrmc-alt-name { font-size: 14px; font-weight: 300; letter-spacing: 0.05em; line-height: 1.3; }
+/* The frame captions each tile with its name alone, 16px Ultralight on one line. */
+.vm.vm-rrmc .vm-rrmc-alt-name {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 100;
+  letter-spacing: 0.05em;
+  line-height: 21px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vm.vm-rrmc .vm-rrmc-alt-line,
+.vm.vm-rrmc .vm-rrmc-alt-presented { display: none; }
 .vm.vm-rrmc .vm-rrmc-alt-line { margin-top: 4px !important; font-size: 12px; letter-spacing: 0.02em; line-height: 1.4; }
 .vm.vm-rrmc .vm-rrmc-alt-presented { margin-top: 6px !important; font-size: 9px; letter-spacing: 0.02em; line-height: 1.4; }
 .vm.vm-rrmc .vm-rrmc-alt-location { text-decoration: underline; }

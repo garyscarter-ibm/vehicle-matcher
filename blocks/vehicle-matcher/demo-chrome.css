@@ -668,6 +668,8 @@
     #0a0441;
 }
 .vm-rrmc .demo-tool > .vehicle-matcher { position: relative; z-index: 1; }
+/* A z-index here would trap the side panel under the nav blur veil (99); auto lets its 1000 count. */
+.vm-rrmc .demo-tool > .vehicle-matcher:has(> .vm-rrmc-why-panel) { z-index: auto; }
 .demo-shell.vm-rrmc .demo-tool .vehicle-matcher.vm:has(> .vm-stage > .vm-screen[data-qid]) {
   --vm-ink: #ffffff;
   --vm-ink-muted: rgba(255, 255, 255, 0.85);
@@ -956,8 +958,8 @@
 /* LI.png is the frame's 1440 x 695 photo; LS.png the shader over it (rgb 41 20 51 at 80%), pinned to the top like the question steps. */
 .rr-backing[data-step="10"] {
   background:
-    url('../../assets/rrmc-opening/LS.png') center top / 100% auto no-repeat,
-    url('../../assets/rrmc-opening/LI.png') center top / 100% auto no-repeat,
+    url('../../assets/rrmc-opening/LS.png') center top / 100% 100% no-repeat,
+    url('../../assets/rrmc-opening/LI.png') center top / cover no-repeat,
     #291433;
 }
 /* [data-qid] in these selectors keeps them above the question screens' own rules. The panel already pads 46px. */
