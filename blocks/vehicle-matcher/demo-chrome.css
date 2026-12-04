@@ -953,13 +953,13 @@
   .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-nav > .vm-btn { min-width: 120px; }
 }
 
-/* Loading frame (Figma "Priorities" 1 to 3, 1440 wide): 695px panel, title box 235px down, mark 47px under it, then dots or pill. */
-.vm-rrmc .demo-tool:has(.vm-screen[data-step="10"]) { --q-h: 48.26vw; }
-/* LI.png is the frame's 1440 x 695 photo; LS.png the shader over it (rgb 41 20 51 at 80%), pinned to the top like the question steps. */
+/* Loading frame: the panel takes the default question height (the new 1443 x 813 photo's own ratio). Title box
+   235px down, mark 47px under it, then dots or pill. */
+/* LI.png (photo) and LS.png (rgb 41 20 51 at 80%) are pinned to the top at full width, as the question steps are. */
 .rr-backing[data-step="10"] {
   background:
-    url('../../assets/rrmc-opening/LS.png') center top / 100% 100% no-repeat,
-    url('../../assets/rrmc-opening/LI.png') center top / cover no-repeat,
+    url('../../assets/rrmc-opening/LS.png') center top / 100% auto no-repeat,
+    url('../../assets/rrmc-opening/LI.png') center top / 100% auto no-repeat,
     #291433;
 }
 /* [data-qid] in these selectors keeps them above the question screens' own rules. The panel already pads 46px. */

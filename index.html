@@ -677,15 +677,18 @@ main {
         const roll = document.getElementById('demo-tool-roll');
         const rollInner = roll.firstElementChild;
         rollInner.inert = true;
-        // Holds the footer's top border on the window's bottom edge. The panel, benefits band and view
-        // heights are all still transitioning, so the footer is re-read each frame until they settle.
+        // Holds the footer's top border on the window's bottom edge, re-read each frame while the panel
+        // heights settle. `hold` keeps it there for as long as the loading view shows.
         const footer = root.querySelector('.demo-footer');
-        const footerToEdge = (ms = 900) => {
+        let stopEdge = () => {};
+        const footerToEdge = (ms = 900, { hold = false } = {}) => {
+          stopEdge();
           const t0 = performance.now();
           const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           const events = ['wheel', 'touchstart', 'keydown'];
           let stop = false;
           const halt = () => { stop = true; };
+          stopEdge = halt;
           const detach = () => events.forEach((ev) => window.removeEventListener(ev, halt));
           events.forEach((ev) => window.addEventListener(ev, halt, { passive: true }));
           const frame = (now) => {
@@ -694,7 +697,7 @@ main {
             const y = window.scrollY;
             const want = Math.max(y + footer.getBoundingClientRect().top - window.innerHeight, 0);
             window.scrollTo(0, y + (want - y) * (reduced ? 1 : 0.2));
-            if (now - t0 < ms) requestAnimationFrame(frame);
+            if (now - t0 < ms || (hold && buildingView.classList.contains('is-current'))) requestAnimationFrame(frame);
             else detach();
           };
           requestAnimationFrame(frame);
@@ -752,9 +755,17 @@ main {
           const want = tool.querySelector('.vm-rrmc-loading') ? buildingView
             : tool.querySelector('.vm-results:not(.vm-results-skeleton)') ? resultsView : journeyView;
           if (want.classList.contains('is-current')) return;
+          const wasBuilding = buildingView.classList.contains('is-current');
           showView(want, { focus: false });
-          // The last question's hand-over to the loading frame: the footer settles on the window's bottom edge.
-          if (want === buildingView) footerToEdge();
+          // The loading frame, in and back out: the footer's top stays on the window's bottom edge.
+          if (want === buildingView) footerToEdge(900, { hold: true });
+          if (want === journeyView && wasBuilding) footerToEdge();
+          // The end screen opens with its "Your ideal Rolls-Royce motorcars are ready" panel at the window's top edge.
+          if (want === resultsView) {
+            stopEdge();
+            const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.scrollTo({ top: window.scrollY + opening.getBoundingClientRect().top, behavior: calm ? 'auto' : 'smooth' });
+          }
         };
         new MutationObserver(watchResults).observe(tool, { childList: true, subtree: true });
         // The loading frame listens for this and returns to the last question.
