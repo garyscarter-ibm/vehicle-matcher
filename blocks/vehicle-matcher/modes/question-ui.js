@@ -289,7 +289,7 @@ export function renderOptionList(q, answers, { onChange, onPick } = {}) {
     list.style.transition = '';
     const shown = wantShown();
     optionButtons.forEach(({ button, value }, i) => {
-      button.classList.remove('is-fading', 'is-entering');
+      button.classList.remove('is-fading');
       if (!shown[i]) selected.delete(value);
     });
     const apply = () => {
@@ -298,27 +298,32 @@ export function renderOptionList(q, answers, { onChange, onPick } = {}) {
     };
     const changed = optionButtons.filter(({ button }, i) => button.hidden === shown[i]);
     if (!animate || !ms(1) || !changed.length || !list.isConnected) { apply(); return; }
-    // Fade the leavers, then roll the list to its new height while the arrivals fade in.
+    // Fade any leavers first; the list then rolls to its new height with the arrivals fading in alongside.
     const h0 = list.getBoundingClientRect().height;
-    changed.forEach(({ button }) => { if (!button.hidden) button.classList.add('is-fading'); });
+    const leavers = changed.filter(({ button }) => !button.hidden);
+    leavers.forEach(({ button }) => button.classList.add('is-fading'));
     timer = setTimeout(() => {
       apply();
       changed.forEach(({ button }) => button.classList.remove('is-fading'));
       const arrivals = changed.filter(({ button }) => !button.hidden);
-      arrivals.forEach(({ button }) => button.classList.add('is-entering'));
       const h1 = list.getBoundingClientRect().height;
       list.style.height = `${h0}px`;
       list.style.overflow = 'hidden';
       list.getBoundingClientRect();
       list.style.transition = 'height 0.4s cubic-bezier(0.22, 0.61, 0.36, 1)';
       list.style.height = `${h1}px`;
-      arrivals.forEach(({ button }) => button.classList.remove('is-entering'));
+      // A pill coming out of display:none has no earlier style to transition from, so the fade is an
+      // animation; it trails the roll slightly, as the pill is clipped until the grid reaches it.
+      arrivals.forEach(({ button }) => button.animate?.(
+        [{ opacity: 0 }, { opacity: 1 }],
+        { duration: 500, delay: 100, easing: 'ease-in-out', fill: 'backwards' },
+      ));
       timer = setTimeout(() => {
         list.style.height = '';
         list.style.overflow = '';
         list.style.transition = '';
-      }, 420);
-    }, ms(250));
+      }, 620);
+    }, leavers.length ? ms(250) : 0);
   }
   const before = selected.size;
   syncRequires();
