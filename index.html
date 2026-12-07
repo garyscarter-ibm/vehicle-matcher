@@ -690,18 +690,29 @@ main {
           let stop = false;
           const halt = () => { stop = true; };
           stopEdge = halt;
-          const detach = () => events.forEach((ev) => window.removeEventListener(ev, halt));
+          // Locked: a ResizeObserver also snaps it, since it runs after layout and before paint.
+          // A frame-only snap would paint every height change 1 frame off, which reads as a bounce.
+          const watch = lock ? new ResizeObserver(() => snap()) : null;
+          const detach = () => {
+            events.forEach((ev) => window.removeEventListener(ev, halt));
+            watch?.disconnect();
+          };
           events.forEach((ev) => window.addEventListener(ev, halt, { passive: true }));
-          const frame = (now) => {
-            // A wheel, touch or key press hands the scroll back to the reader.
+          const snap = () => {
             if (stop) { detach(); return; }
             const y = window.scrollY;
             const want = Math.max(Math.round(y + footer.getBoundingClientRect().top - window.innerHeight), 0);
             // Within a pixel is level; nudging it further is what makes a held frame shake.
             if (Math.abs(want - y) >= 1) window.scrollTo(0, lock || reduced ? want : y + (want - y) * 0.2);
+          };
+          const frame = (now) => {
+            // A wheel, touch or key press hands the scroll back to the reader.
+            if (stop) { detach(); return; }
+            snap();
             if (now - t0 < ms || (hold && buildingView.classList.contains('is-current'))) requestAnimationFrame(frame);
             else detach();
           };
+          watch?.observe(document.body);
           // Locked: also snap now, before the first paint, so the hand-over's layout shift never shows.
           if (lock) frame(t0);
           else requestAnimationFrame(frame);
