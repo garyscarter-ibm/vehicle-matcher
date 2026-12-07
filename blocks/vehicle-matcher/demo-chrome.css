@@ -759,26 +759,32 @@
   width: 300px;
   max-width: 100%;
 }
+/* Passengers: the last pill's text is longer than 300px allows, so it grows to fit it on one line, still centred. */
+.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid="people"] .vm-options:not(.is-narrowed) .vm-option[data-value="crew"]:last-child:nth-child(odd) {
+  width: max-content;
+  min-width: 300px;
+  padding-inline: 32px;
+}
+.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid="people"] .vm-option[data-value="crew"] .vm-option-label { white-space: nowrap; }
 @media (max-width: 719px) {
   .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-options { grid-template-columns: minmax(0, 300px); gap: 16px; }
+  /* One 300px column on a phone: the long label may wrap again there. */
+  .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid="people"] .vm-option[data-value="crew"] .vm-option-label { white-space: normal; }
 }
 
 /*
- * Range questions (annual mileage, and the price range when opened): one 409 x 154 card, white at
- * 90% with 30px corners. Minus and plus sit over the track's ends, then the range in words below.
+ * Range questions (the price range when opened): no card, white type straight on the backing, as in the
+ * "Question Panel New Slider" frame. A 360px track, a minus and plus just past its ends, the range below.
  * Everything inherited from the option grid is reset here: gap, margins, the handle's offset.
  */
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card {
   box-sizing: border-box;
-  width: min(409px, 100%);
-  min-height: 190px;
+  width: min(404px, 100%);
   margin: 28px auto 0;
-  padding: 28px 28px 36px;
-  border-radius: 30px;
-  background: rgba(255, 255, 255, 0.9);
-  color: #383c46;
-  --vm-ink: #383c46;
-  --vm-accent: #383c46;
+  padding: 22px 22px 0;
+  color: #ffffff;
+  --vm-ink: #ffffff;
+  --vm-accent: #656565;
   --vm-line: #d9d9d9;
 }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-options.vm-slider {
@@ -803,11 +809,11 @@
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-slider-bounds {
   order: -1;
   justify-content: space-between;
-  margin: 0 0 12px;
-  padding: 0 18px;
+  margin: 0 -22px 10px;
+  padding: 0;
   font-size: 0;
   line-height: 1;
-  color: #383c46;
+  color: #ffffff;
 }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-slider-bounds > span {
   display: block;
@@ -819,29 +825,29 @@
   font-weight: 300;
   line-height: 26px;
 }
-.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-slider-min::before { content: '\2212'; }
+.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-slider-min::before { content: '-'; }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-slider-max::before { content: '+'; }
 /* Track 5px high; the 15px square handles are the track's height cell, so they sit centred on it. */
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-range { --vm-thumb-half: 7.5px; height: 15px; margin: 0; }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-range::before { height: 5px; background: #d9d9d9; }
-.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-range-fill { height: 5px; background: #383c46; }
+.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-range-fill { height: 5px; background: #656565; }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-range .vm-slider-input { height: 15px; }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-slider-input::-webkit-slider-runnable-track { height: 15px; background: transparent; }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-slider-input::-webkit-slider-thumb {
   width: 15px;
   height: 15px;
   margin-top: 0;
-  border: 1px solid #70777f;
+  border: 1px solid #d9d9d9;
   border-radius: 0;
-  background: #383c46;
+  background: #656565;
   box-shadow: none;
 }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-slider-input::-moz-range-thumb {
   width: 15px;
   height: 15px;
-  border: 1px solid #70777f;
+  border: 1px solid #d9d9d9;
   border-radius: 0;
-  background: #383c46;
+  background: #656565;
   box-shadow: none;
 }
 /* Each handle sits just outside its own value, as before, now at the 15px handle's half width. */
@@ -855,23 +861,14 @@
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-budget-range {
   width: auto;
   height: auto;
-  margin: 28px 0 0;
+  margin: 32px 0 0;
   padding: 0 0 0 54px;
   background: none;
-  color: #383c46;
+  color: #ffffff;
   text-align: left;
 }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-budget-range-label { font-size: 15px; letter-spacing: 0.06em; line-height: 19px; }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-budget-range-value { margin-top: 8px; font-size: 20px; letter-spacing: 0.08em; line-height: 24px; }
-/* The price card is navy (#0a0441) on this screen's backing: text, fill, handles and their lilac outline. */
-.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-budget-drawer .vm-range-card { color: #0a0441; --vm-ink: #0a0441; --vm-accent: #0a0441; }
-.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-budget-drawer .vm-range-card .vm-range-fill,
-.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-budget-drawer .vm-range-card .vm-slider-input::-webkit-slider-thumb { background: #0a0441; }
-.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-budget-drawer .vm-range-card .vm-slider-input::-moz-range-thumb { background: #0a0441; }
-.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-budget-drawer .vm-range-card .vm-slider-input::-webkit-slider-thumb,
-.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-budget-drawer .vm-range-card .vm-slider-input::-moz-range-thumb { border-color: #5c5692; }
-.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-budget-drawer .vm-range-card .vm-slider-bounds,
-.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-budget-drawer .vm-range-card .vm-budget-range { color: #0a0441; }
 /* On the price screen the card sits inside the rolling drawer, which must not clip its corners. */
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-budget-drawer-inner { padding-inline: 2px; }
 
