@@ -55,7 +55,8 @@ const RRMC_COPY = {
   ownHeading: 'Make it your own',
   ownCopy: 'All Provenance vehicles are eligible for upgrading by our team of dedicated engineers.\n'
     + 'Explore your options for customisation as a part of our Provenance programme.',
-  ownPill: 'Explore bespoke',
+  ownPill: 'Discover bespoke',
+  ownHref: 'https://www.rolls-roycemotorcars.com/en_GB/bespoke/discover.html',
   disclaimer: 'An unofficial tool, not affiliated with or endorsed by Rolls-Royce Motor Cars. '
     + 'Prices and specifications are indicative, and the retailer will confirm every detail.',
   notHappyTitle: 'Not happy with your matches?',
@@ -1872,8 +1873,11 @@ function renderRrmcOwn() {
     el('p', 'vm-rrmc-own-copy', RRMC_COPY.ownCopy),
     el('a', 'vm-rrmc-own-pill', RRMC_COPY.ownPill),
   );
-  own.querySelector('.vm-rrmc-own-pill').setAttribute('href', '#');
-  own.querySelector('.vm-rrmc-own-pill').addEventListener('click', (e) => e.preventDefault());
+  // Opens in a new tab so the matches stay on screen.
+  const pill = own.querySelector('.vm-rrmc-own-pill');
+  pill.setAttribute('href', RRMC_COPY.ownHref);
+  pill.setAttribute('target', '_blank');
+  pill.setAttribute('rel', 'noopener noreferrer');
   return own;
 }
 
