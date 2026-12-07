@@ -57,6 +57,9 @@ const RRMC_COPY = {
     + 'Explore your options for customisation as a part of our Provenance programme.',
   ownPill: 'Discover bespoke',
   ownHref: 'https://www.rolls-roycemotorcars.com/en_GB/bespoke/discover.html',
+  ownMore: 'If you\u2019d prefer to look for yourself, you can also explore the full Provenance collection.',
+  ownMorePill: 'Explore Provenance',
+  ownMoreHref: 'https://pre-owned.rolls-roycemotorcars.com/en_gb',
   disclaimer: 'An unofficial tool, not affiliated with or endorsed by Rolls-Royce Motor Cars. '
     + 'Prices and specifications are indicative, and the retailer will confirm every detail.',
   notHappyTitle: 'Not happy with your matches?',
@@ -1884,19 +1887,24 @@ function renderRrmcLoading(root, ctx) {
   };
 }
 
-/** RRMC's closing "Make it your own" block: headline, two lines of copy, one outlined pill. */
+/** RRMC's closing "Make it your own" block (End Screen Final Panel): headline, two lines of copy and a
+ *  pill, then a line leading to the full collection and its own pill. Both pills open in a new tab. */
 function renderRrmcOwn() {
   const own = el('section', 'vm-rrmc-own');
+  const pill = (text, href) => {
+    const a = el('a', 'vm-rrmc-own-pill', text);
+    a.setAttribute('href', href);
+    a.setAttribute('target', '_blank');
+    a.setAttribute('rel', 'noopener noreferrer');
+    return a;
+  };
   own.append(
     el('h2', 'vm-rrmc-own-title', RRMC_COPY.ownHeading),
     el('p', 'vm-rrmc-own-copy', RRMC_COPY.ownCopy),
-    el('a', 'vm-rrmc-own-pill', RRMC_COPY.ownPill),
+    pill(RRMC_COPY.ownPill, RRMC_COPY.ownHref),
+    el('p', 'vm-rrmc-own-copy vm-rrmc-own-more', RRMC_COPY.ownMore),
+    pill(RRMC_COPY.ownMorePill, RRMC_COPY.ownMoreHref),
   );
-  // Opens in a new tab so the matches stay on screen.
-  const pill = own.querySelector('.vm-rrmc-own-pill');
-  pill.setAttribute('href', RRMC_COPY.ownHref);
-  pill.setAttribute('target', '_blank');
-  pill.setAttribute('rel', 'noopener noreferrer');
   return own;
 }
 
