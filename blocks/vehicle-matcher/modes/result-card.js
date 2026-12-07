@@ -366,7 +366,7 @@ function openWhyPanel(trigger, match) {
     foot.append(more);
   }
   openRrmcPanel(trigger, {
-    heading: 'Why this one?',
+    heading: 'WHY THIS ONE?',
     content: foot.firstChild ? [body, foot] : [body],
     split: { photo: car.photo },
   });
