@@ -677,11 +677,12 @@ main {
         const roll = document.getElementById('demo-tool-roll');
         const rollInner = roll.firstElementChild;
         rollInner.inert = true;
-        // Holds the footer's top border on the window's bottom edge, re-read each frame while the panel
-        // heights settle. `hold` keeps it there for as long as the loading view shows.
+        // Holds the footer's top on the window's bottom edge, re-read each frame while the panel heights settle.
+        // `hold` keeps it there while the loading view shows; `lock` snaps it there with no easing.
         const footer = root.querySelector('.demo-footer');
+        document.documentElement.style.overflowAnchor = 'none';
         let stopEdge = () => {};
-        const footerToEdge = (ms = 900, { hold = false } = {}) => {
+        const footerToEdge = (ms = 900, { hold = false, lock = false } = {}) => {
           stopEdge();
           const t0 = performance.now();
           const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -695,12 +696,15 @@ main {
             // A wheel, touch or key press hands the scroll back to the reader.
             if (stop) { detach(); return; }
             const y = window.scrollY;
-            const want = Math.max(y + footer.getBoundingClientRect().top - window.innerHeight, 0);
-            window.scrollTo(0, y + (want - y) * (reduced ? 1 : 0.2));
+            const want = Math.max(Math.round(y + footer.getBoundingClientRect().top - window.innerHeight), 0);
+            // Within a pixel is level; nudging it further is what makes a held frame shake.
+            if (Math.abs(want - y) >= 1) window.scrollTo(0, lock || reduced ? want : y + (want - y) * 0.2);
             if (now - t0 < ms || (hold && buildingView.classList.contains('is-current'))) requestAnimationFrame(frame);
             else detach();
           };
-          requestAnimationFrame(frame);
+          // Locked: also snap now, before the first paint, so the hand-over's layout shift never shows.
+          if (lock) frame(t0);
+          else requestAnimationFrame(frame);
         };
         const reveal = (animate = true) => {
           benefits.classList.add('is-collapsed');
@@ -758,8 +762,8 @@ main {
           const wasBuilding = buildingView.classList.contains('is-current');
           showView(want, { focus: false });
           // The loading frame, in and back out: the footer's top stays on the window's bottom edge.
-          if (want === buildingView) footerToEdge(900, { hold: true });
-          if (want === journeyView && wasBuilding) footerToEdge();
+          if (want === buildingView) footerToEdge(900, { hold: true, lock: true });
+          if (want === journeyView && wasBuilding) footerToEdge(900, { lock: true });
           // The end screen opens with its "Your ideal Rolls-Royce motorcars are ready" panel at the window's top edge.
           if (want === resultsView) {
             stopEdge();
