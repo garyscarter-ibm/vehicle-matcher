@@ -682,6 +682,7 @@ main {
         const footer = root.querySelector('.demo-footer');
         document.documentElement.style.overflowAnchor = 'none';
         let stopEdge = () => {};
+        let questionStep = null;
         const footerToEdge = (ms = 900, { hold = false, lock = false } = {}) => {
           stopEdge();
           const t0 = performance.now();
@@ -717,6 +718,13 @@ main {
           if (lock) frame(t0);
           else requestAnimationFrame(frame);
         };
+        // Each question, forwards or back, holds the footer's top on the window's bottom edge.
+        new MutationObserver(() => {
+          const step = tool.querySelector('.vm-screen[data-step]')?.dataset.step || null;
+          // The loading frame (data-step 10) has its own hold, so it's left to that.
+          if (step && step !== questionStep && step !== '10') footerToEdge(900, { lock: true });
+          questionStep = step;
+        }).observe(tool, { childList: true, subtree: true });
         const reveal = (animate = true) => {
           benefits.classList.add('is-collapsed');
           rollInner.inert = false;
