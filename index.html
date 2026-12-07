@@ -778,7 +778,9 @@ main {
           // The end screen opens with its "Your ideal Rolls-Royce motorcars are ready" panel at the window's top edge.
           if (want === resultsView) {
             stopEdge();
-            const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            // Instant under the CTA's wipe, so the window being uncovered is already the one it settles on.
+            const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+              || document.documentElement.classList.contains('vm-wiping');
             window.scrollTo({ top: window.scrollY + opening.getBoundingClientRect().top, behavior: calm ? 'auto' : 'smooth' });
           }
         };

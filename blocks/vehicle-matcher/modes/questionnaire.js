@@ -1560,6 +1560,25 @@ function flowQuestions(ctx) {
 const ROLL_MS = 800;
 const ROLL_EASE = 'cubic-bezier(0.22, 0.61, 0.24, 1)';
 
+/** RRMC: the end screen wipes on from the window's right edge over the loading frame (CSS in
+ *  rrmc-questionnaire.css). Resolves once the old window is captured, to a `done` to call after the swap. */
+async function beginWipe() {
+  if (typeof document.startViewTransition !== 'function'
+    || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return null;
+  const html = document.documentElement;
+  let done = () => {};
+  html.classList.add('vm-wiping');
+  await new Promise((captured) => {
+    const vt = document.startViewTransition(() => {
+      captured();
+      return new Promise((resolve) => { done = resolve; });
+    });
+    vt.ready.catch(() => {});
+    vt.finished.finally(() => html.classList.remove('vm-wiping'));
+  });
+  return done;
+}
+
 /** RRMC: the old question and pills roll off as the new ones roll on from the right (dir 1; -1
  *  mirrors it). The nav stays put, and the old screen follows the new in the DOM so lookups find the new. */
 function rollScreens(root, leaving, entering, dir) {
@@ -2081,6 +2100,9 @@ async function renderResults(root, ctx, answers, { frame = false } = {}) {
     await loader.offer();
     if (stale()) return;
   }
+  // The CTA's hand-over wipes the end screen on (see beginWipe), so the swap waits for the capture.
+  const wipeDone = loader ? await beginWipe() : null;
+  if (stale()) { wipeDone?.(); return; }
 
   root.replaceChildren();
   const screen = el('div', 'vm-screen vm-results');
@@ -2279,6 +2301,7 @@ async function renderResults(root, ctx, answers, { frame = false } = {}) {
   if (disclaimer) screen.append(el('p', 'vm-disclaimer', disclaimer));
 
   root.append(screen);
+  wipeDone?.();
 
   /*
    * What to do with the national search, whenever it lands.

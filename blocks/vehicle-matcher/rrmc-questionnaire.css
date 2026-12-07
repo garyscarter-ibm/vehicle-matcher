@@ -293,3 +293,12 @@
 
 /* The live shortlist never scrolls sideways: it shows the tiles that fit (keepOneRow trims the rest). */
 .vm.vm-rrmc .vm-screen[data-qid] .vm-preview-track { overflow-x: hidden; scroll-snap-type: none; }
+
+/* The CTA's hand-over to the end screen (questionnaire.js beginWipe): the new window is uncovered from the
+   right edge leftwards, over the loading frame held still beneath it. */
+html.vm-wiping::view-transition-old(root) { animation: none; }
+html.vm-wiping::view-transition-new(root) { animation: vm-rrmc-wipe 1.1s cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes vm-rrmc-wipe {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0); }
+}
