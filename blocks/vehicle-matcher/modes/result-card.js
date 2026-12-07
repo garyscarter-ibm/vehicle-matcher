@@ -163,8 +163,6 @@ export function mediaWell(car, extraClass = '') {
   return { media, showPhoto };
 }
 
-const DRIVE_PROSE = { lhd: 'Left-Hand-Drive', rhd: 'Right-Hand-Drive' };
-
 /** Tells the host page the panel is rolling on or off, so its chrome can move in step (index.html). */
 function announceWhyPanel(open, split = false) {
   window.dispatchEvent(new CustomEvent('vm-why-panel', { detail: { open, split } }));
@@ -274,7 +272,7 @@ function budgetBand(answers) {
 /** "Why this one?" in prose: what it matches, what it is, and its drawbacks against the answers. */
 function whyProse(car, answers, tradeOffs) {
   const asked = [];
-  // Body style is said once, in the facts sentence below, as the format has it.
+  // Body style is said once: in the facts below, or in the drawbacks when it missed what was asked.
   const body = RRMC_BODY[car.body];
   // Only when one powertrain was picked and this is it: both (or neither) picked asks for nothing.
   const powers = asList(answers.fuel).filter((f) => RRMC_FUEL[f]);
@@ -286,12 +284,9 @@ function whyProse(car, answers, tradeOffs) {
     const ukOnly = car.region === 'europe' && asList(answers.regions).includes('uk');
     asked.push(`It's held in ${ukOnly ? 'the UK' : RRMC_REGION[car.region]}.`);
   }
-  if (answers.handDrive && car.handDrive === answers.handDrive) {
-    asked.push(`It's configured in ${DRIVE_PROSE[car.handDrive]}.`);
-  }
-  if (answers.people === 'crew' && car.seats >= 5) {
-    asked.push(`It seats ${cardinal(car.seats)}, room for everyone you mentioned.`);
-  }
+  // Said here, so the facts below leave seats out rather than repeat them.
+  const seatsAsked = answers.people === 'crew' && car.seats >= 5;
+  if (seatsAsked) asked.push(`It seats ${cardinal(car.seats)}, room for everyone you mentioned.`);
   // Only answers the car meets: no engine-wide reasons, so with none the paragraph is simply left out.
 
   // With no published reading (MOA) the facts say nothing about mileage rather than guess.
@@ -300,31 +295,23 @@ function whyProse(car, answers, tradeOffs) {
   if (miles < NEGLIGIBLE_MILES) wear = 'negligible mileage';
   else if (miles < 10000) wear = 'low mileage';
   else if (miles < 30000) wear = 'moderate mileage';
-  const seatsText = car.seats ? `${cardinal(car.seats)} seats` : '';
+  const seatsText = car.seats && !seatsAsked ? `${cardinal(car.seats)} seats` : '';
   const traits = (car.moa ? [seatsText] : [wear, seatsText]).filter(Boolean).join(' and ');
   const facts = [];
-  if (body) facts.push(traits ? `It's ${withArticle(body)} with ${traits}.` : `It's ${withArticle(body)}.`);
+  // A body-style drawback ("A saloon, where you asked for an SUV") already names it, so the facts don't.
+  const bodyInDrawbacks = tradeOffs.some((t) => t.dim === 'bodyStyles');
+  if (body && !bodyInDrawbacks) facts.push(traits ? `It's ${withArticle(body)} with ${traits}.` : `It's ${withArticle(body)}.`);
   else if (traits) facts.push(`It has ${traits}.`);
-  // The drive side is said once: a match above, a drawback below, or (unasked) a plain fact here.
-  if (DRIVE_PROSE[car.handDrive] && !answers.handDrive) {
-    facts.push(`It's configured in ${DRIVE_PROSE[car.handDrive]}.`);
-  }
 
   const drawbacks = tradeLines('rrmc', tradeOffs);
-  if (answers.handDrive && car.handDrive && car.handDrive !== answers.handDrive) {
-    drawbacks.push(`It's configured in ${DRIVE_PROSE[car.handDrive]}, where you asked for ${DRIVE_PROSE[answers.handDrive]}.`);
-  }
   const band = budgetBand(answers);
   if (band && car.priceMin && !car.poa) {
     const [lo, hi] = band;
-    let lead = `With just ${miles.toLocaleString('en-GB')} miles on the clock, it's`;
-    if (car.moa) lead = "It's";
-    else if (miles < NEGLIGIBLE_MILES) lead = "With negligible mileage, it's";
     const at = `at ${gbp(car.priceMin)}`;
     // Inside the range (an open top counts from the minimum up): the paragraph's last line says so.
     if (car.priceMin >= lo && car.priceMin <= hi) facts.push(`It falls within your price range ${at}.`);
     // A price inside the range is never a drawback, however near the top; only one above it is.
-    if (car.priceMin > hi) drawbacks.push(`${lead} above your price range ${at}.`);
+    if (car.priceMin > hi) drawbacks.push(`It's above your price range ${at}.`);
   }
   return { asked, facts, drawbacks };
 }
@@ -346,7 +333,7 @@ function openWhyPanel(trigger, match) {
   // The copy in one block, with the link pinned beneath it at the foot of the panel.
   const body = el('div', 'vm-rrmc-why-body');
   if (asked.length) body.append(prose(asked));
-  body.append(prose(facts));
+  if (facts.length) body.append(prose(facts));
   if (drawbacks.length) body.append(el('h4', 'vm-rrmc-why-sub', 'However...'), prose(drawbacks));
   // The foot of the panel: with no drawbacks (and so no heading), the one line saying so sits
   // bottom-left, and the listing link bottom-right.
