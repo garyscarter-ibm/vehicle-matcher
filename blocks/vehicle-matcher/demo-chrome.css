@@ -784,9 +784,11 @@
   padding: 22px 22px 0;
   color: #ffffff;
   --vm-ink: #ffffff;
-  --vm-accent: #656565;
+  --vm-accent: var(--rr-range-ink, #656565);
   --vm-line: #d9d9d9;
 }
+/* The price screen's darker grey (between the handles, and the handles) is its shader's red (Q8S's #541a21), slightly muted. */
+.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid="budgetGate"] .vm-range-card { --rr-range-ink: #7a3a3e; }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-options.vm-slider {
   display: flex;
   flex-direction: column;
@@ -830,7 +832,7 @@
 /* Track 5px high; the 15px square handles are the track's height cell, so they sit centred on it. */
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-range { --vm-thumb-half: 7.5px; height: 15px; margin: 0; }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-range::before { height: 5px; background: #d9d9d9; }
-.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-range-fill { height: 5px; background: #656565; }
+.demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-range-fill { height: 5px; background: var(--rr-range-ink, #656565); }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-range .vm-slider-input { height: 15px; }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-slider-input::-webkit-slider-runnable-track { height: 15px; background: transparent; }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-slider-input::-webkit-slider-thumb {
@@ -839,7 +841,7 @@
   margin-top: 0;
   border: 1px solid #d9d9d9;
   border-radius: 0;
-  background: #656565;
+  background: var(--rr-range-ink, #656565);
   box-shadow: none;
 }
 .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-range-card .vm-slider-input::-moz-range-thumb {
@@ -847,7 +849,7 @@
   height: 15px;
   border: 1px solid #d9d9d9;
   border-radius: 0;
-  background: #656565;
+  background: var(--rr-range-ink, #656565);
   box-shadow: none;
 }
 /* Each handle sits just outside its own value, as before, now at the 15px handle's half width. */
