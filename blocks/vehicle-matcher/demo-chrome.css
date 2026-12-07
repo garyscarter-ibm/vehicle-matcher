@@ -950,8 +950,8 @@
   .demo-shell.vm-rrmc .demo-tool .vm-screen[data-qid] .vm-nav > .vm-btn { min-width: 120px; }
 }
 
-/* Loading frame: the panel takes the default question height (the new 1443 x 813 photo's own ratio). Title box
-   235px down, mark 47px under it, then dots or pill. */
+/* Loading frame: the panel takes the default question height (the 1443 x 813 photo's own ratio). Title, mark
+   47px under it, then dots or pill, all centred in the panel. */
 /* LI.png (photo) and LS.png (rgb 41 20 51 at 80%) are pinned to the top at full width, as the question steps are. */
 .rr-backing[data-step="10"] {
   background:
@@ -959,11 +959,12 @@
     url('../../assets/rrmc-opening/LI.png') center top / 100% auto no-repeat,
     #291433;
 }
-/* [data-qid] in these selectors keeps them above the question screens' own rules. The panel already pads 46px. */
+/* [data-qid] in these selectors keeps them above the question screens' own rules. The panel pads both
+   sides equally, so centring in the screen centres in the panel. */
 .demo-shell.vm-rrmc .demo-tool .vehicle-matcher .vm-screen.vm-rrmc-loading[data-qid] {
-  justify-content: flex-start;
+  justify-content: center;
   align-items: center;
-  padding-block: max(40px, calc(16.3vw - clamp(32px, 3.2vw, 46px))) 0;
+  padding-block: 40px;
 }
 .demo-shell.vm-rrmc .demo-tool .vm-screen.vm-rrmc-loading[data-qid] .vm-question { max-width: none; margin: 0 0 47px; white-space: nowrap; }
 .vm-rrmc-mark {
