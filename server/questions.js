@@ -421,7 +421,7 @@ const BRAND_COPY = {
         { value: 'city', label: 'Around The City' },
         { value: 'roadtrips', label: 'Through The Country' },
         { value: 'fun', label: 'Days Out' },
-        { value: 'any', label: 'Who Cares?' },
+        { value: 'any', label: 'Everywhere' },
       ],
     },
     people: {
