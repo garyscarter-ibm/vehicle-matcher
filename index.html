@@ -626,6 +626,11 @@ main {
       decorate(block);
 
       if (brandKey === 'rrmc') {
+        // A reload would otherwise bring back the last scroll position; a shared #m= link keeps its own.
+        if (!/[#&]m=/.test(window.location.hash)) {
+          window.history.scrollRestoration = 'manual';
+          window.scrollTo(0, 0);
+        }
         // The matcher stays out of sight until "Begin your journey"; a shared #m= link opens it.
         const tool = document.getElementById('demo-tool');
         const opening = root.querySelector('.rr-opening');
