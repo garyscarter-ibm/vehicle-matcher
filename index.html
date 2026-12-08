@@ -679,11 +679,12 @@ main {
         rollInner.inert = true;
         // Holds the footer's top on the window's bottom edge, re-read each frame while the panel heights settle.
         // `hold` keeps it there while the loading view shows; `lock` snaps it there with no easing.
+        // `to` swaps the footer for any other target: a function returning the scroll position to settle on.
         const footer = root.querySelector('.demo-footer');
         document.documentElement.style.overflowAnchor = 'none';
         let stopEdge = () => {};
         let questionStep = null;
-        const footerToEdge = (ms = 900, { hold = false, lock = false } = {}) => {
+        const footerToEdge = (ms = 900, { hold = false, lock = false, to = null } = {}) => {
           stopEdge();
           const t0 = performance.now();
           const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -702,7 +703,7 @@ main {
           const snap = () => {
             if (stop) { detach(); return; }
             const y = window.scrollY;
-            const want = Math.max(Math.round(y + footer.getBoundingClientRect().top - window.innerHeight), 0);
+            const want = to ? to() : Math.max(Math.round(y + footer.getBoundingClientRect().top - window.innerHeight), 0);
             // Within a pixel is level; nudging it further is what makes a held frame shake.
             if (Math.abs(want - y) >= 1) window.scrollTo(0, lock || reduced ? want : y + (want - y) * 0.2);
           };
@@ -804,7 +805,7 @@ main {
           reveal();
         });
         // "Begin again" (the end screen) hands back here: the opening's first view, the benefits band
-        // unfolded and the tool rolled back up, then the page scrolled to the top.
+        // unfolded and the tool rolled back up, then the page settles with the opening panel centred.
         window.vmRrmcReset = () => {
           if (window.vmRrmcReset.busy) return;
           window.vmRrmcReset.busy = true;
@@ -816,7 +817,13 @@ main {
           root.querySelector('.rr-pill-primary')?.classList.remove('is-active');
           journeyView.querySelector('.rr-pill')?.classList.remove('is-active');
           showView(introView, { focus: false });
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          // Re-read each frame: the panel's padding and the sections around it are still animating back.
+          footerToEdge(1200, {
+            to: () => {
+              const r = opening.getBoundingClientRect();
+              return Math.max(Math.round(window.scrollY + r.top - Math.max(window.innerHeight - r.height, 0) / 2), 0);
+            },
+          });
           setTimeout(() => { window.vmRrmcReset.busy = false; }, 600);
         };
         const nav = root.querySelector('.demo-nav');
