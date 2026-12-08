@@ -1891,8 +1891,8 @@ function renderRrmcLoading(root, ctx) {
  *  pill, then a line leading to the full collection and its own pill. Both pills open in a new tab. */
 function renderRrmcOwn() {
   const own = el('section', 'vm-rrmc-own');
-  const pill = (text, href) => {
-    const a = el('a', 'vm-rrmc-own-pill', text);
+  const pill = (text, href, extra = '') => {
+    const a = el('a', `vm-rrmc-own-pill ${extra}`.trim(), text);
     a.setAttribute('href', href);
     a.setAttribute('target', '_blank');
     a.setAttribute('rel', 'noopener noreferrer');
@@ -1903,7 +1903,7 @@ function renderRrmcOwn() {
     el('p', 'vm-rrmc-own-copy', RRMC_COPY.ownCopy),
     pill(RRMC_COPY.ownPill, RRMC_COPY.ownHref),
     el('p', 'vm-rrmc-own-copy vm-rrmc-own-more', RRMC_COPY.ownMore),
-    pill(RRMC_COPY.ownMorePill, RRMC_COPY.ownMoreHref).classList.add('vm-rrmc-own-more-pill'),
+    pill(RRMC_COPY.ownMorePill, RRMC_COPY.ownMoreHref, 'vm-rrmc-own-more-pill'),
   );
   return own;
 }
