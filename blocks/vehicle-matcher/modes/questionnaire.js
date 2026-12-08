@@ -73,7 +73,7 @@ const RRMC_COPY = {
 
 /** Loading frame timing: the least time it stays up, the gap between dots, and the "ready" beat before the CTA. */
 const RRMC_LOADING_MS = 2200;
-const RRMC_DOT_MS = 300;
+const RRMC_DOT_MS = 240;
 const RRMC_READY_BEAT_MS = 1800;
 // Inside that beat: the last dot catches up first, then (this long after) every dot brightens together.
 const RRMC_BRIGHTEN_MS = 800;
