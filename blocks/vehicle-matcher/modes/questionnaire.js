@@ -1903,7 +1903,7 @@ function renderRrmcOwn() {
     el('p', 'vm-rrmc-own-copy', RRMC_COPY.ownCopy),
     pill(RRMC_COPY.ownPill, RRMC_COPY.ownHref),
     el('p', 'vm-rrmc-own-copy vm-rrmc-own-more', RRMC_COPY.ownMore),
-    pill(RRMC_COPY.ownMorePill, RRMC_COPY.ownMoreHref),
+    pill(RRMC_COPY.ownMorePill, RRMC_COPY.ownMoreHref).classList.add('vm-rrmc-own-more-pill'),
   );
   return own;
 }

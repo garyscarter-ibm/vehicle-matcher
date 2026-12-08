@@ -226,10 +226,10 @@
 .vm.vm-rrmc .vm-results .vm-actions .vm-btn:hover { background: var(--vm-surface-alt); }
 .vm.vm-rrmc .vm-results .vm-working-text { letter-spacing: 0.0356em; }
 
-/* "Make it your own", under the bonnet band (End Screen Final Panel, 1442 wide): 659px tall, 155px above the
-   title, 161 below the last pill; a second line and pill sit 41px under the first pill. */
+/* "Make it your own", under the bonnet band (ENDNEW, 1442 wide): 637px tall. The title sits 155px down, the
+   lower line 167px under the first pill, the small pill 24px under that and 43px above the panel's foot. */
 .vm.vm-rrmc .vm-results .vm-rrmc-own {
-  padding: clamp(64px, 10.75vw, 155px) var(--vm-space-6) clamp(64px, 11.17vw, 161px);
+  padding: clamp(64px, 10.75vw, 155px) var(--vm-space-6) clamp(40px, 2.98vw, 43px);
   background: #ffffff;
   color: var(--vm-ink);
   text-align: center;
@@ -251,7 +251,7 @@
   line-height: 28px;
   white-space: pre-line;
 }
-.vm.vm-rrmc .vm-results .vm-rrmc-own-more { margin: 41px auto 22px; }
+.vm.vm-rrmc .vm-results .vm-rrmc-own-more { margin: 167px auto 24px; font-size: 11px; line-height: 1.3; letter-spacing: 0.03em; }
 .vm.vm-rrmc .vm-results .vm-rrmc-own-pill {
   display: flex;
   align-items: center;
@@ -271,6 +271,7 @@
   text-transform: uppercase;
 }
 .vm.vm-rrmc .vm-results .vm-rrmc-own-pill:hover { background: var(--vm-surface-alt); }
+.vm.vm-rrmc .vm-results .vm-rrmc-own-more-pill { width: 260px; height: 40px; font-size: 11px; letter-spacing: 0.06em; }
 .vm.vm-rrmc .vm-results .vm-disclaimer {
   margin: var(--vm-space-8) 0 0;
   font-size: 12px;
