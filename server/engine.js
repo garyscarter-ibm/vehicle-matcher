@@ -871,7 +871,8 @@ export const LISTING_SAMPLE = 24;
  * listing happened to rank first.
  */
 export function groupListings(ranked) {
-  const key = (c) => [c.line, c.body, c.fuel, c.zeroTo62, c.styleLine ?? ''].join('|');
+  // Black Badge is its own car (RRMC): grouped with the standard model it would lose its name to the shorter one.
+  const key = (c) => [c.line, c.body, c.fuel, c.zeroTo62, c.styleLine ?? '', /\bBlack Badge\b/i.test(c.name)].join('|');
   const groups = new Map();
   for (const match of ranked) {
     const k = key(match.car);
