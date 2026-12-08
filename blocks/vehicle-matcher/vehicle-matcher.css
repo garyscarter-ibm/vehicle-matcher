@@ -2828,7 +2828,7 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
 .vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-foot { justify-content: flex-end; padding-top: 24px; }
 .vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-more {
   color: #292929;
-  font-size: 24px;
+  font-size: 16px;
   font-weight: 100;
   letter-spacing: 0;
   line-height: 29px;
