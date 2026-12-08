@@ -2455,8 +2455,12 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
   letter-spacing: 0.06em;
   line-height: 16px;
   text-transform: uppercase;
+  text-box: trim-end cap alphabetic;
 }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-card-head { width: 100%; margin: 12px 0 0; }
+/* Even spacing: each line is trimmed to its letters at the edges that meet a neighbour, so --rr-title-gap
+   is the real gap above the title unit (name, plus Black Badge if present) and the same below it. */
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row { --rr-title-gap: 18px; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-card-head { width: 100%; margin: var(--rr-title-gap) 0 0; }
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-card-name {
   margin: 0;
   font-size: 36px;
@@ -2464,12 +2468,37 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
   line-height: 49px;
   text-transform: uppercase;
   white-space: normal;
+  text-box: trim-start cap alphabetic;
 }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-card-head:not(:has(> .vm-rrmc-badge)) .vm-card-name {
+  text-box: trim-both cap alphabetic;
+}
+/* Black Badge (Black Badge Text Format): the heading shrinks to its name, so the badge's edge is the name's end.
+   It tucks under the end away from the row's flush edge: right on left-aligned rows, left on the right-aligned one. */
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-card-head:has(> .vm-rrmc-badge) {
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+}
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-rrmc-badge {
+  justify-self: end;
+  /* The name's 49px line box leaves ~12px under its letters, so this line sits up into it (frame gap: 7px). */
+  margin: -14px 0 0;
+  color: #292929;
+  font-size: 15px;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  line-height: 17px;
+  text-transform: uppercase;
+  text-box: trim-end cap alphabetic;
+}
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(2) .vm-rrmc-badge { justify-self: start; }
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-rrmc-mileage {
-  margin: 5px 0 0;
+  margin: var(--rr-title-gap) 0 0;
   font-size: 16px;
   letter-spacing: 0.02em;
   line-height: 14px;
+  text-box: trim-start cap alphabetic;
 }
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-rrmc-view-options {
   margin: 12px 0 0;
@@ -2540,6 +2569,8 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
     padding: 24px 24px 0;
     text-align: center;
   }
+  /* Centred text: the badge centres under the name too. */
+  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(n) .vm-rrmc-badge { justify-self: center; }
 }
 /* Nothing past "Presented by"; the rows drop specs, blurb, distance and the rest. */
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid :is(

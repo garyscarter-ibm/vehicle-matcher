@@ -484,7 +484,11 @@ export function matchCard(match, {
   const body = el('div', 'vm-card-body');
   const head = el('div', 'vm-card-head');
   const baseName = car.name.replace(/^Rolls-Royce\s+/i, '').replace(/^BMW\s+/, '');
-  const displayName = (brandKey === 'rrmc' && car.year) ? `${car.year} ${baseName}` : baseName;
+  // RRMC's Black Badge cars: the badge is its own line under the model, not part of the name, whether the
+  // feed writes it first ("Black Badge Cullinan") or last ("Cullinan Black Badge").
+  const badge = brandKey === 'rrmc' && /\bBlack Badge\b/i.test(baseName);
+  const modelName = badge ? baseName.replace(/\s*\bBlack Badge\b\s*/i, ' ').trim() : baseName;
+  const displayName = (brandKey === 'rrmc' && car.year) ? `${car.year} ${modelName}` : modelName;
   const nameEl = el('h3', 'vm-card-name');
   head.append(nameEl);
   // RRMC: the photo and the year-and-name both open the car's listing.
@@ -504,6 +508,8 @@ export function matchCard(match, {
     photoLink.setAttribute('aria-hidden', 'true');
     media.append(photoLink);
   }
+  // The badge sits under the name's right end, as the Black Badge frame has it.
+  if (badge) head.append(el('span', 'vm-rrmc-badge', 'Black Badge'));
   // fitName: true fits "Extended" names only; 'line' fits every name to one line.
   if (brandKey === 'rrmc' && fitName) fitExtended(nameLink || nameEl, displayName, fitName === 'line');
   if (showScore) {
