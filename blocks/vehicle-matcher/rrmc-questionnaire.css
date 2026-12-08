@@ -271,7 +271,7 @@
   text-transform: uppercase;
 }
 .vm.vm-rrmc .vm-results .vm-rrmc-own-pill:hover { background: var(--vm-surface-alt); }
-.vm.vm-rrmc .vm-results .vm-rrmc-own-more-pill { width: 260px; height: 40px; font-size: 11px; letter-spacing: 0.06em; }
+.vm.vm-rrmc .vm-results .vm-rrmc-own-more-pill { width: 220px; height: 34px; font-size: 10px; letter-spacing: 0.06em; }
 .vm.vm-rrmc .vm-results .vm-disclaimer {
   margin: var(--vm-space-8) 0 0;
   font-size: 12px;
