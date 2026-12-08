@@ -67,8 +67,6 @@ const RRMC_COPY = {
   working: ({ total }) => `The options presented to you have been configured by our matchmaker, and all ${total} vehicles in `
     + 'our Provenance collections have been weighed up against your criteria.\n'
     + "If you'd like another go, or want to change some answers, you can do so below.",
-  // Starts on a new line.
-  workingWeak: '\nNone of them are exactly as you described, but displayed above are your closest matches.',
   searchedWider: ({ model, miles, where }) => 'We looked further afield. '
     + `The ${model} at ${where} suits you more closely, and it is ${miles}.`,
 };
@@ -1064,10 +1062,10 @@ function renderRefine(
        * this is the arithmetic behind it, checkable against the badges.
        */
       if (ctx.brand === 'rrmc') {
-        // The end panel: a heading over the note, plus the weak-match line when nothing fits well.
+        // The end panel: a heading over the note.
         working.append(
           el('h2', 'vm-working-title', RRMC_COPY.notHappyTitle),
-          el('p', 'vm-working-text', RRMC_COPY.working(searched) + (state === 'weak' ? RRMC_COPY.workingWeak : '')),
+          el('p', 'vm-working-text', RRMC_COPY.working(searched)),
         );
       } else {
         const closing = state === 'weak'
