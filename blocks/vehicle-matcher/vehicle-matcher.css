@@ -2805,7 +2805,7 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
   letter-spacing: -0.018em;
   line-height: 29px;
 }
-/* "HOWEVER...": 17px Light capitals 17px under the lead; its copy 16px Ultralight on 21px lines, 5px below. */
+/* "HOWEVER...": 17px Light capitals 17px under the lead; its copy 18px Ultralight on 29px lines, as the foot line. */
 .vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-sub {
   margin: 17px 0 0;
   color: #292929;
@@ -2818,10 +2818,10 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
 .vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-body > .vm-rrmc-why-sub ~ .vm-rrmc-why-prose {
   max-width: 380px;
   margin-top: 5px;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 100;
-  letter-spacing: 0.033em;
-  line-height: 21px;
+  letter-spacing: 0;
+  line-height: 29px;
 }
 .vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-price { color: #292929; font-weight: 300; }
 /* The link sits at the foot of the copy, flush with the left margin's mirror, 24px Ultralight. */
@@ -2836,6 +2836,10 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
 .vm.vm-rrmc .vm-rrmc-why-panel.is-split:not(.is-wide) .vm-rrmc-why-foot > .vm-rrmc-why-prose.is-no-drawbacks {
   color: #292929;
   margin-right: auto;
+  font-size: 18px;
+  font-weight: 100;
+  letter-spacing: 0;
+  line-height: 29px;
 }
 /* Narrow windows: the photo drops away and the copy takes the full width. */
 @media (max-width: 760px) {
