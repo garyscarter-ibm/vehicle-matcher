@@ -2338,12 +2338,17 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
   opacity: 0;
   transition: grid-template-rows 0.45s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.45s ease;
 }
-.vm.vm-rrmc .vm-budget-drawer.is-open { grid-template-rows: 1fr; opacity: 1; }
+/* Opening rolls only: the card fades itself in (question-ui.js), so the drawer's own fade is for closing. */
+.vm.vm-rrmc .vm-budget-drawer.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
 .vm.vm-rrmc .vm-budget-drawer-inner { min-height: 0; overflow: hidden; }
 /* Room above and below the track so the handles and their ring aren't clipped by the roll. */
 .vm.vm-rrmc .vm-budget-drawer-inner > .vm-options { margin-top: var(--vm-space-6); padding: 4px 2px 12px; }
 @media (prefers-reduced-motion: reduce) {
-  .vm.vm-rrmc .vm-budget-drawer { transition: none; }
+  .vm.vm-rrmc .vm-budget-drawer, .vm.vm-rrmc .vm-budget-drawer.is-open { transition: none; }
 }
 /* No figures on the rolled-down budget: a minus and a plus above the track's ends instead. The
    readout and bounds stay in the DOM (and each handle keeps its aria-valuetext) for screen readers. */

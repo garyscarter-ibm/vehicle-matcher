@@ -169,8 +169,11 @@ export function renderBudgetDrawer(budgetQ, answers, { onChange } = {}) {
   const inner = el('div', 'vm-budget-drawer-inner');
   drawer.append(inner);
   let clearing = 0;
+  // False for the first sync, so a drawer built already open (coming Back) shows at once without a fade.
+  let live = false;
   const sync = () => {
     const open = answers.budgetGate === 'yes';
+    const opening = open && !drawer.classList.contains('is-open');
     drawer.classList.toggle('is-open', open);
     inner.inert = !open;
     if (open) {
@@ -180,6 +183,14 @@ export function renderBudgetDrawer(budgetQ, answers, { onChange } = {}) {
         renderRangeSlider(box, budgetQ, answers, { onChange });
         inner.append(rangeCard(box, budgetQ, answers));
       }
+      // The same fade as the "UK only" pill: it trails the roll slightly, as the card is clipped until the grid reaches it.
+      if (opening && live && inner.firstChild.animate
+        && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        inner.firstChild.animate(
+          [{ opacity: 0 }, { opacity: 1 }],
+          { duration: 500, delay: 100, easing: 'ease-in-out', fill: 'backwards' },
+        );
+      }
       return;
     }
     delete answers[budgetQ.id];
@@ -187,6 +198,7 @@ export function renderBudgetDrawer(budgetQ, answers, { onChange } = {}) {
     if (inner.firstChild) clearing = setTimeout(() => inner.replaceChildren(), DRAWER_MS);
   };
   sync();
+  live = true;
   return { drawer, sync };
 }
 
