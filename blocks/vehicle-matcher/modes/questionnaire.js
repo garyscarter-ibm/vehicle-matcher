@@ -75,9 +75,13 @@ const RRMC_COPY = {
 
 /** Loading frame timing: the least time it stays up, the gap between dots, and the "ready" beat before the CTA. */
 const RRMC_LOADING_MS = 2200;
-const RRMC_DOT_MS = 220;
-const RRMC_READY_BEAT_MS = 900;
-const RRMC_DOTS = 9;
+const RRMC_DOT_MS = 300;
+const RRMC_READY_BEAT_MS = 1800;
+// Inside that beat: the last dot catches up first, then (this long after) every dot brightens together.
+const RRMC_BRIGHTEN_MS = 800;
+// The dots' fade-out (matches .vm-rrmc-dots in demo-chrome.css); the pill fades in only after it.
+const RRMC_DOTS_OUT_MS = 600;
+const RRMC_DOTS = 8;
 /** Fired by the white section's "Change my answers" pill (index.html) while the loading frame shows. */
 const RRMC_CHANGE_EVENT = 'vm-rrmc-change-answers';
 
@@ -1832,7 +1836,7 @@ function renderIntroSkeleton(root) {
 
 /**
  * RRMC's loading frame (Figma "Priorities" 1 to 3) between the last question and the results: title,
- * Spirit of Ecstasy and nine dots that become the CTA. data-step 10 is the purple backing layer.
+ * Spirit of Ecstasy and eight dots that become the CTA. data-step 10 is the purple backing layer.
  */
 function renderRrmcLoading(root, ctx) {
   root.replaceChildren();
@@ -1858,30 +1862,38 @@ function renderRrmcLoading(root, ctx) {
   ctx.dropChange = () => document.removeEventListener(RRMC_CHANGE_EVENT, onChange);
 
   const light = (n) => dotEls.forEach((d, i) => d.classList.toggle('is-on', i < n));
+  let tick = 0;
   return {
-    /** Lights the first eight dots one by one; the ninth waits for the results. */
+    /** Lights the first seven dots one by one; the eighth waits for the results. */
     start() {
       let n = 0;
-      const tick = setInterval(() => {
+      tick = setInterval(() => {
         n += 1;
         light(n);
         if (n >= RRMC_DOTS - 1) clearInterval(tick);
       }, RRMC_DOT_MS);
     },
+    /** The last dot lights, so all eight match; then all eight brighten to full together. */
     ready() {
+      clearInterval(tick);
       light(RRMC_DOTS);
-      screen.classList.add('is-ready');
       title.textContent = RRMC_COPY.readyTitle;
       screen.removeAttribute('aria-busy');
+      setTimeout(() => screen.classList.add('is-ready'), RRMC_BRIGHTEN_MS);
     },
-    /** Swaps the dots for the CTA; resolves when it is pressed. */
+    /** Fades the dots out completely, then fades the CTA in where they were; resolves when it is pressed. */
     offer() {
       return new Promise((resolve) => {
         const cta = el('button', 'vm-rrmc-cta', RRMC_COPY.findMine);
         cta.type = 'button';
         cta.addEventListener('click', () => { ctx.dropChange?.(); resolve(); }, { once: true });
-        slot.replaceChildren(cta);
-        cta.focus({ preventScroll: true });
+        dots.classList.add('is-out');
+        // The pill is only added once the dots are fully gone, so the two never show together.
+        setTimeout(() => {
+          dots.remove();
+          slot.append(cta);
+          cta.focus({ preventScroll: true });
+        }, RRMC_DOTS_OUT_MS);
       });
     },
   };
