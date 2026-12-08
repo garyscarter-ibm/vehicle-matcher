@@ -645,23 +645,17 @@
 }
 .rr-backing[data-step="6"] {
   background:
-    url('../../assets/rrmc-opening/Q6S.png') center top / 100% auto no-repeat,
-    url('../../assets/rrmc-opening/Q6.jpg') center -6px / calc(100% + 12px) auto no-repeat,
-    #202228;
-}
-.rr-backing[data-step="7"] {
-  background:
     url('../../assets/rrmc-opening/Q7S.png') center top / 100% auto no-repeat,
     url('../../assets/rrmc-opening/Q7.jpg') center -6px / calc(100% + 12px) auto no-repeat,
     #343637;
 }
-.rr-backing[data-step="8"] {
+.rr-backing[data-step="7"] {
   background:
     url('../../assets/rrmc-opening/Q8S.png') center top / 100% auto no-repeat,
     url('../../assets/rrmc-opening/Q8.jpg') center -6px / calc(100% + 12px) auto no-repeat,
     #541a21;
 }
-.rr-backing[data-step="9"] {
+.rr-backing[data-step="8"] {
   background:
     url('../../assets/rrmc-opening/Q9S.png') center top / 100% auto no-repeat,
     url('../../assets/rrmc-opening/Q9.jpg') center -6px / calc(100% + 12px) auto no-repeat,
