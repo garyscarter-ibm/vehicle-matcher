@@ -2878,11 +2878,39 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
 .vm.vm-rrmc .vm-rrmc-why-panel.is-wide.is-split .vm-rrmc-why-title {
   padding: 0;
   color: #292929;
-  font-size: 36px;
+  font-size: 28px;
   letter-spacing: 0.05em;
-  line-height: 44px;
+  line-height: 34px;
   text-transform: uppercase;
 }
+/* View Options: the tagline runs on the title's line when the text column holds both, 18px apart. If it would
+   wrap, it sits under the title's end 12px below its letters (title 28px, tagline 14px). Both gaps are 12px. Both lines are trimmed to their caps, so the 18px
+   is the visible gap whatever font is showing. */
+.vm.vm-rrmc .vm-rrmc-why-panel.is-wide.is-split .vm-rrmc-why-title:has(> .vm-rrmc-why-tagline) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+  row-gap: 12px;
+}
+.vm.vm-rrmc .vm-rrmc-why-title-text { text-box: trim-both cap alphabetic; }
+.vm.vm-rrmc .vm-rrmc-why-tagline {
+  flex: none;
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  line-height: 16px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-box: trim-both cap alphabetic;
+}
+.vm.vm-rrmc .vm-rrmc-why-panel.is-wide.is-split .vm-rrmc-why-title:has(> .vm-rrmc-why-tagline.is-wrapped) {
+  display: grid;
+  width: fit-content;
+  max-width: 100%;
+  row-gap: 12px;
+}
+.vm.vm-rrmc .vm-rrmc-why-tagline.is-wrapped { justify-self: end; }
 @media (max-width: 760px) {
   .vm.vm-rrmc .vm-rrmc-why-panel.is-wide.is-split { padding: 72px 28px 32px; }
   .vm.vm-rrmc .vm-rrmc-why-panel.is-wide.is-split .vm-rrmc-why-close { right: 16px; }

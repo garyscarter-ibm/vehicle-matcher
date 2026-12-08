@@ -176,7 +176,7 @@ const rrmcLocation = (name) => (name || 'RRMC').replace(/Rolls-Royce Motor Cars\
 
 /** RRMC's purple side panel ("Why this one?", "View Options"): rolls in from the right and settles
  *  pinned to the screen's right edge. One per block, one size; `wide` marks the tiles panel. */
-function openRrmcPanel(trigger, { heading, content, wide = false, split = null }) {
+function openRrmcPanel(trigger, { heading, tagline = '', content, wide = false, split = null }) {
   // On the block root, not inside a results area: those are CSS containers, which would trap position: fixed.
   const host = trigger.closest('.vm') || document.body;
   let panel = host.querySelector(':scope > .vm-rrmc-why-panel');
@@ -202,9 +202,30 @@ function openRrmcPanel(trigger, { heading, content, wide = false, split = null }
   const close = el('button', 'vm-rrmc-why-close', '✕');
   close.type = 'button';
   close.setAttribute('aria-label', 'Close');
-  const title = el('h3', 'vm-rrmc-why-title', heading);
+  // With a tagline the heading text gets its own span, so each line can be trimmed to its letters for an exact gap.
+  const title = el('h3', 'vm-rrmc-why-title');
+  title.append(tagline ? el('span', 'vm-rrmc-why-title-text', heading) : heading);
   title.id = 'vm-rrmc-why-title';
+  // The model's tagline ("Black Badge", "Extended Wheelbase") runs on the title's line if it fits, else wraps under it.
+  const tag = tagline ? el('span', 'vm-rrmc-why-tagline', tagline) : null;
+  if (tag) title.append(tag);
   panel.replaceChildren(...(photo ? [photo] : []), close, title, ...content);
+  // Measured with the stacked layout's line height both ways would flip it, so the check always runs on the
+  // inline layout: is the tagline below the title's first line there? Re-run when the font arrives and when
+  // the panel finishes opening, as an early measure in a fallback font can answer differently.
+  let place = () => {};
+  if (tag) {
+    place = () => {
+      if (!title.isConnected) return;
+      tag.classList.remove('is-wrapped');
+      // The title text is trimmed to its caps, so compare with its own box, not the line height.
+      const text = title.querySelector('.vm-rrmc-why-title-text');
+      tag.classList.toggle('is-wrapped', tag.getBoundingClientRect().top >= text.getBoundingClientRect().bottom - 1);
+    };
+    place();
+    document.fonts?.ready.then(place);
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(place).observe(title);
+  }
   panel.scrollTop = 0;
 
   const onKey = (e) => { if (e.key === 'Escape') shut(); };
@@ -225,6 +246,7 @@ function openRrmcPanel(trigger, { heading, content, wide = false, split = null }
   // A frame's pause so a first open starts off-screen right and rolls in to the right edge.
   requestAnimationFrame(() => requestAnimationFrame(() => {
     panel.classList.add('is-open');
+    place();
     announceWhyPanel(true, Boolean(split));
     // The tiles panel doesn't scroll itself: focus its scroller so arrows and Space still scroll.
     (panel.querySelector('.vm-rrmc-alt-scroll') || panel).focus({ preventScroll: true });
@@ -395,7 +417,7 @@ function altTile(listing, car, baseName) {
 
 /** "View Options": the other versions grouped under this card, six tiles at a time in a scroller
  *  beneath the fixed title; each tile opens its own listing. */
-function openOptionsPanel(trigger, match, { baseName }) {
+function openOptionsPanel(trigger, match, { baseName, modelName = baseName, tagline = '' }) {
   const { car } = match;
   const others = (match.listings || []).filter((l) => l.id !== car.id);
   const scroll = el('div', 'vm-rrmc-alt-scroll');
@@ -407,8 +429,8 @@ function openOptionsPanel(trigger, match, { baseName }) {
   } else {
     scroll.append(el('p', 'vm-rrmc-why-none', 'This is the only version we hold at the moment.'));
   }
-  const heading = [car.year, baseName].filter(Boolean).join(' ');
-  openRrmcPanel(trigger, { heading, content: [scroll], wide: true, split: { photo: car.photo } });
+  const heading = [car.year, modelName].filter(Boolean).join(' ');
+  openRrmcPanel(trigger, { heading, tagline, content: [scroll], wide: true, split: { photo: car.photo } });
 }
 
 const EXTENDED = /\bExtended\b/i;
@@ -544,7 +566,7 @@ export function matchCard(match, {
       return btn;
     };
     const options = el('p', 'vm-rrmc-view-options');
-    options.append(panelButton('View Options', (btn) => openOptionsPanel(btn, match, { baseName })));
+    options.append(panelButton('View Options', (btn) => openOptionsPanel(btn, match, { baseName, modelName, tagline })));
     body.append(options);
     const why = el('p', 'vm-rrmc-why');
     why.append(panelButton('Why this one?', (btn) => openWhyPanel(btn, match)));
