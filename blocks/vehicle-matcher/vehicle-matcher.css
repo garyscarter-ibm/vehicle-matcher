@@ -2564,16 +2564,39 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
 }
 /* The chip is the supplied image alone: no border, fill or padding, 32px across (the image is 100px, for sharp screens). */
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject {
+  position: relative;
+  display: block;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 16px;
   background: none;
   line-height: 0;
+  overflow: hidden;
+  transition: width 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject:hover { background: none; }
-/* The supplied button with its grey disc at 50% opacity and its corners clear; the white ring and cross stay full. */
-.vm-podium-reject-img { display: block; width: 32px; height: 32px; }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject:hover .vm-podium-reject-img { opacity: 0.85; }
+/* The round button (grey disc at 70%, white ring and cross full) at 32px. On hover or keyboard focus, and while
+   its menu is open, the chip grows to 102px. The round image is never swapped: it moves 70px away from the chip's
+   pinned edge as the pill grows, so the ✕ rolls with the edge while the words are uncovered behind it. The pinned
+   edge is the photo's outer corner (right on rows 1 and 3, left on row 2). */
+.vm-podium-reject-img, .vm-podium-reject-ext { position: absolute; top: 0; display: block; height: 32px; }
+.vm-podium-reject-ext { z-index: 0; width: 102px; right: 0; }
+.vm-podium-reject-img { z-index: 1; width: 32px; right: 0; transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1); }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(2) .vm-podium-reject-ext { right: auto; left: 0; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(2) .vm-podium-reject-img { right: auto; left: 0; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject:is(:hover, :focus-visible, [aria-expanded='true']) {
+  width: 102px;
+  background: none;
+}
+/* Rows 1 and 3: the chip's right edge is fixed, the pill grows leftwards, so the ✕ rolls left 70px with it. */
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject:is(:hover, :focus-visible, [aria-expanded='true']) .vm-podium-reject-img { transform: translateX(-70px); }
+/* Row 2: the left edge is fixed, the pill grows rightwards, so the ✕ rolls right. */
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(2) .vm-reject-open.vm-podium-reject:is(:hover, :focus-visible, [aria-expanded='true']) .vm-podium-reject-img { transform: translateX(70px); }
+@media (prefers-reduced-motion: reduce) {
+  .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject,
+  .vm-podium-reject-img { transition: none; }
+}
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-menu {
   position: absolute;
   top: calc(100% + var(--vm-space-1));
@@ -2582,6 +2605,8 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
   margin: 0;
 }
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject * { color: var(--vm-ink); }
+/* Row 2's chip sits at its photo's left, so its menu opens rightwards from the chip. */
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(2) > .vm-reject .vm-reject-menu { right: auto; left: 0; }
 /* Narrow windows: the photo runs the full width with its text beneath, centred. */
 @container (max-width: 760px) {
   .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(n) { margin: 56px 0 0; }
