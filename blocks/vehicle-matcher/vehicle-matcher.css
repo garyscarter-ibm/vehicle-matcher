@@ -2543,11 +2543,11 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
   margin: 0;
   z-index: 2;
 }
-/* Row 2's photo is on the left, so its chip sits at that photo's top-right corner, not the window's. */
+/* Row 2's photo is on the left, so its chip sits at that photo's outer top-left corner. */
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(2) > .vm-reject {
   right: auto;
-  left: calc(43.47cqw - var(--vm-space-2));
-  transform: translateX(-100%);
+  left: var(--vm-space-2);
+  transform: none;
 }
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject {
   position: static;
@@ -2562,6 +2562,18 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
   color: var(--vm-ink);
   border-color: var(--vm-ink-muted);
 }
+/* The chip is the supplied image alone: no border, fill or padding, 32px across (the image is 100px, for sharp screens). */
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  line-height: 0;
+}
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject:hover { background: none; }
+/* The supplied button with its grey disc at 50% opacity and its corners clear; the white ring and cross stay full. */
+.vm-podium-reject-img { display: block; width: 32px; height: 32px; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject:hover .vm-podium-reject-img { opacity: 0.85; }
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-menu {
   position: absolute;
   top: calc(100% + var(--vm-space-1));

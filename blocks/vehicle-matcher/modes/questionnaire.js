@@ -953,10 +953,14 @@ function renderRefine(
       if (reject) {
         const open = reject.querySelector('.vm-reject-open');
         open.classList.add('vm-podium-reject');
-        open.replaceChildren(
-          el('span', 'vm-podium-reject-icon', '✕'),
-          el('span', 'vm-podium-reject-label', copy.rejectOpen),
-        );
+        // The chip is the supplied round "Not this one" image; the words stay for screen readers.
+        const icon = el('img', 'vm-podium-reject-img');
+        icon.src = 'assets/rrmc-opening/icons/not-this-one.png';
+        icon.alt = '';
+        icon.width = 32;
+        icon.height = 32;
+        open.setAttribute('aria-label', copy.rejectOpen);
+        open.replaceChildren(icon);
         card.append(reject);
       }
       // A car with fewer frames than the tile has slots repeats its cover, so the tile keeps its layout.
