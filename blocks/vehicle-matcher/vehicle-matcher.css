@@ -2535,7 +2535,7 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
   line-height: 14px;
 }
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-rrmc-row .vm-rrmc-presented-location { color: #292929; text-decoration: underline !important; }
-/* "Not this one" keeps its corner chip on the photo; its menu drops below. */
+/* "Not this one" keeps its corner chip on the photo, 8px in from the photo's edges; its menu drops below. */
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row > .vm-reject {
   position: absolute;
   top: var(--vm-space-2);
@@ -2543,7 +2543,7 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
   margin: 0;
   z-index: 2;
 }
-/* Row 2's photo is on the left, so its chip sits at that photo's outer top-left corner. */
+/* Row 2's photo is on the left, so its chip sits at that photo's outer top-left corner, 8px in like the others. */
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(2) > .vm-reject {
   right: auto;
   left: var(--vm-space-2);
@@ -2562,32 +2562,37 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
   color: var(--vm-ink);
   border-color: var(--vm-ink-muted);
 }
-/* The chip is the supplied image alone: no border, fill or padding, 32px across (the image is 100px, for sharp screens). */
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject {
+/* The chip: a 32px pill in the supplied grey at 70%, no border or padding. It holds the white ring and ✕ (the
+   image is 100px, for sharp screens), with the words behind it. */
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject,
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject:hover {
   position: relative;
+  /* The base chip rule offsets 8px from the top and right; relative positioning would apply those, so clear them. */
+  top: auto;
+  right: auto;
   display: block;
   width: 32px;
   height: 32px;
   padding: 0;
   border: 0;
   border-radius: 16px;
-  background: none;
+  background: rgba(164, 164, 164, 0.7);
   line-height: 0;
   overflow: hidden;
   transition: width 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
-/* The round button (grey disc at 70%, white ring and cross full) at 32px. On hover or keyboard focus, and while
-   its menu is open, the chip grows to 102px. The round image is never swapped: it moves 70px away from the chip's
-   pinned edge as the pill grows, so the ✕ rolls with the edge while the words are uncovered behind it. The pinned
-   edge is the photo's outer corner (right on rows 1 and 3, left on row 2). */
+/* On hover or keyboard focus, and while its menu is open, the chip grows from 32px to 102px. The ring is never
+   swapped: it moves 70px away from the chip's pinned edge as the pill grows, so the ✕ rolls with the edge. The words
+   layer runs from the ring's far edge to the pinned edge, so it is empty at rest and grows only into the space the
+   ring leaves behind; text is never under the ring. The pill's grey is the chip's own. The pinned edge is the
+   photo's outer corner (right on rows 1 and 3, left on row 2). */
 .vm-podium-reject-img, .vm-podium-reject-ext { position: absolute; top: 0; display: block; height: 32px; }
-.vm-podium-reject-ext { z-index: 0; width: 102px; right: 0; }
+.vm-podium-reject-ext { z-index: 0; left: 32px; right: 0; background: url('../../assets/rrmc-opening/icons/not-this-one-ext.png') right center / 102px 32px no-repeat; }
 .vm-podium-reject-img { z-index: 1; width: 32px; right: 0; transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1); }
-.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(2) .vm-podium-reject-ext { right: auto; left: 0; }
+.vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(2) .vm-podium-reject-ext { left: 0; right: 32px; background: url('../../assets/rrmc-opening/icons/not-this-one-ext-left.png') left center / 102px 32px no-repeat; }
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-grid > .vm-card.vm-rrmc-row:nth-child(2) .vm-podium-reject-img { right: auto; left: 0; }
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject:is(:hover, :focus-visible, [aria-expanded='true']) {
   width: 102px;
-  background: none;
 }
 /* Rows 1 and 3: the chip's right edge is fixed, the pill grows leftwards, so the ✕ rolls left 70px with it. */
 .vm.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-open.vm-podium-reject:is(:hover, :focus-visible, [aria-expanded='true']) .vm-podium-reject-img { transform: translateX(-70px); }

@@ -953,17 +953,17 @@ function renderRefine(
       if (reject) {
         const open = reject.querySelector('.vm-reject-open');
         open.classList.add('vm-podium-reject');
-        // The chip is the supplied round "Not this one" image. On hover the pill (its words and grey) is revealed
-        // behind it as the round image rides to the pill's end, so the ✕ stays whole. Words stay for screen readers.
+        // The chip is a 70% grey pill (its own background) holding the supplied white ring and ✕, with the words
+        // behind it. On hover the pill grows and the ring rolls along its edge. Words stay for screen readers.
         const icon = el('img', 'vm-podium-reject-img');
         icon.src = 'assets/rrmc-opening/icons/not-this-one.png';
-        const ext = el('img', 'vm-podium-reject-ext');
-        ext.src = 'assets/rrmc-opening/icons/not-this-one-ext.png';
-        [icon, ext].forEach((img) => { img.alt = ''; img.height = 32; });
+        icon.alt = '';
         icon.width = 32;
-        ext.width = 102;
+        icon.height = 32;
+        const ext = el('span', 'vm-podium-reject-ext');
+        ext.setAttribute('aria-hidden', 'true');
         open.setAttribute('aria-label', copy.rejectOpen);
-        open.replaceChildren(icon, ext);
+        open.replaceChildren(ext, icon);
         card.append(reject);
       }
       // A car with fewer frames than the tile has slots repeats its cover, so the tile keeps its layout.
