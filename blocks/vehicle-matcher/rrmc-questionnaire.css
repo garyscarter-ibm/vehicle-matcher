@@ -154,22 +154,52 @@
 .vm.vm-rrmc .vm-results .vm-chip:hover { border-color: var(--vm-ink-muted); background: var(--vm-surface-alt); }
 .vm.vm-rrmc .vm-results .vm-chip.is-on { background: #281432; border-color: #ffffff; color: #ffffff; }
 
-/* ---- "What gave you pause?": the podium popover's white card, grey reason rows ---- */
+/* ---- "Is something wrong?" (frame 604 x 373), scaled by 0.444 so its 27px type is 12px: a panel in the ✕ button's
+   own grey (164 at 70%), a Regular white heading, two outlined white pills in Light. Only the heading is tracked. ---- */
 .vm.vm-rrmc.vm-rrmc .vm-results:not(.vm-results-skeleton) .vm-card > .vm-reject .vm-reject-menu {
-  width: 272px;
+  box-sizing: border-box;
+  width: 268px;
   max-width: calc(100vw - 16px);
-  padding: var(--vm-space-4);
-  background: var(--vm-surface);
-  border: var(--vm-border-width) solid var(--vm-line);
-  border-radius: var(--vm-radius);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.18);
+  padding: 27px 30px 30px;
+  background: rgba(164, 164, 164, 0.75);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: center;
 }
-.vm.vm-rrmc .vm-results .vm-reject-prompt { margin: 0 0 var(--vm-space-3); }
-.vm.vm-rrmc .vm-results .vm-reject-option { background: var(--vm-surface-alt); }
-/* White on the purple hover; the card's own ink rule would otherwise leave it unreadable. */
-.vm.vm-rrmc.vm-rrmc .vm-results .vm-card .vm-reject .vm-reject-option:hover {
-  background: var(--vm-accent-spot);
-  color: var(--vm-accent-ink);
+.vm.vm-rrmc.vm-rrmc .vm-results .vm-card > .vm-reject .vm-reject-menu .vm-reject-prompt {
+  margin: 0 0 18px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 14px;
+  text-transform: uppercase;
+}
+.vm.vm-rrmc.vm-rrmc .vm-results .vm-card > .vm-reject .vm-reject-menu .vm-reject-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 32px;
+  margin-bottom: 12px;
+  padding: 6px 14px;
+  background: transparent;
+  border: 1px solid #ffffff;
+  border-radius: 30px;
+  color: #ffffff;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 300;
+  letter-spacing: 0;
+  line-height: 14px;
+  text-transform: uppercase;
+}
+.vm.vm-rrmc.vm-rrmc .vm-results .vm-card > .vm-reject .vm-reject-menu .vm-reject-option:last-child { margin-bottom: 0; }
+/* The card's dark-ink rule would otherwise colour the menu's text; the hover only adds a faint white fill. */
+.vm.vm-rrmc.vm-rrmc .vm-results .vm-card > .vm-reject .vm-reject-menu .vm-reject-option:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
 }
 
 /* ---- the closing note and the three pills, as the Figma desktop frame: centred 20px note, 260 x 40 pills ---- */
