@@ -19,18 +19,16 @@ Read first: `_dev/demo-prep-2026-12-15/talk-track.md` (run sheet, click path, ta
   Demo on hosted dev. Greg design A Scorecard + Next order.
 - 15 Dec, late: Gary asked to "Try 100 cars" per release (was 6). In progress, see below.
 
-## In progress: 100 cars per release
-- Live uses `GCSP_SUPPLY_PROVIDER=demo` (`render.gcsp-buddy-dev.yaml`), which releases fixed windows `supply.release.windows`
-  (6, 3, 3 cars). Policy `supply.release.size`=100 is read only by `generated-stock`, which the Main scenario
-  (`main-successful-journey`) already requests; it has never run on hosted dev.
-- A local trial (generated-stock + Main reset + first release) was started to measure: cars per release, model mix,
-  whether Paula and Alex still get offers, time and memory, and whether the hosted `fleet-source.v1` evidence store works.
-- Gary, 15 Dec: "If it works, switch live to 100 cars." No further confirmation needed if the trial is go.
-- If the trial is go: change `GCSP_SUPPLY_PROVIDER` to `generated-stock` in `render.gcsp-buddy-dev.yaml` only (the
-  evidence paths are already set), push, wait for the API deploy (`/q/health/ready`), Presenter Start again, rehearse the
-  full path (scripts in `/tmp/gcsp-demo-prep/rehearsal/final.mjs`, `alex4.mjs`), reset, update the talk track.
-  Roll back = set it back to `demo` and push.
-- If no-go: keep 6 and tell Gary why.
+## 100 cars per release: trialled 15 Dec, NO-GO, live stays on demo (6, 3, 3)
+- Gary: "If it works, switch live to 100 cars." Local trial (generated-stock, Main reset, first release) did not work:
+  - Reset generates 500 cars (5 x 100) and fails with OutOfMemoryError at 384m and 512m heap
+    (`GeneratedStockPreparation` insert and digest); hosted heap is about 384 MB. Needs about 1 GB, or a code change.
+  - Hosted image lacks `server/data/gcsp/vehicle-evidence/fleet-plan.json`: reset returns 503 scenario-preparation-incomplete.
+  - Paula "Same again" gets no offer: her Touring 320i configuration never appears in generated stock; the hosted
+    corpus has no 3 Series Touring at all. Alex is offered a 2 Series Coupe 220i instead of the 1 Series Hatch.
+  - Greg's live bar (100 cars, 1 Buddy) would dwarf the seeded 22 to 32 car weeks and read as a poor result.
+- To make 100 work later: stream or chunk generation (or a 1 GB plan), ship fleet-plan.json, guarantee a same-again
+  Touring for Paula, scale the Greg seed, then rehearse. Evidence: /tmp/gcsp-demo-prep/gen100/ (local scratch).
 
 ## Known leftovers (not demo-blocking)
 - `apps/gcsp-web/e2e/navigation-parity.test.mjs` still expects Greg to land on `/gcsp/greg/plan`.
