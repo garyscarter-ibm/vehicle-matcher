@@ -357,6 +357,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -517,6 +528,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -659,6 +681,17 @@
          "value": [
           "electric"
          ],
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
          "unit": null,
          "provenance": {
           "sourceRef": "fixture:demo-synthetic-stock-v1",
@@ -980,6 +1013,17 @@
          "status": "known",
          "value": 48.7,
          "unit": "mpg-imperial",
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
+        },
+        "colour": {
+         "status": "known",
+         "value": "BMW Individual Frozen Pure Grey",
+         "unit": null,
          "provenance": {
           "sourceRef": "fixture:demo-synthetic-stock-v1",
           "observedAt": "2026-11-05T00:00:00.000Z",
@@ -1356,6 +1400,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -1516,6 +1571,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -1658,6 +1724,17 @@
          "value": [
           "electric"
          ],
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
          "unit": null,
          "provenance": {
           "sourceRef": "fixture:demo-synthetic-stock-v1",
@@ -1985,6 +2062,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "BMW Individual Frozen Pure Grey",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -2139,6 +2227,17 @@
          "status": "known",
          "value": 44,
          "unit": "mpg-imperial",
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
          "provenance": {
           "sourceRef": "fixture:demo-synthetic-stock-v1",
           "observedAt": "2026-11-05T00:00:00.000Z",
@@ -2447,6 +2546,17 @@
          "value": [
           "electric"
          ],
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
          "unit": null,
          "provenance": {
           "sourceRef": "fixture:demo-synthetic-stock-v1",
@@ -2832,6 +2942,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -2992,6 +3113,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -3134,6 +3266,17 @@
          "value": [
           "electric"
          ],
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
          "unit": null,
          "provenance": {
           "sourceRef": "fixture:demo-synthetic-stock-v1",
@@ -3461,6 +3604,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "BMW Individual Frozen Pure Grey",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -3615,6 +3769,17 @@
          "status": "known",
          "value": 44,
          "unit": "mpg-imperial",
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
          "provenance": {
           "sourceRef": "fixture:demo-synthetic-stock-v1",
           "observedAt": "2026-11-05T00:00:00.000Z",
@@ -3930,6 +4095,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -4090,6 +4266,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -4232,6 +4419,17 @@
          "value": [
           "electric"
          ],
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
          "unit": null,
          "provenance": {
           "sourceRef": "fixture:demo-synthetic-stock-v1",
@@ -4759,6 +4957,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -4919,6 +5128,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -5061,6 +5281,17 @@
          "value": [
           "electric"
          ],
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
          "unit": null,
          "provenance": {
           "sourceRef": "fixture:demo-synthetic-stock-v1",
@@ -5388,6 +5619,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "BMW Individual Frozen Pure Grey",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -5606,6 +5848,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -5760,6 +6013,17 @@
          "status": "known",
          "value": 44,
          "unit": "mpg-imperial",
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
          "provenance": {
           "sourceRef": "fixture:demo-synthetic-stock-v1",
           "observedAt": "2026-11-05T00:00:00.000Z",
@@ -6141,6 +6405,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -6301,6 +6576,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -6443,6 +6729,17 @@
          "value": [
           "electric"
          ],
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
          "unit": null,
          "provenance": {
           "sourceRef": "fixture:demo-synthetic-stock-v1",
@@ -6764,6 +7061,17 @@
          "status": "known",
          "value": 48.7,
          "unit": "mpg-imperial",
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
+        },
+        "colour": {
+         "status": "known",
+         "value": "BMW Individual Frozen Pure Grey",
+         "unit": null,
          "provenance": {
           "sourceRef": "fixture:demo-synthetic-stock-v1",
           "observedAt": "2026-11-05T00:00:00.000Z",
@@ -7153,6 +7461,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -7313,6 +7632,17 @@
           "version": "demo-synthetic-stock-v1",
           "assurance": "synthetic-scenario"
          }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
         }
        }
       }
@@ -7455,6 +7785,17 @@
          "value": [
           "electric"
          ],
+         "unit": null,
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
+        },
+        "colour": {
+         "status": "known",
+         "value": "Alpine White",
          "unit": null,
          "provenance": {
           "sourceRef": "fixture:demo-synthetic-stock-v1",
@@ -7776,6 +8117,17 @@
          "status": "known",
          "value": 48.7,
          "unit": "mpg-imperial",
+         "provenance": {
+          "sourceRef": "fixture:demo-synthetic-stock-v1",
+          "observedAt": "2026-11-05T00:00:00.000Z",
+          "version": "demo-synthetic-stock-v1",
+          "assurance": "synthetic-scenario"
+         }
+        },
+        "colour": {
+         "status": "known",
+         "value": "BMW Individual Frozen Pure Grey",
+         "unit": null,
          "provenance": {
           "sourceRef": "fixture:demo-synthetic-stock-v1",
           "observedAt": "2026-11-05T00:00:00.000Z",

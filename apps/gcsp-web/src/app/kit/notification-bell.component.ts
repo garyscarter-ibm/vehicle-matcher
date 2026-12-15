@@ -1,11 +1,13 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, ElementRef, OnDestroy, computed, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
+import { vehicleImageUrl } from './vehicle-image-url';
 import { NotificationModel, NotificationNote, emptyNotifications } from './notification-bell.types';
 
 let uid = 0;
 @Component({ selector: '[gcspNotificationBell]', host: { class: 'gcsp-bell', '[attr.data-status]': 'model().status' }, templateUrl: './notification-bell.component.html' })
 export class NotificationBellComponent implements OnDestroy {
   readonly model = input<NotificationModel>(emptyNotifications('unavailable'));
+  readonly renderUrl = vehicleImageUrl;
   readonly bellId = input(`gcsp-bell-${++uid}`);
   readonly noteMs = input(6000);
   readonly pinned = input(false);

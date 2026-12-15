@@ -107,8 +107,11 @@ public class ActivityService {
 
         List<ObjectNode> offers = new ArrayList<>();
         boolean[] bad = {false};
-        query(c, "SELECT offer_id, state, version, brief_version, hold_id, order_uuid, policy_version, quote_id, expires_at, "
-                + "created_at FROM buddy_offers WHERE environment_id = ? AND run_id = ? AND employee_id = ?", rs -> {
+        // The offer's time is its quote's run-clock time; buddy_offers.created_at is the database wall clock.
+        query(c, "SELECT o.offer_id, o.state, o.version, o.brief_version, o.hold_id, o.order_uuid, o.policy_version, "
+                + "o.quote_id, o.expires_at, q.quoted_at FROM buddy_offers o JOIN buddy_quotes q ON q.environment_id = "
+                + "o.environment_id AND q.run_id = o.run_id AND q.quote_id = o.quote_id "
+                + "WHERE o.environment_id = ? AND o.run_id = ? AND o.employee_id = ?", rs -> {
                     ObjectNode o = offer(rs);
                     if (o == null) bad[0] = true; else offers.add(o);
                 }, env, run, emp);

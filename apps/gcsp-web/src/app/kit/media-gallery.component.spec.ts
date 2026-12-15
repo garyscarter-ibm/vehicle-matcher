@@ -374,7 +374,7 @@ describe('compact stock media', () => {
     fixture.componentInstance.images.set([imageA, imageB]); await fixture.whenStable(); fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('.gcsp-media-gallery')?.classList.contains('is-compact')).toBe(true);
-    expect(root.querySelector('.vm-card-photo')?.getAttribute('src')).toBe(imageA.src);
+    expect(root.querySelector('.vm-card-photo')?.getAttribute('src')).toBe(imageA.src.slice(1));
     expect(root.querySelector('.gcsp-media-gallery-enlarge, .gcsp-media-gallery-thumbs, .vm-media-caption')).toBeNull();
     root.querySelector('img')!.dispatchEvent(new Event('error')); fixture.detectChanges();
     expect(root.querySelector('.vm-card-soon')?.textContent).toBe('Image unavailable. Choose another view.'); fixture.destroy();
@@ -425,7 +425,7 @@ describe('source media projection and DOM', () => {
     component.select(-1); fixture.detectChanges(); expect(component.selectedIndex()).toBe(2);
     expect(root.querySelector('.vm-card-photo')?.getAttribute('src')).toBe('/assets/brand-hero/bmw.jpg');
     component.select(7); fixture.detectChanges(); expect(component.selectedIndex()).toBe(1);
-    expect(root.querySelector('.vm-card-photo')?.getAttribute('src')).toBe(imageC.src);
+    expect(root.querySelector('.vm-card-photo')?.getAttribute('src')).toBe(imageC.src.slice(1));
     component.select(1.5); expect(component.selectedIndex()).toBe(1);
   });
 

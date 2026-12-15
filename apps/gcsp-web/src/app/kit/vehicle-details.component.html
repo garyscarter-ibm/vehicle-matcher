@@ -2,7 +2,7 @@
   <button gcspButton type="button" variant="ghost" class="vm-btn vm-btn-ghost gcsp-vehicle-details-entry" aria-haspopup="dialog" [attr.aria-expanded]="isOpen()" (click)="openDrawerFromEvent($event)">
     <span>
       <strong>View car details</strong>
-      <span class="gcsp-vehicle-details-hint">Full specification · {{ equipment().length ? equipment().length + ' selected equipment ' + (equipment().length === 1 ? 'item' : 'items') : 'Equipment not supplied' }}</span>
+      <span class="gcsp-vehicle-details-hint">Full specification{{ equipment().length ? ' · ' + equipment().length + ' selected equipment ' + (equipment().length === 1 ? 'item' : 'items') : '' }}</span>
     </span>
     <span class="gcsp-vehicle-details-arrow" aria-hidden="true">→</span>
   </button>

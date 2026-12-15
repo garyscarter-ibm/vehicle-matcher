@@ -2,6 +2,7 @@ import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { Component, ElementRef, OnDestroy, ViewChild, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { ButtonDirective } from './button.directive';
 import { isDisplayImage } from './vehicle-image-assets';
+import { vehicleImageUrl } from './vehicle-image-url';
 
 export interface MediaGalleryImage {
   readonly src: string;
@@ -38,6 +39,7 @@ function sameImages(left: readonly MediaGalleryImage[], right: readonly MediaGal
 })
 export class MediaGalleryComponent implements OnDestroy {
   readonly name = input.required<string>();
+  readonly renderUrl = vehicleImageUrl;
   readonly images = input<readonly MediaGalleryImage[]>([]);
   readonly placeholder = input('No image for this car yet');
   readonly compact = input(false);

@@ -8,7 +8,7 @@ import { FactListComponent, FactRow } from '../kit/fact-list.component';
 import { BriefPreviewCardComponent, BriefPreviewCardView } from '../kit/brief-preview-card.component';
 import { pointsPhraseText } from '../kit/car-summary.component';
 import { ErrorSummaryComponent } from '../kit/error-summary.component';
-import { choiceLabel, reasonText } from './brief.copy';
+import { choiceLabel, isMidpointPreferenceGap, reasonText } from './brief.copy';
 import { BriefEditorStore } from './brief-editor.store';
 import { BuddyControlsComponent } from './buddy-controls.component';
 import { BriefDecision, BriefPreview, BriefValue, PracticalQuestion } from './brief.types';
@@ -134,7 +134,7 @@ export class PreferencesComponent {
       { label: decision.gateStatus === 'eligible' ? 'Why it suits you' : 'Checks passed', kind: 'reasons', entries: decision.reasons.filter(reason => !this.checkCodes.has(String(reason['code']))) },
       { label: 'Why it is not eligible', kind: 'blockers', entries: decision.blockers },
       { label: 'Needs confirmation', kind: 'unknowns', entries: decision.unknowns },
-      { label: 'Trade-offs', kind: 'tradeOffs', entries: decision.tradeOffs },
+      { label: 'Trade-offs', kind: 'tradeOffs', entries: decision.tradeOffs.filter(entry => !isMidpointPreferenceGap(entry)) },
     ].map(group => ({ label: group.label, entries: group.entries.map(reason => reasonText(reason, group.kind)) }));
     return { id: decision.orderUuid, name: this.decisionName(decision), line: this.decisionLine(decision), photo: this.photo(decision), caption: this.caption(decision), terms, facts: this.facts(decision), gate: decision.gateStatus, groups,
       score: known(decision['score']) ? decision['score'] : undefined, scoreLabel: decision.gateStatus === 'eligible' ? scoreLabel : undefined };

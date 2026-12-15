@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideRouter } from '@angular/router';
 import { AuthPort } from '../auth/auth.port';
 import { routes } from '../routes';
-import { reasonText } from './brief.copy';
+import { isMidpointPreferenceGap, reasonText } from './brief.copy';
 import { BriefClient } from './brief.client';
 import { AccountPreferencesComponent } from './account-preferences.component';
 import { CurrentCarRatingComponent } from './current-car-rating.component';
@@ -245,6 +245,8 @@ describe('native preference controls', () => {
   it('retains source plain-copy reasons and supplied facts without ranking or technical metadata', async () => {
     expect(reasonText({ code: 'preference-fit', field: 'comfort', score: 100 }, 'reasons')).toBe('Comfort matches your preference.');
     expect(reasonText({ code: 'preference-fit', field: 'economy', score: 20, desired: 80, observed: 20 }, 'tradeOffs')).toBe('Less economical than you prefer.');
+    expect(isMidpointPreferenceGap({ code: 'preference-fit', field: 'size', desired: 50, observed: 100 })).toBe(true);
+    expect(isMidpointPreferenceGap({ code: 'preference-fit', field: 'size', desired: 0, observed: 100 })).toBe(false);
     expect(reasonText({ code: 'unknown-provider-code' }, 'blockers')).toBe("This car does not meet one of your scheme's checks.");
     const fixture = TestBed.createComponent(PreferencesComponent); await fixture.whenStable();
     const decision = { orderUuid: 'exact-order-1', gateStatus: 'eligible' as const, reasons: [{ code: 'allowance-sufficient' }], tradeOffs: [], blockers: [], unknowns: [], versions: {}, snapshot: { display: { name: 'Server supplied car' }, facts: { fuel: { status: 'known', value: 'ev' } } }, terms: { points: { value: 400, policyVersion: 'internal-policy-marker' } } };

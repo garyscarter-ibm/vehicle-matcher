@@ -34,6 +34,19 @@ describe('offer read presentation projection', () => {
     expect(vm.rows).toContainEqual({ label: 'Front ISOFIX', value: 'No' }); expect(vm.contribution).toBe('£12.50 a month');
     expect(JSON.stringify(offer)).toBe(before);
   });
+  it('lists no than-you-prefer trade-off for a midpoint preference but keeps a real mismatch', () => {
+    const source = offerScreenFixture(); const gap = (field: string, desired: number, observed: number) => ({ code: 'preference-fit', field, score: 50, desired, observed });
+    const offer = { ...source, quote: { ...source.quote, decision: { ...source.quote.decision, tradeOffs: [
+      gap('size', 50, 100), gap('comfort', 50, 0), gap('economy', 50, 100), gap('sportiness', 50, 0), gap('sportiness', 100, 50)] } } };
+    const vm = offerViewModel(offer);
+    expect(vm.tradeoffs.filter(entry => entry.title.includes('than you prefer')).map(entry => entry.title)).toEqual(['Less sporty than you prefer.']);
+    expect(vm.tradeOffs).toHaveLength(2);
+  });
+  it('hides the paint and upholstery rows when neither is supplied', () => {
+    const source = offerScreenFixture(); const { colour: _c, interior: _i, ...rest } = source.quote.facts.facts;
+    const offer = { ...source, quote: { ...source.quote, facts: { ...source.quote.facts, display: { ...source.quote.facts.display, colour: undefined }, facts: { ...rest, interior: screenFact('Black Dakota leather') } } } };
+    expect(offerViewModel(offer).finishes).toEqual([{ label: 'Upholstery', value: 'Black Dakota leather' }]);
+  });
   it('uses source String/valueText finish and equipment copy without replacing supplied false or zero', () => {
     const source = offerScreenFixture(); const offer = { ...source, quote: { ...source.quote, facts: { ...source.quote.facts,
       facts: { ...source.quote.facts.facts, colour: screenFact(false), interior: screenFact(0), options: screenFact([false, 0, null, '']) } } } };
@@ -46,7 +59,7 @@ describe('offer read presentation projection', () => {
       display: { ...source.quote.facts.display, colour: 'Do not borrow this paint' },
       facts: { ...source.quote.facts.facts, colour: screenFact(null), interior: screenFact(null), options: screenFact(value) } } } };
     const vm = offerViewModel(offer);
-    expect(vm.finishes).toEqual([{ label: 'Paint', value: null }, { label: 'Upholstery', value: null }]);
+    expect(vm.finishes).toEqual([]);
     expect(vm.equipment).toEqual([]);
     expect(vm).toHaveProperty('detailRows', expect.arrayContaining([{ label: 'Options', value: rendered, unit: undefined, missingLabel: 'Fitted equipment unknown' }]));
   });

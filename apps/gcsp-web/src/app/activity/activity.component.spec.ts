@@ -123,7 +123,7 @@ describe('native employee activity view', () => {
     expect(pageText(fixture)).toContain('BMW X3');
     const link = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>('a')).find((anchor) => anchor.textContent.trim() === 'View offer') as HTMLAnchorElement;
     expect(link.getAttribute('href')).toBe('/offers/offer-current-7f96');
-    expect(fixture.nativeElement.querySelector('img')?.getAttribute('src')).toBe(imageOne.src);
+    expect(fixture.nativeElement.querySelector('img')?.getAttribute('src')).toBe(imageOne.src.slice(1));
     expect(fixture.nativeElement.querySelector('.activity-offer gcsp-car-summary.is-full h3')?.textContent).toBe('BMW X3');
     expect(fixture.nativeElement.querySelector('.activity-offer gcsp-car-summary .gcsp-status')?.textContent).toBe('Waiting for you'); expect(fixture.nativeElement.querySelector('.gcsp-points')).toBeNull();
     expect(fixture.nativeElement.querySelectorAll('[aria-live="polite"]')).toHaveLength(1);

@@ -58,6 +58,7 @@
    "derivative": "320i",
    "configurationId": "Q01QRzIxOlJFRlBBSU5ULFJFRlRSSU0=",
    "key": "G21 Touring|320i",
+   "paint": "P0300",
    "image": {
     "imageId": "bmw-display-07c269dd7f55fad0a56b",
     "asset": "assets/gcsp-vehicle-evidence/07c269dd7f55fad0a56bbad65ae72f7c35defc5e8883a8290a82972e1defb427.webp",
@@ -110,6 +111,7 @@
    "derivative": "eDrive40",
    "configurationId": "Q01QRzYxOlJFRlBBSU5ULFJFRlRSSU0=",
    "key": "G61 i5|i5 40",
+   "paint": "P0300",
    "nameKey": "G61 i5|i5 eDrive40",
    "image": {
     "imageId": "bmw-display-084ce679faec3f32a47f",
@@ -159,6 +161,7 @@
    "derivative": "120",
    "configurationId": "Q01QRjcwOlJFRlBBSU5ULFJFRlRSSU0=",
    "key": "F70 Sports Hatch|120",
+   "paint": "P0C5A",
    "image": {
     "imageId": "bmw-display-ed60cefd049e72934235",
     "asset": "assets/gcsp-vehicle-evidence/ed60cefd049e7293423575b5f0fcee802dbab14083dea2480211ab272896281a.webp",

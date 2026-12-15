@@ -10,7 +10,7 @@
     @else if (!model().rows.length) { <p class="gcsp-bell-empty">No notifications yet.</p> }
     @else { <ul class="gcsp-bell-rows">@for (row of model().rows; track row.key) {
       <li class="gcsp-bell-row" [class.is-waiting]="row.waiting">
-        @if (row.image?.src) { <img class="gcsp-bell-thumb" [src]="row.image!.src" alt="" /> }
+        @if (row.image?.src) { <img class="gcsp-bell-thumb" [src]="renderUrl(row.image!.src)" alt="" /> }
         <div class="gcsp-bell-copy"><p class="gcsp-bell-head">@if (row.waiting) { <span class="gcsp-bell-dot" aria-hidden="true"></span> }<strong>{{ row.title }}</strong></p>
           @if (row.car) { <p>{{ row.car }}</p> }@if (row.detail) { <p class="gcsp-bell-muted">{{ row.detail }}</p> }
           @if (row.action; as action) { @if (action.variant === 'button') { <a class="vm-btn vm-btn-primary gcsp-bell-action" [href]="action.href">{{ action.label }}</a> }

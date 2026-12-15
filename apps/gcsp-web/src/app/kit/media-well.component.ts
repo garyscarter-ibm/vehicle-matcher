@@ -1,13 +1,14 @@
 import { Component, computed, input, signal } from '@angular/core';
 import type { MediaGalleryImage } from './media-gallery.component';
 import { isDisplayImage } from './vehicle-image-assets';
+import { vehicleImageUrl } from './vehicle-image-url';
 
 /** The frozen exact card's single primary image; gallery selection belongs to MediaGallery. */
 @Component({ selector: 'gcsp-media-well', host: {
   class: 'vm-card-media', '[class.has-photo]': 'visibleImage() !== null',
 }, template: `
   @for (photo of visibleImage() ? [visibleImage()!] : []; track imageKey(photo)) {
-    <img class="vm-card-photo" [src]="photo.src" [alt]="photo.alt || name()" loading="lazy" (error)="failed(photo)" />
+    <img class="vm-card-photo" [src]="renderUrl(photo.src)" [alt]="photo.alt || name()" loading="lazy" (error)="failed(photo)" />
   }
   <span class="vm-card-soon">{{ placeholder() }}</span>
   <span class="vm-card-line">{{ line() }}</span>
@@ -15,6 +16,7 @@ import { isDisplayImage } from './vehicle-image-assets';
 ` })
 export class MediaWellComponent {
   readonly name = input.required<string>();
+  readonly renderUrl = vehicleImageUrl;
   readonly line = input('');
   readonly image = input<MediaGalleryImage | null>(null);
   readonly placeholder = input('No image for this car yet');

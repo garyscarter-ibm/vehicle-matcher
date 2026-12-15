@@ -47,7 +47,7 @@ public final class DemoSupplyProvider implements SupplyProvider {
     private static final Map<String, Model> MODELS = loadModels();
 
     private record Model(String kind, String model, String derivative, String configurationId, String key,
-            String nameKey, JsonNode image, JsonNode facts) {}
+            String nameKey, String paint, JsonNode image, JsonNode facts) {}
 
     private record WindowPlan(String windowId, Instant availableAt, List<String> cars) {}
 
@@ -105,17 +105,18 @@ public final class DemoSupplyProvider implements SupplyProvider {
             return unavailable();
         }
         ArrayNode windows = F.arrayNode();
-        Map<String, String> names = null;
+        Map<String, String> names = null, paints = null;
         for (PullRequest.QueuedSupply row : request.queuedSupply()) {
             ConfirmedSupplyLookup.Confirmed held = found.get(row.supplyId());
             Model model = held == null ? null : kindOf(held.model(), held.derivative());
             if (model == null) continue;
             if (names == null) names = carNames(request);
+            if (paints == null) paints = paintLabels(request);
             long first = 9_100_000L + uint32(digest(VERSION, request.runId(), row.supplyId(), "number")) % 800_000L;
             ArrayNode stock = F.arrayNode();
             for (int i = 0; i < held.quantity(); i++) {
                 stock.add(exactCar(model, orderUuid(request.runId(), row.supplyId() + ":" + i), String.valueOf(first + i),
-                        SUPPLY_UNTIL, SUPPLY_NAMESPACE, names));
+                        SUPPLY_UNTIL, SUPPLY_NAMESPACE, names, paints));
             }
             windows.add(window("supply-" + row.supplyId(), Iso.format(row.eligibleFrom()), row.supplyId(), stock));
         }
@@ -135,7 +136,7 @@ public final class DemoSupplyProvider implements SupplyProvider {
         if (cached != null) return cached;
         List<WindowPlan> windowPlan = windowsFor(request);
         if (windowPlan == null) return null;
-        Map<String, String> names = carNames(request);
+        Map<String, String> names = carNames(request), paints = paintLabels(request);
         long base = 1_000_000L + uint32(digest(VERSION, request.runId(), "number")) % 8_000_000L;
         int index = 0;
         ArrayNode windows = F.arrayNode();
@@ -143,7 +144,7 @@ public final class DemoSupplyProvider implements SupplyProvider {
             ArrayNode stock = F.arrayNode();
             for (String kind : w.cars()) {
                 stock.add(exactCar(MODELS.get(kind), orderUuid(request.runId(), String.valueOf(index)),
-                        String.valueOf(base + index), UNTIL, NAMESPACE, names));
+                        String.valueOf(base + index), UNTIL, NAMESPACE, names, paints));
                 index++;
             }
             windows.add(window(w.windowId(), Iso.format(w.availableAt()), null, stock));
@@ -231,6 +232,24 @@ public final class DemoSupplyProvider implements SupplyProvider {
         return names;
     }
 
+    // Paint label per model kind from the policy's option labels; unreadable policy leaves the paint unknown.
+    private Map<String, String> paintLabels(PullRequest request) {
+        JsonNode labels = F.objectNode();
+        try {
+            PolicyResult row = policy.getAssumption("stock.optionLabels.v1", new PolicyRead(request.runId(),
+                    PolicyClock.iso(request.asOf()), request.policyVersion()));
+            if (row.ok() && row.value().path("value").path("paint").isObject()) labels = row.value().get("value").get("paint");
+        } catch (RuntimeException e) {
+            // paint stays unknown
+        }
+        Map<String, String> paints = new LinkedHashMap<>();
+        for (Model m : MODELS.values()) {
+            JsonNode label = m.paint() == null ? null : labels.get(m.paint());
+            if (label != null && label.isTextual() && !label.asText().isBlank()) paints.put(m.kind(), label.asText());
+        }
+        return paints;
+    }
+
     static String carName(JsonNode models, String modelKey, String fallback) {
         String[] parts = modelKey.split("\\|", -1);
         String line = parts[0];
@@ -252,7 +271,7 @@ public final class DemoSupplyProvider implements SupplyProvider {
     }
 
     private static ObjectNode exactCar(Model m, String uuid, String orderNumber, String until, String namespace,
-            Map<String, String> names) {
+            Map<String, String> names, Map<String, String> paints) {
         ObjectNode car = F.objectNode();
         car.put("orderUuid", uuid);
         car.put("orderNumber", orderNumber);
@@ -264,12 +283,12 @@ public final class DemoSupplyProvider implements SupplyProvider {
         visibility.putArray("schemeIds").add("choices-fs-uk").add("choices-rr-production");
         visibility.putNull("employeeIds");
         car.putObject("availability").put("availableUntil", until);
-        car.set("facts", snapshot(m, uuid, namespace, names.get(m.kind())));
+        car.set("facts", snapshot(m, uuid, namespace, names.get(m.kind()), paints.get(m.kind())));
         return car;
     }
 
     // The VehicleSnapshot v1 Node's createVehicleSnapshot returns for an exact-stock car.
-    private static ObjectNode snapshot(Model m, String uuid, String namespace, String name) {
+    private static ObjectNode snapshot(Model m, String uuid, String namespace, String name, String colour) {
         ObjectNode s = F.objectNode();
         s.put("contractVersion", "vehicle-snapshot-v1");
         s.put("candidateKey", enc(namespace) + ":exact-stock:" + enc(uuid));
@@ -305,6 +324,7 @@ public final class DemoSupplyProvider implements SupplyProvider {
             JsonNode unit = e.getValue().get("unit");
             facts.set(e.getKey(), fact(e.getValue().get("value"), unit == null || unit.isNull() ? null : unit.asText()));
         }
+        if (colour != null) facts.set("colour", fact(F.textNode(colour), null));
         return s;
     }
 
@@ -365,7 +385,8 @@ public final class DemoSupplyProvider implements SupplyProvider {
                 JsonNode m = e.getValue();
                 out.put(e.getKey(), new Model(e.getKey(), m.get("model").asText(), m.get("derivative").asText(),
                         m.get("configurationId").asText(), m.get("key").asText(),
-                        m.hasNonNull("nameKey") ? m.get("nameKey").asText() : null, m.get("image"), m.get("facts")));
+                        m.hasNonNull("nameKey") ? m.get("nameKey").asText() : null,
+                        m.hasNonNull("paint") ? m.get("paint").asText() : null, m.get("image"), m.get("facts")));
             }
             return out;
         } catch (IOException e) {

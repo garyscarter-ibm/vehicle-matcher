@@ -9,6 +9,7 @@ import { StatusScreenComponent } from '../kit/status-screen.component';
 import { activityCopy, activityEvents, collapseAdjacentEvents, exclusionLines, formatActivityTime, offerStateLabel, respondBy, searchLines } from './activity.copy';
 import { approvedActivityImages, isApprovedActivityImage } from './activity-image-registry';
 import { ActivityStore } from './activity.store';
+import { vehicleImageUrl } from '../kit/vehicle-image-url';
 
 @Component({
   selector: 'gcsp-activity',
@@ -18,6 +19,7 @@ import { ActivityStore } from './activity.store';
   styleUrl: './activity.component.css',
 })
 export class ActivityComponent implements OnDestroy {
+  readonly renderUrl = vehicleImageUrl;
   readonly store = inject(ActivityStore);
   readonly view = this.store.view;
   readonly copy = activityCopy;

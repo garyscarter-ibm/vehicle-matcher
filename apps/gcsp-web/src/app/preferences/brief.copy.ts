@@ -27,6 +27,8 @@ const date = (v: unknown): string | null => {
     timeZone: day ? 'UTC' : 'Europe/London' }).formatToParts(ms).map((part) => [part.type, part.value]));
   return `${parts['weekday']} ${parts['day']} ${parts['month']} ${parts['year']}`;
 };
+// The three-stop sliders (0/50/100) mean "a bit of both" at 50, so a gap from it is no mismatch.
+export const isMidpointPreferenceGap = (e: Reason): boolean => e['code'] === 'preference-fit' && ['sportiness', 'comfort', 'economy', 'size'].includes(String(e['field'])) && e['desired'] === 50;
 const preferenceFit = (e: Reason): string => {
   const key = String(e['field']); const matched = finite(e['score']) && e['score'] >= 100;
   if (['body', 'fuel'].includes(key)) {

@@ -117,7 +117,7 @@
               <div class="activity-image-frame">
                 @if (currentImage(); as image) {
                   @if (!imageFailed()) {
-                    <img [src]="image.src" [alt]="image.alt" (error)="imageError()" />
+                    <img [src]="renderUrl(image.src)" [alt]="image.alt" (error)="imageError()" />
                   } @else {
                     <p>{{ 'No image for this car yet' }}</p>
                   }

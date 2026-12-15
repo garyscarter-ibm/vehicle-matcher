@@ -2,7 +2,7 @@ import { OfferExplanation, OfferFact, OfferFailure, OfferProjection, OfferSimple
 import { VehicleDetailRow } from '../kit/vehicle-details.component';
 import { orderIdentityRows } from '../kit/order-identity';
 import type { DecisionHighlight } from '../kit/decision-highlights.component';
-import { bodyStyleLabel, fuelSpecLabel, reasonText } from '../preferences/brief.copy';
+import { bodyStyleLabel, fuelSpecLabel, isMidpointPreferenceGap, reasonText } from '../preferences/brief.copy';
 import type { DataTableColumn, DataTableRow, DataTableValue } from '../kit/data-table.component';
 import type { FactRow } from '../kit/fact-list.component';
 
@@ -169,7 +169,7 @@ export function offerViewModel(offer: OfferProjection) {
         : `Selection received. Waiting for ${selection.stages.find((stage) => stage.state === 'waiting')?.name ?? selection.current}.`;
   }
   const finishFacts = [facts['colour'] ? detailFact('Paint', facts['colour']) : { label: 'Paint', value: display.colour ?? null }, detailFact('Upholstery', facts['interior'])];
-  const finishes: readonly VehicleDetailRow[] = finishFacts.map(({ label, value }) => ({ label, value: value == null ? null : String(value) }));
+  const finishes: readonly VehicleDetailRow[] = finishFacts.filter(({ value }) => value != null && value !== '').map(({ label, value }) => ({ label, value: String(value) }));
   const rows: VehicleDetailRow[] = [
     ...(['manufacturer', 'model', 'derivative'] as const).filter((key) => display[key] !== undefined).map((key) => ({ label: offerFieldLabel(key), value: display[key]! })),
     ...Object.entries(facts).filter(([key]) => !['colour', 'interior'].includes(key)).map(([key, fact]) => ({ label: offerFieldLabel(key), value: offerFactValue(fact) })),
@@ -218,9 +218,10 @@ export function offerViewModel(offer: OfferProjection) {
     const label = comparisonLabel(key);
     return { id: key, label, cells: { label, current: cell(current, 'current'), offer: cell(offered, 'offer') } };
   });
+  const offeredTradeOffs = quote.decision.tradeOffs.filter((entry) => typeof entry === 'string' || !isMidpointPreferenceGap(entry));
   const normalizedDecision = {
     reasons: sourceReasons(quote.decision.reasons, 'reasons').filter((entry) => !checkCodes.has(String(entry['code']))),
-    tradeOffs: sourceReasons(quote.decision.tradeOffs, 'tradeOffs'),
+    tradeOffs: sourceReasons(offeredTradeOffs, 'tradeOffs'),
     blockers: sourceReasons(quote.decision.blockers, 'blockers'), unknowns: sourceReasons(quote.decision.unknowns, 'unknowns'),
   };
   const measuredBenefits: ReturnType<typeof offerExplanation>[] = [];
@@ -274,7 +275,7 @@ export function offerViewModel(offer: OfferProjection) {
     deadlineTime: Number.isFinite(expiresAt) ? new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }).format(expiresAt) : null,
     deadlineDate: Number.isFinite(expiresAt) ? new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }).format(expiresAt) : null,
     remainingSeconds, remaining: remainingMinutes === null ? 'Time remaining unavailable' : `${Math.floor(remainingMinutes / 60)}h ${String(remainingMinutes % 60).padStart(2, '0')}m`,
-    reasons: [...measuredBenefits, ...quote.decision.reasons.map(offerExplanation)], tradeOffs: [...measuredTradeOffs, ...quote.decision.tradeOffs.map(offerExplanation)],
+    reasons: [...measuredBenefits, ...quote.decision.reasons.map(offerExplanation)], tradeOffs: [...measuredTradeOffs, ...offeredTradeOffs.map(offerExplanation)],
     blockers: quote.decision.blockers.map(offerExplanation), unknowns: quote.decision.unknowns.map(offerExplanation),
     handoffBlocker: offer.handoff?.blocker ? blockerCopy[offer.handoff.blocker] : null,
     selectionStages: refused ? offer.selection?.stages ?? [] : [],

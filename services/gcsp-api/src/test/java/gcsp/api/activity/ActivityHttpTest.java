@@ -189,6 +189,8 @@ class ActivityHttpTest {
             assertEquals(offerId, current.get("offerRef").get("offerId").textValue());
             assertEquals(href, current.get("href").textValue());
             assertEquals(state, current.get("state").textValue());
+            // The offer is stamped with its quote's run-clock time, not the later wall-clock row time.
+            assertEquals(created.plusSeconds(1).truncatedTo(java.time.temporal.ChronoUnit.MILLIS), Instant.parse(current.get("createdAt").textValue()));
             assertEquals(state.equals("active") ? 1 : 2, current.get("version").intValue());
             assertEquals(2, value.get("offers").size());
             assertFalse(value.toString().contains("other-employee-offer"));
@@ -219,7 +221,7 @@ class ActivityHttpTest {
                 ENV, run, id, id, employee, id, ts(created.plusSeconds(7200)));
         update("INSERT INTO buddy_offers (environment_id, run_id, offer_id, hold_id, quote_id, employee_id, order_uuid, "
                 + "state, brief_version, policy_version, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'active', 1, 'policy-1', ?, ?)",
-                ENV, run, id, id, id, employee, id, ts(created.plusSeconds(7200)), ts(created));
+                ENV, run, id, id, id, employee, id, ts(created.plusSeconds(7200)), ts(created.plusSeconds(86_400)));
     }
 
     private String status() throws Exception {

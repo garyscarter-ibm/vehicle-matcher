@@ -144,7 +144,7 @@ describe('VehicleDetailsComponent', () => {
     fixture.detectChanges();
     const root = fixture.nativeElement as HTMLElement;
     root.dataset['vehicleDetailsFixture'] = '';
-    expect(root.querySelector('.gcsp-vehicle-details-hint')?.textContent).toBe('Full specification · Equipment not supplied');
+    expect(root.querySelector('.gcsp-vehicle-details-hint')?.textContent).toBe('Full specification');
     const dialog = root.querySelector<HTMLElement>('[role="dialog"]')!;
     const tabs = dialog.querySelectorAll('[role="tab"]');
     expect(tabs[1].textContent).toBe('Selected equipment');

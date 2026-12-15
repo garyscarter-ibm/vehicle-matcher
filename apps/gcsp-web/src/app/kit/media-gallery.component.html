@@ -7,7 +7,7 @@
 <div class="gcsp-media-gallery-feature" [attr.aria-busy]="displayImages().length ? (featureLoading() ? 'true' : 'false') : null">
   <div class="vm-card-media gcsp-media-whole" [class.has-photo]="currentImage() && !isFailed(selectedIndex())">
     @if (currentImage(); as image) {
-      @if (!isFailed(selectedIndex())) { <img class="vm-card-photo" [src]="image.src" [alt]="image.alt" loading="eager" (load)="onFeatureLoad(image)" (error)="markFailed(image)" /> }
+      @if (!isFailed(selectedIndex())) { <img class="vm-card-photo" [src]="renderUrl(image.src)" [alt]="image.alt" loading="eager" (load)="onFeatureLoad(image)" (error)="markFailed(image)" /> }
     }
     <span class="vm-card-soon">{{ currentImage() && isFailed(selectedIndex()) && displayImages().length > 1 ? 'Image unavailable. Choose another view.' : placeholder() }}</span>
     <span class="vm-card-line"></span>
@@ -24,7 +24,7 @@
   <div class="gcsp-media-gallery-thumbs" role="group" aria-label="Vehicle image views">
     @for (image of displayImages(); track image.src; let index = $index) {
       <button type="button" class="gcsp-media-gallery-thumb" [class.is-unavailable]="isFailed(index)" [attr.aria-label]="viewLabel(image, index) + ' of ' + name()" [attr.aria-pressed]="selectedIndex() === index" (click)="select(index)">
-        @if (!isFailed(index)) { <img [src]="image.src" alt="" loading="lazy" (error)="markFailed(image)" /> }
+        @if (!isFailed(index)) { <img [src]="renderUrl(image.src)" alt="" loading="lazy" (error)="markFailed(image)" /> }
         @if (presentation() !== 'picker') { <span>{{ viewLabel(image, index) }}</span> }
       </button>
     }
@@ -40,7 +40,7 @@
       <div class="gcsp-media-gallery-large-well">
         @if (isFailed(selectedIndex())) { <p class="gcsp-media-gallery-unavailable">Image unavailable</p> }
         @else if (viewerOpen()) {
-          <img class="gcsp-media-gallery-large" [src]="image.src" [alt]="image.alt" (load)="onViewerLoad(image)" (error)="markFailed(image)" />
+          <img class="gcsp-media-gallery-large" [src]="renderUrl(image.src)" [alt]="image.alt" (load)="onViewerLoad(image)" (error)="markFailed(image)" />
           @if (viewerLoading()) { <ng-container [ngTemplateOutlet]="loading" [ngTemplateOutletContext]="{ $implicit: 'large' }" /> }
         }
       </div>
@@ -55,7 +55,7 @@
         <div class="gcsp-media-gallery-strip" role="group" aria-label="Vehicle image views">
           @for (view of displayImages(); track view.src; let index = $index) {
             <button type="button" class="gcsp-media-gallery-thumb" [class.is-unavailable]="isFailed(index)" [attr.aria-label]="viewLabel(view, index) + ' of ' + name()" [attr.aria-pressed]="selectedIndex() === index" (click)="select(index)">
-              @if (!isFailed(index)) { <img [src]="view.src" alt="" loading="lazy" (error)="markFailed(view)" /> }
+              @if (!isFailed(index)) { <img [src]="renderUrl(view.src)" alt="" loading="lazy" (error)="markFailed(view)" /> }
               @if (presentation() !== 'picker') { <span>{{ viewLabel(view, index) }}</span> }
             </button>
           }
