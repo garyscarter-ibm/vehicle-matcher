@@ -40,7 +40,7 @@ services:
   - type: web
     name: gcsp-buddy-dev-api
     runtime: docker
-    plan: starter          # Gary's choice: Starter, 0.5 CPU / 512 MB (plan ID 0.5c-512mb). Idle RSS is about 115 MB.
+    plan: standard         # Gary, 15 Dec 2026: Standard 1 CPU / 2 GB for 100-car releases; Starter 512 MB fell over.
     region: frankfurt
     branch: gcsp-poc-dev
     dockerfilePath: ./services/gcsp-api/Dockerfile

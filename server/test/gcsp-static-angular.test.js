@@ -283,6 +283,8 @@ test('artifact: Java image packages only the active and recovery evidence as roo
   const expected = [
     ...['active.json', 'last-good.json', 'identity-inventory.json'].map((file) => `${store}/${file}`),
     ...[active.selected, active.previous].map((pointer) => `${store}/versions/${pointer.directory}/`),
+    // Generated stock (100 cars a release) reads the 7-line demo fleet and its plan.
+    `${root}/demo-fleet.v1/`, `${root}/fleet-plan.json`,
     `${root}/display-images.v1.json`, `${root}/configuration-definitions.v1.json`, 'assets/gcsp-vehicle-evidence/',
   ];
   const copies = [...dockerfile.matchAll(/^COPY (?:--chown=(\S+) )?((?:services|server|assets|docs)\/\S+(?: \S+)*) (\S+)$/gmu)];
@@ -331,14 +333,14 @@ for (const { file, prefix, branch } of BLUEPRINTS) test(`artifact: ${file} prese
     assert.match(java, new RegExp(`- key: ${key}\\n\\s+${context ? 'sync: false' : 'value: \\S'}`, 'u'), `${key} ${context ? 'remains deployment-supplied' : 'is committed for the demo issuer'}`);
   }
   assert.match(java, new RegExp(`^    branch: ${branch}$`, 'mu'));
-  assert.match(java, /^    plan: starter\b/mu);
+  assert.match(java, /^    plan: standard\b/mu);
   assert.doesNotMatch(java, /fromDatabase:|name: gcsp-db\b|apps\/gcsp-web|gcsp:compile/mu);
   for (const key of ['GCSP_DATABASE_URL', 'GCSP_DATABASE_USER', 'GCSP_DATABASE_PASSWORD', 'GCSP_EXPECTED_DATABASE', 'GCSP_ENVIRONMENT_ID']) {
     assert.match(java, new RegExp(`- key: ${key}\\n\\s+sync: false`, 'u'), `${key} must be supplied for the isolated Java database`);
   }
   assert.match(java, /- key: GCSP_RESET_ALLOWED\n\s+value: "true"/u);
   assert.match(java, /- key: GCSP_DATABASE_POOL_SIZE\n\s+value: "10"/u);
-  const demoValues = { GCSP_SUPPLY_PROVIDER: 'demo', GCSP_ACCOUNT_PROVIDER: 'repository', GCSP_DOCUMENTS_PROVIDER: 'synthetic', GCSP_APPROVALS_PROVIDER: 'synthetic',
+  const demoValues = { GCSP_SUPPLY_PROVIDER: 'generated-stock', GCSP_ACCOUNT_PROVIDER: 'repository', GCSP_DOCUMENTS_PROVIDER: 'synthetic', GCSP_APPROVALS_PROVIDER: 'synthetic',
     GCSP_VEHICLE_EVIDENCE_PROVIDER: 'lookup', GCSP_APPOINTMENTS_PROVIDER: 'synthetic', GCSP_RETURNS_PROVIDER: 'synthetic' };
   for (const [key, want] of Object.entries(demoValues)) {
     assert.match(java, new RegExp(`- key: ${key}\\n\\s+value: ${want}\\b`, 'u'), `${key} carries the FUCQ-482 demo composition`);
@@ -363,7 +365,7 @@ for (const { file, prefix, branch } of BLUEPRINTS) test(`artifact: ${file} prese
   assert.match(properties, /^gcsp\.approvals\.provider=\$\{GCSP_APPROVALS_PROVIDER:none\}$/mu);
   assert.match(properties, /^gcsp\.approvals\.policy-file=\$\{GCSP_APPROVALS_POLICY_FILE:\}$/mu);
   for (const [key, value] of Object.entries({
-    GCSP_VEHICLE_EVIDENCE_STORE: '/app/data/vehicle-evidence/fleet-source.v1',
+    GCSP_VEHICLE_EVIDENCE_STORE: '/app/data/vehicle-evidence/demo-fleet.v1',
     GCSP_VEHICLE_EVIDENCE_REFERENCE_DIR: '/app/data/vehicle-evidence', GCSP_VEHICLE_ASSETS_ROOT: '/app',
     GCSP_VEHICLE_IMAGES_PUBLIC: '"false"',
   })) assert.ok(java.includes(`- key: ${key}\n        value: ${value}`), `${key} matches the packaged image`);

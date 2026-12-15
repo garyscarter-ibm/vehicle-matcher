@@ -21,10 +21,10 @@ test('the two gcsp-buddy Blueprints differ only in service names, derived hostna
   assert.equal(normalised, live);
 });
 
-test('each API is on Starter and the static services carry no plan', () => {
+test('each API is on Standard and the static services carry no plan', () => {
   for (const yaml of [live, dev]) {
-    assert.deepEqual([...yaml.matchAll(/^\s+plan: (\S+)/gmu)].map((match) => match[1]), ['starter']);
-    assert.match(yaml, /    name: gcsp-buddy(?:-dev)?-api\n    runtime: docker\n    plan: starter\b/u);
+    assert.deepEqual([...yaml.matchAll(/^\s+plan: (\S+)/gmu)].map((match) => match[1]), ['standard']);
+    assert.match(yaml, /    name: gcsp-buddy(?:-dev)?-api\n    runtime: docker\n    plan: standard\b/u);
     assert.doesNotMatch(yaml, /no tier (?:is )?selected/u);
     assert.doesNotMatch(yaml, /gcsp-java-api|gcsp-angular-dev|name: gcsp-site\b|render\.gcsp\.yaml|^databases:/mu);
   }
