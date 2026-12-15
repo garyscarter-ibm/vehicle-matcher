@@ -18,6 +18,10 @@ Read first: `_dev/demo-prep-2026-12-15/talk-track.md` (run sheet, click path, ta
 - Personas: Paula = Same again, Alex = new prefs, Jordan = Buddy not engaged. Reset live freely. Seeded Greg history plus live.
   Demo on hosted dev. Greg design A Scorecard + Next order.
 - 15 Dec, late: Gary asked to "Try 100 cars" per release (was 6). In progress, see below.
+- 15 Dec, night (Gary, leaving it running overnight): fix the code first. Fallbacks in order: (1) upgrade the hosted
+  dev API to Render Standard 2 GB ($25 for a month), and Claude may make that change itself; (2) back to the 6-car demo
+  release. If the code fix only fits 40 to 60 cars, upgrade and show 100 instead. Demo is in the afternoon of 16 Dec:
+  freeze live 2 hours before, rehearse, reset to Day 1.
 
 ## 100 cars per release: trialled 15 Dec, NO-GO, live stays on demo (6, 3, 3)
 - Gary: "If it works, switch live to 100 cars." Local trial (generated-stock, Main reset, first release) did not work:
