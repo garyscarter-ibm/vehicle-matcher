@@ -15,21 +15,21 @@ describe('Greg overview model', () => {
     const older = { ...h, releases: [{ ...h.releases[0], date: '2025-12-30' }, ...h.releases.slice(1)] };
     expect(releasesFor(older, 'year')).toHaveLength(12);
   });
-  it('builds the four tiles from the selected releases, comparing the first release with the last', () => {
+  it('builds the four tiles from the selected releases, comparing the first weekly release with the last', () => {
     const h = history(); const rows = releasesFor(h, 'last12');
     const [released, placed, accepted, notTaken] = kpisFor(h, rows);
     const total = rows.reduce((n, r) => n + r.released, 0);
     expect(released).toMatchObject({ label: 'Cars released', value: String(total), note: '12 releases since 30 Sep' });
     const buddy = rows.reduce((n, r) => n + r.buddy, 0);
     expect(placed.value).toBe(`${Math.round(buddy / total * 100)}%`);
-    expect(placed.note).toBe('Down from 50% to 33%'); expect(placed.positive).toBe(false);
+    expect(placed.note).toBe('Up from 50% to 79%'); expect(placed.positive).toBe(true);
     expect(accepted).toMatchObject({ value: '68%', note: 'Of 229 Buddy offers' });
-    expect(notTaken.note).toBe('Down from 6 to 4 a release'); expect(notTaken.positive).toBe(true);
+    expect(notTaken.note).toBe('Down from 6 to 2 a release'); expect(notTaken.positive).toBe(true);
   });
   it('words trends by direction and leaves them out for a single release', () => {
     const h = history(); const rows = releasesFor(h, 'last4'); const tiles = kpisFor(h, rows);
-    expect(tiles[1].note).toBe('Down from 75% to 33%');
-    expect(tiles[1].positive).toBe(false);
+    expect(tiles[1].note).toBe('Up from 75% to 79%');
+    expect(tiles[1].positive).toBe(true);
     const one = kpisFor(h, rows.slice(0, 1)); expect(one[1].note).toBe(''); expect(one[0].note).toBe('1 release since 25 Nov');
     const improving = kpisFor(h, releasesFor(h, 'last12').slice(0, 11)); expect(improving[1].positive).toBe(true); expect(improving[1].note).toBe('Up from 50% to 79%');
   });

@@ -28,11 +28,14 @@ function trend(first: number, last: number, unit: string, suffix = ''): string {
   return first === last ? `Steady at ${first}${unit}${suffix}` : `${last > first ? 'Up' : 'Down'} from ${first}${unit} to ${last}${unit}${suffix}`;
 }
 export function kpisFor(history: GregHistory, rows: readonly GregRelease[]): readonly GregKpi[] {
-  const released = sum(rows, r => r.released); const first = rows[0]; const last = rows.at(-1);
+  const released = sum(rows, r => r.released);
+  // Trends run over completed weekly releases; a small same-day live release would swing them.
+  const weekly = rows.filter(r => !r.live); const span = weekly.length > 1 ? weekly : rows;
+  const first = span[0]; const last = span.at(-1);
   const share = (r: GregRelease) => pct(r.buddy, r.released);
-  const many = rows.length > 1 && first && last;
+  const many = span.length > 1 && first && last;
   return [
-    { label: 'Cars released', value: String(released), note: first ? `${plural(rows.length, 'release', 'releases')} since ${shortDay(first.date)}` : '', positive: false },
+    { label: 'Cars released', value: String(released), note: rows[0] ? `${plural(rows.length, 'release', 'releases')} since ${shortDay(rows[0].date)}` : '', positive: false },
     { label: 'Placed by Buddy', value: `${pct(sum(rows, r => r.buddy), released)}%`, note: many ? trend(share(first), share(last), '%') : '', positive: !!many && share(last) > share(first) },
     { label: 'First offer accepted', value: `${pct(history.offers.accepted, history.offers.made)}%`, note: `Of ${history.offers.made} Buddy offers`, positive: false },
     { label: 'Cars not taken', value: String(sum(rows, r => r.notTaken)), note: many ? trend(first.notTaken, last.notTaken, '', ' a release') : '', positive: !!many && last.notTaken < first.notTaken },
