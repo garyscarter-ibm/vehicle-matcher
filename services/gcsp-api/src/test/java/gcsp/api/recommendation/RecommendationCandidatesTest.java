@@ -1,6 +1,7 @@
 package gcsp.api.recommendation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -156,6 +157,17 @@ class RecommendationCandidatesTest {
     }
 
     @Test
+    void sameAgainKeepsAReleasedCarWithTheBaselineConfigurationAndBlocksWhenTheBaselineHasNone() throws Exception {
+        String touring = "Q01QRzIxOlJFRlBBSU5ULFJFRlRSSU0=";
+        Request withId = sameAgainRequest(touring, touring);
+        assertTrue(hasCode(evaluated(withId).decisions().get(0).reasons(), "same-again-match"));
+        assertFalse(hasCode(evaluated(withId).decisions().get(0).blockers(), "same-again-different"));
+
+        Request noId = sameAgainRequest(null, touring);
+        assertTrue(hasCode(evaluated(noId).decisions().get(0).blockers(), "same-again-different"));
+    }
+
+    @Test
     void malformedIdentityMissingFactsAndUnavailableOrWrongPolicyNeverProduceSyntheticDecisions() throws Exception {
         Request malformed = request();
         ((ObjectNode) malformed.cars().get(0).attributes().path("facts").get("sourceKeys"))
@@ -258,6 +270,16 @@ class RecommendationCandidatesTest {
 
     private static ObjectNode charging(Request request) {
         return ((ObjectNode) brief(request).get("essentials")).putObject("charging").put("operator", "includes").putNull("unit");
+    }
+
+    private static Request sameAgainRequest(String baselineId, String carId) throws IOException {
+        Request base = request();
+        sameAgain(base);
+        ObjectNode vehicle = (ObjectNode) account(base).path("contracts").get(0).path("vehicle");
+        if (baselineId != null) vehicle.put("configurationId", baselineId);
+        Car first = base.cars().get(0);
+        List<Car> cars = List.of(new Car(first.orderUuid(), carId, first.version(), first.attributes()), base.cars().get(1));
+        return with(base, base.asOf(), base.policyVersion(), cars);
     }
 
     private static void sameAgain(Request request) {
