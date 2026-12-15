@@ -5,6 +5,7 @@ import { ReleaseGridComponent } from '../kit/release-grid.component';
 import { StatusScreenComponent } from '../kit/status-screen.component';
 import { LoadingSkeletonComponent } from '../kit/loading-skeleton.component';
 import { friendlyTime } from '../kit/friendly-time';
+import { vehicleImageUrl } from '../kit/vehicle-image-url';
 import { PresenterRelease } from './presenter.projections';
 
 @Component({ selector: 'gcsp-presenter-release', host: { style: 'display: contents' }, imports: [FactListComponent, CountBarsComponent, ReleaseGridComponent, StatusScreenComponent, LoadingSkeletonComponent], template: `
@@ -51,7 +52,7 @@ export class ReleaseSectionComponent implements OnDestroy {
     this.key = key; let reduced = false; try { reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false; } catch { /* Motion is optional. */ }
     const motion = animate && !initial && !reduced && typeof requestAnimationFrame === 'function';
     this.gridAnimate.set(motion); this.displayed.set(motion ? [0, 0, 0, 0, 0] : end); this.pendingCounts = motion ? end : null;
-    this.tiles.set(value.cars.map(car => ({ id: car.id, imageSrc: car.imageSrc ?? '', label: car.modelName ? [car.modelName, car.colourName].filter(Boolean).join(', ') : car.imageAlt || 'Car' })));
+    this.tiles.set(value.cars.map(car => ({ id: car.id, imageSrc: vehicleImageUrl(car.imageSrc) ?? '', label: car.modelName ? [car.modelName, car.colourName].filter(Boolean).join(', ') : car.imageAlt || 'Car' })));
   }
   gridSettled(): void {
     const end = this.pendingCounts; if (!end || this.disposed) return; this.pendingCounts = null;

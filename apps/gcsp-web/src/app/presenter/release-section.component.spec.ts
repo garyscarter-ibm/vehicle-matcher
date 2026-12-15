@@ -33,4 +33,10 @@ describe('source release-section orchestration', () => {
     vi.stubGlobal('matchMedia', () => ({matches: true})); fixture.componentRef.setInput('value', release('three', 30)); await fixture.whenStable();
     expect(grid.animate()).toBe(false); expect(shown()).toBe('30');
   });
+  it('serves repository car images from under the app base, as the rest of the app does', async () => {
+    const src = '/assets/gcsp-vehicle-evidence/' + 'a'.repeat(64) + '.webp'; const value = release('img');
+    const fixture = TestBed.createComponent(ReleaseSectionComponent); fixture.componentRef.setInput('value', { ...value, cars: [{ ...value.cars[0], imageSrc: src }] }); await fixture.whenStable();
+    const grid: ReleaseGridComponent = fixture.debugElement.query(By.directive(ReleaseGridComponent)).componentInstance;
+    expect(grid.tiles()[0].imageSrc).toBe(src.slice(1));
+  });
 });
