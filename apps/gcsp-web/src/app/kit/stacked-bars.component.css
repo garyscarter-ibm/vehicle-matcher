@@ -1,0 +1,8 @@
+.gcsp-stacked { margin: 0; min-width: 0; }
+.gcsp-stacked-legend { display: flex; flex-wrap: wrap; gap: var(--gcsp-space-4); margin: 0 0 var(--gcsp-space-2); padding: 0; list-style: none; font-size: var(--gcsp-font-size-label); }
+.gcsp-stacked-legend i { display: inline-block; width: 10px; height: 10px; margin-right: var(--gcsp-space-1); border-radius: 2px; }
+.gcsp-stacked-chart { display: block; width: 100%; height: auto; }
+.gcsp-stacked-grid { stroke: var(--gcsp-divider); stroke-width: 1; }
+.gcsp-stacked-tick { fill: var(--gcsp-text-muted); font-size: 9px; }
+.gcsp-stacked-tick.is-live { fill: var(--gcsp-text); font-weight: var(--gcsp-font-strong-weight); }
+.gcsp-stacked-marker { fill: var(--gcsp-accent-strong); font-size: 9px; font-weight: var(--gcsp-font-strong-weight); }

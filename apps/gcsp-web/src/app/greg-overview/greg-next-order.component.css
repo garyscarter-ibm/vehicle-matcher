@@ -1,0 +1,12 @@
+:host { display: block; min-width: 0; }
+.greg-next { display: flex; flex-direction: column; gap: var(--gcsp-space-4); min-width: 0; }
+.greg-rec { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--gcsp-space-4); }
+.greg-rec-figure { margin: 0; font-size: var(--gcsp-font-size-figure-lg); font-weight: var(--gcsp-font-strong-weight); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.greg-rec-action { display: flex; flex-direction: column; align-items: flex-end; gap: var(--gcsp-space-1); }
+.greg-card { display: flex; flex-direction: column; gap: var(--gcsp-space-2); min-width: 0; }
+.greg-h2 { margin: 0; font-size: var(--gcsp-font-size-regular); line-height: var(--gcsp-font-line-regular); font-weight: var(--gcsp-font-strong-weight); }
+.greg-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gcsp-space-4); }
+.greg-fuel { display: block; color: var(--gcsp-text-muted); font-size: var(--gcsp-font-size-label); font-weight: var(--gcsp-font-weight); }
+.greg-why { display: grid; gap: var(--gcsp-space-2); margin: 0; padding-left: var(--gcsp-space-5); }
+.greg-last { display: flex; flex-direction: column; gap: var(--gcsp-space-1); padding: var(--gcsp-space-2) 0; }
+@media (max-width: 900px) { .greg-two { grid-template-columns: minmax(0, 1fr); } .greg-rec-action { align-items: flex-start; } }

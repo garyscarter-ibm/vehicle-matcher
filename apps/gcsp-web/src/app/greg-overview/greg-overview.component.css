@@ -1,0 +1,11 @@
+:host { display: block; min-width: 0; }
+.greg-overview { display: flex; flex-direction: column; gap: var(--gcsp-space-4); min-width: 0; }
+.greg-period { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gcsp-space-3); }
+.greg-asof { font-size: var(--gcsp-font-size-label); }
+.greg-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gcsp-space-3); }
+.greg-kpis > gcsp-metric-tile { display: contents; }
+.greg-card { display: flex; flex-direction: column; gap: var(--gcsp-space-2); min-width: 0; }
+.greg-h2 { margin: 0; font-size: var(--gcsp-font-size-regular); line-height: var(--gcsp-font-line-regular); font-weight: var(--gcsp-font-strong-weight); }
+.greg-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gcsp-space-4); }
+@media (max-width: 900px) { .greg-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .greg-two { grid-template-columns: minmax(0, 1fr); } }
+.greg-sub { font-size: var(--gcsp-font-size-label); }

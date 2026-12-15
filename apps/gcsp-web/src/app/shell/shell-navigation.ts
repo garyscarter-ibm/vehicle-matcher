@@ -6,7 +6,7 @@ const employeeViews: Readonly<Record<string, string>> = {
 };
 export function currentDestination(destination: string, url: string): boolean {
   const path = url.split(/[?#]/)[0].replace(/^\//, '');
-  return destination === 'greg/plan' ? path === 'greg' || path.startsWith('greg/') || path === 'comparison' : path === destination;
+  return destination === 'greg/overview' ? path === 'greg' || path.startsWith('greg/') || path === 'comparison' : path === destination;
 }
 export function breadcrumbsFor(url: string, roles: readonly Role[]): readonly string[] {
   const path = url.split(/[?#]/)[0].replace(/^\//, '');

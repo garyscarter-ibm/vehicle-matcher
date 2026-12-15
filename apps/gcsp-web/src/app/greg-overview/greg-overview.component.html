@@ -1,0 +1,27 @@
+@if (history()) {
+  <div class="greg-overview">
+    <div class="greg-period">
+      <gcsp-choice-pills label="Period" [options]="periods" [value]="period()" (valueChange)="choose($event)" />
+      <p class="gcsp-note greg-asof">Latest release {{ latest() }}</p>
+    </div>
+    <div class="greg-kpis">
+      @for (kpi of kpis(); track kpi.label) { <gcsp-metric-tile [label]="kpi.label" [value]="kpi.value" [note]="kpi.note" [noteTone]="kpi.positive ? 'positive' : undefined" size="headline" /> }
+    </div>
+    <section class="gcsp-panel greg-card" aria-labelledby="greg-chart-h">
+      <h2 class="greg-h2" id="greg-chart-h">What happened to each release</h2>
+      <gcsp-stacked-bars label="Cars per release by outcome" [series]="series" [bars]="bars()" />
+    </section>
+    <div class="greg-two">
+      <section class="gcsp-panel greg-card" aria-labelledby="greg-demand-h">
+        <h2 class="greg-h2" id="greg-demand-h">Where demand outruns supply</h2>
+        <p class="gcsp-note greg-sub">Over the last 12 releases</p>
+        <gcsp-paired-bars label="Employees wanting each model against cars released" firstLabel="Employees wanting it" secondLabel="Cars released" [rows]="demand()" />
+      </section>
+      <section class="gcsp-panel greg-card" aria-labelledby="greg-decline-h">
+        <h2 class="greg-h2" id="greg-decline-h">Why offers were declined</h2>
+        <p class="gcsp-note greg-sub">{{ declineTotal() }} declines with a reason</p>
+        <gcsp-count-bars label="Reasons for declining an offer" [headingHidden]="true" [rows]="declines()" />
+      </section>
+    </div>
+  </div>
+} @else { <gcsp-greg-history-status /> }

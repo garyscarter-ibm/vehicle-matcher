@@ -2,6 +2,8 @@ import { inject, Injectable } from '@angular/core';
 import { AuthPort } from '../auth/auth.port';
 import type { ApplicationContext, SessionState } from '../auth/auth.port';
 import { PORTAL_FETCH, RuntimeConfigService } from '../auth/runtime-config';
+import { parseGregHistory } from '../greg-overview/greg-history.projection';
+import type { GregHistory } from '../greg-overview/greg-history.types';
 import { parseGregDemand, parseGregPolicy, parseGregPreview, parseGregPublished } from './greg.projection';
 import type { GregDemand, GregPolicy, GregPreview, GregPreviewInput, GregPublished, GregPublishInput,
   GregRequestEvidence, GregRequestOptions, GregResult } from './greg.types';
@@ -43,6 +45,9 @@ export class GregClient {
 
   loadDemand(options: GregRequestOptions = {}): Promise<GregResult<GregDemand>> {
     return this.request('/greg/demand', (body, scope) => parseGregDemand(body, scope.session.context.runId, scope.session.context.policyVersion), options);
+  }
+  loadHistory(options: GregRequestOptions = {}): Promise<GregResult<GregHistory>> {
+    return this.request('/greg/history', (body, scope) => parseGregHistory(body, scope.session.context.runId), options);
   }
   readPolicy(options: GregRequestOptions = {}): Promise<GregResult<GregPolicy>> { return this.request('/greg/policy', parseGregPolicy, options); }
   preview(input: GregPreviewInput, options: GregRequestOptions = {}): Promise<GregResult<GregPreview>> {

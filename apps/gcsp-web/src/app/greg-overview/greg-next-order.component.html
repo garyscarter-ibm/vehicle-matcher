@@ -1,0 +1,32 @@
+@if (next(); as order) {
+  <div class="greg-next">
+    <section class="gcsp-panel greg-rec" aria-labelledby="greg-rec-h">
+      <div>
+        <p class="gcsp-note" id="greg-rec-h">Recommended for the {{ order.releaseLabel }}</p>
+        <p class="greg-rec-figure">{{ order.cars }} cars</p>
+        <p class="gcsp-note">Covers {{ order.employeesCovered }} employees who renew before {{ order.renewBy }} and have no suitable car today.</p>
+      </div>
+      <div class="greg-rec-action">
+        <a gcspButton routerLink="/greg/plan">Review and request from Production</a>
+        <p class="gcsp-note">Spend about {{ spend() }}</p>
+      </div>
+    </section>
+    <div class="greg-two">
+      <section class="gcsp-panel greg-card" aria-labelledby="greg-mix-h">
+        <h2 class="greg-h2" id="greg-mix-h">Order mix</h2>
+        <gcsp-data-table caption="Order mix" [captionHidden]="true" [columns]="columns" [rows]="rows()" [cellTemplate]="modelCell" emptyText="No order mix is recommended yet." />
+        <ng-template #modelCell let-row let-column="column" let-value="value">
+          @if (column.key === 'model') { {{ value }}<small class="greg-fuel">{{ fuel().get(row.label) }}</small> } @else { {{ value }} }
+        </ng-template>
+      </section>
+      <section class="gcsp-panel greg-card" aria-labelledby="greg-why-h">
+        <h2 class="greg-h2" id="greg-why-h">Why this mix</h2>
+        <ul class="greg-why">@for (reason of order.reasons; track $index) { <li>{{ reason }}</li> }</ul>
+      </section>
+    </div>
+    <section class="greg-last" aria-labelledby="greg-last-h">
+      <h2 class="greg-h2" id="greg-last-h">Last order</h2>
+      <p class="gcsp-note">{{ lastOrder() }}</p>
+    </section>
+  </div>
+} @else { <gcsp-greg-history-status /> }

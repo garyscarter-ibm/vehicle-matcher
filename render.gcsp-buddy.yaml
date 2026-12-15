@@ -271,6 +271,15 @@ services:
         source: /gcsp/greg/plan
         destination: /gcsp/index.html
       - type: rewrite
+        source: /gcsp/greg/overview
+        destination: /gcsp/index.html
+      - type: rewrite
+        source: /gcsp/greg/next-order
+        destination: /gcsp/index.html
+      - type: rewrite
+        source: /gcsp/greg/more
+        destination: /gcsp/index.html
+      - type: rewrite
         source: /gcsp/comparison
         destination: /gcsp/index.html
       - type: rewrite
@@ -368,6 +377,15 @@ services:
         name: Cache-Control
         value: no-store
       - path: /gcsp/greg/plan
+        name: Cache-Control
+        value: no-store
+      - path: /gcsp/greg/overview
+        name: Cache-Control
+        value: no-store
+      - path: /gcsp/greg/next-order
+        name: Cache-Control
+        value: no-store
+      - path: /gcsp/greg/more
         name: Cache-Control
         value: no-store
       - path: /gcsp/comparison

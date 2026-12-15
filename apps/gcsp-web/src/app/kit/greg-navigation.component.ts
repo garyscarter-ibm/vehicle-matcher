@@ -12,7 +12,13 @@ export const GREG_VIEWS = [
   { id: 'comparison', label: 'Route comparison', path: '/comparison' },
   { id: 'cases', label: 'Renewal cases', path: '/greg/cases' },
 ] as const;
-export type GregView = typeof GREG_VIEWS[number]['id'];
+export const GREG_TOP_VIEWS = [
+  { id: 'overview', label: 'How releases are going', path: '/greg/overview' },
+  { id: 'upcoming', label: 'Next order', path: '/greg/next-order' },
+  { id: 'more', label: 'Cases, policy and detail', path: '/greg/more', end: true },
+] as const;
+export type GregView = typeof GREG_VIEWS[number]['id'] | typeof GREG_TOP_VIEWS[number]['id'];
+const ALL_VIEWS = [...GREG_TOP_VIEWS, ...GREG_VIEWS];
 
 @Component({
   selector: 'gcsp-greg-navigation', imports: [ScreenIntroComponent, TabsComponent],
@@ -25,7 +31,8 @@ export class GregNavigationComponent {
   readonly page = input.required<GregView>();
   readonly showIntro = input(false);
   readonly lede = input('');
-  readonly title = computed(() => GREG_VIEWS.find(view => view.id === this.selected())!.label);
+  readonly top = computed(() => GREG_TOP_VIEWS.some(view => view.id === this.page()));
+  readonly title = computed(() => this.top() ? 'Employee car ordering' : ALL_VIEWS.find(view => view.id === this.selected())!.label);
   readonly panels = input.required<Partial<Record<GregView, TemplateRef<unknown>>>>();
   readonly selected = computed<GregView>(() => {
     const tree = this.router.parseUrl(this.url());
@@ -36,13 +43,14 @@ export class GregNavigationComponent {
   });
   readonly items = computed(() => {
     const empty = this.empty(); const panels = this.panels();
-    return empty ? GREG_VIEWS.map(view => ({ id: view.id, label: view.label, content: panels[view.id] ?? empty })) : [];
+    const views: readonly (typeof ALL_VIEWS)[number][] = this.top() ? GREG_TOP_VIEWS : GREG_VIEWS;
+    return empty ? views.map(view => ({ id: view.id, label: view.label, end: 'end' in view, content: panels[view.id] ?? empty })) : [];
   });
   constructor() {
     this.router.events.pipe(takeUntilDestroyed()).subscribe(event => { if (event instanceof NavigationEnd) this.url.set(event.urlAfterRedirects); });
   }
   async select(id: string, focusTab = false): Promise<void> {
-    const view = GREG_VIEWS.find(view => view.id === id); if (!view) return;
+    const view = ALL_VIEWS.find(view => view.id === id); if (!view) return;
     await this.router.navigate([view.path], { info: { gcspGregNavigation: true, focusTab }, queryParamsHandling: 'merge', queryParams: { view: null }, fragment: 'fragment' in view ? view.fragment : undefined });
   }
 }

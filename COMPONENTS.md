@@ -1039,6 +1039,18 @@ all existing callers retain theirs.
 and source cell wrappers stay in the table. Existing callers keep the default safe text rendering;
 the presenter matrix uses the outlet for source row sublines and per-pair inspection buttons.
 
+### Greg release scorecard (16 December 2026 demo)
+
+Looked at `count-bars` (one bar per row, one series), `range-bar`, `data-table` and `metric-tile`; none draws stacked columns, paired bars or a pill choice, so three kit components are new. Colours use the Density tokens or the two chart accents Gary approved in the mockup. Gallery: **Presenter source components**.
+
+`StackedBarsComponent` / `gcsp-stacked-bars`: `label`, `series: {key,label,colour}[]`, `bars: {id,label,values[],live?,marker?}[]`. One stacked column per bar, 2px gaps, rounded 2px, y gridlines, a legend, a hover title per segment and every second date label skipped when bars are narrow. `marker` prints a short word under a bar (the latest live release reads "Today"). The SVG is hidden from assistive technology; a visually hidden table carries the same figures.
+
+`PairedBarsComponent` / `gcsp-paired-bars`: `label`, `firstLabel`, `secondLabel`, `rows: {label,first,second,note,tone: 'bad'|'good'}[]`. Two thin bars per row on one shared scale, both counts, and a verdict in words coloured by `tone` (danger or success tokens). Spoken as "<first label> N, <second label> N".
+
+`ChoicePillsComponent` / `gcsp-choice-pills`: `label`, `options: {id,label}[]`, `value`, output `valueChange`. A group of pill buttons with `aria-pressed`; only a different choice emits.
+
+Extensions: `CountBarsComponent.headingHidden` keeps an accessible name without the heading (as `ActivityTimelineComponent` does); `MetricTileComponent.noteTone="positive"` colours the note with the success token; `GcspTabItem.end` right-aligns a tab as a link-style last tab; `GregNavigationComponent` also serves the three simplified pages (How releases are going, Next order, Cases, policy and detail) when its `page` is `overview`, `upcoming` or `more`.
+
 `MailDetailComponent` / `gcsp-mail-detail` ports source `messageDetail` for outbox and presenter
 inspection. Required `message: OutboxMessage`, optional `showHeading` (true). The email HTML is
 trusted only as the empty-sandbox iframe's `srcdoc`, so its inline styling survives (FUCQ-524),

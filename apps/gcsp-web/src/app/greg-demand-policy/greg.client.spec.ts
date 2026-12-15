@@ -6,6 +6,7 @@ import type { ApplicationContext, SessionState } from '../auth/auth.port';
 import { PORTAL_FETCH, RuntimeConfigService } from '../auth/runtime-config';
 import { GregClient } from './greg.client';
 import type { GregPublishInput } from './greg.types';
+import { historyBody } from '../greg-overview/greg-history.fixtures';
 
 const at = '2026-11-16T12:00:00.000Z';
 const context: ApplicationContext = { subject: 'greg-subject', environmentId: 'isolated', runId: 'run-1', roles: ['greg', 'employee'], policyVersion: 'policy-1', capabilities: [] };
@@ -35,6 +36,19 @@ describe('Greg bearer transport and immutable commands', () => {
     for (const [, init] of fetcher.mock.calls) expect(init).toMatchObject({ credentials: 'omit', cache: 'no-store', redirect: 'error', headers: { Authorization: 'Bearer greg-token' } });
     expect(fetcher.mock.calls[0][1]).not.toHaveProperty('body');
     expect(JSON.parse(fetcher.mock.calls[2][1]!.body as string)).toEqual({ expectedActiveVersion: 'policy-1', changes: input().changes });
+  });
+  it('reads the release history with the same bearer transport and checks it belongs to the signed-in run', async () => {
+    fetcher.mockResolvedValueOnce(json(200, historyBody('run-1')));
+    const result = await client.loadHistory();
+    expect(result).toMatchObject({ state: 'ready', httpStatus: 200, value: { runId: 'run-1' } });
+    expect(fetcher.mock.calls[0][0]).toBe('https://api.example/api/gcsp/v1/greg/history');
+    expect(fetcher.mock.calls[0][1]).toMatchObject({ method: 'GET', credentials: 'omit', cache: 'no-store', redirect: 'error', headers: { Authorization: 'Bearer greg-token' } });
+    fetcher.mockResolvedValueOnce(json(200, historyBody('run-2')));
+    expect(await client.loadHistory()).toMatchObject({ state: 'scope-mismatch' });
+    fetcher.mockResolvedValueOnce(json(503, { status: 'unavailable', code: 'history-unavailable', reason: 'The release history is unavailable.', retryable: true }));
+    expect(await client.loadHistory()).toMatchObject({ state: 'refused', httpStatus: 503, refusal: { status: 'unavailable' } });
+    state.set({ status: 'ready', context: { ...context, roles: ['employee'] } }); fetcher.mockClear();
+    expect(await client.loadHistory()).toMatchObject({ state: 'failed', problem: 'role-required' }); expect(fetcher).not.toHaveBeenCalled();
   });
   it('preserves 422 preview-unavailable and never automatically sends a publication', async () => {
     expect(await client.preview({ expectedActiveVersion: 'policy-1', changes: input().changes })).toMatchObject({ state: 'refused', httpStatus: 422, refusal: refusal() });

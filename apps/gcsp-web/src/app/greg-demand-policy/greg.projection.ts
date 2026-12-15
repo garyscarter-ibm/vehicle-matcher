@@ -2,12 +2,12 @@ import type { GregCount, GregDemand, GregEssential, GregEvidence, GregFact, Greg
   GregPolicy, GregPolicyField, GregPreview, GregProvenance, GregPublished, GregRange, GregRefusal, GregRefusalStatus, GregResult, GregVersions } from './greg.types';
 
 type Obj = Record<string, unknown>;
-const bad = (): never => { throw new Error('Invalid Greg projection'); };
-const object = (v: unknown): Obj => v !== null && typeof v === 'object' && !Array.isArray(v) ? v as Obj : bad();
-const text = (v: unknown): string => typeof v === 'string' && !!v.trim() && v.length <= 4096 && !/[\u0000-\u001f\u007f]/.test(v) ? v : bad();
-const integer = (v: unknown): number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 ? v : bad();
-const boolean = (v: unknown): boolean => typeof v === 'boolean' ? v : bad();
-const list = <T>(v: unknown, parse: (value: unknown) => T): T[] => Array.isArray(v) && v.length <= 10000 ? v.map(parse) : bad();
+export const bad = (): never => { throw new Error('Invalid Greg projection'); };
+export const object = (v: unknown): Obj => v !== null && typeof v === 'object' && !Array.isArray(v) ? v as Obj : bad();
+export const text = (v: unknown): string => typeof v === 'string' && !!v.trim() && v.length <= 4096 && !/[\u0000-\u001f\u007f]/.test(v) ? v : bad();
+export const integer = (v: unknown): number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 ? v : bad();
+export const boolean = (v: unknown): boolean => typeof v === 'boolean' ? v : bad();
+export const list = <T>(v: unknown, parse: (value: unknown) => T): T[] => Array.isArray(v) && v.length <= 10000 ? v.map(parse) : bad();
 const keysOnly = (o: Obj, keys: readonly string[]): void => { if (Object.keys(o).some(k => !keys.includes(k))) bad(); };
 const instant = (v: unknown): string => {
   const s = text(v);
@@ -181,7 +181,7 @@ function refusal(o: Obj): GregRefusal {
     ...(o['accepted'] === undefined ? {} : { accepted: boolean(o['accepted']) }),
     ...(o['reasons'] === undefined ? {} : { reasons: list(o['reasons'], x => { const r = object(x); return { field: text(r['field']), reason: text(r['reason']) }; }) }) };
 }
-function envelope<T>(raw: unknown, parse: (v: unknown) => T): GregResult<T> {
+export function envelope<T>(raw: unknown, parse: (v: unknown) => T): GregResult<T> {
   try { const o = object(raw); return o['status'] === 'ok' ? { state: 'ready', value: parse(o['value']) } : { state: 'refused', value: null, refusal: refusal(o) }; }
   catch { return { state: 'invalid-response', value: null }; }
 }

@@ -1,5 +1,8 @@
 import { RangeSliderComponent } from '../kit/range-slider.component';
+import { ChoicePillsComponent } from '../kit/choice-pills.component';
 import { CountBarsComponent } from '../kit/count-bars.component';
+import { PairedBarsComponent } from '../kit/paired-bars.component';
+import { StackedBarsComponent } from '../kit/stacked-bars.component';
 import { ReleaseGridComponent } from '../kit/release-grid.component';
 import { MailDetailComponent } from '../kit/mail-detail.component';
 import { friendlyTime } from '../kit/friendly-time';
@@ -50,7 +53,7 @@ const buddyPreview = (patch: Partial<ActivityProjection> = {}): ActivityProjecti
   searchEvidence: { status: 'recorded', checks: 1 }, currentOffer: null, offers: [], stateChanges: [], stateChangesEvidence: { status: 'recorded', rejectedReceipts: 0 }, ...patch });
 const galleryOffer: ActivityOffer = { offerRef: { offerId: 'gallery-held' }, state: 'active', displayState: 'active', version: 1, briefVersion: 4, createdAt: '2026-11-22T09:00:00Z', expiresAt: '2026-11-23T12:00:00Z' };
 const readyBuddy = (value: ActivityProjection): ActivityResult<ActivityProjection> => ({ status: 'ok', value });
-@Component({ selector: 'gcsp-gallery', imports: [RangeSliderComponent, CountBarsComponent, ReleaseGridComponent, MailDetailComponent, BriefPreviewCardComponent, NotificationBellComponent, MailStatusChipComponent, GregNavigationComponent, MediaWellComponent, CarSummaryComponent, PreferenceCategoryComponent, PreferenceModeComponent, UnderstandingMeterComponent, StarRatingComponent, ButtonDirective, ScreenIntroComponent, StatusScreenComponent, LoadingSkeletonComponent, LabelledFieldComponent, ErrorSummaryComponent, BuddyControlsComponent, DataTableComponent, VehicleCardComponent, FactListComponent, StageListComponent, StageTrackerComponent, FinishLabelComponent, DecisionHighlightsComponent, VehicleDecisionComponent, TabsComponent, SideDrawerComponent, VehicleDetailsComponent, MediaGalleryComponent, CheckboxFieldComponent, OptionListComponent, TaskListComponent, SlotPickerComponent, BuddyStatusComponent, BuddyTileComponent, ActivityTimelineComponent, ActivityOfferComponent], styleUrl: './gallery.component.css', template: `
+@Component({ selector: 'gcsp-gallery', imports: [RangeSliderComponent, ChoicePillsComponent, PairedBarsComponent, StackedBarsComponent, CountBarsComponent, ReleaseGridComponent, MailDetailComponent, BriefPreviewCardComponent, NotificationBellComponent, MailStatusChipComponent, GregNavigationComponent, MediaWellComponent, CarSummaryComponent, PreferenceCategoryComponent, PreferenceModeComponent, UnderstandingMeterComponent, StarRatingComponent, ButtonDirective, ScreenIntroComponent, StatusScreenComponent, LoadingSkeletonComponent, LabelledFieldComponent, ErrorSummaryComponent, BuddyControlsComponent, DataTableComponent, VehicleCardComponent, FactListComponent, StageListComponent, StageTrackerComponent, FinishLabelComponent, DecisionHighlightsComponent, VehicleDecisionComponent, TabsComponent, SideDrawerComponent, VehicleDetailsComponent, MediaGalleryComponent, CheckboxFieldComponent, OptionListComponent, TaskListComponent, SlotPickerComponent, BuddyStatusComponent, BuddyTileComponent, ActivityTimelineComponent, ActivityOfferComponent], styleUrl: './gallery.component.css', template: `
   <gcsp-screen-intro title="Angular components" lede="Shared portal components and states." />
   <section class="gcsp-panel"><h2>GCSP notification bell</h2><div class="notification-gallery">
     @for (example of bells; track example.label) { <div class="notification-example" [class.has-panel]="example.open"><h3>{{ example.label }}</h3>
@@ -93,6 +96,9 @@ const readyBuddy = (value: ActivityProjection): ActivityResult<ActivityProjectio
     <gcsp-activity-timeline heading="What happened" [headingHidden]="true" [events]="[{label: 'Scheme started', occurredAt: '2026-11-16T09:00:00Z'}]" />
     <gcsp-count-bars label="Colour" [rows]="[{label: 'Blue', count: 8}, {label: 'White', count: 4}, {label: 'Red', count: 2}]" [limit]="2" otherLabel="Other colours" />
     <gcsp-count-bars label="Empty release" [rows]="[]" />
+    <gcsp-choice-pills label="Period" [options]="[{id: 'a', label: 'Last 12 releases'}, {id: 'b', label: 'Last 4'}]" value="a" />
+    <gcsp-stacked-bars label="Cars per release by outcome" [series]="[{key: 'a', label: 'Placed by Buddy', colour: '#037493'}, {key: 'b', label: 'Chosen manually', colour: '#e76624'}, {key: 'c', label: 'Not taken', colour: '#c4c9cf'}]" [bars]="[{id: '1', label: '2 Oct', values: [10, 6, 6]}, {id: '2', label: '9 Oct', values: [13, 7, 6], live: true, marker: 'Today'}]" />
+    <gcsp-paired-bars label="Employees wanting each model against cars released" firstLabel="Employees wanting it" secondLabel="Cars released" [rows]="[{label: '3 Series Touring', first: 41, second: 26, note: '15 short', tone: 'bad'}, {label: '1 Series', first: 28, second: 30, note: 'Covered', tone: 'good'}]" />
     <gcsp-release-grid [columns]="3" [animate]="false" [tiles]="[{id: 'a', imageSrc: '', label: 'BMW 330e Touring in Blue'}, {id: 'b', imageSrc: '', label: 'MINI Cooper Electric'}]" />
     <gcsp-release-grid label="Loading released cars" [columns]="3" [loading]="true" />
     <gcsp-mail-detail [message]="capturedExample" />

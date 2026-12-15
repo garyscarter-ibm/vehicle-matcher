@@ -8,12 +8,18 @@ import { GregNavigationComponent, GregView } from './greg-navigation.component';
 @Component({ imports: [GregNavigationComponent], template: `<gcsp-greg-navigation [page]="page" [panels]="{ dashboard: demand, policy: policy }" /><ng-template #demand>Saved demand</ng-template><ng-template #policy>Policy draft</ng-template>` })
 class Host { readonly page = inject(ActivatedRoute).snapshot.data['page'] as GregView; }
 
+@Component({ imports: [GregNavigationComponent], template: `<gcsp-greg-navigation [page]="page" [showIntro]="true" [panels]="{ overview: a, upcoming: b, more: c }" /><ng-template #a>Release scorecard</ng-template><ng-template #b>Next order page</ng-template><ng-template #c>All the detail</ng-template>` })
+class TopHost { readonly page = inject(ActivatedRoute).snapshot.data['page'] as GregView; }
+
 describe('shared Greg dashboard navigation', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([
     { path: 'greg', component: Host, data: { page: 'dashboard' } },
     { path: 'greg/plan', component: Host, data: { page: 'next-order' } },
     { path: 'greg/cases', component: Host, data: { page: 'cases' } },
     { path: 'comparison', component: Host, data: { page: 'comparison' } },
+    { path: 'greg/overview', component: TopHost, data: { page: 'overview' } },
+    { path: 'greg/next-order', component: TopHost, data: { page: 'upcoming' } },
+    { path: 'greg/more', component: TopHost, data: { page: 'more' } },
   ])] }));
   it('connects all six source-order controls to existing routes without losing unrelated query context', async () => {
     const harness = await RouterTestingHarness.create('/greg?brand=mini'); const router = TestBed.inject(Router);
@@ -35,5 +41,18 @@ describe('shared Greg dashboard navigation', () => {
     await harness.navigateByUrl('/greg'); expect(selected()).toBe('Demand and supply');
     await harness.navigateByUrl('/greg/plan#gcsp-order-requests'); expect(selected()).toBe('Order requests');
     await harness.navigateByUrl('/greg/plan?view=orders'); expect(selected()).toBe('Order requests');
+  });
+  it('offers the three simplified pages, with the detail link last, and keeps the selected one in step with the route', async () => {
+    const harness = await RouterTestingHarness.create('/greg/overview?brand=mini'); const router = TestBed.inject(Router);
+    const tabs = () => Array.from(harness.routeNativeElement!.querySelectorAll<HTMLButtonElement>('[role=tab]'));
+    expect(tabs().map(tab => tab.textContent)).toEqual(['How releases are going', 'Next order', 'Cases, policy and detail']);
+    expect(tabs().map(tab => tab.classList.contains('gcsp-tab-end'))).toEqual([false, false, true]);
+    expect(harness.routeNativeElement!.querySelector('h1')?.textContent).toBe('Employee car ordering');
+    expect(tabs()[0].getAttribute('aria-selected')).toBe('true');
+    for (const [index, url] of [[1, '/greg/next-order?brand=mini'], [2, '/greg/more?brand=mini'], [0, '/greg/overview?brand=mini']] as const) {
+      tabs()[index].click(); await harness.fixture.whenStable(); harness.detectChanges();
+      expect(router.url).toBe(url); expect(tabs()[index].getAttribute('aria-selected')).toBe('true');
+    }
+    await harness.navigateByUrl('/greg/next-order'); expect(harness.routeNativeElement!.textContent).toContain('Next order page');
   });
 });

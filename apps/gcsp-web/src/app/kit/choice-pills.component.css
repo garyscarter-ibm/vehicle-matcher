@@ -1,0 +1,5 @@
+.gcsp-pills { display: flex; flex-wrap: wrap; gap: var(--gcsp-space-2); }
+.gcsp-pill { min-height: var(--gcsp-control-height); padding: 0 var(--gcsp-space-4); border: 1px solid var(--gcsp-divider); border-radius: 999px; background: var(--gcsp-surface); color: var(--gcsp-text); font: inherit; font-size: var(--gcsp-font-size-regular); cursor: pointer; }
+.gcsp-pill:hover { background: var(--gcsp-hover); }
+.gcsp-pill[aria-pressed="true"] { background: var(--gcsp-accent-soft); border-color: var(--gcsp-accent); font-weight: var(--gcsp-font-strong-weight); }
+.gcsp-pill:focus-visible { outline: 2px solid var(--gcsp-focus); outline-offset: 2px; }

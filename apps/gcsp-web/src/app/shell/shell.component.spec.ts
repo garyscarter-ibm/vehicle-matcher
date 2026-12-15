@@ -16,7 +16,7 @@ class GregTabsBody { readonly page = inject(ActivatedRoute).snapshot.data['page'
 describe('native portal shell', () => {
   const state = signal<SessionState>({ status: 'signed-out' });
   const signOut = vi.fn(async () => {}); const retry = vi.fn(async () => {});
-  beforeEach(() => { signOut.mockClear(); retry.mockReset(); state.set({ status: 'signed-out' }); TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'private', component: PrivateBody, canActivate: [sessionGuard], data: { roles: ['employee'] } }, { path: 'account', component: PrivateBody, canActivate: [sessionGuard], data: { roles: ['employee'] } }, ...['preferences', 'activity', 'offers/:offerId', 'greg', 'greg/plan', 'greg/cases', 'comparison', 'presenter', 'presenter/outbox'].map(path => ({ path, component: PrivateBody })), { path: 'access-denied', component: StatePageComponent, data: { kind: 'denied' } }, { path: 'unavailable', component: StatePageComponent, data: { kind: 'unavailable' } }]), { provide: AuthPort, useValue: { state, recovery: signal(null), signOut, initialize: async () => {}, retry, signIn: async () => {} } }] }); });
+  beforeEach(() => { signOut.mockClear(); retry.mockReset(); state.set({ status: 'signed-out' }); TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'private', component: PrivateBody, canActivate: [sessionGuard], data: { roles: ['employee'] } }, { path: 'account', component: PrivateBody, canActivate: [sessionGuard], data: { roles: ['employee'] } }, ...['preferences', 'activity', 'offers/:offerId', 'greg', 'greg/plan', 'greg/overview', 'greg/next-order', 'greg/more', 'greg/cases', 'comparison', 'presenter', 'presenter/outbox'].map(path => ({ path, component: PrivateBody })), { path: 'access-denied', component: StatePageComponent, data: { kind: 'denied' } }, { path: 'unavailable', component: StatePageComponent, data: { kind: 'unavailable' } }]), { provide: AuthPort, useValue: { state, recovery: signal(null), signOut, initialize: async () => {}, retry, signIn: async () => {} } }] }); });
   const ready = (roles: readonly Role[]): SessionState => ({ status: 'ready', context: { subject: 'own', roles, environmentId: 'isolated', runId: 'run', policyVersion: 'v1', capabilities: [] } });
   const settle = async (fixture: { whenStable(): Promise<unknown> }) => { await fixture.whenStable(); await TestBed.inject(Router).navigated; await new Promise((done) => setTimeout(done)); await fixture.whenStable(); };
   it('shows the employee bell before account, coordinates disclosures and clears scoped data immediately', async () => {
@@ -82,11 +82,11 @@ describe('native portal shell', () => {
     root.querySelector<HTMLButtonElement>('.gcsp-account-signout')!.click(); await fixture.whenStable(); expect(signOut).toHaveBeenCalledOnce();
     state.set({ status: 'signed-out' }); await fixture.whenStable(); expect(root.textContent).not.toContain('A person'); expect(root.querySelector('nav')).toBeNull();
   });
-  it.each(['/greg/plan', '/greg?view=policy', '/greg/cases', '/comparison'])('keeps the common ordering rail selected at %s', async (url) => {
+  it.each(['/greg/overview', '/greg/next-order', '/greg/more', '/greg/plan', '/greg?view=policy', '/greg/cases', '/comparison'])('keeps the common ordering rail selected at %s', async (url) => {
     state.set(ready(['greg'])); const fixture = TestBed.createComponent(ShellComponent);
     await TestBed.inject(Router).navigateByUrl(url); await settle(fixture);
     const links = fixture.nativeElement.querySelectorAll('.gcsp-nav-list a') as NodeListOf<HTMLAnchorElement>;
-    expect(links).toHaveLength(1); expect(links[0].getAttribute('href')).toBe('/greg/plan');
+    expect(links).toHaveLength(1); expect(links[0].getAttribute('href')).toBe('/greg/overview');
     expect(links[0].getAttribute('aria-current')).toBe('page');
   });
   it.each([

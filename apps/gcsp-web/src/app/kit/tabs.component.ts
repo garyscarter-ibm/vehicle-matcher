@@ -5,6 +5,7 @@ export interface GcspTabItem {
   readonly id: string;
   readonly label: string;
   readonly content: TemplateRef<unknown>;
+  readonly end?: boolean;
 }
 
 let tabsSequence = 0;
