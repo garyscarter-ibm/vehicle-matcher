@@ -51,8 +51,12 @@ public class RequiredProvidersReadiness implements HealthCheck {
 
     @Override
     public HealthCheckResponse call() {
-        return evaluate(name -> config.getOptionalValue(name, String.class).orElse(null), persistence.active(),
+        HealthCheckResponse r = evaluate(name -> config.getOptionalValue(name, String.class).orElse(null), persistence.active(),
                 required);
+        // Heap ceiling and use, so hosted plan size can be read without a dashboard.
+        Runtime rt = Runtime.getRuntime(); java.util.Map<String, Object> data = new java.util.LinkedHashMap<>(r.getData().orElse(java.util.Map.of()));
+        data.put("heapMaxMb", rt.maxMemory() >> 20); data.put("heapUsedMb", (rt.totalMemory() - rt.freeMemory()) >> 20); data.put("cpus", rt.availableProcessors());
+        return new HealthCheckResponse(r.getName(), r.getStatus(), java.util.Optional.of(data));
     }
 
     public static HealthCheckResponse evaluate(Function<String, String> lookup, boolean persistenceActive,
