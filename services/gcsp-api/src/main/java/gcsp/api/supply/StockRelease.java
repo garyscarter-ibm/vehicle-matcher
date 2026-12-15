@@ -546,9 +546,11 @@ public final class StockRelease {
         if (stock.isEmpty()) return known;
         RunContext c = tx.context();
         String[] uuids = stock.stream().map(car -> car.get("orderUuid").asText()).toArray(String[]::new);
+        // Only the keys identityMatches and the release check read: whole generated rows would not fit a 384 MB heap.
         try (PreparedStatement ps = tx.connection().prepareStatement("SELECT order_uuid, configuration_id, state, "
-                + "version, attributes::text FROM stock_cars WHERE environment_id = ? AND run_id = ? "
-                + "AND order_uuid = ANY(?)")) {
+                + "version, coalesce((SELECT jsonb_object_agg(key, value) FROM jsonb_each(attributes) WHERE key IN "
+                + "('orderNumber', 'wholesalerOrderId', 'corpusVersion', 'revision', 'release')), '{}')::text "
+                + "FROM stock_cars WHERE environment_id = ? AND run_id = ? AND order_uuid = ANY(?)")) {
             ps.setString(1, c.environmentId());
             ps.setString(2, c.runId());
             ps.setArray(3, tx.connection().createArrayOf("text", uuids));

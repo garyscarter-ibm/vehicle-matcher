@@ -189,6 +189,32 @@ class PresenterScenarioMainHttpTest {
     }
 
     @Test
+    void paulaWithSameAgainIsOfferedHerExactCurrentConfigurationInTheFirstRelease() throws Exception {
+        String run = post(presenter, "/scenarios/reset", resetBody(id(), current().getString("value.runId"))).then()
+                .statusCode(200).extract().jsonPath().getString("value.activatedRunId");
+        String paula = PresenterClockSupport.token(signingJwk, "sub-paula", "employee");
+        JsonNode initial = JSON.readTree(PresenterClockSupport.as(paula).get("/api/gcsp/v1/brief/editor").asString()).at("/value/initial");
+        String contract = initial.at("/sameAgain/contractId").asText();
+        String configuration = file().principals().stream().filter(p -> "employee-paula".equals(p.path("employeeId").asText())).findFirst().orElseThrow().at("/record/contracts/0/vehicle/configurationId").asText();
+        assertEquals(1, count(run, "SELECT count(*) FROM stock_cars WHERE run_id = ? AND configuration_id = '" + configuration
+                + "' AND attributes #>> '{facts,facts,plannedRelease,value,releaseId}' = run_id || ':stock:0'"), "one exact copy per tranche");
+        PresenterClockSupport.as(paula).body("{\"commandId\":\"" + id() + "\",\"expectedBriefVersion\":" + initial.get("briefVersion")
+                + ",\"expectedDraftVersion\":" + initial.get("draftVersion") + ",\"changes\":{},\"sameAgain\":{\"contractId\":\""
+                + contract + "\",\"on\":true}}").post("/api/gcsp/v1/brief/preferences").then().statusCode(200);
+        JsonPath clock = get(presenter, "/controls").then().statusCode(200).extract().jsonPath();
+        post(presenter, "/controls/tick", "{\"commandId\":\"" + id() + "\",\"expectedClockVersion\":"
+                + clock.getLong("value.clockVersion") + ",\"mode\":\"next-release\"}").then().statusCode(200)
+                .body("value.tick.state", equalTo("completed"));
+        assertEquals(100, count(run, "SELECT count(*) FROM stock_cars WHERE run_id = ? AND state = 'released'"));
+        assertEquals(1, count(run, "SELECT count(*) FROM buddy_offers o JOIN stock_cars s USING (environment_id, run_id, order_uuid) "
+                + "WHERE o.run_id = ? AND o.employee_id = 'employee-paula' AND o.state = 'active' AND s.configuration_id = '" + configuration + "'"));
+    }
+
+    private static gcsp.api.scenario.DemoPreparationFile file() {
+        return gcsp.api.scenario.DemoPreparationFile.load();
+    }
+
+    @Test
     void mainRefusesStaleVersionsAndChangedResetInputsBeforeWriting() throws Exception {
         String run = current().getString("value.runId");
         String body = resetBody(id(), run);

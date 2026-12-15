@@ -34,6 +34,8 @@ public final class GeneratedStockPreparation {
     static final String COMMAND = "stock:generate";
     private static final JsonNodeFactory F = JsonNodeFactory.instance;
     private static final ObjectMapper JSON = new ObjectMapper();
+    /** Rows per INSERT inside the one generation transaction; bounds the bound JSON text on a 512 MB host. */
+    static final int INSERT_CHUNK = 25;
     private final DataSource source;
     private final String environmentId;
     private final GeneratedStockInputs inputs;
@@ -71,7 +73,7 @@ public final class GeneratedStockPreparation {
             if (previous instanceof Inspection.Unavailable) return unavailable("database-unavailable");
             JsonNode loaded = inputs.load(run.runId(), policyVersion, clock, scenario, tranche);
             if (loaded.has("status")) return unavailable(loaded.path("code").asText("stock-inputs-unavailable"));
-            ObjectNode request = loaded.deepCopy();
+            ObjectNode request = (ObjectNode) loaded;
             Outcome outcome = runner.execute(scope, new Command("stock.generate", COMMAND, pins), tx -> {
                 // One authority for synthetic identities across all retained generated runs in this environment.
                 tx.first("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", rs -> true,
@@ -97,27 +99,34 @@ public final class GeneratedStockPreparation {
                         identities.put(identity.path("orderUuid").asText(), identity);
                     }
                 }
-                ArrayNode batch = F.arrayNode();
                 for (JsonNode row : rows) {
                     JsonNode identity = identities.get(row.path("orderUuid").asText());
                     if (!row.isObject() || identity == null || !row.path("configurationId").isTextual()
                             || !GeneratedSupplyProvider.NAMESPACE.equals(row.path("facts").path("sourceNamespace").asText())) {
                         return WorkResult.refuse("invalid-stock-generation", "An exact generated identity is missing.");
                     }
-                    ObjectNode stored = row.deepCopy();
-                    stored.set("generatedIdentity", identity.deepCopy());
-                    batch.add(stored);
                 }
-                int inserted = tx.write("INSERT INTO stock_cars (environment_id, run_id, order_uuid, configuration_id, "
-                        + "state, attributes) SELECT ?, ?, car->>'orderUuid', car->>'configurationId', 'unreleased', "
-                        + "car - 'orderUuid' - 'configurationId' - 'state' - 'status' - 'available' "
-                        + "FROM jsonb_array_elements(?::jsonb) car", environmentId, run.runId(), batch);
+                int inserted = 0;
+                for (int from = 0; from < rows.size(); from += INSERT_CHUNK) {
+                    // Shallow copies: the stored text is the row plus its identity, without cloning either tree.
+                    ArrayNode batch = F.arrayNode();
+                    for (int i = from; i < Math.min(rows.size(), from + INSERT_CHUNK); i++) {
+                        JsonNode row = rows.get(i);
+                        ObjectNode stored = F.objectNode().setAll((ObjectNode) row);
+                        stored.set("generatedIdentity", identities.get(row.path("orderUuid").asText()));
+                        batch.add(stored);
+                    }
+                    inserted += tx.write("INSERT INTO stock_cars (environment_id, run_id, order_uuid, configuration_id, "
+                            + "state, attributes) SELECT ?, ?, car->>'orderUuid', car->>'configurationId', 'unreleased', "
+                            + "car - 'orderUuid' - 'configurationId' - 'state' - 'status' - 'available' "
+                            + "FROM jsonb_array_elements(?::jsonb) car", environmentId, run.runId(), batch);
+                }
                 if (inserted != rows.size()) throw new SQLException("Incomplete generated-stock insert");
                 ObjectNode result = F.objectNode().put("generated", true).put("rowCount", inserted)
-                        .put("rowBytes", Canonical.json(rows).getBytes(java.nio.charset.StandardCharsets.UTF_8).length);
+                        .put("rowBytes", Math.toIntExact(Canonical.utf8Length(rows)));
                 result.set("pins", pins);
-                ObjectNode content = request.deepCopy();
-                content.remove("inventory");
+                ObjectNode content = F.objectNode();
+                request.properties().forEach(e -> { if (!"inventory".equals(e.getKey())) content.set(e.getKey(), e.getValue()); });
                 result.put("requestDigest", Canonical.digest(content));
                 result.set("report", value.get("report").deepCopy());
                 return WorkResult.ok(result);
@@ -190,7 +199,7 @@ public final class GeneratedStockPreparation {
             ps.setString(2, runId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    ObjectNode row = json(rs.getString(3)).deepCopy();
+                    ObjectNode row = (ObjectNode) json(rs.getString(3));
                     row.put("orderUuid", rs.getString(1)).put("configurationId", rs.getString(2));
                     ordered.add(row);
                 }

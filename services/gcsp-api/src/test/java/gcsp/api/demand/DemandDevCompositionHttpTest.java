@@ -253,8 +253,8 @@ class DemandDevCompositionHttpTest {
             assertEquals(r.get("released").asInt(), r.get("buddy").asInt() + r.get("manual").asInt() + r.get("notTaken").asInt());
             if (i > 0) assertTrue(r.get("date").asText().compareTo(releases.get(i - 1).get("date").asText()) >= 0, "oldest first");
         }
-        assertEquals(22, releases.get(0).get("released").asInt());
-        assertEquals(28, releases.get(11).get("released").asInt());
+        assertEquals(94, releases.get(0).get("released").asInt());
+        assertEquals(100, releases.get(11).get("released").asInt());
         long liveReleased = 0;
         long liveBuddy = 0;
         for (int i = 12; i < releases.size(); i++) {
@@ -264,12 +264,12 @@ class DemandDevCompositionHttpTest {
         assertEquals(count("SELECT coalesce(sum(jsonb_array_length(order_uuids)), 0) FROM stock_releases"), liveReleased);
         assertEquals(count("SELECT count(*) FROM custody_holds WHERE hold_type = 'buddy-offer' AND state IN "
                 + "('active','claim-pending','release-pending','selection-pending','allocated')"), liveBuddy);
-        assertEquals(229 + count("SELECT count(*) FROM buddy_offers"), v.at("/offers/made").asLong());
-        assertEquals(156 + count("SELECT count(*) FROM buddy_offers o JOIN custody_holds h ON h.hold_id = o.hold_id "
+        assertEquals(1054 + count("SELECT count(*) FROM buddy_offers"), v.at("/offers/made").asLong());
+        assertEquals(717 + count("SELECT count(*) FROM buddy_offers o JOIN custody_holds h ON h.hold_id = o.hold_id "
                 + "WHERE o.state = 'accepted' AND h.state = 'allocated'"), v.at("/offers/accepted").asLong());
         assertEquals(5, v.get("declineReasons").size());
         assertEquals(5, v.get("demandVsSupply").size());
-        assertEquals(34, v.at("/nextOrder/cars").asInt());
+        assertEquals(120, v.at("/nextOrder/cars").asInt());
         assertTrue(v.at("/nextOrder/lastOrder/confirmedOn").asText().matches("\\d{4}-\\d{2}-\\d{2}"));
         String copy = v.get("declineReasons").toString() + v.get("demandVsSupply") + v.get("nextOrder");
         assertTrue(!copy.matches("(?si).*(demo|synthetic|example|made up|fictional).*"), "painted copy words");

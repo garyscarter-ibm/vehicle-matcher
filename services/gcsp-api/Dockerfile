@@ -24,6 +24,9 @@ COPY --chown=0:0 server/data/gcsp/vehicle-evidence/fleet-source.v1/last-good.jso
 COPY --chown=0:0 server/data/gcsp/vehicle-evidence/fleet-source.v1/identity-inventory.json /app/data/vehicle-evidence/fleet-source.v1/identity-inventory.json
 COPY --chown=0:0 server/data/gcsp/vehicle-evidence/fleet-source.v1/versions/28374a10e989560f036c912c4b3d6d6b22d69d5ec212aecfc3921bc202af7884/ /app/data/vehicle-evidence/fleet-source.v1/versions/28374a10e989560f036c912c4b3d6d6b22d69d5ec212aecfc3921bc202af7884/
 COPY --chown=0:0 server/data/gcsp/vehicle-evidence/fleet-source.v1/versions/9b514af9f883ce360fe7f42de16bd19d7a74f570e77cc9b6fb094f559aef9043/ /app/data/vehicle-evidence/fleet-source.v1/versions/9b514af9f883ce360fe7f42de16bd19d7a74f570e77cc9b6fb094f559aef9043/
+# Generated stock reads demo-fleet.v1 (7 model lines) and fleet-plan.json beside it.
+COPY --chown=0:0 server/data/gcsp/vehicle-evidence/demo-fleet.v1/ /app/data/vehicle-evidence/demo-fleet.v1/
+COPY --chown=0:0 server/data/gcsp/vehicle-evidence/fleet-plan.json /app/data/vehicle-evidence/fleet-plan.json
 COPY --chown=0:0 server/data/gcsp/vehicle-evidence/display-images.v1.json /app/data/vehicle-evidence/display-images.v1.json
 COPY --chown=0:0 server/data/gcsp/vehicle-evidence/configuration-definitions.v1.json /app/data/vehicle-evidence/configuration-definitions.v1.json
 COPY --chown=0:0 assets/gcsp-vehicle-evidence/ /app/assets/gcsp-vehicle-evidence/

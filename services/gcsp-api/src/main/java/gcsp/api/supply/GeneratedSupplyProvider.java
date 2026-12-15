@@ -92,7 +92,7 @@ public final class GeneratedSupplyProvider implements SupplyProvider {
                 for (JsonNode row : entry.getValue()) {
                     ObjectNode car = stock.addObject();
                     for (String key : PullValidator.STOCK_FIELDS) {
-                        if (!"availability".equals(key) && row.has(key)) car.set(key, row.get(key).deepCopy());
+                        if (!"availability".equals(key) && row.has(key)) car.set(key, row.get(key));
                     }
                     car.putObject("availability").put("availableUntil", fact(row, "confirmedDeliveryWeek").asText()
                             + "T00:00:00.000Z");
@@ -110,7 +110,7 @@ public final class GeneratedSupplyProvider implements SupplyProvider {
             if (expired != null) expired.addAll(ended);
             List<PullRequest.Released> released = new ArrayList<>(request.released());
             released.add(new PullRequest.Released("expired", ended.stream().sorted().toList()));
-            ProviderResponse result = new TranchePlanProvider(plan).pull(new PullRequest(request.runId(), request.asOf(),
+            ProviderResponse result = new TranchePlanProvider(plan, false).pull(new PullRequest(request.runId(), request.asOf(),
                     request.tickId(), request.releaseSize(), request.leadTimeDays(), request.policyVersion(), released,
                     request.queuedSupply()));
             if (result instanceof ProviderResponse.Ok ok && !ended.isEmpty()) {

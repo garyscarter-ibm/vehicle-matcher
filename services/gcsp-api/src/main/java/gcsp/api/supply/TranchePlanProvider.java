@@ -25,13 +25,20 @@ public final class TranchePlanProvider implements SupplyProvider {
     private final String version;
     private final String label;
     private final List<Window> windows = new ArrayList<>();
+    private final boolean copy;
 
     /** Plan shape: {label, version, windows: [{windowId, availableAt, supplyId, stock: [car]}]}. */
     public TranchePlanProvider(JsonNode plan) {
+        this(plan, true);
+    }
+
+    /** Without copy, the caller hands over a plan it built for this one pull and never touches again. */
+    TranchePlanProvider(JsonNode plan, boolean copy) {
         if (plan == null || !plan.isObject() || !PullValidator.text(plan.get("label"))
                 || !PullValidator.text(plan.get("version")) || !plan.path("windows").isArray()) {
             throw new IllegalArgumentException("Supply a labelled, versioned synthetic tranche plan with exact cars.");
         }
+        this.copy = copy;
         this.label = plan.get("label").asText();
         this.version = plan.get("version").asText();
         Set<String> windowIds = new HashSet<>();
@@ -48,7 +55,7 @@ public final class TranchePlanProvider implements SupplyProvider {
                 if (!PullValidator.validCar(car) || !uuids.add(car.get("orderUuid").asText())) {
                     throw new IllegalArgumentException("Plan cars must be valid and unique by orderUuid.");
                 }
-                stock.add(car.deepCopy());
+                stock.add(copy ? car.deepCopy() : car);
             }
             windows.add(new Window(w.get("windowId").asText(), w.get("availableAt").asText(), at,
                     w.get("supplyId").isNull() ? null : w.get("supplyId").asText(), stock));
@@ -105,7 +112,7 @@ public final class TranchePlanProvider implements SupplyProvider {
         if (tranche == null) value.putNull("tranche"); else value.set("tranche", tranche);
         ArrayNode stock = value.putArray("stock");
         for (Window w : windows) {
-            for (JsonNode car : w.stock()) if (known.contains(car.get("orderUuid").asText())) stock.add(car.deepCopy());
+            for (JsonNode car : w.stock()) if (known.contains(car.get("orderUuid").asText())) stock.add(copy ? car.deepCopy() : car);
         }
         return new ProviderResponse.Ok(value);
     }

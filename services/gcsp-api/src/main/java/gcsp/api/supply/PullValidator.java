@@ -114,7 +114,7 @@ public final class PullValidator {
                     || !numbers.add(car.get("orderNumber").asText())) {
                 return stockBad;
             }
-            stock.add(((ObjectNode) car).deepCopy());
+            stock.add((ObjectNode) car); // the release reads these and copies before it writes; no second 100-car tree
         }
         if (!value.has("tranche")) return new Invalid("tranche", "Expected a released exact-car tranche at the current time.");
         JsonNode t = value.get("tranche");
@@ -123,7 +123,7 @@ public final class PullValidator {
             tranche = tranche(t, asOf, uuids);
             if (tranche == null) return new Invalid("tranche", "Expected a released exact-car tranche at the current time.");
         }
-        return new Valid(new Snapshot(source.deepCopy(), tranche, stock, value.deepCopy()));
+        return new Valid(new Snapshot(source.deepCopy(), tranche, stock, value));
     }
 
     private static Tranche tranche(JsonNode t, Instant asOf, Set<String> stockUuids) {

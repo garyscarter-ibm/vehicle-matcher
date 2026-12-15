@@ -155,7 +155,11 @@ public final class GeneratedStockGenerator {
         }
 
         boolean hasGuarantee() { return !guarantee.isMissingNode() && !guarantee.isNull(); }
-        ObjectNode descriptor() { return obj("principalId", guarantee.path("principalId"), "minimumCars", guarantee.path("minimumCars"), "distinct", guarantee.path("distinct")); }
+        ObjectNode descriptor() {
+            ObjectNode out = obj("principalId", guarantee.path("principalId"), "minimumCars", guarantee.path("minimumCars"), "distinct", guarantee.path("distinct"));
+            if (guarantee.has("sameAgainConfigurationId")) out.set("sameAgainConfigurationId", guarantee.path("sameAgainConfigurationId"));
+            return out;
+        }
 
         JsonNode policy(String key) {
             JsonNode row = assumptions.path(key);
@@ -249,6 +253,25 @@ public final class GeneratedStockGenerator {
                     String id = "stock-" + digest(append(arr(requestDigest), VERSION, runId, seed, policyVersion, "guarantee", window, tranche, index));
                     from.cars--; from.colours.merge(old.binding.colour, -1, Integer::sum); to.cars++; to.colours.merge(selected.colour, 1, Integer::sum);
                     cars.set(index, new Car(id, selected, lead(id, to), tranche)); substitutions++;
+                }
+                String same = hasGuarantee() ? guarantee.path("sameAgainConfigurationId").asText(null) : null;
+                if (same != null && cars.subList(first, cars.size()).stream().noneMatch(c -> c.binding.id.equals(same))) {
+                    // One exact copy of the principal's current car per tranche, so Same again can match it.
+                    Binding exact = bindings.get(same);
+                    if (exact == null) invalid("unsupported-release-guarantee");
+                    Map<String, Integer> counts = new LinkedHashMap<>(); cars.subList(first, cars.size()).forEach(c -> counts.merge(c.binding.model, 1, Integer::sum));
+                    List<String> lines = new ArrayList<>(counts.keySet()); lines.sort((a, b) -> { int cmp = Integer.compare(counts.get(b), counts.get(a)); return cmp != 0 ? cmp : order.compare(a, b); });
+                    int index = -1;
+                    for (String line : lines) {
+                        List<Integer> options = new ArrayList<>();
+                        for (int i = first; i < cars.size(); i++) if (cars.get(i).binding.model.equals(line) && !qualified.contains(cars.get(i).binding.id)) options.add(i);
+                        if (!options.isEmpty()) { index = options.get((int) ordinal(append(entropy, "same-again", window, tranche, "replace"), options.size())); break; }
+                    }
+                    if (index < 0) invalid("unsupported-release-guarantee");
+                    Car old = cars.get(index); Model from = model(old.binding.model), to = model(exact.model);
+                    String id = "stock-" + digest(append(arr(requestDigest), VERSION, runId, seed, policyVersion, "same-again", window, tranche, index));
+                    from.cars--; from.colours.merge(old.binding.colour, -1, Integer::sum); to.cars++; to.colours.merge(exact.colour, 1, Integer::sum);
+                    cars.set(index, new Car(id, exact, lead(id, to), tranche)); substitutions++;
                 }
             }
         }
@@ -351,7 +374,8 @@ public final class GeneratedStockGenerator {
     }
     private static boolean ids(JsonNode n) { return n.isArray() && list(n).stream().allMatch(GeneratedJson::text) && new HashSet<>(list(n)).size() == n.size(); }
     private static boolean validVisibility(JsonNode request) { JsonNode v = request.path("visibility"); return !request.has("visibility") || v.isObject() && ids(v.path("companyIds")) && ids(v.path("schemeIds")) && (v.path("employeeIds").isNull() || ids(v.path("employeeIds"))); }
-    private static boolean validGuarantee(JsonNode g) { return g.isMissingNode() || g.isNull() || g.isObject() && text(g.path("principalId")) && positive(g.path("minimumCars")) && g.path("distinct").isArray() && list(g.path("distinct")).contains(node("colour")) && list(g.path("distinct")).stream().allMatch(v -> List.of("colour", "eligibilityModelKey").contains(v.asText())); }
+    private static boolean validGuarantee(JsonNode g) { return g.isMissingNode() || g.isNull() || g.isObject() && text(g.path("principalId")) && positive(g.path("minimumCars")) && g.path("distinct").isArray() && list(g.path("distinct")).contains(node("colour")) && list(g.path("distinct")).stream().allMatch(v -> List.of("colour", "eligibilityModelKey").contains(v.asText()))
+            && (!g.has("sameAgainConfigurationId") || g.path("sameAgainConfigurationId").isTextual() && !g.path("sameAgainConfigurationId").asText().isEmpty()); }
     private static boolean validPlan(JsonNode p) {
         if (!p.isObject() || !List.of("synthetic-fixture", "accepted-f77", "retained-corpus").contains(p.path("kind").asText())
                 || !List.of("source", "datasetId", "corpusVersion").stream().allMatch(k -> text(p.path(k)))) return false;

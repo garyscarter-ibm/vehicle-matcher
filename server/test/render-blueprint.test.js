@@ -43,7 +43,7 @@ each('every required Java provider is configured, not left at none', ({ yaml, pr
   const java = service(yaml, `${prefix}-api`);
   const value = (key) => java.match(new RegExp(`- key: ${key}\\b[^\\n]*\\n\\s+value: ([^\\s#]+)`))?.[1];
   assert.equal(value('GCSP_REQUIRED_PROVIDERS'), 'identity,persistence,account,scenario,supply,allocation-candidates,ordering,approvals,documents,appointments,returns,production,evidence');
-  const configured = { GCSP_SCENARIO_PROVIDER: 'demo', GCSP_SUPPLY_PROVIDER: 'demo', GCSP_ACCOUNT_PROVIDER: 'repository', GCSP_ALLOCATION_CANDIDATES_PROVIDER: 'recommendation',
+  const configured = { GCSP_SCENARIO_PROVIDER: 'demo', GCSP_SUPPLY_PROVIDER: 'generated-stock', GCSP_ACCOUNT_PROVIDER: 'repository', GCSP_ALLOCATION_CANDIDATES_PROVIDER: 'recommendation',
     GCSP_ORDERING_PROVIDER: 'synthetic', GCSP_APPROVALS_PROVIDER: 'synthetic', GCSP_DOCUMENTS_PROVIDER: 'synthetic', GCSP_APPOINTMENTS_PROVIDER: 'synthetic',
     GCSP_PRODUCTION_PROVIDER: 'synthetic', GCSP_RETURNS_PROVIDER: 'synthetic', GCSP_VEHICLE_EVIDENCE_PROVIDER: 'lookup' };
   for (const [key, want] of Object.entries(configured)) assert.equal(value(key), want, key);
