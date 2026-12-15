@@ -30,6 +30,17 @@ Read first: `_dev/demo-prep-2026-12-15/talk-track.md` (run sheet, click path, ta
 - To make 100 work later: stream or chunk generation (or a 1 GB plan), ship fleet-plan.json, guarantee a same-again
   Touring for Paula, scale the Greg seed, then rehearse. Evidence: /tmp/gcsp-demo-prep/gen100/ (local scratch).
 
+## Why Node did 100 and Java can't yet (analysis, 15 Dec evening)
+- Same design: Node also used generated-stock, from `server/data/gcsp/vehicle-evidence/demo-fleet.v1` (7 model lines:
+  X1, 2 Series Coupe, 1 Series, i5, X2, 3 Series Touring M340i, i4). The Java port works (100 per release at 1 GB heap).
+- Java gaps: (1) memory: reset builds all 500 cars plus JSON copies and a full canonical digest in one go, peaking
+  about 900 MB; hosted API is Starter 512 MB (about 384 MB heap). (2) The image ships `fleet-source.v1` (only 4 lines, no
+  Touring) and omits `fleet-plan.json`. (3) Generated Touring is M340i, so Paula's same-again 320i never matches.
+- Fastest credible fix for the demo: hosted API plan to 2 GB (Gary's cost call), ship `demo-fleet.v1` and its plan file
+  and point `GCSP_VEHICLE_EVIDENCE_STORE` at it, provider `generated-stock`, align Paula's current car to a generated
+  Touring configuration (or guarantee one), scale the Greg seed to about 100 a release, then rehearse.
+  Durable fix later: chunk generation and digest so 500 cars fit in 512 MB.
+
 ## Known leftovers (not demo-blocking)
 - `apps/gcsp-web/e2e/navigation-parity.test.mjs` still expects Greg to land on `/gcsp/greg/plan`.
 - `presenter.client.spec.ts` / `kit/presenter-actions.spec.ts` storage-spy tests fail on this Mac (Node 26, repo pins 24),
