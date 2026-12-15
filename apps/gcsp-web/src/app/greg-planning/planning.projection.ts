@@ -1,5 +1,13 @@
 import { ConstraintEditor, LearnedModelView, PlanAlternative, PlanDto, PlanningFact, PlanningLine, PlanningRecord, PlanningResult,
   PlanValueDto, PlanView, ProductionRequestView, ProductionSubmissionDto, ProductionValueDto, ProductionView } from './planning.types';
+import { londonParts } from '../kit/friendly-time';
+const RENEWAL_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+// A renewal instant or plain date as "30 Jan 2027"; an instant is read on the London calendar.
+function renewalDay(v: unknown): string | null {
+  const plain = typeof v === 'string' ? /^(\d{4})-(\d\d)-(\d\d)$/.exec(v) : null;
+  const p = plain ? { year: Number(plain[1]), month: Number(plain[2]), day: Number(plain[3]) } : londonParts(v);
+  return p ? `${p.day} ${RENEWAL_MONTHS[p.month - 1]} ${p.year}` : null;
+}
 
 export const record = (v: unknown): v is PlanningRecord => v !== null && typeof v === 'object' && !Array.isArray(v);
 export const text = (v: unknown): v is string => typeof v === 'string' && !!v.trim() && !/[\u0000-\u001f\u007f]/.test(v);
@@ -197,7 +205,7 @@ export function projectPlan(input: unknown): PlanningResult<PlanView> {
     cars: rows(p['derivatives']).filter(d => text(d['model']) && text(d['derivative']) && text(d['name'])).map(d => ({ model: String(d['model']), derivative: String(d['derivative']), name: String(d['name']) })),
     lines: feasible ? lines(plan.quantities, p) : [], models: feasible ? rows(plan['modelQuantities']).map(r => ({ label: nameOf(p, 'model', r['modelId']), value: shown(r['quantity']) })) : [],
     metrics: metrics(plan), conflicts: constraints(plan['conflicts'], p), binding: constraints(plan['bindingConstraints'], p), limitations: strings(plan['limitations']),
-    unmet: rows(plan['unmetNeeds']).map(n => ({ label: `Renewal ${shown(n['renewalAt']) ?? 'date not supplied'}`, reasons: strings(n['gates']).map(g => gate(g, p)), constraints: constraintNames(n['constraintIds'], p) })),
+    unmet: rows(plan['unmetNeeds']).map(n => ({ label: `Renewal by ${renewalDay(n['renewalAt']) ?? 'date not supplied'}`, reasons: strings(n['gates']).map(g => gate(g, p)), constraints: constraintNames(n['constraintIds'], p) })),
     alternatives: rows(plan['alternatives']).map(a => alternative(a, p)), editors: edit.editors, unsupportedEditors: edit.unsupported,
     learned: learnedNote, learnedModel: learnedView,
     replan: text(replan['status']) ? words(replan['status']) : null,

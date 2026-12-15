@@ -45,6 +45,11 @@ describe('planning display projection', () => {
     expect(result.value.riskSources).toEqual([{ label: 'Released cars with no matching request', value: 2 }, { label: 'New order: 3 Series Saloon 320i', value: 1 }]);
     expect(JSON.stringify(result.value)).not.toContain('stock:');
   });
+  it('labels unmet renewals by their London calendar day, never a raw timestamp', () => {
+    const v = value(); v.plan.unmetNeeds.push({ ...v.plan.unmetNeeds[0], renewalAt: '2027-01-30T23:59:59.999Z' } as never);
+    const result = projectPlan(ok(v)); if (result.status !== 'ok') throw new Error('unreadable fixture');
+    expect(result.value.unmet.map(n => n.label)).toEqual(['Renewal by 1 Dec 2026', 'Renewal by 30 Jan 2027']);
+  });
   it('uses only actual editable keys and unconverted minor units', () => {
     const v = value(); v.presentation.editableKeys.push('orderPlan.horizonDays');
     const result = projectPlan(ok(v)); if (result.status !== 'ok') throw new Error('unreadable fixture');
