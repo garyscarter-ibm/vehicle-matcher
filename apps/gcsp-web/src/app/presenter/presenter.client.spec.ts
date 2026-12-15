@@ -6,7 +6,7 @@ import type { ApplicationContext, SessionState } from '../auth/auth.port';
 import { PORTAL_FETCH, RuntimeConfigService } from '../auth/runtime-config';
 import type { RuntimePublicConfig } from '../auth/runtime-config';
 import { ordersFixture } from '../greg-planning/greg-orders.fixtures';
-import { PresenterClient } from './presenter.client';
+import { PresenterClient, WRITE_TIMEOUT_MS } from './presenter.client';
 import type { PresenterClientFailure, PresenterCommand, PresenterResetInput } from './presenter.types';
 
 const at = '2026-07-14T10:00:00.123Z';
@@ -235,13 +235,13 @@ describe('PresenterClient Java routes, pinned commands and private lifecycle', (
   });
   it('P17 bounds stalled config and suppresses a late write', async () => {
     vi.useFakeTimers(); const gate = deferred<RuntimePublicConfig>(); load.mockReturnValueOnce(gate.promise);
-    const pending = client.submit(prepare()); await vi.advanceTimersByTimeAsync(10_001);
+    const pending = client.submit(prepare()); await vi.advanceTimersByTimeAsync(WRITE_TIMEOUT_MS + 1);
     expect(await pending).toMatchObject({ problem: 'timeout', writeOutcome: 'not-sent' }); gate.resolve(config);
     await Promise.resolve(); await Promise.resolve(); expect(getAccessToken).not.toHaveBeenCalled(); expect(fetcher).not.toHaveBeenCalled();
   });
   it('P18 bounds stalled token and suppresses its late write', async () => {
     vi.useFakeTimers(); const gate = deferred<string | null>(); getAccessToken.mockReturnValueOnce(gate.promise);
-    const pending = client.submit(prepare()); await vi.advanceTimersByTimeAsync(10_001);
+    const pending = client.submit(prepare()); await vi.advanceTimersByTimeAsync(WRITE_TIMEOUT_MS + 1);
     expect(await pending).toMatchObject({ problem: 'timeout', writeOutcome: 'not-sent' }); gate.resolve('late-token');
     await Promise.resolve(); await Promise.resolve(); expect(fetcher).not.toHaveBeenCalled();
   });
@@ -257,7 +257,7 @@ describe('PresenterClient Java routes, pinned commands and private lifecycle', (
   });
   it('P20 bounds ignored-abort body parsing and discards late values', async () => {
     vi.useFakeTimers(); const body = deferred<unknown>(); fetcher.mockResolvedValueOnce({ status: 200, ok: true, json: () => body.promise } as Response);
-    const pending = client.submit(prepare()); await vi.advanceTimersByTimeAsync(10_001);
+    const pending = client.submit(prepare()); await vi.advanceTimersByTimeAsync(WRITE_TIMEOUT_MS + 1);
     expect(await pending).toMatchObject({ problem: 'timeout', httpStatus: 200, writeOutcome: 'unknown', value: null });
     body.resolve({ status: 'ok', value: advance() }); await Promise.resolve(); expect(fetcher).toHaveBeenCalledTimes(1);
   });

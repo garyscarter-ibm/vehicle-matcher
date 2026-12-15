@@ -136,6 +136,7 @@ function refusal(v: Record<string, unknown>, http: number): PresenterRefusal | n
     ...(v['runId'] === undefined ? {} : { runId: v['runId'] as string }), ...(v['reasons'] === undefined ? {} : { reasons }) };
 }
 
+export const WRITE_TIMEOUT_MS = 90_000;
 @Injectable({ providedIn: 'root' })
 export class PresenterClient {
   private readonly auth = inject(AuthPort);
@@ -263,7 +264,8 @@ export class PresenterClient {
     const abort = () => controller.abort();
     const interrupted = new Promise<PresenterClientFailure>((resolve) => controller.signal.addEventListener('abort', () => resolve(failed(timedOut ? 'timeout' : 'aborted', evidence())), { once: true }));
     options.signal?.addEventListener('abort', abort, { once: true });
-    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, 10_000);
+    // Writes get longer: a 100-car release or reset takes well over 10 s on the hosted 0.5 CPU.
+    const timer = setTimeout(() => { timedOut = true; controller.abort(); }, intent ? WRITE_TIMEOUT_MS : 10_000);
     if (options.signal?.aborted) controller.abort();
     const work = async (): Promise<PresenterResult<T>> => {
       try {
