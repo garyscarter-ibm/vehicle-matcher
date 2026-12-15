@@ -58,3 +58,12 @@ Read first: `_dev/demo-prep-2026-12-15/talk-track.md` (run sheet, click path, ta
 - Live result on Starter: Start again works; first release of 100 gives Paula her exact Touring 320i and Alex a 2 Series
   Coupe; but the API restarted mid-release on several runs (502 for about a minute). Maximus the Horse is cutting tick memory.
 - Rollback: set `GCSP_SUPPLY_PROVIDER` back to `demo` in render.gcsp-buddy-dev.yaml and push.
+
+## 100 cars on hosted dev: DONE, 15 Dec 20:45 (live is on 100 cars a release, 7 model lines, Starter 512 MB)
+- Maximus the Horse's tick fix (ecc02aee4): slim plan rows, shared per-configuration facts, fewer per-employee copies;
+  `JAVA_OPTS=-Xmx256m -XX:ReservedCodeCacheSize=80m -XX:+UseSerialGC`. Readiness now shows heapMaxMb 247.
+- Release grid photos fixed (805e01352): tiles asked for /assets/... outside the /gcsp/ base.
+- Three full live runs, two releases each: no restart; Paula exact Touring 320i in about 20 s; Alex a 2 Series Coupe.
+- No $25 upgrade needed. The blueprint still says `plan: standard` (tests pin it) but Render kept Starter; revert the
+  plan line to starter after the demo so the file matches reality.
+- Live left reset: Day 1, waiting for preferences. Rollback is still `GCSP_SUPPLY_PROVIDER: demo`.
