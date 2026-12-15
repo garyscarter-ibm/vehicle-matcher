@@ -464,6 +464,7 @@ FUCQ-465 reads `buddy_offers` and `buddy_quotes`. FUCQ-466 owns the offer decisi
 | Path | Role | Result |
 | --- | --- | --- |
 | `GET /api/gcsp/v1/greg/demand` | Greg only | `{"status":"ok","value":<saved-demand projection>}` for the principal's run. |
+| `GET /api/gcsp/v1/greg/history` | Greg only | `{"status":"ok","value":{runId, asOf, releases[], offers, declineReasons, demandVsSupply, nextOrder}}`: 12 seeded weekly releases (`gcsp/scenario/greg-history-v1.json`, assumed figures) then one entry per real release of the run, counted read-only from custody holds and offers. |
 | `GET /api/gcsp/v1/presenter/suitability?page=&buddyPage=&release=` | Presenter only | Recorded allocation decisions per engaged buddy and released car; cars 8 per page, buddies 4. |
 
 Scope (environment, run, policy version) comes only from the bearer principal. Both responses send

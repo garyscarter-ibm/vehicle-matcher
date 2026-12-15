@@ -1,0 +1,44 @@
+{
+  "comment": "Internal only, never returned to a browser. Every figure here is a seeded demo assumption (docs/gcsp/build-rules.md, central assumptions): 12 past weekly releases so Greg's history reads as many earlier runs. Release dates are weekly, 12 weeks back to 1 week back from the run start. Live releases of the current run are counted from the database and added after these.",
+  "releases": {
+    "released": [22, 26, 24, 30, 28, 27, 31, 29, 25, 32, 30, 28],
+    "buddy": [10, 13, 13, 17, 17, 17, 21, 20, 18, 24, 23, 22],
+    "manual": [6, 7, 6, 8, 7, 6, 6, 6, 5, 5, 5, 4]
+  },
+  "offers": { "made": 229, "accepted": 156, "declined": 64, "expired": 9, "averageHoursToAnswer": 38 },
+  "declineReasons": [
+    { "key": "colour", "label": "Prefers a different colour", "count": 21 },
+    { "key": "electric", "label": "Waiting for an electric car", "count": 17 },
+    { "key": "points", "label": "Too many points", "count": 12 },
+    { "key": "collection-date", "label": "Collection date too late", "count": 8 },
+    { "key": "other", "label": "Other", "count": 6 }
+  ],
+  "demandVsSupply": [
+    { "key": "G21 Touring", "label": "3 Series Touring", "wanted": 41, "released": 26 },
+    { "key": "F70 Sports Hatch", "label": "1 Series", "wanted": 28, "released": 30 },
+    { "key": "G26 i4 / G61 i5", "label": "i4 / i5", "wanted": 33, "released": 14 },
+    { "key": "U11 X1 / iX1", "label": "X1 / iX1", "wanted": 24, "released": 18 },
+    { "key": "G20 Saloon", "label": "3 Series Saloon", "wanted": 15, "released": 19 }
+  ],
+  "nextOrder": {
+    "releaseLabel": "January release",
+    "cars": 34,
+    "employeesCovered": 31,
+    "renewBy": "April",
+    "spendGbp": 1460000,
+    "noImmediateTaker": 3,
+    "mix": [
+      { "label": "3 Series Touring 320i", "fuel": "Petrol and plug-in hybrid", "cars": 14 },
+      { "label": "i5 eDrive40 Touring", "fuel": "Electric", "cars": 10 },
+      { "label": "iX1 xDrive30", "fuel": "Electric", "cars": 6 },
+      { "label": "1 Series 120", "fuel": "Petrol", "cars": 4 }
+    ],
+    "reasons": [
+      "i4 / i5 is 19 short over the last 12 releases, the biggest gap. 3 Series Touring is 15 short.",
+      "Electric demand is up: 17 people declined an offer to wait for one.",
+      "3 Series Saloon is left out: supply already covers demand.",
+      "3 cars may have no immediate taker. They are kept in the mix for late renewals."
+    ],
+    "lastOrder": { "label": "December request", "cars": 28, "confirmedDaysBeforeRunStart": 14, "placed": 24 }
+  }
+}

@@ -37,6 +37,7 @@ public class DemandServices {
 
     private DemandService demand;
     private SuitabilityService suitability;
+    private GregHistoryService history;
 
     public synchronized Optional<DemandService> demand() {
         if (!persistence.active()) return Optional.empty();
@@ -58,6 +59,12 @@ public class DemandServices {
         if (!persistence.active()) return Optional.empty();
         if (suitability == null) suitability = new SuitabilityService(dataSource.get(), policy, allocations, runClock());
         return Optional.of(suitability);
+    }
+
+    public synchronized Optional<GregHistoryService> history() {
+        if (!persistence.active()) return Optional.empty();
+        if (history == null) history = new GregHistoryService(dataSource.get());
+        return Optional.of(history);
     }
 
     /** The run's clock row; any failure reads as no clock, so the projections answer their unavailable refusal. */

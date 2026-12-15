@@ -81,7 +81,7 @@ class AuthRouteTableHttpTest {
         allow("POST /cases,/recommendations", E);
         allow("POST /appointments/request,/appointments/accept", E);
         // Greg: scheme team, order plan, policy, demand, orders and production requests.
-        allow("GET /greg/order-plan,/greg/policy,/greg/demand,/greg/orders,/scheme-team/cases,/scheme-team/cases/options", G);
+        allow("GET /greg/order-plan,/greg/policy,/greg/demand,/greg/history,/greg/orders,/scheme-team/cases,/scheme-team/cases/options", G);
         allow("POST /greg/order-plan/preview,/greg/policy/preview,/greg/policy/publish,/greg/orders,/greg/orders/queue,"
                 + "/greg/production/requests,/scheme-team/cases/update,/comparison/jobs,"
                 + "/appointments/complete,/appointments/no-show", G);
