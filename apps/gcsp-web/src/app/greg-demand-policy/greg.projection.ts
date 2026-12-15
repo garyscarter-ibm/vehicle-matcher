@@ -57,6 +57,9 @@ const gates: Readonly<Record<string, readonly ['blocker' | 'needs-confirmation',
   'required-by-unconfirmed': ['needs-confirmation', 'Date needed not confirmed'], 'points-unavailable': ['needs-confirmation', 'Points cost not available'],
   'charging-unconfirmed': ['needs-confirmation', 'Charging access not confirmed'], 'equipment-unconfirmed': ['needs-confirmation', 'Equipment not confirmed'],
   'fuel-unconfirmed': ['needs-confirmation', 'Fuel type not confirmed'],
+  'same-again-different': ['blocker', 'Not the same model and specification as the current car'],
+  'feedback-similar-omitted': ['blocker', 'Too similar to the current car, which was rated poorly'],
+  'feedback-not-similar-or-better': ['blocker', 'Neither similar to the current car nor better on preferences'],
 };
 function gateGroup(v: unknown): GregGroup {
   const row = group(v); const at = row.key.indexOf(':'); const code = at < 0 ? row.key : row.key.slice(0, at); const field = at < 0 ? null : row.key.slice(at + 1);
@@ -98,8 +101,8 @@ export function projectDemand(raw: unknown): GregDemand {
   const clock = v['clock']; if (clock !== undefined && typeof clock !== 'string' && !(typeof clock === 'number' && Number.isSafeInteger(clock) && clock >= 0)) return bad();
   return { runId: text(o['runId']), asOf: instant(o['asOf']), projectionVersion: text(o['projectionVersion']), basis: 'expressed-saved-demand',
     basisLabel: 'Expressed saved demand', basisNote: 'What employees have saved and confirmed they need. It is not satisfaction and not a prediction.',
-    privacyNote: `Counts below ${threshold} are shown as privacy bands. Other cells may also be withheld to protect small groups.`,
-    overlapNote: 'Rows can overlap, so do not add them together. An accepted offer can later be selected, and one employee can be blocked by more than one reason.',
+    privacyNote: `Counts below ${threshold} are shown as bands, to protect small groups.`,
+    overlapNote: "Rows can overlap, so don't add them up.",
     versions: { ...versions(v), revision: integer(v['revision']), ...(clock === undefined ? {} : { clock }) },
     privacy: { threshold, thresholdKey: text(p['thresholdKey']), policyVersion: text(p['policyVersion']), status: text(p['status']), withheld: boolean(p['withheld']) },
     demand: { activeBriefs: evidence(d['activeBriefs']), byModelLine: list(d['byModelLine'], group), byBody: list(d['byBody'], group), byFuel: list(d['byFuel'], group),

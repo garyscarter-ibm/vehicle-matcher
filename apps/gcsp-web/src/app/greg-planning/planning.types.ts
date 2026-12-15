@@ -57,7 +57,7 @@ export interface LearnedModelView {
 export interface PlanView {
   readonly planId: string; readonly versions: Readonly<Record<string, string>>; readonly preview: boolean;
   readonly state: 'feasible' | 'infeasible' | 'empty'; readonly title: string; readonly message: string;
-  readonly forecast: string; readonly forecastNote: string | null; readonly facts: readonly PlanningFact[];
+  readonly forecast: string; readonly forecastNote: string | null;
   readonly lines: readonly PlanningLine[]; readonly models: readonly PlanningFact[]; readonly metrics: readonly PlanningFact[];
   readonly conflicts: readonly string[]; readonly binding: readonly string[]; readonly limitations: readonly string[];
   readonly unmet: readonly { readonly label: string; readonly reasons: readonly string[]; readonly constraints: readonly string[] }[];

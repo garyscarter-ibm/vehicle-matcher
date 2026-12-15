@@ -6,7 +6,7 @@ import { PlanningStore } from './planning.store';
 import { LearnedModelView, PlanningFailure, PlanView } from './planning.types';
 
 function view(): PlanView { return { planId: 'order-plan-1', versions: { policy: 'p1' }, preview: false, state: 'feasible', title: 'Order 2 vehicles', message: 'Nothing is ordered until Production confirms.',
-  forecast: 'Expressed demand (deterministic baseline)', forecastNote: 'Built from saved demand. It is not a prediction.', facts: [{ label: 'Policy version', value: 'p1' }],
+  forecast: 'Expressed demand', forecastNote: 'Built from saved demand. It is not a prediction.',
   lines: [{ id: 'd1', model: '3 Series', derivative: '320i', quantity: 2 }], models: [{ label: '3 Series', value: 2 }], metrics: [{ label: 'Acceptable coverage before renewal', value: '2 of 3' }],
   conflicts: [], binding: [], limitations: [], unmet: [], alternatives: [], editors: [{ key: 'orderPlan.budgetMinor', label: 'Order budget', kind: 'budget', unit: 'GBP minor units', value: 7000000, rows: [] }],
   unsupportedEditors: [], learned: 'Learned forecast unavailable.', learnedModel: null, replan: null, unbound: null, riskSources: [], comparison: [], cars: [], canSubmit: true }; }

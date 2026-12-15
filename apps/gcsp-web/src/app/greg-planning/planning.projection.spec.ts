@@ -20,7 +20,7 @@ function production(requests: unknown[] = [request()]) { return { asOf: '2026-11
 describe('planning display projection', () => {
   it('preserves exact server figures and pins without recomputing totals or probabilities', () => {
     const result = projectPlan(ok(value())); expect(result.status).toBe('ok'); if (result.status !== 'ok') return;
-    expect(result.value.metrics.map(f => f.value)).toEqual(['1 of 3', '1 of 2', 8345678, 2]);
+    expect(result.value.metrics.map(f => f.value)).toEqual(['1 of 3', '1 of 2', '£83,457', 2]);
     expect(result.value.versions).toEqual(pins); expect(result.value.lines[0]).toEqual({ id: 'd1', model: '3 Series', derivative: '3 Series 320i', quantity: 2 });
     expect(result.value.forecastNote).toContain('not a prediction'); expect(result.value.canSubmit).toBe(true);
   });
@@ -34,6 +34,16 @@ describe('planning display projection', () => {
     expect(result.value.editors.find(e => e.idField === 'derivativeId')?.rows[0].label).toBe('BMW 3 Series 320i');
     expect(result.value.unmet[0].reasons).toContain('Derivative representation not fully eligible: BMW 3 Series 320i');
     expect(result.value.cars).toEqual([{ model: '3 Series', derivative: '320i', name: 'BMW 3 Series 320i' }]);
+  });
+  it('shows constraint names, pounds and unmatched supply without raw ids', () => {
+    const v = value(); v.presentation.derivatives[0] = { ...v.presentation.derivatives[0], name: '3 Series Saloon 320i' } as never;
+    Object.assign(v.plan, { bindingConstraints: [{ id: 'derivative:d1:min', detail: 'Quantity meets minimum 1.' }, { id: 'derivative:unknown:max', detail: 'Quantity meets maximum 2.' }],
+      unallocatedStockRisk: { quantity: 3, totalSupply: 4, bySource: [{ sourceId: 'stock:07448ba5-dd04', quantity: 1 }, { sourceId: 'stock:other', quantity: 1 }, { sourceId: 'order:d1', quantity: 1 }] } });
+    const result = projectPlan(ok(v)); if (result.status !== 'ok') throw new Error('unreadable fixture');
+    expect(result.value.binding).toEqual(['3 Series Saloon 320i, minimum: Quantity meets minimum 1.', 'Quantity meets maximum 2.']);
+    expect(result.value.metrics.find(f => f.label === 'Spend')?.value).toBe('£83,457'); expect(result.value.forecast).toBe('Expressed demand');
+    expect(result.value.riskSources).toEqual([{ label: 'Released cars with no matching request', value: 2 }, { label: 'New order: 3 Series Saloon 320i', value: 1 }]);
+    expect(JSON.stringify(result.value)).not.toContain('stock:');
   });
   it('uses only actual editable keys and unconverted minor units', () => {
     const v = value(); v.presentation.editableKeys.push('orderPlan.horizonDays');
@@ -54,7 +64,7 @@ describe('planning display projection', () => {
     const result = projectPlan(ok({ ...value(), plan: { ...plan(), status: 'infeasible', quantities: [], conflicts: [{ id: 'budget', detail: 'Minimum exceeds budget.' }] } }));
     if (result.status !== 'ok') throw new Error('unreadable fixture');
     expect(result.value.state).toBe('infeasible'); expect(result.value.lines).toEqual([]); expect(result.value.metrics).toEqual([]);
-    expect(result.value.conflicts).toEqual(['budget: Minimum exceeds budget.']); expect(result.value.canSubmit).toBe(false);
+    expect(result.value.conflicts).toEqual(['Budget: Minimum exceeds budget.']); expect(result.value.canSubmit).toBe(false);
   });
   it('renders feasible and infeasible alternatives and rejects malformed alternative metrics', () => {
     const alternative = { ...plan(), kind: 'zero-new-orders-baseline', identicalToRecommendation: true };
@@ -67,7 +77,7 @@ describe('planning display projection', () => {
   it('keeps preview comparison values server-supplied and never makes an edited preview submittable', () => {
     const result = projectPlan(ok({ ...value(), mode: 'preview', preview: true, activePlan: plan(), plan: { ...plan(), orderQuantity: 1, spendMinor: 4000001 } }));
     if (result.status !== 'ok') throw new Error('unreadable fixture');
-    expect(result.value.comparison[1]).toEqual({ label: 'Spend (minor units)', current: 8345678, preview: 4000001 });
+    expect(result.value.comparison[1]).toEqual({ label: 'Spend', current: '£83,457', preview: '£40,000' });
     expect(result.value.preview).toBe(true); expect(result.value.canSubmit).toBe(false);
   });
   it('retains current-only and preview-only derivatives without inventing an absent-side zero', () => {

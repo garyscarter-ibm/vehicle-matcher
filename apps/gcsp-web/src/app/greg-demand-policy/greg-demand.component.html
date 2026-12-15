@@ -8,7 +8,6 @@
     <div class="gcsp-greg-bar">
       <div class="gcsp-greg-meta">
         <gcsp-fact-list presentation="source" className="gcsp-greg-facts" [rows]="meta()" />
-        <p class="gcsp-note"><strong>{{ demand.basisLabel }}</strong>. {{ demand.basisNote }}</p>
         <p class="gcsp-note">{{ demand.privacyNote }}</p>
       </div>
       <ng-container [ngTemplateOutlet]="actions" />
@@ -23,7 +22,6 @@
         <p class="gcsp-note">Released stock is open to employees. Held stock is reserved for an offer. Allocated stock is taken by a selection.</p>
         <gcsp-data-table caption="Stock by model line" [columns]="stockColumns" [rows]="stockRows()"
           [emptyText]="demand.stock.empty ? 'No stock has been released yet.' : 'New stock could not be checked.'" />
-        <p class="gcsp-note">Stock source: {{ demand.stock.source.status }}{{ demand.stock.source.reason ? ' · ' + demand.stock.source.reason : '' }}</p>
       </section>
     </ng-template>
     <div class="gcsp-greg-body">
@@ -63,6 +61,7 @@
         </section>
       }
     </div>
+    <details class="gcsp-greg-technical"><summary>Technical details</summary><gcsp-fact-list presentation="source" className="gcsp-greg-facts" [rows]="technical()" /></details>
   } @else if (view().demandState === 'loading') {
     <gcsp-status-screen title="Loading the demand figures" [level]="2" [busy]="true" [announcement]="null" />
   } @else if (view().demandState === 'denied') {

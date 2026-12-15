@@ -47,7 +47,7 @@ describe('Greg server projection allowlists', () => {
     expect(result.value.demand.activeBriefs.count).toEqual(band);
     expect(result.value.demand.byModelLine[0]).toMatchObject({ label: 'G21 Touring', versions });
     expect(result.value.versions).toEqual({ ...versions, revision: 2 });
-    expect(result.value.privacyNote).toContain('Other cells may also be withheld'); expect(result.value.overlapNote).toContain('do not add');
+    expect(result.value.privacyNote).toContain('shown as bands'); expect(result.value.overlapNote).toContain("don't add");
     expect(result.value).not.toHaveProperty('privateEmployeeIds'); expect(result.value.versions).not.toHaveProperty('clock');
     expect(result.value.demand.activeBriefs.count).not.toHaveProperty('value');
   });
@@ -59,6 +59,12 @@ describe('Greg server projection allowlists', () => {
     }
     const empty = parseGregDemand(ok(demand()), 'run-1');
     expect(empty.state === 'ready' && empty.value.stock).toMatchObject({ unavailable: false, empty: true });
+  });
+  it('has plain copy for the same-again and feedback gate codes', () => {
+    const raw = demand(); Object.assign(raw.demand.unmet, { byGate: ['same-again-different', 'feedback-similar-omitted', 'feedback-not-similar-or-better'].map(key => ({ key, ...cell() })) });
+    const result = parseGregDemand(ok(raw), 'run-1'); if (result.state !== 'ready') throw new Error('unreadable fixture');
+    expect(result.value.demand.unmet.byGate.map(g => g.label)).toEqual(['Not the same model and specification as the current car',
+      'Too similar to the current car, which was rated poorly', 'Neither similar to the current car nor better on preferences']);
   });
   it('retains the frozen gate and essential display meanings', () => {
     const raw = demand(); Object.assign(raw.demand.unmet, { byGate: [{ key: 'essential-unmet:seats', ...cell() }, { key: 'equipment-unconfirmed', ...cell() }] });

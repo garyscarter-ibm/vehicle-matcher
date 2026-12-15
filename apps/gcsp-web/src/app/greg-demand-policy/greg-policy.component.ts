@@ -89,6 +89,10 @@ export class GregPolicyComponent {
   });
   controlId(id: string): string { return `${this.id}-field-${this.view().fields.findIndex(f => f.id === id)}`; }
   descriptionIds(field: GregEditorField): string { const id = this.controlId(field.id); return `${id}-hint${field.error ? ` ${id}-error` : ''}`; }
+  versionRows(pairs: readonly (readonly [string, string])[]): readonly { label: string; value: string }[] {
+    const names = this.view().policy?.versionNames ?? {};
+    return pairs.filter(([, id]) => names[id]).map(([label, id]) => ({ label, value: names[id] }));
+  }
   fieldName(id: string): string { return this.view().fields.find(f => f.id === id)?.label ?? id; }
   fieldUnit(id: string): string { return this.view().fields.find(f => f.id === id)?.unitLabel ?? ''; }
   time(value: string): string { return new Date(value).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric',

@@ -37,7 +37,6 @@
     </div>
     <details class="policy-sources"><summary>Sources and assumptions</summary><div class="source-groups">
       @for (source of sources(); track source.key) { <gcsp-fact-list [rows]="source.rows" /> }
-      <gcsp-fact-list [rows]="[{ label: 'Version reference', value: policy.activeVersion }]" />
     </div></details>
   } @else if (view().policyState === 'loading') {
     <gcsp-status-screen title="Loading policy controls" [level]="2" [busy]="true" [announcement]="null" />
@@ -62,7 +61,7 @@
     <section class="preview-results" [attr.aria-labelledby]="id + '-preview'">
       <h3 [id]="id + '-preview'">Compare with the active policy</h3>
       <p class="gcsp-note">Preview only. No policy or offer has been changed. Recommendation fit is not predicted acceptance.</p>
-      <gcsp-fact-list [rows]="[{ label: 'As of', value: time(preview.asOf) }, { label: 'Active version reference', value: preview.activeVersion }]" />
+      <gcsp-fact-list [rows]="[{ label: 'As of', value: time(preview.asOf) }]" />
       <dl class="preview-metric"><dt>Preview: eligible stock cohort</dt><dd [class.is-band]="preview.draft.fit.employeesWithEligibleStock.kind === 'band'">{{ preview.draft.fit.employeesWithEligibleStock.label }}</dd></dl>
       <p class="gcsp-note">Employees with a suitable released car. Privacy bands stay hidden.</p>
       <div class="table-wrap" role="region" aria-label="Preview outcomes" tabindex="0"><table><caption>Preview outcomes</caption>
@@ -79,16 +78,16 @@
     <section class="publication" [attr.aria-labelledby]="id + '-publication'">
       <h3 [id]="id + '-publication'">{{ publicationTitle() }}</h3>
       @if (view().publication; as publication) {
-        <gcsp-fact-list [rows]="[{ label: 'Saved version reference', value: publication.policyVersion }, { label: 'Effective from', value: time(publication.effectiveFrom) }, { label: 'Publisher', value: publication.publisher }, { label: 'Published at', value: time(publication.publishedAt) }]" />
+        <gcsp-fact-list [rows]="[...versionRows([['Saved policy', publication.policyVersion]]), { label: 'Effective from', value: time(publication.effectiveFrom) }, { label: 'Publisher', value: publication.publisher }, { label: 'Published at', value: time(publication.publishedAt) }]" />
         <p class="gcsp-note">{{ publication.heldOffers.message }}</p>
         @if (publication.activation; as activation) {
           @if (activation.status === 'pending') { <p class="gcsp-note">{{ activation.reason }}</p><p class="gcsp-note">Refresh to check the current policy before retrying the original publication.</p> }
-          @else { <gcsp-fact-list [rows]="[{ label: 'Active version reference', value: activation.policyVersion }, { label: 'Activation checked at', value: time(activation.asOf) }]" /> }
+          @else { <gcsp-fact-list [rows]="[...versionRows([['Active policy', activation.policyVersion]]), { label: 'Activation checked at', value: time(activation.asOf) }]" /> }
         } @else { <p class="gcsp-note">The save was accepted. This response does not confirm which policy is active. Refresh to check the current policy.</p> }
       } @else { <p class="gcsp-note">The original request is retained. This service cannot reconcile a publication receipt here. Do not create another publication.</p> }
       @if (view().retainedCommand; as command) {
         <details><summary>Original publication request</summary><div class="source-groups">
-          <gcsp-fact-list [rows]="[{ label: 'Request reference', value: command.commandId }, { label: 'Version reference', value: command.policyVersion }, { label: 'Expected active version', value: command.expectedActiveVersion }, { label: 'Effective from', value: time(command.effectiveFrom) }]" />
+          <gcsp-fact-list [rows]="[{ label: 'Effective from', value: time(command.effectiveFrom) }]" />
           <ul>@for (change of command.changes; track change.id) { <li>{{ fieldName(change.id) }}: {{ change.value }} {{ fieldUnit(change.id) }}</li> }</ul>
         </div></details>
       }

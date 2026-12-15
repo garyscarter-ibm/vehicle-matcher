@@ -44,9 +44,15 @@ describe('Greg demand screen', () => {
     expect(text()).toContain('12 recorded'); expect(text()).toContain('fewer than 5'); expect(text()).toContain('5 or more');
     expect(text()).toContain('G21 Touring'); expect(text()).toContain('Estate'); expect(text()).toContain('Seats at least 5');
     expect(text()).toContain('policy-1'); expect(text()).toContain('brief-7'); expect(text()).toContain('digest-1'); expect(text()).toContain('16 Nov 2026, 12:00 GMT');
-    expect(text()).toContain('Other cells may also be withheld'); expect(text()).toContain('do not add them together');
+    expect(text()).toContain('shown as bands'); expect(text()).toContain("don't add them up");
     expect(root().querySelectorAll('table caption').length).toBe(7); expect(root().querySelectorAll('th[scope="col"]').length).toBeGreaterThan(10);
     expect(text()).not.toContain('Clock version'); expect(root().querySelectorAll('input')).toHaveLength(0);
+  });
+  it('keeps version and reference ids in a collapsed technical details block, not the header', () => {
+    const details = root().querySelector<HTMLDetailsElement>('details.gcsp-greg-technical')!;
+    expect(details.open).toBe(false); expect(details.textContent).toContain('digest-1');
+    expect(root().querySelector('.gcsp-greg-meta')!.textContent).toContain('As of'); expect(root().querySelector('.gcsp-greg-meta')!.textContent).not.toContain('digest-1');
+    expect(text()).not.toContain('Stock source: ');
   });
   it('ports the frozen headline, grouped tables, lower grid and standard offer tiles', () => {
     expect(Array.from(root().querySelectorAll('.gcsp-greg-headline .gcsp-tile-label'), item => item.textContent)).toEqual([

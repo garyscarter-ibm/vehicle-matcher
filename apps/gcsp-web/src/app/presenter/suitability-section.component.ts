@@ -17,7 +17,7 @@ export class SuitabilitySectionComponent implements OnDestroy {
   readonly id = `gcsp-suitability-${++sequence}`; readonly opened = signal(false);
   readonly value = signal<PresenterSuitability | null>(null); readonly reading = signal(false); readonly failed = signal(false);
   readonly release = signal<'all' | 'latest'>('all'); readonly selected = signal<{ car: string; buddy: string } | null>(null);
-  readonly columns = computed<readonly DataTableColumn[]>(() => [{ key: 'car', label: 'Released car' }, ...this.value()?.buddies.map(buddy => ({ key: buddy.id, label: buddy.name, detail: `Brief ${buddy.briefVersion}` })) ?? []]);
+  readonly columns = computed<readonly DataTableColumn[]>(() => [{ key: 'car', label: 'Released car' }, ...this.value()?.buddies.map(buddy => ({ key: buddy.id, label: buddy.name })) ?? []]);
   readonly rows = computed<readonly DataTableRow[]>(() => this.value()?.cars.map(car => ({ id: car.id, label: car.name, cells: { car: car.name } })) ?? []);
   readonly inspected = computed(() => { const selected = this.selected(); const value = this.value(); if (!selected || !value) return null; const car = value.cars.find(row => row.id === selected.car); const buddy = value.buddies.find(row => row.id === selected.buddy); const cell = car?.cells.find(row => row.employeeId === selected.buddy); return car && buddy && cell ? { car, buddy, cell } : null; });
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef); private readonly detector = inject(ChangeDetectorRef);

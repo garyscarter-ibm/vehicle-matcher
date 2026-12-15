@@ -64,8 +64,7 @@
       @if (plan.state === 'infeasible') { <section class="plan-notice" aria-labelledby="plan-conflicts"><h3 id="plan-conflicts">Limits that conflict</h3><ul>@for (conflict of plan.conflicts; track $index) { <li>{{ conflict }}</li> }</ul></section> }
       <section class="plan-section" aria-labelledby="forecast-source"><h3 id="forecast-source">{{ plan.forecast }}</h3>
         @if (plan.forecastNote) { <p class="gcsp-note">{{ plan.forecastNote }}</p> }
-        <details><summary>Plan inputs and versions</summary><gcsp-fact-list [rows]="plan.facts" /></details>
-        @if (plan.limitations.length) { <ul class="gcsp-note">@for (limitation of plan.limitations; track $index) { <li>{{ limitation }}</li> }</ul> }
+        @if (plan.limitations.length) { <details><summary>How this plan is worked out</summary><ul class="gcsp-note">@for (limitation of plan.limitations; track $index) { <li>{{ limitation }}</li> }</ul></details> }
       </section>
       @if (plan.comparison.length) {
         <gcsp-data-table caption="Differences from the current plan" [columns]="comparisonColumns" [rows]="comparisonRows()" />
@@ -90,7 +89,7 @@
       @if (plan.learnedModel; as model) {
         <section class="plan-section plan-learned" aria-labelledby="learned-plan"><h3 id="learned-plan">Learned model</h3>
           <p class="plan-notice">Advisory only. These learned figures are not the submitted plan; Request from Production uses the baseline plan above.</p>
-          <gcsp-fact-list [rows]="model.modelFacts" />
+          <details><summary>Model details</summary><gcsp-fact-list [rows]="model.modelFacts" /></details>
           <gcsp-data-table caption="Expected demand by vehicle class" [columns]="classColumns" [rows]="classRows()" emptyText="No expected demand was supplied." />
           <gcsp-fact-list [rows]="model.evaluation" />
           @if (model.limitations.length) { <ul class="gcsp-note">@for (limitation of model.limitations; track $index) { <li>{{ limitation }}</li> }</ul> }

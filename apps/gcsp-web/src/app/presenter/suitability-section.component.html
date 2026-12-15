@@ -26,7 +26,7 @@
                   @if (detail.cell.unknowns?.length) { <h4>Information gaps</h4><ul class="gcsp-suitability-checks">@for (entry of detail.cell.unknowns; track $index) { <li>{{ explanation(entry, 'unknowns') }}</li> }</ul> }
                   @if (detail.cell.reasons?.length) { <h4>Recorded checks and preferences</h4><ul class="gcsp-suitability-checks">@for (entry of detail.cell.reasons; track $index) { <li>{{ explanation(entry, 'reasons') }}</li> }</ul> }
                   <h4>Allocation at this check</h4><p>{{ detail.cell.outcome?.state === 'assigned' ? 'This car was matched to ' + person(detail.cell.outcome?.employeeId) + '.' : detail.cell.outcome?.state === 'assigned-other-car' ? 'This Buddy was matched to another car in this check.' : 'This check did not produce a match for this pair.' }}</p>
-                  <p class="gcsp-suitability-note">Recorded order: {{ order(detail.cell.recorded?.allocationRule) }}</p><p class="gcsp-suitability-note">Checked {{ time(detail.cell.recorded?.evaluatedAt) || 'at an unknown time' }} · Brief {{ detail.cell.recorded?.briefVersion ?? 'unknown' }} · Policy {{ detail.cell.recorded?.policyVersion || 'unknown' }}</p>
+                  <p class="gcsp-suitability-note">Recorded order: {{ order(detail.cell.recorded?.allocationRule) }}</p><p class="gcsp-suitability-note">Checked {{ time(detail.cell.recorded?.evaluatedAt) || 'at an unknown time' }}</p>
                 }
                 <h4>Car now</h4><p>{{ carNow(detail.car) }}</p>
               } @else { <p class="gcsp-suitability-note">Select any cell to explain the Buddy’s decision.</p> }

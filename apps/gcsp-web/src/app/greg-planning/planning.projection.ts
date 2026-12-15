@@ -105,13 +105,42 @@ function lines(v: unknown, presentation: PlanningRecord): PlanningLine[] {
   return rows(v).map(q => ({ id: String(q['derivativeId']), model: nameOf(presentation, 'model', q['modelId']),
     derivative: nameOf(presentation, 'derivative', q['derivativeId']), quantity: q['quantity'] as number }));
 }
-const constraints = (v: unknown): string[] => rows(v).map(c => [shown(c['id']), shown(c['detail'])].filter(v => v !== null).join(': '));
+const named = (p: PlanningRecord, kind: 'model' | 'derivative', id: string): string | null =>
+  rows(p[kind === 'model' ? 'models' : 'derivatives']).some(r => r[`${kind}Id`] === id) ? nameOf(p, kind, id) : null;
+// "derivative:<id>:min" reads as "<car name>, minimum"; an id with no known name is hidden.
+function constraintLabel(id: string, p: PlanningRecord): string | null {
+  if (id === 'budget') return 'Budget';
+  const parts = id.split(':'); const edge = ({ min: 'minimum', max: 'maximum' } as Record<string, string>)[parts[parts.length - 1]];
+  const who = parts.length >= 2 && (parts[0] === 'derivative' || parts[0] === 'model' || parts[0] === 'lead-time')
+    ? named(p, parts[0] === 'model' ? 'model' : 'derivative', parts[0] === 'lead-time' ? parts.slice(1).join(':') : parts.slice(1, edge ? -1 : undefined).join(':')) : null;
+  return !who ? null : parts[0] === 'lead-time' ? `${who}, lead time` : edge ? `${who}, ${edge}` : who;
+}
+const constraints = (v: unknown, p: PlanningRecord): string[] => rows(v).map(c => {
+  const id = shown(c['id']); const label = typeof id === 'string' ? constraintLabel(id, p) : null;
+  return [label, shown(c['detail'])].filter(v => v !== null).join(': ');
+}).filter(line => line !== '');
+const constraintNames = (v: unknown, p: PlanningRecord): string[] => strings(v).map(id => constraintLabel(id, p)).filter((l): l is string => l !== null);
+// Spend arrives in minor units; GBP shows as whole pounds.
+const spend = (plan: PlanningRecord): string | null => {
+  const v = plan['spendMinor']; const cur = shown(plan['currency']);
+  return typeof v !== 'number' || !Number.isFinite(v) ? null : cur === null || cur === 'GBP' ? pounds(v) : `${(v / 100).toLocaleString('en-GB')} ${cur}`;
+};
+// Released stock ids are opaque, so they collapse into one total; new orders and inbound supply keep a plain name.
+function riskSources(risk: PlanningRecord, p: PlanningRecord): PlanningFact[] {
+  const totals = new Map<string, number>();
+  for (const r of rows(risk['bySource'])) {
+    const id = String(r['sourceId']); const at = id.indexOf(':'); const kind = id.slice(0, at); const ref = id.slice(at + 1);
+    const label = kind === 'order' ? `New order: ${nameOf(p, 'derivative', ref)}` : kind === 'supply' ? 'Confirmed inbound from Production' : 'Released cars with no matching request';
+    totals.set(label, (totals.get(label) ?? 0) + (whole(r['quantity']) ? r['quantity'] : 0));
+  }
+  return [...totals].map(([label, value]) => ({ label, value }));
+}
 function metrics(plan: PlanningRecord): PlanningFact[] {
   if (plan['status'] !== 'feasible') return [];
   const coverage = field(plan, 'expectedAcceptableCoverage'); const risk = field(plan, 'unallocatedStockRisk');
   return [{ label: 'Acceptable coverage before renewal', value: `${coverage['covered']} of ${coverage['total']}` },
     { label: 'Unallocated-stock risk', value: `${risk['quantity']} of ${risk['totalSupply']}` },
-    { label: `Spend (${shown(plan['currency']) ?? 'currency not supplied'} minor units)`, value: shown(plan['spendMinor']) },
+    { label: 'Spend', value: spend(plan) },
     { label: 'Vehicles in this order', value: shown(plan['orderQuantity']) }];
 }
 function editors(plan: PlanDto, p: PlanningRecord): { editors: ConstraintEditor[]; unsupported: string[] } {
@@ -133,7 +162,7 @@ function alternative(a: PlanningRecord, p: PlanningRecord): PlanAlternative {
   const feasible = a['status'] === 'feasible';
   return { label: a['kind'] === 'zero-new-orders-baseline' ? 'No new orders' : a['kind'] === 'next-best-distinct-feasible' ? 'Next best plan' : String(a['kind'] ?? 'Alternative'),
     status: typeof a['status'] === 'string' ? a['status'] : 'unavailable', same: a['identicalToRecommendation'] === true,
-    lines: feasible && quantities(a['quantities']) ? lines(a['quantities'], p) : [], facts: feasible ? metrics(a) : [], conflicts: constraints(a['conflicts']) };
+    lines: feasible && quantities(a['quantities']) ? lines(a['quantities'], p) : [], facts: feasible ? metrics(a) : [], conflicts: constraints(a['conflicts'], p) };
 }
 export function projectPlan(input: unknown): PlanningResult<PlanView> {
   if (!record(input) || input['status'] !== 'ok') return record(input) && text(input['status']) ? input as unknown as PlanningResult<PlanView> : bad();
@@ -150,7 +179,7 @@ export function projectPlan(input: unknown): PlanningResult<PlanView> {
   const comparedIds = active ? [...new Set([...active.quantities, ...plan.quantities].map(q => q.derivativeId))] : [];
   const comparison = active ? [
     { label: 'Vehicles ordered', current: shown(active['orderQuantity']), preview: shown(plan['orderQuantity']) },
-    { label: 'Spend (minor units)', current: shown(active['spendMinor']), preview: shown(plan['spendMinor']) },
+    { label: 'Spend', current: spend(active), preview: spend(plan) },
     { label: 'Acceptable coverage', current: active.status === 'feasible' ? `${field(active, 'expectedAcceptableCoverage')['covered']} of ${field(active, 'expectedAcceptableCoverage')['total']}` : null,
       preview: feasible ? `${coverage['covered']} of ${coverage['total']}` : null },
     { label: 'Unallocated-stock risk', current: active.status === 'feasible' ? `${field(active, 'unallocatedStockRisk')['quantity']} of ${field(active, 'unallocatedStockRisk')['totalSupply']}` : null,
@@ -163,18 +192,17 @@ export function projectPlan(input: unknown): PlanningResult<PlanView> {
     state: empty ? 'empty' : plan.status,
     title: !feasible ? 'No plan meets these limits' : empty ? 'No saved demand to plan for yet' : order === 0 ? 'No new order recommended' : `Order ${order} vehicles`,
     message: value.preview ? typeof value['message'] === 'string' ? value['message'] : 'Preview only. Nothing is saved, published or ordered.' : 'Nothing is ordered until Production confirms.',
-    forecast: forecast === 'expressed-saved-demand' ? 'Expressed demand (deterministic baseline)' : String(forecast ?? 'Source not supplied'),
+    forecast: forecast === 'expressed-saved-demand' ? 'Expressed demand' : String(forecast ?? 'Source not supplied'),
     forecastNote: forecast === 'expressed-saved-demand' ? 'Built from what employees have saved and confirmed they need. It is not a prediction.' : null,
-    facts: [{ label: 'Plan for', value: plan.asOf }, { label: 'Plan reference', value: plan.planId }, ...Object.entries(plan.versions).map(([key, v]) => ({ label: `${words(key)} version`, value: v }))],
     cars: rows(p['derivatives']).filter(d => text(d['model']) && text(d['derivative']) && text(d['name'])).map(d => ({ model: String(d['model']), derivative: String(d['derivative']), name: String(d['name']) })),
     lines: feasible ? lines(plan.quantities, p) : [], models: feasible ? rows(plan['modelQuantities']).map(r => ({ label: nameOf(p, 'model', r['modelId']), value: shown(r['quantity']) })) : [],
-    metrics: metrics(plan), conflicts: constraints(plan['conflicts']), binding: constraints(plan['bindingConstraints']), limitations: strings(plan['limitations']),
-    unmet: rows(plan['unmetNeeds']).map(n => ({ label: `Renewal ${shown(n['renewalAt']) ?? 'date not supplied'}`, reasons: strings(n['gates']).map(g => gate(g, p)), constraints: strings(n['constraintIds']) })),
+    metrics: metrics(plan), conflicts: constraints(plan['conflicts'], p), binding: constraints(plan['bindingConstraints'], p), limitations: strings(plan['limitations']),
+    unmet: rows(plan['unmetNeeds']).map(n => ({ label: `Renewal ${shown(n['renewalAt']) ?? 'date not supplied'}`, reasons: strings(n['gates']).map(g => gate(g, p)), constraints: constraintNames(n['constraintIds'], p) })),
     alternatives: rows(plan['alternatives']).map(a => alternative(a, p)), editors: edit.editors, unsupportedEditors: edit.unsupported,
     learned: learnedNote, learnedModel: learnedView,
     replan: text(replan['status']) ? words(replan['status']) : null,
     unbound: whole(unbound['count']) && unbound['count'] > 0 ? `${unbound['count']} cars left out of this plan${strings(unbound['models']).length ? ': ' + strings(unbound['models']).join(', ') : ''}.` : null,
-    riskSources: rows(risk['bySource']).map(r => ({ label: String(r['sourceId']), value: shown(r['quantity']) })), comparison,
+    riskSources: riskSources(risk, p), comparison,
     canSubmit: feasible && !empty && !value.preview && typeof order === 'number' && order > 0 && plan.quantities.some(q => q.quantity > 0),
   } };
 }

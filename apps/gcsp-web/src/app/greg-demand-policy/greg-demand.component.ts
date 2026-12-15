@@ -24,9 +24,13 @@ export class GregDemandComponent {
   readonly id = `gcsp-greg-demand-${++sequence}`;
   readonly meta = computed(() => {
     const d = this.view().demand;
-    return d ? [{ label: 'As of', value: this.time(d.asOf) }, { label: 'Policy versions', value: d.versions.policy.join(', ') || 'None supplied' },
-      { label: 'Brief versions', value: d.versions.brief.join(', ') || 'None yet' }, { label: 'Projection reference', value: d.projectionVersion },
-      { label: 'Revision', value: d.versions.revision }, ...(d.versions.clock === undefined ? [] : [{ label: 'Clock version', value: d.versions.clock }])] : [];
+    return d ? [{ label: 'As of', value: this.time(d.asOf) }] : [];
+  });
+  readonly technical = computed(() => {
+    const d = this.view().demand;
+    return d ? [{ label: 'Policy versions', value: d.versions.policy.join(', ') || 'None supplied' }, { label: 'Brief versions', value: d.versions.brief.join(', ') || 'None yet' },
+      { label: 'Projection reference', value: d.projectionVersion }, { label: 'Revision', value: d.versions.revision },
+      ...(d.versions.clock === undefined ? [] : [{ label: 'Clock version', value: d.versions.clock }])] : [];
   });
   readonly headline = computed(() => {
     const d = this.view().demand;

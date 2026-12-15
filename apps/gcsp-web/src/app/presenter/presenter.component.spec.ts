@@ -265,7 +265,7 @@ describe('FUCQ-450 registered presenter route and deliberate controls', () => {
   it('P27 restores the basic console, day bar and Main confirmation without preparing on Cancel', async () => {
     await enter(); page.advanced.set(false); harness.detectChanges();
     expect(root().querySelector('.gcsp-console')).not.toBeNull(); expect(root().querySelector('.gcsp-console-week [aria-current="date"]')?.textContent).toBe('Mon 16');
-    button('Start again').click(); harness.detectChanges(); expect(text()).toContain('Day 1, cars cleared. Preferences kept.'); expect(document.activeElement).toBe(button('Confirm'));
+    button('Start again').click(); harness.detectChanges(); expect(text()).toContain('Day 1, cars cleared, everyone back to their starting point.'); expect(document.activeElement).toBe(button('Confirm'));
     expect(client.prepareReset).toHaveBeenCalledWith(expect.objectContaining({ scenarioId: 'main-successful-journey', expectedRunId: 'run-1' })); expect(client.submit).not.toHaveBeenCalled();
     button('Cancel').click(); harness.detectChanges(); expect(document.activeElement).toBe(button('Start again')); expect(client.submit).not.toHaveBeenCalled();
     expect(root().querySelector('.gcsp-console-release')?.textContent).toContain("Today's release"); expect(text()).toContain('Car suitability'); expect(text()).toContain('What happened');

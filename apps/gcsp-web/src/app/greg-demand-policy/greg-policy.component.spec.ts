@@ -96,7 +96,7 @@ describe('Greg policy screen', () => {
     button('Refresh demand and policy').click(); expect(store.refresh).toHaveBeenCalledOnce(); expect(store.retryPublication).not.toHaveBeenCalled();
     state.update(v => ({ ...v, canRetry: true })); fixture.detectChanges(); button('Retry original publication').click(); expect(store.retryPublication).toHaveBeenCalledOnce();
     state.update(v => ({ ...v, uncertain: true, canRetry: false, message: 'Activation retry outcome unknown.' })); fixture.detectChanges(); expect(text()).toContain('Policy saved, activation not confirmed');
-    state.update(v => ({ ...v, publication: null })); fixture.detectChanges(); expect(text()).toContain('Publication outcome unknown'); expect(text()).toContain('command-1'); expect(text()).toContain('Do not create another publication.');
+    state.update(v => ({ ...v, publication: null })); fixture.detectChanges(); expect(text()).toContain('Publication outcome unknown'); expect(text()).not.toContain('command-1'); expect(text()).toContain('Do not create another publication.');
     state.update(v => ({ ...v, uncertain: false, retainedCommand: null, publication: { ...publication(), activation: undefined } })); fixture.detectChanges(); expect(text()).toContain('The save was accepted. This response does not confirm which policy is active.');
     state.update(v => ({ ...v, publication: { ...publication(), activation: { status: 'active', policyVersion: 'later-policy', asOf: at, publishedVersionActive: false } } })); fixture.detectChanges(); expect(text()).toContain('Policy saved, a later policy is active');
   });

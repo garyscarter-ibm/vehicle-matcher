@@ -88,7 +88,7 @@ test('FUCQ-561: presenter console follows the actual signed-in release, inspecti
       assert.equal(await presenter.locator('.gcsp-console h1').count(), 1);
       await presenter.getByRole('button', { name: 'Start again', exact: true }).click();
       const confirmation = presenter.getByRole('group', { name: 'Start again?', exact: true });
-      await confirmation.getByText('Day 1, cars cleared. Preferences kept.', { exact: true }).waitFor();
+      await confirmation.getByText('Day 1, cars cleared, everyone back to their starting point.', { exact: true }).waitFor();
       assert.equal(await confirmation.getByRole('button', { name: 'Confirm', exact: true })
         .evaluate((node) => node === document.activeElement), true);
       await presenter.setViewportSize({ width: 375, height: 812 });
