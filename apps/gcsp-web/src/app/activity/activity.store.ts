@@ -105,10 +105,11 @@ export class ActivityStore {
     });
   }
 
-  async refresh(): Promise<void> {
+  /** Silent keeps the current content on screen and swaps it only when the new read arrives. */
+  async refresh(silent = false): Promise<void> {
     const scope = this.scope();
     if (!scope || this.disposed || this.view().pending) return;
-    await this.load(scope, 'Refreshing activity.');
+    await this.load(scope, silent ? '' : 'Refreshing activity.', silent);
   }
 
   async signIn(): Promise<void> {
@@ -164,7 +165,7 @@ export class ActivityStore {
     return { ...base, phase: 'auth-required', message: 'Sign in again to view your Buddy activity.' };
   }
 
-  private async load(scope: EmployeeScope, message = ''): Promise<void> {
+  private async load(scope: EmployeeScope, message = '', silent = false): Promise<void> {
     if (this.disposed || !this.isCurrentScope(scope)) return;
     this.readAbort?.abort();
     const controller = new AbortController();
@@ -173,13 +174,14 @@ export class ActivityStore {
     const key = keyOf(scope);
     const previous = this.snapshot();
     const retry = previous.scopeKey === key ? previous.retry : null;
-    this.setSnapshot({ scopeKey: key, phase: 'loading', projection: null, offerDisplay: null, message, pending: false, retry });
+    if (!silent) this.setSnapshot({ scopeKey: key, phase: 'loading', projection: null, offerDisplay: null, message, pending: false, retry });
 
     let result: ActivityResult<ActivityProjection>;
     try { result = await this.client.readActivity({ signal: controller.signal }); }
     catch { result = { status: 'unavailable', code: 'activity-read-failed' }; }
     if (!this.isCurrentRead(generation, controller, scope)) return;
     if (result.status !== 'ok') {
+      if (silent && ['unavailable', 'conflict', 'stale-version'].includes(result.status)) return;
       this.applyReadFailure(key, result, retry);
       return;
     }
@@ -200,6 +202,8 @@ export class ActivityStore {
       if (!this.isCurrentRead(generation, controller, scope)) return;
     }
 
+    // A command started during a silent read owns the snapshot.
+    if (silent && (this.snapshot().pending || this.commandAbort)) return;
     if (offerDisplay) projection = this.withCurrentOfferState(projection, offerDisplay);
 
     let nextRetry = retry;

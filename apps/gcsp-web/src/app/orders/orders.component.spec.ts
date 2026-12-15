@@ -40,7 +40,8 @@ describe('native employee order progress screen', () => {
       { provide: OrdersClient, useValue: client }, { provide: AuthPort, useValue: { state, signIn } }] }).compileComponents();
   });
   afterEach(() => { fixture?.destroy(); TestBed.resetTestingModule(); vi.restoreAllMocks(); });
-  async function settled() { await vi.waitFor(() => expect(fixture.componentInstance.state()?.phase).toBe('settled')); await fixture.whenStable(); fixture.detectChanges(); }
+  // A silent reread keeps phase 'settled', so also let the mocked reads resolve.
+  async function settled() { await vi.waitFor(() => expect(fixture.componentInstance.state()?.phase).toBe('settled')); await new Promise<void>((resolve) => setTimeout(resolve, 0)); await fixture.whenStable(); fixture.detectChanges(); }
   async function commandSettled() { await vi.waitFor(() => { expect(fixture.componentInstance.action().result).not.toBeNull(); expect(fixture.componentInstance.action().busy).toBe(false); }); await settled(); }
   async function render() { fixture = TestBed.createComponent(OrdersComponent); fixture.detectChanges(); await settled(); }
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
@@ -382,6 +383,15 @@ describe('native employee order progress screen', () => {
     expect(client.readOrders).toHaveBeenCalledTimes(2); expect(client.execute).not.toHaveBeenCalled(); expect(focus).not.toHaveBeenCalled();
   });
 
+  it('keeps the order on screen during an automatic reread and shows the new data once it arrives', async () => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible'); await render();
+    const before = await client.readStages.mock.results[0].value; let release!: (value: unknown) => void;
+    client.readStages.mockImplementationOnce(() => new Promise((resolve) => { release = resolve; }));
+    document.dispatchEvent(new Event('visibilitychange')); await vi.waitFor(() => expect(client.readStages).toHaveBeenCalledTimes(2)); fixture.detectChanges();
+    expect(fixture.componentInstance.state()?.phase).toBe('settled'); expect(text()).not.toContain('Loading your order'); expect(text()).toContain('BMW i4 eDrive40');
+    release(ok({ ...before.value, currentStage: 'Ordering', nextStep: 'Ordering your car' })); await vi.waitFor(() => expect(fixture.componentInstance.refreshMessage()).toBe('Order progress updated.'));
+    fixture.detectChanges(); expect(text()).not.toContain('Loading your order'); expect(text()).toContain('BMW i4 eDrive40');
+  });
   it.each(['stages', 'documents', 'appointment', 'returnPlan'] as const)('announces the exact message in the existing region only after changed ready %s settles', async (resource) => {
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
     await render(); expect(text()).not.toContain('Order progress updated.');

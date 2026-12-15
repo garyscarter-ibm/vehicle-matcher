@@ -428,6 +428,23 @@ describe('native employee account screen', () => {
     expect(client.startJourney).not.toHaveBeenCalled(); expect(client.saveNotificationEmail).not.toHaveBeenCalled();
   });
 
+  it('keeps the account on screen during an automatic refresh and swaps in the new data when it arrives', async () => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const component = await mount(); const title = root().querySelector('.gcsp-vehicle-title'); const read = deferred<AccountResult<AccountProjection>>();
+    client.readAccount.mockReturnValueOnce(read.promise);
+    document.dispatchEvent(new Event('visibilitychange')); await settle();
+    expect(component.loading()).toBe(false); expect(text()).not.toContain('Loading your account'); expect(component.projection()).toEqual(account); expect(root().querySelector('.gcsp-vehicle-title')).toBe(title);
+    const renamed = (item: any) => ({ ...item, model: '330e Touring' });
+    read.resolve({ status: 'ok', value: { ...account, contracts: account.contracts!.map(renamed), currentContract: renamed(account.currentContract) } }); await settle();
+    expect(root().querySelector('.gcsp-vehicle-title')?.textContent).toContain('330e'); expect(text()).not.toContain('Loading your account');
+  });
+  it('keeps the last good account when an automatic refresh fails', async () => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const component = await mount(); client.readAccount.mockRejectedValueOnce(new Error('offline'));
+    document.dispatchEvent(new Event('visibilitychange')); await settle();
+    expect(component.projection()).toEqual(account); expect(root().querySelector('h1')?.textContent).toBe('Your cars'); expect(text()).not.toContain('Your account is unavailable');
+  });
+
   it.each([{ label: 'Buddy history', content: '3 cars checked, 1 suitable.' }, { label: 'View held offer', content: 'BMW i4' }])('preserves the real $label drawer and focus until it closes before refreshing the account', async ({ label, content }) => {
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible'); readyBuddy();
     await mount(); const child = fixture.debugElement.query(By.directive(AccountBuddyComponent)).componentInstance;

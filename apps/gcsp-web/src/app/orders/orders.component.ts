@@ -183,10 +183,10 @@ export class OrdersComponent implements OnDestroy {
   }
   private async autoRefresh(): Promise<void> {
     const state = this.controller.state; const context = this.contextKey(); const requested = this.params().get('orderUuid');
-    if (this.disposed || !context || state.phase !== 'settled' || this.action().busy || this.action().review) return;
+    if (this.disposed || !context || state.phase !== 'settled' || this.action().busy || this.action().review || this.controller.reading) return;
     const before = this.progressKey(state); const epoch = ++this.refreshEpoch;
     this.refreshMessage.set('');
-    await this.controller.refresh();
+    await this.controller.refresh(true);
     if (this.disposed || epoch !== this.refreshEpoch || context !== this.contextKey() || requested !== this.params().get('orderUuid')) return;
     const after = this.progressKey(this.controller.state);
     if (after !== null && after !== before) this.refreshMessage.set('Order progress updated.');

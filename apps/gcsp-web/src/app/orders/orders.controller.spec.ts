@@ -244,6 +244,25 @@ describe('injected read-only orders orchestration', () => {
     expect(reads.readStages.mock.calls.map(([id]) => id)).toEqual([identity.orderUuid]);
   });
 
+  it('keeps the settled state untouched during a silent refresh and publishes once when it completes', async () => {
+    const reads = port(); const host = setup(reads); await host.controller.load(identity.orderUuid);
+    const settled = host.controller.state; const publications = host.changes.length; const next = deferred<LifecycleResult<OrderStages>>();
+    reads.readStages.mockImplementationOnce(() => next.promise);
+    const silent = host.controller.refresh(true); await vi.waitFor(() => expect(reads.readStages).toHaveBeenCalledTimes(2));
+    expect(host.controller.state).toBe(settled); expect(host.changes).toHaveLength(publications); expect(host.controller.reading).toBe(true);
+    next.resolve(ok(stages({ currentStage: 'Ordering' }))); await silent;
+    expect(host.changes).toHaveLength(publications + 1); expect(host.controller.state.phase).toBe('settled');
+    expect(host.controller.state.projection?.stages.value?.currentStage).toBe('Ordering');
+  });
+
+  it('keeps the last good order list when a silent list read fails', async () => {
+    const reads = port(); const host = setup(reads); await host.controller.load(identity.orderUuid);
+    reads.readOrders.mockResolvedValueOnce({ status: 'unavailable' } as OrdersListReadResult);
+    await host.controller.refresh(true);
+    expect(host.controller.state.phase).toBe('settled'); expect(host.controller.state.orders?.status).toBe('ok');
+    expect(host.controller.state.projection?.selection.order?.orderUuid).toBe(identity.orderUuid);
+  });
+
   it('uses a new generation for a same-order refresh and drops late lifecycle success or rejection', async () => {
     const oldStages = deferred<LifecycleResult<OrderStages>>();
     const oldPlan = deferred<LifecycleResult<OrderReturnPlan>>();

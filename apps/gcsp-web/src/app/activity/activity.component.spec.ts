@@ -101,6 +101,17 @@ describe('native employee activity view', () => {
     expect(client.command).not.toHaveBeenCalled();
   });
 
+  it('keeps the activity on screen during an automatic reread and shows the new data once it arrives', async () => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    const fixture = await mount(); const root = fixture.nativeElement as HTMLElement; const before = root.textContent;
+    let release!: (value: ActivityResult<ActivityProjection>) => void; const calls = client.readActivity.mock.calls.length;
+    client.readActivity.mockReturnValueOnce(new Promise((resolve) => { release = resolve; }));
+    document.dispatchEvent(new Event('visibilitychange')); await vi.waitFor(() => expect(client.readActivity).toHaveBeenCalledTimes(calls + 1)); fixture.detectChanges();
+    expect(fixture.componentInstance.view().phase).toBe('ready'); expect(root.textContent).toBe(before); expect(root.textContent).not.toContain('Refreshing activity.');
+    release(ok(projection({ state: 'paused', permission: { searchConsent: false, holdConsent: false, paused: true, permissionVersion: 7, canSearch: false, canHold: false } })));
+    await vi.waitFor(() => { fixture.detectChanges(); expect(root.textContent).not.toBe(before); }); expect(fixture.componentInstance.view().phase).toBe('ready');
+  });
+
   it('keeps a past-dated active offer open, uses its London deadline, and links with the exact server id', async () => {
     client.readActivity.mockResolvedValueOnce(ok(projection({ currentOffer: offer('active', 'offer-current-7f96'),
       state: 'offer', offers: [offer('active', 'offer-current-7f96')] })));

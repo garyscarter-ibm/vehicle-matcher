@@ -27,6 +27,8 @@ interface ReadGeneration {
   appointment: LifecycleResult<OrderAppointment> | null;
   returnPlan: LifecycleResult<OrderReturnPlan> | null;
   settled: boolean;
+  /** Silent: publishes once, when complete, dropped if its list or snapshot read fails. */
+  readonly silent: boolean;
 }
 
 const sameContext = (a: OrdersReadContext, b: OrdersReadContext | null): boolean => !!b
@@ -52,6 +54,7 @@ function snapshotForProjection(result: OrdersSnapshotReadResult | null): Lifecyc
 /** Read orchestration only. The host must notify contextChanged promptly on auth/account changes. */
 export class OrdersController {
   private current: ReadGeneration | null = null;
+  private last: ReadGeneration | null = null;
   private disposed = false;
   private value: OrdersControllerState = inactive('inactive');
 
@@ -61,7 +64,10 @@ export class OrdersController {
 
   get state(): OrdersControllerState { return this.value; }
 
-  load(orderUuid?: string): Promise<void> {
+  /** True while any generation is still reading, including a silent one the state does not show. */
+  get reading(): boolean { return !!this.current && !this.current.settled; }
+
+  load(orderUuid?: string, silent = false): Promise<void> {
     if (this.disposed) return Promise.resolve();
     this.cancelReads();
     const supplied = this.readContext();
@@ -70,24 +76,24 @@ export class OrdersController {
     const context: OrdersReadContext = Object.freeze({ subject: supplied.subject, environmentId: supplied.environmentId,
       runId: supplied.runId, employeeId: supplied.employeeId, employeeAuthority: supplied.employeeAuthority });
     const generation: ReadGeneration = { context, requestedOrderUuid: orderUuid, abort: new AbortController(),
-      orders: null, snapshot: null, stages: null, documents: null, appointment: null, returnPlan: null, settled: false };
+      orders: null, snapshot: null, stages: null, documents: null, appointment: null, returnPlan: null, settled: false, silent };
     this.current = generation;
     this.publish(generation);
     return this.readOrder(generation);
   }
 
-  refresh(): Promise<void> { return this.load(this.value.requestedOrderUuid); }
+  refresh(silent = false): Promise<void> { return this.load(this.value.requestedOrderUuid, silent && this.value.phase === 'settled'); }
 
   contextChanged(): void {
     if (this.disposed) return;
-    this.cancelReads();
+    this.cancelReads(); this.last = null;
     this.update(inactive('inactive'));
   }
 
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
-    this.cancelReads();
+    this.cancelReads(); this.last = null;
     this.update(inactive('disposed'));
   }
 
@@ -114,8 +120,17 @@ export class OrdersController {
       appointment: generation.appointment, returnPlan: generation.returnPlan });
   }
 
+  /** A silent read whose list or snapshot failed is dropped, so the last good screen stays. */
+  private dropsLastGood(generation: ReadGeneration): boolean {
+    const last = this.last; if (!last || last.requestedOrderUuid !== generation.requestedOrderUuid || !sameContext(last.context, generation.context)) return false;
+    return (generation.orders?.status === 'unavailable' && last.orders?.status === 'ok') || (generation.snapshot?.status === 'unavailable' && last.snapshot?.status === 'ok');
+  }
+
   private publish(generation: ReadGeneration): void {
     if (!this.isCurrent(generation)) return;
+    if (generation.silent && !generation.settled) return;
+    if (generation.silent && this.dropsLastGood(generation)) { this.current = null; return; }
+    if (generation.settled) this.last = generation;
     this.update({ phase: generation.settled ? 'settled' : 'loading', context: generation.context,
       requestedOrderUuid: generation.requestedOrderUuid, orders: generation.orders, snapshot: generation.snapshot,
       projection: this.project(generation) });

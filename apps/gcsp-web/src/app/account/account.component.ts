@@ -176,6 +176,7 @@ export class AccountComponent implements OnDestroy {
   private generation = 0;
   private disposed = false;
   private reviewedContextVersion: string | null = null;
+  private silentReading = false;
   private opener: HTMLElement | null = null;
   private emailCommand: SaveNotificationEmailCommand | null = null;
   private printFrame: HTMLIFrameElement | null = null;
@@ -201,51 +202,67 @@ export class AccountComponent implements OnDestroy {
     this.loadedScope.set(null); this.projection.set(null); this.accountResult.set(null); this.draft.set(null); this.pendingIntent.set(null);
     this.loading.set(false); this.busy.set(false); this.message.set(null); this.journeyLocked.set(false); this.confirmingDiscard.set(false);
     this.failedImages.set(new Set()); this.email.set(null); this.emailInput.set(''); this.emailBusy.set(false); this.emailLocked.set(false);
-    this.emailMessage.set(''); this.emailError.set(''); this.emailCommand = null; this.reviewedContextVersion = null;
+    this.emailMessage.set(''); this.emailError.set(''); this.emailCommand = null; this.reviewedContextVersion = null; this.silentReading = false;
   }
   private live(generation: number): boolean { return !this.disposed && generation === this.generation && this.scope() === this.loadedScope(); }
   async refresh(): Promise<void> { if (!this.loading() && !this.busy() && !this.emailBusy()) await this.load(true); }
-  private async autoRefresh(): Promise<void> {
-    if (this.disposed || !this.currentScope() || this.loading() || this.busy() || this.emailBusy() || this.previewLoading()
-      || this.emailInput() !== (this.email()?.deliveryEmail ?? '') || this.emailCommand || this.journeyLocked()
-      || this.pendingIntent() || this.confirmingDiscard() || this.selectedRecord() || this.printFrame
-      || this.accountBuddy?.drawerKind() || this.accountBuddy?.pending() || this.accountBuddy?.phase() === 'loading'
+  private autoBlocked(): boolean {
+    return this.disposed || !this.currentScope() || this.loading() || this.busy() || this.emailBusy() || this.previewLoading()
+      || this.emailInput() !== (this.email()?.deliveryEmail ?? '') || !!this.emailCommand || this.journeyLocked()
+      || !!this.pendingIntent() || this.confirmingDiscard() || !!this.selectedRecord() || !!this.printFrame
+      || !!this.accountBuddy?.drawerKind() || !!this.accountBuddy?.pending() || this.accountBuddy?.phase() === 'loading'
       || this.brief.loading() || this.brief.queuePending() || this.brief.queueNeedsReview() || this.brief.fullDirty()
       || this.brief.fullBusy() || this.brief.buddyResolutionRequired() || this.brief.previewLoading()
-      || this.brief.openCategory() || this.brief.pendingRemoval()) return;
+      || !!this.brief.openCategory() || !!this.brief.pendingRemoval();
+  }
+  private async autoRefresh(): Promise<void> {
+    if (this.silentReading || this.autoBlocked()) return;
     const reviewed = this.reviewedContextVersion;
-    const read = this.load(false); const generation = this.generation;
+    const read = this.load(false, true); const generation = this.generation;
     await read;
     // A native signal is not a review. Keep only an existing grant for this exact context.
     if (this.live(generation) && reviewed !== null && this.projection()?.contextVersion === reviewed) this.reviewedContextVersion = reviewed;
   }
   async choicesBack(): Promise<void> { this.pendingIntent.set(null); await this.refresh(); this.focus('h1'); }
   async choicesContinue(): Promise<void> { if (this.currentScope()) await this.router.navigateByUrl('/stock'); }
-  private async load(reviewed: boolean): Promise<void> {
+  private async load(reviewed: boolean, silent = false): Promise<void> {
     const scope = this.scope(); if (!scope || this.disposed) return;
-    this.invalidate(); this.loadedScope.set(scope); this.loading.set(true);
+    // A silent read keeps the screen and last good data; only an arrived read replaces them.
+    if (silent) { this.generation++; this.controller.abort(); this.controller = new AbortController(); this.silentReading = true; }
+    else { this.invalidate(); this.loadedScope.set(scope); this.loading.set(true); }
     const generation = this.generation; const options = { signal: this.controller.signal };
     try {
       const [account, draft] = await Promise.all([this.client.readAccount(options), this.client.readDraft(options)]);
       if (!this.live(generation)) return;
-      this.accountResult.set(account); this.draft.set(draft);
-      this.projection.set(account.status === 'ok' ? account.value : null);
+      if (silent) {
+        if (account.status !== 'ok' || this.autoBlocked()) return;
+        this.accountResult.set(account); this.projection.set(account.value); this.reviewedContextVersion = null;
+        if (draft.status === 'ok' || draft.status === 'not-found') this.draft.set(draft);
+      } else {
+        this.accountResult.set(account); this.draft.set(draft);
+        this.projection.set(account.status === 'ok' ? account.value : null);
+      }
       if (reviewed && account.status === 'ok') this.reviewedContextVersion = account.value.contextVersion ?? null;
-      if (account.status === 'ok' && account.value.account) { void this.reloadEmail(); void this.reloadPreviews(); }
-    } catch { if (this.live(generation)) this.accountResult.set({ status: 'unavailable', code: 'account-read-failed' }); }
-    finally { if (this.live(generation)) this.loading.set(false); }
+      if (account.status === 'ok' && account.value.account) {
+        if (silent) await Promise.all([this.reloadEmail(true), this.reloadPreviews(true)]);
+        else { void this.reloadEmail(); void this.reloadPreviews(); }
+      }
+    } catch { if (!silent && this.live(generation)) this.accountResult.set({ status: 'unavailable', code: 'account-read-failed' }); }
+    finally { if (this.live(generation)) { this.loading.set(false); this.silentReading = false; } }
   }
-  async reloadPreviews(): Promise<void> {
+  async reloadPreviews(silent = false): Promise<void> {
     if (!this.currentScope() || this.previewLoading()) return;
-    const generation = this.generation; this.previewLoading.set(true);
-    this.offers.set(null); this.orders.set(null); this.orderSnapshot.set(null);
+    const generation = this.generation;
+    if (!silent) { this.previewLoading.set(true); this.offers.set(null); this.orders.set(null); this.orderSnapshot.set(null); }
     const options = { signal: this.controller.signal };
     const safe = async <T>(read: () => Promise<T>): Promise<T | AccountFailure> => { try { return await read(); } catch { return { status: 'unavailable' }; } };
+    // Silent: a failed read never replaces last good data.
+    const keep = (result: { status: string }, current: { status: string } | null) => silent && result.status !== 'ok' && current?.status === 'ok';
     try {
       await Promise.all([
-        (async () => { const offers = await safe(() => this.client.readOffers(options)); if (this.live(generation)) this.offers.set(offers); })(),
-        (async () => { const orders = await safe(() => this.client.readOrders(options)); if (this.live(generation)) this.orders.set(orders); })(),
-        (async () => { const snapshot = await safe(() => this.client.readOrder(options)); if (this.live(generation)) this.orderSnapshot.set(snapshot); })(),
+        (async () => { const offers = await safe(() => this.client.readOffers(options)); if (this.live(generation) && !keep(offers, this.offers())) this.offers.set(offers); })(),
+        (async () => { const orders = await safe(() => this.client.readOrders(options)); if (this.live(generation) && !keep(orders, this.orders())) this.orders.set(orders); })(),
+        (async () => { const snapshot = await safe(() => this.client.readOrder(options)); if (this.live(generation) && !keep(snapshot, this.orderSnapshot())) this.orderSnapshot.set(snapshot); })(),
       ]);
     } finally { if (this.live(generation)) this.previewLoading.set(false); }
   }
@@ -316,15 +333,21 @@ export class AccountComponent implements OnDestroy {
         : pending ? 'Refresh to read the saved state before taking another action.' : stale ? 'Refresh and review your account before trying again.'
           : denied ? 'Refresh your session and account before trying again.' : 'Refresh to recover your saved journey.' });
   }
-  async reloadEmail(): Promise<void> {
-    if (!this.currentScope() || this.emailBusy()) return;
-    const generation = this.generation; this.emailBusy.set(true); this.emailMessage.set('Loading email…');
+  async reloadEmail(silent = false): Promise<void> {
+    if (!this.currentScope() || this.emailBusy() || silent && this.emailLocked()) return;
+    const generation = this.generation; const previous = this.email()?.deliveryEmail ?? '';
+    if (!silent) { this.emailBusy.set(true); this.emailMessage.set('Loading email…'); }
     try {
       const result = await this.client.readNotificationEmail({ signal: this.controller.signal }); if (!this.live(generation)) return;
-      if (result.status === 'ok') { this.email.set(result.value); this.emailInput.set(result.value.deliveryEmail ?? ''); this.emailLocked.set(false); this.emailCommand = null; this.emailMessage.set(''); this.emailError.set(''); }
-      else this.emailFailed(result, true);
-    } catch { if (this.live(generation)) this.emailFailed({ status: 'unavailable' }, true); }
-    finally { if (this.live(generation)) this.emailBusy.set(false); }
+      if (result.status === 'ok') {
+        this.email.set(result.value); this.emailLocked.set(false); this.emailCommand = null; this.emailError.set('');
+        // Silent: keep anything typed while the read ran.
+        if (!silent || this.emailInput() === previous) this.emailInput.set(result.value.deliveryEmail ?? '');
+        if (!silent) this.emailMessage.set('');
+      }
+      else if (!silent) this.emailFailed(result, true);
+    } catch { if (!silent && this.live(generation)) this.emailFailed({ status: 'unavailable' }, true); }
+    finally { if (!silent && this.live(generation)) this.emailBusy.set(false); }
   }
   updateEmail(event: Event): void { this.emailInput.set((event.target as HTMLInputElement).value); }
   async saveEmail(event: Event): Promise<void> {

@@ -90,6 +90,22 @@ describe('component-scoped activity store', () => {
     expect(pending.view().projection?.employeeId).toBe('employee-two');
   });
 
+  it('keeps the current projection during a silent refresh and swaps it when the new read arrives', async () => {
+    await ready();
+    const next = deferred<ActivityResult<ActivityProjection>>(); client.readActivity.mockReturnValueOnce(next.promise);
+    const read = store.refresh(true);
+    expect(store.view().phase).toBe('ready'); expect(store.view().projection?.state).toBe('searching'); expect(store.view().message).toBe('');
+    next.resolve(ok(projection({ state: 'paused' }))); await read;
+    expect(store.view().phase).toBe('ready'); expect(store.view().projection?.state).toBe('paused');
+  });
+
+  it('keeps the last good projection when a silent refresh fails', async () => {
+    await ready();
+    client.readActivity.mockResolvedValueOnce({ status: 'unavailable', code: 'network-detail' });
+    await store.refresh(true);
+    expect(store.view().phase).toBe('ready'); expect(store.view().projection?.state).toBe('searching');
+  });
+
   it('clears a failed reload instead of presenting the previous projection as current', async () => {
     await ready();
     client.readActivity.mockResolvedValueOnce({ status: 'unavailable', code: 'network-detail' });

@@ -87,7 +87,7 @@ export class ActivityComponent implements OnDestroy {
   private readonly stopLiveRefresh = inject(LiveRefreshService).subscribe(() => {
     const view = this.view();
     if (view.pending || view.retryAvailable || !['ready', 'unavailable'].includes(view.phase)) return;
-    return this.store.refresh();
+    return this.store.refresh(true);
   });
 
   async refreshActivity(): Promise<void> {
