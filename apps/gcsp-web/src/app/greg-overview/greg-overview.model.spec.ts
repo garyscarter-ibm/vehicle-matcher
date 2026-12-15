@@ -20,8 +20,9 @@ describe('Greg overview model', () => {
     const [released, placed, accepted, notTaken] = kpisFor(h, rows);
     const total = rows.reduce((n, r) => n + r.released, 0);
     expect(released).toMatchObject({ label: 'Cars released', value: String(total), note: '12 releases since 30 Sep' });
-    const buddy = rows.reduce((n, r) => n + r.buddy, 0);
-    expect(placed.value).toBe(`${Math.round(buddy / total * 100)}%`);
+    const weekly = rows.filter(r => !r.live); const buddy = weekly.reduce((n, r) => n + r.buddy, 0);
+    expect(placed.value).toBe(`${Math.round(buddy / weekly.reduce((n, r) => n + r.released, 0) * 100)}%`);
+    expect(notTaken.value).toBe(String(weekly.reduce((n, r) => n + r.notTaken, 0)));
     expect(placed.note).toBe('Up from 50% to 79%'); expect(placed.positive).toBe(true);
     expect(accepted).toMatchObject({ value: '68%', note: 'Of 229 Buddy offers' });
     expect(notTaken.note).toBe('Down from 6 to 2 a release'); expect(notTaken.positive).toBe(true);

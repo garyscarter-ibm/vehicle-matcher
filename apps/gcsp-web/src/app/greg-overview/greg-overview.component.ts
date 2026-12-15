@@ -12,6 +12,7 @@ const SERIES: readonly StackedBarSeries[] = [
   { key: 'buddy', label: 'Placed by Buddy', colour: '#037493' },
   { key: 'manual', label: 'Chosen manually', colour: '#e76624' },
   { key: 'notTaken', label: 'Not taken', colour: '#c4c9cf' },
+  { key: 'open', label: 'Still to place', colour: '#9fd0dd' },
 ];
 
 @Component({
@@ -28,8 +29,9 @@ export class GregOverviewComponent {
   readonly kpis = computed(() => { const h = this.history(); return h ? kpisFor(h, this.rows()) : []; });
   readonly latest = computed(() => { const date = this.history()?.releases.at(-1)?.date; return date ? shortDay(date) : ''; });
   readonly bars = computed<readonly StackedBar[]>(() => {
+    // Today's unplaced cars are still on offer, not lost, so they get their own series.
     const rows = this.rows(); const lastLive = rows.map(r => r.live).lastIndexOf(true);
-    return rows.map((r, i) => ({ id: r.releaseId, label: shortDay(r.date), values: [r.buddy, r.manual, r.notTaken], live: r.live, marker: i === lastLive ? 'Today' : '' }));
+    return rows.map((r, i) => ({ id: r.releaseId, label: shortDay(r.date), values: r.live ? [r.buddy, r.manual, 0, r.notTaken] : [r.buddy, r.manual, r.notTaken, 0], live: r.live, marker: i === lastLive ? 'Today' : '' }));
   });
   readonly demand = computed<readonly PairedBarRow[]>(() => (this.history()?.demandVsSupply ?? []).map(d => d.wanted > d.released
     ? { label: d.label, first: d.wanted, second: d.released, note: `${d.wanted - d.released} short`, tone: 'bad' as const }

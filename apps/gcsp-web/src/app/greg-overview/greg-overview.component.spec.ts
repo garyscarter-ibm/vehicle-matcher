@@ -43,6 +43,7 @@ describe('Greg history pages', () => {
     expect(text(fixture)).toContain('Today'); expect(text(fixture)).toContain('15 short'); expect(text(fixture)).toContain('Covered'); expect(text(fixture)).toContain('64 declines with a reason');
     expect(root.querySelector('.gcsp-stacked-chart')!.getAttribute('aria-hidden')).toBe('true');
     expect(root.querySelectorAll('.gcsp-stacked table tbody tr')).toHaveLength(12);
+    expect(Array.from(root.querySelectorAll('.gcsp-stacked-legend li'), n => n.textContent)).toContain('Still to place');
     expect(text(fixture)).not.toMatch(/—|demo|synthetic|fictional|example/i);
   });
   it('filters the release list client-side when a period is chosen', async () => {

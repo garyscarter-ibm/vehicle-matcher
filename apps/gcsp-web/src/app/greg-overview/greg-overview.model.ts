@@ -34,10 +34,12 @@ export function kpisFor(history: GregHistory, rows: readonly GregRelease[]): rea
   const first = span[0]; const last = span.at(-1);
   const share = (r: GregRelease) => pct(r.buddy, r.released);
   const many = span.length > 1 && first && last;
+  // Shares and losses count settled releases only; today's cars are still being placed.
+  const settled = weekly.length ? weekly : rows;
   return [
     { label: 'Cars released', value: String(released), note: rows[0] ? `${plural(rows.length, 'release', 'releases')} since ${shortDay(rows[0].date)}` : '', positive: false },
-    { label: 'Placed by Buddy', value: `${pct(sum(rows, r => r.buddy), released)}%`, note: many ? trend(share(first), share(last), '%') : '', positive: !!many && share(last) > share(first) },
+    { label: 'Placed by Buddy', value: `${pct(sum(settled, r => r.buddy), sum(settled, r => r.released))}%`, note: many ? trend(share(first), share(last), '%') : '', positive: !!many && share(last) > share(first) },
     { label: 'First offer accepted', value: `${pct(history.offers.accepted, history.offers.made)}%`, note: `Of ${history.offers.made} Buddy offers`, positive: false },
-    { label: 'Cars not taken', value: String(sum(rows, r => r.notTaken)), note: many ? trend(first.notTaken, last.notTaken, '', ' a release') : '', positive: !!many && last.notTaken < first.notTaken },
+    { label: 'Cars not taken', value: String(sum(settled, r => r.notTaken)), note: many ? trend(first.notTaken, last.notTaken, '', ' a release') : '', positive: !!many && last.notTaken < first.notTaken },
   ];
 }
