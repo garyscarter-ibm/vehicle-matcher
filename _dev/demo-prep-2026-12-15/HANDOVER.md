@@ -49,3 +49,12 @@ Read first: `_dev/demo-prep-2026-12-15/talk-track.md` (run sheet, click path, ta
 - `apps/gcsp-web/e2e/navigation-parity.test.mjs` still expects Greg to land on `/gcsp/greg/plan`.
 - `presenter.client.spec.ts` / `kit/presenter-actions.spec.ts` storage-spy tests fail on this Mac (Node 26, repo pins 24),
   also on the code before these changes.
+
+## 100 cars on hosted dev: status 15 Dec, 18:20
+- Pushed: memory fix (ca21dec81, Woody), 7-line demo-fleet stock, Paula exact same-again, Greg seed at about 100 a release,
+  Greg "Still to place" for today's cars (4ddc04526), presenter writes wait 90 s (fa11f2a77), readiness shows heap (4e75a3285).
+- `plan: standard` in the blueprint (a17c74e15) was NOT applied by Render: readiness says heapMaxMb 371. Render applies
+  plan changes from the dashboard, not blueprint sync. Gary: Render dashboard, gcsp-buddy-dev-api, Settings, Instance type.
+- Live result on Starter: Start again works; first release of 100 gives Paula her exact Touring 320i and Alex a 2 Series
+  Coupe; but the API restarted mid-release on several runs (502 for about a minute). Maximus the Horse is cutting tick memory.
+- Rollback: set `GCSP_SUPPLY_PROVIDER` back to `demo` in render.gcsp-buddy-dev.yaml and push.
