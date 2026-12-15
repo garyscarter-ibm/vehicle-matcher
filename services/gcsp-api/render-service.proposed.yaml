@@ -108,8 +108,9 @@
         value: recommendation
       - key: GCSP_SHUTDOWN_TIMEOUT
         value: 10s
+      # Starter 512 MB: 256 MB heap (busiest 100-car tick keeps about 150 MB live), bounded code cache.
       - key: JAVA_OPTS
-        value: -XX:MaxRAMPercentage=75
+        value: -Xmx256m -XX:ReservedCodeCacheSize=80m -XX:+UseSerialGC
       # Dev composition checked by FUCQ-454 on 2026-11-17 (dispatcher-learnings 12:30, 15:00, 17:10, 17:55):
       # active values for the providers above that are still commented, plus the dedicated dev database.
       - key: GCSP_ACCOUNT_PROVIDER

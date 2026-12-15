@@ -142,7 +142,7 @@ final class Evaluation {
         if (providedStatus != null) return (ObjectNode) provided;
         if (!Js.eqStr(Js.opt(provided, "status"), "ok")) return Outcomes.unavailable("employee-source-unavailable");
         JsonNode raw = provided.get("value");
-        JsonNode source = raw == null ? null : raw.deepCopy();
+        JsonNode source = raw == null ? null : raw.isObject() ? sharedStock((ObjectNode) raw) : raw.deepCopy();
         String[] expected = {context.runId(), context.environmentId(), context.employeeId()};
         String[] names = {"runId", "environmentId", "employeeId"};
         for (int i = 0; i < names.length; i++) if (!Js.eqStr(Js.opt(source, names[i]), expected[i])) return Outcomes.refused();
@@ -273,6 +273,13 @@ final class Evaluation {
                 .s("assurance", "synthetic-scenario").build();
         return new Js.B().s("status", known ? "known" : "unknown").s("value", known ? answered : Js.F.nullNode())
                 .s("provenance", provenance).s("preview", new Js.B().s("kind", "unsaved-draft").s("approved", false).build()).build();
+    }
+
+    /** Copies the provider value except its stock rows, which validateSource only reads and clones car by car. */
+    private static ObjectNode sharedStock(ObjectNode raw) {
+        ObjectNode out = Js.obj();
+        raw.fields().forEachRemaining(e -> out.set(e.getKey(), "stock".equals(e.getKey()) ? e.getValue() : e.getValue().deepCopy()));
+        return out;
     }
 
     private static List<Candidate> validateSource(JsonNode source) {

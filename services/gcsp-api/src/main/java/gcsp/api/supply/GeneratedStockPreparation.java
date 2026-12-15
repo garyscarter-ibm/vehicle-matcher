@@ -190,13 +190,32 @@ public final class GeneratedStockPreparation {
     }
 
     ArrayNode rows(String runId) throws SQLException {
+        return rows(runId, "attributes", null);
+    }
+
+    /** Every generated row with only the facts the release plan reads; full facts are about 50 KB a car. */
+    ArrayNode planRows(String runId) throws SQLException {
+        return rows(runId, "attributes - 'facts' - 'generatedIdentity' - 'release' || jsonb_build_object('facts', "
+                + "jsonb_build_object('sourceNamespace', attributes #> '{facts,sourceNamespace}', 'facts', coalesce(("
+                + "SELECT jsonb_object_agg(key, value) FROM jsonb_each(attributes #> '{facts,facts}') WHERE key IN "
+                + "('plannedRelease', 'confirmedDeliveryWeek', 'generatorVersion', 'policyVersion')), '{}')))", null);
+    }
+
+    /** Complete rows for the named cars only. */
+    ArrayNode rows(String runId, java.util.Collection<String> orderUuids) throws SQLException {
+        return rows(runId, "attributes", orderUuids);
+    }
+
+    private ArrayNode rows(String runId, String projection, java.util.Collection<String> only) throws SQLException {
         ArrayNode rows = F.arrayNode();
         List<ObjectNode> ordered = new ArrayList<>();
         try (Connection c = source.getConnection(); PreparedStatement ps = c.prepareStatement(
-                "SELECT order_uuid, configuration_id, attributes::text FROM stock_cars "
-                        + "WHERE environment_id = ? AND run_id = ? AND attributes->'generatedIdentity' IS NOT NULL")) {
+                "SELECT order_uuid, configuration_id, (" + projection + ")::text FROM stock_cars "
+                        + "WHERE environment_id = ? AND run_id = ? AND attributes->'generatedIdentity' IS NOT NULL"
+                        + (only == null ? "" : " AND order_uuid = ANY(?)"))) {
             ps.setString(1, environmentId);
             ps.setString(2, runId);
+            if (only != null) ps.setArray(3, c.createArrayOf("text", only.toArray(String[]::new)));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     ObjectNode row = (ObjectNode) json(rs.getString(3));

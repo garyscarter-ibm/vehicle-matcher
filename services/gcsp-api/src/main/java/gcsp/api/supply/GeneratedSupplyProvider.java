@@ -9,6 +9,7 @@ import gcsp.api.persistence.RunContext;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -50,8 +51,9 @@ public final class GeneratedSupplyProvider implements SupplyProvider {
             ClockResult ready = preparation.ensure(request);
             if (ready.status() == ClockResult.Status.STALE_RUN) return new ProviderResponse.StaleRun();
             if (!ready.ok()) return unavailable();
-            return pullRows(preparation.rows(request.runId()), request,
+            ProviderResponse planned = pullRows(preparation.planRows(request.runId()), request,
                     expired.computeIfAbsent(request.runId(), ignored -> ConcurrentHashMap.newKeySet()));
+            return planned instanceof ProviderResponse.Ok ok ? withTrancheFacts(ok, preparation, request.runId()) : planned;
         } catch (java.sql.SQLException | RuntimeException failure) {
             return unavailable();
         }
@@ -89,14 +91,7 @@ public final class GeneratedSupplyProvider implements SupplyProvider {
                 ObjectNode window = windows.addObject().put("windowId", fact(entry.getValue().get(0), "plannedRelease")
                         .path("releaseId").asText()).put("availableAt", entry.getKey()).putNull("supplyId");
                 ArrayNode stock = window.putArray("stock");
-                for (JsonNode row : entry.getValue()) {
-                    ObjectNode car = stock.addObject();
-                    for (String key : PullValidator.STOCK_FIELDS) {
-                        if (!"availability".equals(key) && row.has(key)) car.set(key, row.get(key));
-                    }
-                    car.putObject("availability").put("availableUntil", fact(row, "confirmedDeliveryWeek").asText()
-                            + "T00:00:00.000Z");
-                }
+                for (JsonNode row : entry.getValue()) stock.add(car(row));
             });
             Set<String> known = new HashSet<>();
             request.released().forEach(r -> known.addAll(r.orderUuids()));
@@ -124,6 +119,33 @@ public final class GeneratedSupplyProvider implements SupplyProvider {
         } catch (RuntimeException e) {
             return unavailable();
         }
+    }
+
+    /** Already-released cars keep their plan facts (the release checks only their identity); new ones get full rows. */
+    private static ProviderResponse withTrancheFacts(ProviderResponse.Ok ok, GeneratedStockPreparation preparation, String runId)
+            throws java.sql.SQLException {
+        JsonNode ids = ok.value().path("tranche").path("orderUuids");
+        if (!ids.isArray() || ids.isEmpty()) return ok;
+        Set<String> wanted = new HashSet<>();
+        ids.forEach(id -> wanted.add(id.asText()));
+        Map<String, JsonNode> full = new HashMap<>();
+        for (JsonNode row : preparation.rows(runId, wanted)) full.put(row.path("orderUuid").asText(), row);
+        if (!full.keySet().equals(wanted)) return unavailable();
+        ArrayNode stock = (ArrayNode) ok.value().path("stock");
+        for (int i = 0; i < stock.size(); i++) {
+            JsonNode row = full.get(stock.get(i).path("orderUuid").asText());
+            if (row != null) stock.set(i, car(row));
+        }
+        return ok;
+    }
+
+    private static ObjectNode car(JsonNode row) {
+        ObjectNode car = F.objectNode();
+        for (String key : PullValidator.STOCK_FIELDS) {
+            if (!"availability".equals(key) && row.has(key)) car.set(key, row.get(key));
+        }
+        car.putObject("availability").put("availableUntil", fact(row, "confirmedDeliveryWeek").asText() + "T00:00:00.000Z");
+        return car;
     }
 
     static JsonNode fact(JsonNode row, String key) { return row.path("facts").path("facts").path(key).path("value"); }

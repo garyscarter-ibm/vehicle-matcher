@@ -65,7 +65,8 @@ public final class RecommendationCandidates implements EligibleCandidates {
             for (JsonNode decision : value.get("decisions")) {
                 JsonNode score = decision.get("score");
                 ObjectNode quote = Js.obj();
-                for (String key : QUOTE) quote.set(key, decision.get(key).deepCopy());
+                // The outcome is built for this call and dropped, so quotes share its nodes instead of cloning each snapshot.
+                for (String key : QUOTE) quote.set(key, decision.get(key));
                 decisions.add(new Decision(decision.get("orderUuid").textValue(), decision.get("gateStatus").textValue(),
                         score.isNull() ? null : score.doubleValue(), decision.get("reasons").deepCopy(),
                         decision.get("blockers").deepCopy(), decision.get("unknowns").deepCopy(),

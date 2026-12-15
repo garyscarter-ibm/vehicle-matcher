@@ -60,7 +60,8 @@ public final class Canonical {
             for (String name : new TreeSet<>(iterable(n))) {
                 if (!first) sb.append(',');
                 first = false;
-                sb.append(new TextNode(name)).append(':');
+                quote(name, sb);
+                sb.append(':');
                 write(n.get(name), sb, flush);
             }
             sb.append('}');
@@ -71,10 +72,40 @@ public final class Canonical {
                 write(n.get(i), sb, flush);
             }
             sb.append(']');
+        } else if (n.isTextual()) {
+            quote(n.textValue(), sb);
+        } else if (n.isInt() || n.isLong()) {
+            sb.append(n.longValue());
+        } else if (n.isBoolean() || n.isNull()) {
+            sb.append(n.isNull() ? "null" : n.booleanValue() ? "true" : "false");
         } else {
             sb.append(n);
         }
     }
+
+    /** Jackson's default string escaping, written directly: toString() built a serializer per scalar. */
+    static void quote(String s, StringBuilder sb) {
+        sb.append('"');
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '"' -> sb.append("\\\"");
+                case '\\' -> sb.append("\\\\");
+                case '\n' -> sb.append("\\n");
+                case '\r' -> sb.append("\\r");
+                case '\t' -> sb.append("\\t");
+                case '\b' -> sb.append("\\b");
+                case '\f' -> sb.append("\\f");
+                default -> {
+                    if (c < 0x20) sb.append("\\u00").append(HEX[c >> 4]).append(HEX[c & 0xF]);
+                    else sb.append(c);
+                }
+            }
+        }
+        sb.append('"');
+    }
+
+    private static final char[] HEX = "0123456789ABCDEF".toCharArray();
 
     private static java.util.List<String> iterable(JsonNode n) {
         java.util.List<String> names = new java.util.ArrayList<>();

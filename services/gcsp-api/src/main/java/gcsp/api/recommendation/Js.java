@@ -188,6 +188,10 @@ final class Js {
         return indexes;
     }
 
+    static boolean indexKey(String k) {
+        return isIndex(k);
+    }
+
     private static boolean isIndex(String k) {
         if (k.isEmpty() || k.length() > 10 || !k.chars().allMatch(c -> c >= '0' && c <= '9')) return false;
         return (k.equals("0") || k.charAt(0) != '0') && Long.parseLong(k) <= 4294967294L;

@@ -222,15 +222,30 @@ final class Prepare {
                 + "AND h.run_id = s.run_id AND h.order_uuid = s.order_uuid "
                 + "AND (h.state IN " + Buddy.OCCUPYING + " OR h.state = 'allocated')) ORDER BY s.order_uuid LIMIT ?";
         List<EligibleCandidates.Car> pool = new ArrayList<>();
+        Map<JsonNode, JsonNode> shared = new HashMap<>();
         String after = "";
         while (true) {
             List<EligibleCandidates.Car> page = Sql.query(c, sql, rs -> new EligibleCandidates.Car(rs.getString(1),
-                    rs.getString(2), rs.getLong(3), Sql.json(rs.getString(4))), x.environmentId(), x.runId(), after,
-                    CAR_PAGE);
+                    rs.getString(2), rs.getLong(3), share(Sql.json(rs.getString(4)), shared)), x.environmentId(), x.runId(),
+                    after, CAR_PAGE);
             pool.addAll(page);
             if (page.size() < CAR_PAGE) return pool;
             after = page.get(page.size() - 1).orderUuid();
         }
+    }
+
+    /** Node postgres-evidence.js fields: equal per-configuration facts become one read-only tree across the pool. */
+    private static final List<String> SHARED_FACTS = List.of("configurationEvidence", "optionSelection", "options", "colour",
+            "interior", "gearbox");
+
+    private static JsonNode share(JsonNode attributes, Map<JsonNode, JsonNode> shared) {
+        if (attributes.path("facts").path("facts") instanceof ObjectNode facts) {
+            for (String name : SHARED_FACTS) {
+                JsonNode value = facts.get(name);
+                if (value != null) facts.set(name, shared.computeIfAbsent(value, v -> v));
+            }
+        }
+        return attributes;
     }
 
     private static List<Engaged> engagedPage(Connection c, RunContext x, String after) throws SQLException {

@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.nio.charset.StandardCharsets;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -53,6 +54,8 @@ final class Vehicles {
 
     /** Clones only JSON data (objects keep the JS own-key order: integer-like keys first). */
     static JsonNode data(JsonNode value, String field) {
+        // Already-normal data is shared, not cloned: every employee's evaluation re-reads the whole released pool.
+        if (normal(value)) return value;
         if (value != null && (value.isNull() || value.isTextual() || value.isBoolean())) return value;
         if (Js.finite(value)) return value;
         if (value != null && value.isArray()) {
@@ -64,6 +67,22 @@ final class Vehicles {
         ObjectNode out = Js.obj();
         for (Map.Entry<String, JsonNode> e : Js.entries(value)) out.set(e.getKey(), data(e.getValue(), field));
         return out;
+    }
+
+    /** True when data() would return an equal tree: JSON scalars, arrays and objects without index-like keys. */
+    private static boolean normal(JsonNode value) {
+        if (value == null) return false;
+        if (value.isNull() || value.isTextual() || value.isBoolean() || Js.finite(value)) return true;
+        if (value.isArray()) {
+            for (JsonNode item : value) if (!normal(item)) return false;
+            return true;
+        }
+        if (!value.isObject()) return false;
+        for (Iterator<Map.Entry<String, JsonNode>> it = value.fields(); it.hasNext();) {
+            Map.Entry<String, JsonNode> e = it.next();
+            if (Js.indexKey(e.getKey()) || !normal(e.getValue())) return false;
+        }
+        return true;
     }
 
     private static JsonNode provenance(JsonNode value) {

@@ -33,6 +33,6 @@ COPY --chown=0:0 assets/gcsp-vehicle-evidence/ /app/assets/gcsp-vehicle-evidence
 RUN find /app/data/vehicle-evidence /app/assets/gcsp-vehicle-evidence -type d -exec chmod 0555 {} + \
     && find /app/data/vehicle-evidence /app/assets/gcsp-vehicle-evidence -type f -exec chmod 0444 {} +
 USER 1001
-ENV JAVA_OPTS="-XX:MaxRAMPercentage=75"
+ENV JAVA_OPTS="-Xmx256m -XX:ReservedCodeCacheSize=80m -XX:+UseSerialGC"
 # exec keeps java as PID 1 so Render's SIGTERM reaches it and shutdown is graceful.
 CMD ["sh", "-c", "exec java $JAVA_OPTS -jar /app/quarkus-run.jar"]

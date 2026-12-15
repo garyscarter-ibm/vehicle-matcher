@@ -102,8 +102,9 @@ services:
         sync: false
       - key: GCSP_SHUTDOWN_TIMEOUT
         value: 10s
+      # Starter 512 MB: 256 MB heap (busiest 100-car tick keeps about 150 MB live), bounded code cache.
       - key: JAVA_OPTS
-        value: -XX:MaxRAMPercentage=75
+        value: -Xmx256m -XX:ReservedCodeCacheSize=80m -XX:+UseSerialGC
       # FUCQ-456 / FUCQ-434 comment 3629372: this environment's own isolated Java persistence.
       # Supply JDBC jdbc:postgresql://host:5432/db from its own database details;
       # never reuse the retired Node gcsp-db. Flyway owns the gcsp_app schema.
