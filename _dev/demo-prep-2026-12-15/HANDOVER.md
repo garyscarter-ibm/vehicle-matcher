@@ -25,6 +25,7 @@ Read first: `_dev/demo-prep-2026-12-15/talk-track.md` (run sheet, click path, ta
   (`main-successful-journey`) already requests; it has never run on hosted dev.
 - A local trial (generated-stock + Main reset + first release) was started to measure: cars per release, model mix,
   whether Paula and Alex still get offers, time and memory, and whether the hosted `fleet-source.v1` evidence store works.
+- Gary, 15 Dec: "If it works, switch live to 100 cars." No further confirmation needed if the trial is go.
 - If the trial is go: change `GCSP_SUPPLY_PROVIDER` to `generated-stock` in `render.gcsp-buddy-dev.yaml` only (the
   evidence paths are already set), push, wait for the API deploy (`/q/health/ready`), Presenter Start again, rehearse the
   full path (scripts in `/tmp/gcsp-demo-prep/rehearsal/final.mjs`, `alex4.mjs`), reset, update the talk track.
