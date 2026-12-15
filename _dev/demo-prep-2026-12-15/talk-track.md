@@ -15,15 +15,15 @@ Presenter, Paula, Alex, Jordan, Greg. Sign-in is a picker of people, no password
 |---|---|---|---|
 | 1 | Presenter | Show the day bar | "This is the scheme's clock. Each morning, new cars are released to employees." |
 | 2 | Paula | Your cars, then **Same again, please!** | "Paula loves the 3 Series Touring. One click: find me the same again." |
-| 3 | Alex | **Body**: Saloon, Touring / Estate. **Fuel**: Petrol. **Done**. Add Comfort and Economy. **Engage Buddy** | "Alex wants something different, and tells Buddy what matters in plain words, not a spec sheet." |
+| 3 | Alex | **Body**: Saloon, Touring / Estate. **Fuel**: Petrol. Tap **Economy** and **Comfort** (each defaults to "A bit of both"). **Done**. **Engage Buddy** (it needs 3 categories set; the button says how many more) | "Alex wants something different, and tells Buddy what matters in plain words, not a spec sheet." |
 | 4 | Jordan | Leave Buddy off. Optionally **Start a new order** | "Jordan prefers to choose. Buddy is opt-in; the manual route is still there." |
 | 5 | Presenter | **Release tomorrow's cars**, wait about 10 seconds | "Overnight, six cars are released. Watch what happens." |
 | 6 | Presenter | Allocation counts, then open **Car suitability** | "Buddy checked every car against every engaged employee: scheme, points, eligibility, preferences." |
-| 7 | Paula, Alex | Bell, **View held offer**, **View offer** | "The car is held for them, with a clear deadline. Here's why it suits them and what the tradeoffs are." |
+| 7 | Paula, Alex | **View held offer**, then **View offer** | "The car is held for them, with a clear deadline. Here's why it suits them and what the tradeoffs are." |
 | 8 | Presenter | **What happened**, **View email** | "And they got an email. No one had to log in and race for the car." |
 | 9 | Jordan | Your cars | "Nothing pushed at Jordan, who stays in control." |
-| 10 | Greg | How releases are going | "This is Greg, the ordering lead. Twelve weeks of releases, plus the one we just ran." |
-| 11 | Greg | Next order | "And it says what to order next, and why." |
+| 10 | Greg | **How releases are going** (Greg lands here) | "This is Greg, the ordering lead. Twelve weeks of releases; the bar marked Today is the one we just ran." |
+| 11 | Greg | **Next order** tab | "And it says what to order next, and why. Everything else Greg had is one click away under Cases, policy and detail." |
 
 ## Talk track (inspiration, not a script)
 
@@ -58,3 +58,11 @@ adapters are designed to plug into BMW's own systems; what you saw runs on the s
 - Release shows no offers: open **Car suitability** and talk through the reasons; that is the transparency story.
 - Anything stuck: Presenter **Start again**, then redo steps 2 to 5 (about 3 minutes).
 - Say "the people and history here are a prepared scenario" if asked; the screens deliberately don't label it.
+
+## Verified on live, 15 Dec 12:30
+- Paula, Same again: offered the Touring 320i in Alpine White, "The same model and specification as your current car, as you asked", no tradeoffs.
+- Alex (Saloon/Touring, Petrol, Economy, Comfort): offered the 1 Series Sports Hatch 120 in Frozen Pure Grey, 300 fewer points.
+  Alex's allowance (1,000) rules out the 1,100-point 3 Series, so the Hatch is Buddy's best fit. Say so: "Buddy respects the allowance."
+- Jordan: nothing from Buddy. Greg: 12 weekly bars plus "Today"; Placed by Buddy up from 50% to 79%.
+- Screens no longer blank and jump to the top on the 30-second refresh.
+- Live scenario left reset (Day 1, waiting for preferences).
