@@ -9,7 +9,8 @@
       @else if (auth.state().status === 'loading') { <div gcspLoadingSkeleton label="Checking presenter access" layout="console"></div> }
       @else { <gcsp-status-screen title="Presenter controls unavailable" message="A current presenter login is required." [level]="1" [announcement]="null"><button gcspButton type="button" (click)="retryAuthentication()">Refresh sign-in context</button></gcsp-status-screen> }
     } @else {
-      <section class="gcsp-console-stage" [hidden]="advanced()" [attr.aria-labelledby]="control('headline')">
+      @if (!controls() && reading()) { <div gcspLoadingSkeleton label="Loading presenter controls" layout="console" [hidden]="advanced()"></div> }
+      <section class="gcsp-console-stage" [hidden]="advanced() || (!controls() && reading())" [attr.aria-labelledby]="control('headline')">
         <div class="gcsp-console-text"><h1 [id]="control('headline')">{{ basic().headline }}</h1><p class="gcsp-console-sub">{{ basic().sub }}</p></div>
         <div class="gcsp-console-screen"></div>
         <div class="gcsp-console-actions">

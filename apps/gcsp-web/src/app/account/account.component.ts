@@ -127,7 +127,7 @@ export class AccountComponent implements OnDestroy {
   });
   readonly handoffNotice = computed<Notice | null>(() => {
     switch (this.handoffState()) {
-      case 'loading': return { title: 'Reading your selection', text: '' };
+      case 'loading': return null;
       case 'pending': return { title: 'Your selection is being sent on', text: 'Check again shortly. Do not choose again.' };
       case 'refused': return { title: 'Your selection could not be sent', text: 'Contact scheme support, or check for an update.' };
       case 'unknown': return { title: 'Your selection status is not confirmed', text: 'Check again to read the latest status.' };

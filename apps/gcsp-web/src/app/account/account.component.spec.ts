@@ -185,7 +185,7 @@ describe('native employee account screen', () => {
   it('waits for the independent manual result before claiming an empty order list and preserves focus', async () => {
     const manual = deferred<AccountResult<AccountOrderSnapshot>>(); client.readOrder.mockReturnValueOnce(manual.promise);
     const component = await mount(); const action = button('Choose a replacement'); action.focus();
-    expect(client.readOrder).toHaveBeenCalledOnce(); expect(text()).toContain('Reading your selection');
+    expect(client.readOrder).toHaveBeenCalledOnce(); expect(text()).not.toContain('Reading your selection');
     expect(text()).not.toContain('No orders to track.'); expect(component.previewLoading()).toBe(true); expect(text()).toContain('Paula Mason');
     manual.resolve({ status: 'not-found' }); await settle();
     expect(text()).not.toContain('No orders to track.'); expect(text()).not.toContain('Reading your selection');
