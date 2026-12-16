@@ -139,7 +139,7 @@ export class OfferScreenComponent implements OnDestroy {
       || interaction.decision === 'sending' || interaction.decision && interaction.decision.status !== 'ok'
       || ['loading', 'saving', 'uncertain', 'failed'].includes(interaction.followup.phase)
       || interaction.followup.value?.state === 'question') return;
-    this.store.refresh();
+    this.store.refresh(true);
   }
   openNextOffer(id: string): void {
     this.store.open(id); this.offerOpened.emit(id);

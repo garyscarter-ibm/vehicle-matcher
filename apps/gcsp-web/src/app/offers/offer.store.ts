@@ -12,7 +12,10 @@ export type OfferStoreState =
 type SelectedState = Exclude<OfferStoreState, { readonly status: 'idle' }>;
 interface Authority { readonly scope: string | null }
 interface ResourceSnapshot { readonly authority: Authority; readonly state: SelectedState }
-interface ActiveRead { readonly offerId: string; readonly scope: string; readonly authority: Authority; readonly controller: AbortController; readonly epoch: number; readonly expiryReread: boolean }
+interface ActiveRead { readonly offerId: string; readonly scope: string; readonly authority: Authority; readonly controller: AbortController; readonly epoch: number; readonly expiryReread: boolean; readonly silent: boolean }
+// A background reread may only replace the view with a changed offer or a lasting failure.
+const TRANSIENT = new Set(['unavailable', 'conflict', 'stale-version']);
+const same = (a: unknown, b: unknown): boolean => a === b || JSON.stringify(a) === JSON.stringify(b);
 
 const AUTH_REQUIRED: OfferFailure = { status: 'unauthenticated', code: 'authentication-required', retryable: false };
 const EMPLOYEE_REQUIRED: OfferFailure = { status: 'denied', code: 'employee-role-required', retryable: false };
@@ -89,8 +92,9 @@ export class OfferStore {
     this.reconcile();
   }
 
-  refresh(): void {
-    if (!this.destroyed && this.selectedOfferId() !== null) this.reconcile(true);
+  /** Silent keeps the current offer on screen and replaces it only when the reread differs. */
+  refresh(silent = false): void {
+    if (!this.destroyed && this.selectedOfferId() !== null) this.reconcile(true, silent);
   }
 
   clear(): void {
@@ -98,7 +102,7 @@ export class OfferStore {
     this.invalidate();
   }
 
-  private reconcile(force = false): void {
+  private reconcile(force = false, silent = false): void {
     if (this.destroyed) return;
     const offerId = this.selectedOfferId();
     if (offerId === null) { this.invalidate(); return; }
@@ -111,14 +115,15 @@ export class OfferStore {
 
     if (this.activeRead?.offerId === offerId && this.activeRead.authority === authority) return;
     const snapshot = this.snapshot();
-    if (!force && snapshot?.authority === authority && snapshot.state.offerId === offerId) return;
-    this.startRead(offerId, scope, authority);
+    const shown = snapshot?.authority === authority && snapshot.state.offerId === offerId;
+    if (!force && shown) return;
+    this.startRead(offerId, scope, authority, false, silent && shown);
   }
 
-  private startRead(offerId: string, scope: string, authority: Authority, expiryReread = false): void {
-    // Keep the pending-at-zero view mounted while its one authoritative check runs.
-    this.invalidate(!expiryReread);
-    const request: ActiveRead = { offerId, scope, authority, controller: new AbortController(), epoch: ++this.epoch, expiryReread };
+  private startRead(offerId: string, scope: string, authority: Authority, expiryReread = false, silent = false): void {
+    // Keep the pending-at-zero view, or a silently refreshed one, mounted while its read runs.
+    this.invalidate(!expiryReread && !silent);
+    const request: ActiveRead = { offerId, scope, authority, controller: new AbortController(), epoch: ++this.epoch, expiryReread, silent };
     this.activeRead = request;
     this.readPending.set(true);
     try {
@@ -134,6 +139,9 @@ export class OfferStore {
       || this.selectedOfferId() !== request.offerId || this.authority() !== request.authority) return;
     this.activeRead = null;
     this.readPending.set(false);
+    const shown = this.snapshot()?.state;
+    if (request.silent && shown && (result.status === 'ok' ? shown.status === 'ready' && same(shown.offer, result.value)
+      : shown.status === 'ready' ? TRANSIENT.has(result.status) : shown.status === 'failed' && same(shown.failure, result))) return;
     const state: SelectedState = result.status === 'ok'
       ? { status: 'ready', offerId: request.offerId, offer: result.value }
       : { status: 'failed', offerId: request.offerId, failure: result };

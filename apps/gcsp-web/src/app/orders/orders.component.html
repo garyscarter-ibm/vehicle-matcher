@@ -125,12 +125,13 @@
           </section>
         }
       </div>
+    } @else if (state()?.phase === 'loading') { <div gcspLoadingSkeleton label="Loading your order" layout="timeline"></div>
     } @else {
-      <gcsp-status-screen [title]="state()?.phase === 'loading' ? 'Loading your order' : p.selection.state === 'none' ? 'No orders to track' : p.selection.state === 'not-found' ? 'Order not found' : 'Order progress unavailable'"
-        [message]="p.selection.state === 'none' ? 'Your orders will appear here.' : p.selection.state === 'not-found' ? 'This order is not in your current account.' : failureMessage(state()?.orders)" [busy]="state()?.phase === 'loading'" [level]="2">
+      <gcsp-status-screen [title]="p.selection.state === 'none' ? 'No orders to track' : p.selection.state === 'not-found' ? 'Order not found' : 'Order progress unavailable'"
+        [message]="p.selection.state === 'none' ? 'Your orders will appear here.' : p.selection.state === 'not-found' ? 'This order is not in your current account.' : failureMessage(state()?.orders)" [level]="2">
         <a gcspButton variant="ghost" routerLink="/account">Your cars</a>
         @if (state()?.orders?.status === 'authentication-required') { <button gcspButton type="button" (click)="signIn()">Sign in again</button> }
       </gcsp-status-screen>
     }
-  } @else { <gcsp-status-screen title="Loading your order" [busy]="true" [level]="2" /> }
+  } @else { <div gcspLoadingSkeleton label="Loading your order" layout="timeline"></div> }
 </div>

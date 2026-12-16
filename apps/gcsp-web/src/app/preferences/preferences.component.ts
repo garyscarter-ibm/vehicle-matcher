@@ -4,6 +4,7 @@ import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { ButtonDirective } from '../kit/button.directive';
 import { ScreenIntroComponent } from '../kit/screen-intro.component';
 import { StatusScreenComponent } from '../kit/status-screen.component';
+import { LoadingSkeletonComponent } from '../kit/loading-skeleton.component';
 import { FactListComponent, FactRow } from '../kit/fact-list.component';
 import { BriefPreviewCardComponent, BriefPreviewCardView } from '../kit/brief-preview-card.component';
 import { pointsPhraseText } from '../kit/car-summary.component';
@@ -15,7 +16,7 @@ import { BriefDecision, BriefPreview, BriefValue, PracticalQuestion } from './br
 // Frozen e44ed08a editor registry/question display order (seed-v1.json); JSON member order is not a UI contract.
 const PREFERENCE_DISPLAY_ORDER = ['body', 'fuel', 'sportiness', 'comfort', 'economy', 'size'];
 const PRACTICAL_DISPLAY_ORDER = ['seats', 'boot', 'equipment', 'charging'];
-@Component({ selector: 'gcsp-preferences', imports: [RouterLink, NgTemplateOutlet, ButtonDirective, ScreenIntroComponent, StatusScreenComponent, FactListComponent, BriefPreviewCardComponent, ErrorSummaryComponent, BuddyControlsComponent], host: { class: 'vm gcsp-brief' }, templateUrl: './preferences.component.html', styleUrl: './preferences.component.css' })
+@Component({ selector: 'gcsp-preferences', imports: [RouterLink, NgTemplateOutlet, ButtonDirective, ScreenIntroComponent, StatusScreenComponent, LoadingSkeletonComponent, FactListComponent, BriefPreviewCardComponent, ErrorSummaryComponent, BuddyControlsComponent], host: { class: 'vm gcsp-brief' }, templateUrl: './preferences.component.html', styleUrl: './preferences.component.css' })
 export class PreferencesComponent {
   readonly store = inject(BriefEditorStore); readonly replace = signal(false); readonly chargingOpen = signal(false);
   constructor() {

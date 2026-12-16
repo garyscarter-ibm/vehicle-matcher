@@ -46,6 +46,13 @@ describe('native preference controls', () => {
     expect(stars.querySelectorAll<HTMLInputElement>('input')).toHaveLength(5); stars.querySelectorAll<HTMLInputElement>('input').forEach((radio) => expect(radio.disabled).toBe(false));
     expect(client.savePreferences).not.toHaveBeenCalled();
   });
+  it('shows the form skeleton with one hidden status line while preferences load', async () => {
+    let resolve!: (value: unknown) => void; client.readEditor.mockReturnValueOnce(new Promise((done) => { resolve = done; }));
+    const fixture = TestBed.createComponent(PreferencesComponent); fixture.detectChanges(); await vi.waitFor(() => expect(client.readEditor).toHaveBeenCalled()); fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement; const skeleton = root.querySelector<HTMLElement>('.gcsp-skeleton');
+    expect(skeleton?.dataset['layout']).toBe('form'); expect(skeleton?.querySelector('[role="status"]')?.textContent).toBe('Loading your preferences.');
+    resolve({ status: 'ok', value: briefEditorFixture() }); await fixture.whenStable(); fixture.detectChanges(); expect(root.querySelector('.gcsp-skeleton')).toBeNull();
+  });
   it('presents independent source preference, importance, practical and read-only fact controls', async () => {
     const fixture = TestBed.createComponent(PreferencesComponent); await fixture.whenStable(); const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('#preference-economy')?.getAttribute('type')).toBe('range'); expect(root.querySelector('#importance-economy')).toBeTruthy();

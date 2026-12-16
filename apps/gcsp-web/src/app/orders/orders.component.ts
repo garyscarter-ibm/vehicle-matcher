@@ -12,6 +12,7 @@ import { FactListComponent, FactRow } from '../kit/fact-list.component';
 import { LabelledFieldComponent } from '../kit/labelled-field.component';
 import { ScreenIntroComponent } from '../kit/screen-intro.component';
 import { StatusScreenComponent } from '../kit/status-screen.component';
+import { LoadingSkeletonComponent } from '../kit/loading-skeleton.component';
 import { StageTrackerComponent } from '../kit/stage-tracker.component';
 import type { StageTrackerItem } from '../kit/stage-tracker.component';
 import { TaskListComponent } from '../kit/task-list.component';
@@ -63,7 +64,7 @@ const contextKey = (c: OrdersReadContext | null): string | null => c
 @Component({
   selector: 'gcsp-orders',
   imports: [RouterLink, ButtonDirective, CarSummaryComponent, FactListComponent, LabelledFieldComponent, ScreenIntroComponent, StatusScreenComponent,
-    StageTrackerComponent, TaskListComponent, SlotPickerComponent, ActivityTimelineComponent],
+    StageTrackerComponent, TaskListComponent, SlotPickerComponent, ActivityTimelineComponent, LoadingSkeletonComponent],
   templateUrl: './orders.component.html', styleUrl: './orders.component.css',
 })
 export class OrdersComponent implements OnDestroy {

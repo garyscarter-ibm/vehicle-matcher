@@ -71,4 +71,5 @@
       } @empty { <p>{{ result.value.decisions.length ? 'No eligible cars for your scheme right now.' : 'No stock is available for this preview.' }}</p> } } } </div>
     </div></section></div>
   }
-} @else { <gcsp-status-screen title="Your preferences" [level]="2" [busy]="store.loading()" [message]="store.loading() ? 'Loading your preferences.' : store.message() || 'Your preferences are unavailable.'">@if (!store.loading()) { <button gcspButton presentation="source" type="button" (click)="store.load()">Try again</button> }</gcsp-status-screen> }
+} @else if (store.loading()) { <div gcspLoadingSkeleton label="Loading your preferences." layout="form"></div>
+} @else { <gcsp-status-screen title="Your preferences" [level]="2" [message]="store.message() || 'Your preferences are unavailable.'"><button gcspButton presentation="source" type="button" (click)="store.load()">Try again</button></gcsp-status-screen> }

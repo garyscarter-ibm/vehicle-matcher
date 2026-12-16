@@ -46,6 +46,12 @@ describe('native employee order progress screen', () => {
   async function render() { fixture = TestBed.createComponent(OrdersComponent); fixture.detectChanges(); await settled(); }
   const text = () => (fixture.nativeElement as HTMLElement).textContent ?? '';
   const button = (label: string) => Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).find((b) => b.textContent?.trim() === label)!;
+  it('shows the timeline skeleton with one hidden status line while the order loads', async () => {
+    fixture = TestBed.createComponent(OrdersComponent); fixture.detectChanges();
+    const skeleton = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.gcsp-skeleton');
+    expect(skeleton?.dataset['layout']).toBe('timeline'); expect(skeleton?.querySelector('.gcsp-vh[role="status"]')?.textContent).toBe('Loading your order');
+    await settled(); fixture.detectChanges(); expect((fixture.nativeElement as HTMLElement).querySelector('.gcsp-skeleton')).toBeNull();
+  });
   it('composes exact vehicle, owner, checks and current relationship using supplied facts', async () => {
     await render(); expect(text()).toContain('BMW i4 eDrive40'); expect(text()).toContain('BMW-123');
     expect(text()).toContain('Next: Choose a handover time'); expect(text()).not.toContain('Next: Waiting for HR');

@@ -33,7 +33,9 @@ describe('Greg history pages', () => {
 
   it('shows a loading skeleton first, then the four tiles, chart and panels for the last 12 releases', async () => {
     const fixture = TestBed.createComponent(GregOverviewComponent); fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.gcsp-skeleton')).not.toBeNull();
+    const skeleton = fixture.nativeElement.querySelector('.gcsp-skeleton') as HTMLElement;
+    expect(skeleton.dataset['layout']).toBe('dashboard'); expect(skeleton.querySelectorAll('.gcsp-skeleton-stats.is-tiles > div')).toHaveLength(4);
+    expect(skeleton.querySelector('.gcsp-skeleton-pair')).not.toBeNull(); expect(skeleton.querySelector('[role="status"]')?.textContent).toBe('Loading the release history.');
     await vi.waitFor(() => { fixture.detectChanges(); expect(fixture.nativeElement.querySelector('.greg-kpis')).not.toBeNull(); });
     const root = fixture.nativeElement as HTMLElement;
     expect(Array.from(root.querySelectorAll('.gcsp-tile-label'), n => n.textContent)).toEqual(['Cars released', 'Placed by Buddy', 'First offer accepted', 'Cars not taken']);

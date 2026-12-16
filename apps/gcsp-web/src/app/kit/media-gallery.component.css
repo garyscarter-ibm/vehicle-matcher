@@ -2,3 +2,6 @@
 :host(.is-compact) .gcsp-media-gallery-feature { height: 180px; flex: 0 0 180px; }
 :host(.is-compact) .gcsp-media-gallery-feature .vm-card-media,
 :host(.is-compact) .gcsp-media-gallery-feature .vm-card-photo { height: 180px; aspect-ratio: auto; }
+/* Picker feature photo fills a 16:9 well edge to edge; the viewer keeps the host's fit for the whole image. */
+:host(.gcsp-media-gallery-picker:not(.is-compact)) .gcsp-media-gallery-feature { flex: none; height: auto; }
+:host(.gcsp-media-gallery-picker:not(.is-compact)) .gcsp-media-gallery-feature :is(.vm-card-media, .vm-card-photo) { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }

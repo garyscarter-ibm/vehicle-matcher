@@ -969,6 +969,11 @@ The actual DIV.gcsp-skeleton has data-layout/aria-busy; its one gcsp-vh paragrap
 owns the role/label, while all artwork is under aria-hidden=true. It has no image,
 control, request, business clock or own stylesheet. Source CSS owns motion/geometry.
 
+Two Angular-only layouts (16 December 2026) have no source equivalent: `dashboard`
+(four KPI tiles, a chart panel, two paired panels; Greg overview) and `plan` (a panel,
+two paired panels, rows; Greg next order). Their tile and pair grid is a small
+component style. Order progress uses `timeline` and Your preferences uses `form`.
+
 OfferScreen loading composes the source hidden Your offer h1 and offer-layout
 skeleton labelled Loading your offer. Existing same-offer/account refocus,
 no-focus-theft/stale/dispose guards remain; loading and ready headings are distinct

@@ -892,8 +892,22 @@ describe('native offer read screen', () => {
     expect(checkNote()).toBe('Checking the current offer state.');
     await load(offer); expect(checkNote()).toBe('Check complete. Nothing has changed.');
     publishPresenterAction(document); await settle();
-    expect(reads).toHaveLength(3); await load(offer); expect(checkNote()).toBe('');
+    // An unchanged silent reread keeps the screen, so the still-true check note stays; a changed one replaces it.
+    expect(reads).toHaveLength(3); await load(offer); expect(checkNote()).toBe('Check complete. Nothing has changed.');
+    publishPresenterAction(document); await settle(); expect(reads).toHaveLength(4);
+    await load({ ...offer, clockVersion: 'clock-v9' }); expect(checkNote()).toBe('');
     expect(client['decide']).not.toHaveBeenCalled();
+  });
+  it('keeps the same offer elements through an unchanged background reread and stays mounted while it runs', async () => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+    fixture.componentRef.setInput('offerId', 'offer-1'); await settle(); await load();
+    const host = fixture.nativeElement as HTMLElement; const shown = () => host.querySelector('.gcsp-offer-comparison');
+    const photo = shown(); expect(photo).not.toBeNull();
+    publishPresenterAction(document); await settle(); expect(reads).toHaveLength(2);
+    expect(host.querySelector('.gcsp-skeleton')).toBeNull(); expect(shown()).toBe(photo);
+    await load(); expect(shown()).toBe(photo);
+    publishPresenterAction(document); await settle(); reads.at(-1)!.resolve({ status: 'unavailable', code: 'offer-unavailable', retryable: true }); await settle();
+    expect(shown()).toBe(photo);
   });
   it('preserves exact mileage/declarations and selected decline reasons, then refreshes after review closes', async () => {
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');

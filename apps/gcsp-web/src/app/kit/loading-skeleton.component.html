@@ -15,8 +15,8 @@
     </div></div>
   } @else if (kind === 'tiles') {
     <div class="gcsp-skeleton-release-grid">@for (at of tiles(); track $index) { <span class="gcsp-skeleton-shape gcsp-release-tile"></span> }</div>
-  } @else if (kind === 'stats') {
-    <div class="gcsp-skeleton-stats">@for (label of statLabels(); track $index) { <div>
+  } @else if (kind === 'stats' || kind === 'stat-tiles') {
+    <div class="gcsp-skeleton-stats" [class.is-tiles]="kind === 'stat-tiles'">@for (label of statLabels(); track $index) { <div>
       @if (label) { <span class="vm-fact-label">{{ label }}</span> } @else { <span class="gcsp-skeleton-shape gcsp-skeleton-line"></span> }
       <span class="gcsp-skeleton-shape gcsp-skeleton-stat-value"></span>
     </div> }</div>
@@ -24,6 +24,10 @@
     <div class="gcsp-count-bars-rows">@for (at of bars(); track $index) { <div class="gcsp-count-bars-row">
       <span class="gcsp-skeleton-shape gcsp-skeleton-line"></span><span class="gcsp-skeleton-shape gcsp-skeleton-bar" [style.width.%]="100 - (at % 4) * 20"></span><span class="gcsp-skeleton-shape"></span>
     </div> }</div>
+  } @else if (kind === 'chart') {
+    <div class="gcsp-skeleton-panel"><span class="gcsp-skeleton-shape gcsp-skeleton-heading"></span><ng-container [ngTemplateOutlet]="block" [ngTemplateOutletContext]="{ $implicit: 'bars' }" /></div>
+  } @else if (kind === 'pair') {
+    <div class="gcsp-skeleton-pair">@for (at of [0, 1]; track $index) { <ng-container [ngTemplateOutlet]="block" [ngTemplateOutletContext]="{ $implicit: 'panel' }" /> }</div>
   } @else if (kind === 'actions') {
     <div class="gcsp-skeleton-actions">@for (at of [0, 1]; track $index) { <span class="gcsp-skeleton-shape gcsp-skeleton-button"></span> }</div>
   } @else if (kind === 'card' || kind === 'card-text' || kind === 'feature') {
