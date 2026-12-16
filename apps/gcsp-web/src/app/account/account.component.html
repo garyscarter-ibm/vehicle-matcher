@@ -23,7 +23,7 @@
     @if (visibleSaved(); as savedJourney) {
       <section class="account-summary" aria-labelledby="saved-journey-title">
         <h2 id="saved-journey-title">{{ savedJourney.choices.mode === 'replacement' ? 'You started choosing a replacement' : 'You started a new car order' }}</h2>
-        <p class="gcsp-note">{{ savedJourney.draftStage === 'intent' ? 'Nothing is held or ordered yet.' : 'Your order choices are saved. Nothing is ordered yet.' }}</p>
+        @if (savedJourney.draftStage !== 'intent') { <p class="gcsp-note">Your order choices are saved.</p> }
         @if (savedJourney.requiresRefresh) { <p class="gcsp-note">Your saved context has changed. Refresh, review the account below, then start the permitted journey again.</p> }
         @else if (confirmingDiscard()) {
           <div class="discard-confirm" role="group" tabindex="-1" aria-labelledby="discard-question" (keydown.escape)="keepDraft()">
@@ -118,14 +118,13 @@
         </section>
         @if (!pendingIntent()) { <gcsp-account-buddy /> }
       </div>
+      @if (historyRows().length) {
       <section class="account-history gcsp-account-history" aria-labelledby="history-title">
         <h2 id="history-title" class="gcsp-h2">Order history</h2>
-        @if (!historyRows().length) { <p class="gcsp-note">No order history.</p> }
-        @else {
           <gcsp-data-table caption="Order history" [columns]="historyColumns" [rows]="historyRows()" [stack]="true" [rowAction]="historyRowAction" />
           @if (historyOnlyNote(); as note) { <p class="gcsp-synthetic">{{ note }}</p> }
-        }
       </section>
+      }
       <section class="account-details" aria-labelledby="details-title"><h2 id="details-title">Your details</h2>
         <div class="details-row"><h3>Employee</h3><div><strong>{{ identity.name || 'Employee' }}</strong><dl>@for (row of identityRows(); track row.label) { <div><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div> }</dl></div></div>
         <div class="details-row"><h3>Drivers ({{ account.drivers.length }})</h3><div>@for (driver of account.drivers; track driver.driverId) { <p><strong>{{ driver.name || 'Driver' }}</strong> · {{ driverLines(driver).join(' · ') }}</p> } @empty { <p class="gcsp-note">No driver or licence details supplied.</p> }</div></div>

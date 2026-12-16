@@ -29,7 +29,7 @@
       <gcsp-labelled-field controlId="stock-query" label="Search cars and equipment"><input id="stock-query" type="search" [value]="store.controls().query" (input)="setControls({query: $any($event.target).value})" /></gcsp-labelled-field>
       <gcsp-labelled-field controlId="stock-sort" label="Sort by"><select id="stock-sort" [value]="store.controls().sort" (change)="sort($any($event.target).value)"><option value="name">Model name</option><option value="points">Monthly points</option><option value="earliest-collection">Earliest collection</option></select></gcsp-labelled-field>
     </div>
-    <div role="status" aria-live="polite"><p class="gcsp-note">{{ countText() }}</p><span class="gcsp-stock-live">{{ store.selectedId() ? '' : message()?.join(' ') }}</span></div>
+    <div role="status" aria-live="polite"><p class="gcsp-note">{{ store.state() === 'loading' && !store.allCars().length ? '' : countText() }}</p><span class="gcsp-stock-live">{{ store.selectedId() ? '' : message()?.join(' ') }}</span></div>
   @if (store.selectedId()) {
     <section class="gcsp-stock-detail" aria-label="Selected vehicle">
       <button gcspButton type="button" variant="ghost" (click)="closeDetail()">Back to released cars</button>
@@ -57,8 +57,9 @@
       }
     </section>
   } @else {
-    @if (message(); as state) {
-      <gcsp-status-screen [title]="state[0]" [message]="state[1]" [busy]="store.state() === 'loading'" [level]="2" [announcement]="null">
+    @if (store.state() === 'loading') { @if (!store.pageCars().length) { <div gcspLoadingSkeleton class="gcsp-stock-loading" label="Loading released cars" layout="release-grid" [role]="null" [items]="6"></div> } }
+    @else if (message(); as state) {
+      <gcsp-status-screen [title]="state[0]" [message]="state[1]" [level]="2" [announcement]="null">
         @if (store.state() === 'empty-search') { <button gcspButton type="button" variant="ghost" (click)="clearFilters()">Clear filters</button> }
         @else if (store.state() === 'choices-invalid') { <button gcspButton type="button" [disabled]="reservation()?.blocked === true" (click)="back.emit()">Back to your choices</button> }
         @else if (store.state() !== 'loading' && store.state() !== 'denied' && !store.state().startsWith('authentication')) { <button gcspButton type="button" variant="ghost" (click)="reload()">Refresh availability</button> }

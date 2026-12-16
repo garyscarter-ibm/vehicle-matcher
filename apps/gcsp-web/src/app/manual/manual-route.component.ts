@@ -3,6 +3,7 @@ import { CanDeactivateFn, Router } from '@angular/router';
 import { LiveRefreshService } from '../live-refresh.service';
 import { AuthPort } from '../auth/auth.port';
 import { ButtonDirective } from '../kit/button.directive';
+import { LoadingSkeletonComponent } from '../kit/loading-skeleton.component';
 import { StatusScreenComponent } from '../kit/status-screen.component';
 import { ManualReviewComponent } from './manual-review.component';
 import { ManualSummaryComponent } from './manual-summary.component';
@@ -27,9 +28,11 @@ const copy: Partial<Record<ManualState, readonly [string, string]>> = {
 
 @Component({
   selector: 'gcsp-manual-route',
-  imports: [ButtonDirective, StatusScreenComponent, ManualReviewComponent, ManualSummaryComponent],
+  imports: [ButtonDirective, LoadingSkeletonComponent, StatusScreenComponent, ManualReviewComponent, ManualSummaryComponent],
   template: `
-    @if (notice(); as message) {
+    @if (checking()) {
+      @if (!hasBody()) { <div gcspLoadingSkeleton label="Checking your selection" layout="offer"></div> }
+    } @else if (notice(); as message) {
       <gcsp-status-screen [title]="message[0]" [message]="failureReason() || message[1]" [level]="hasBody() ? 2 : 1"
         [busy]="store.loading()" [announcement]="store.state() === 'invalid' || store.state() === 'stale' ? 'alert' : 'status'">
         @if (store.state() === 'authentication-required') { <button gcspButton type="button" (click)="signIn()">Sign in</button> }
@@ -62,6 +65,8 @@ export class ManualRouteComponent {
   readonly showSummary = computed(() => !!this.store.projection().order || this.store.projection().claim?.hold.phase === 'order-review');
   readonly hasBody = computed(() => !!this.store.projection().claim || !!this.store.projection().order || this.store.state() === 'selection-ready');
   readonly notice = computed(() => this.store.projection().order ? null : copy[this.store.state()] ?? null);
+  // Reads and the 30-second refresh keep the page as it is; a skeleton only stands in before the first read.
+  readonly checking = computed(() => ['idle', 'loading'].includes(this.store.state()));
   readonly failureReason = computed(() => this.store.projection().failure?.reason ?? null);
 
   constructor() {

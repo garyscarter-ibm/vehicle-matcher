@@ -43,7 +43,6 @@
             <div class="choices-driver-facts">
               <div class="gcsp-setup-source">
                 @if (options.driverFacts.length) {
-                  <p class="gcsp-field-hint">Driver and licence facts are read-only.</p>
                   <gcsp-fact-list presentation="source" [rows]="options.driverFacts" />
                 }
               </div>
@@ -55,7 +54,7 @@
                 @for (option of options.contracts; track option.id) { <option [value]="option.id" [selected]="chosen.contractOptionId === option.id" [disabled]="option.disabled">{{ option.label }}{{ option.reason ? ': ' + option.reason : '' }}</option> }
               </select>
             </gcsp-labelled-field>
-            <gcsp-labelled-field controlId="choices-requestedCollectionDate" label="Requested collection date" [hint]="options.minDate && options.maxDate ? 'From ' + options.minDate + ' to ' + options.maxDate : 'Collection window not supplied'" [error]="error('requestedCollectionDate')">
+            <gcsp-labelled-field controlId="choices-requestedCollectionDate" label="Requested collection date" [hint]="options.minDate && options.maxDate ? 'From ' + day(options.minDate) + ' to ' + day(options.maxDate) : 'Collection window not supplied'" [error]="error('requestedCollectionDate')">
               <input id="choices-requestedCollectionDate" type="date" [value]="chosen.requestedCollectionDate" [min]="options.minDate ?? ''" [max]="options.maxDate ?? ''" [attr.aria-invalid]="!!error('requestedCollectionDate')" [attr.aria-describedby]="error('requestedCollectionDate') ? 'choices-requestedCollectionDate-hint choices-requestedCollectionDate-error' : 'choices-requestedCollectionDate-hint'" (input)="update('requestedCollectionDate', value($event))" />
             </gcsp-labelled-field>
             <gcsp-labelled-field controlId="choices-collectionLocationId" label="Collection location" [error]="error('collectionLocationId')">

@@ -124,7 +124,7 @@ describe('native employee account screen', () => {
     const action = { action: 'order' as const, enabled: true, oldContractId: null, slotId: 'empty', schemeId: 'scheme' };
     account = { ...account, contracts: [], currentContract: null, histories: [], actions: [action] }; client.readAccount.mockResolvedValue({ status: 'ok', value: account });
     client.startJourney.mockResolvedValue({ status: 'ok', value: savedDraft({ choices: { mode: 'new', oldContractId: null, slotId: 'empty', schemeId: 'scheme' } }) });
-    const component = await mount(); expect(text()).toContain('No current car'); expect(text()).toContain('No order history.'); expect(button('Choose a replacement')).toBeUndefined();
+    const component = await mount(); expect(text()).toContain('No current car'); expect(text()).not.toContain('Order history'); expect(root().querySelector('.account-history')).toBeNull(); expect(button('Choose a replacement')).toBeUndefined();
     button('Start a new order').click(); await settle();
     expect(client.startJourney.mock.calls[0][0]).toMatchObject({ action, account }); expect(component.pendingIntent()).toEqual({ mode: 'new', oldContractId: null, slotId: 'empty', schemeId: 'scheme' });
     expect(text()).toContain('Review choices'); expect(root().querySelector('a[href="/stock"]')).toBeNull();

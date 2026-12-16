@@ -67,6 +67,7 @@ export class AccountChoicesComponent {
 
   private cancel(): void { this.generation += 1; this.operation.abort(); this.operation = new AbortController(); this.busy.set(false); }
   value(event: Event): string { return (event.target as HTMLInputElement).value; }
+  day(iso: string): string { const at = new Date(`${iso}T00:00:00Z`); return Number.isNaN(at.getTime()) ? iso : at.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
   update(field: keyof ManualChoices, value: string | number | null): void {
     if (this.busy() || !this.available() || !this.choices() || !['driverId', 'contractOptionId', 'requestedCollectionDate', 'collectionLocationId', 'brand', 'expectedReturnMileage', 'specialRequirements'].includes(field)) return;
     this.eligibleCount.set(null);

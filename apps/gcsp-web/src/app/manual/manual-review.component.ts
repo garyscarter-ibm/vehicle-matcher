@@ -73,7 +73,8 @@ const detailControls: Readonly<Record<string, string>> = {
       <h2 id="manual-details-title">Your details</h2>
       @if (projection().reviewDetails; as snapshot) {
         @if (showContext()) { <gcsp-fact-list [rows]="contextRows()" /> }
-        @if (!onSummary()) { <p id="manual-details-status" role="status">{{ snapshot.frozen ? 'These review details are frozen.' : detailsDirty() ? 'You have unsaved changes. Save your details before placing your order.' : snapshot.reviewDetailsVersion > 0 ? 'Your saved review details are shown below.' : incomplete() ? 'Complete and save your review details before placing your order.' : 'Your details from setup are shown below. Continue saves them for this review.' }}</p> }
+        @if (!onSummary()) { @let status = snapshot.frozen ? 'These review details are frozen.' : detailsDirty() ? 'You have unsaved changes. Save your details before placing your order.' : incomplete() && !snapshot.reviewDetailsVersion ? 'Complete and save your review details before placing your order.' : '';
+          <p id="manual-details-status" role="status" [class.gcsp-vh]="!status">{{ status }}</p> }
         <gcsp-fact-list [rows]="savedRows()" presentation="source" className="gcsp-record-facts" />
         @if (!snapshot.frozen) {
           <div class="manual-details-change">

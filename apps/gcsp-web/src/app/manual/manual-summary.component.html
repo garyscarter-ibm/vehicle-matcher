@@ -45,18 +45,20 @@
     <div class="manual-layout gcsp-review-layout">
       <section class="manual-row manual-vehicle" aria-labelledby="manual-summary-car">
         <gcsp-car-summary size="full" headingId="manual-summary-car" [name]="vehicle().name" [points]="vehicle().points" [allowance]="vehicle().allowance">
-          <gcsp-media-gallery carSummaryMedia [name]="vehicle().name" [images]="vehicle().images" placeholder="No image available for this car" />
+          <gcsp-media-gallery carSummaryMedia [name]="vehicle().name" [images]="vehicle().images" presentation="picker" placeholder="No image available for this car" />
           <gcsp-fact-list [rows]="carFacts()" presentation="source" className="gcsp-record-facts" />
           <details><summary>Car facts</summary><gcsp-fact-list [rows]="vehicle().rows" hideMissing="More details not supplied" /></details>
         </gcsp-car-summary>
       </section>
       @for (card of cards(); track card.key) {
+        @if (card.key !== 'return' || projection().claim?.hold?.mode === 'replacement') {
         <section class="manual-row gcsp-summary-section" [attr.data-card]="card.key">
           <h2 class="gcsp-h2">{{ card.title }}</h2><gcsp-fact-list [rows]="card.rows" presentation="source" className="gcsp-record-facts" />
           @if (card.edit) {
             <div class="gcsp-summary-edit gcsp-print-hidden"><button gcspButton variant="ghost" type="button" [attr.aria-label]="card.key === 'points' || card.key === 'collection' ? 'Change order choices: ' + (card.key === 'collection' ? 'collection' : 'term, collection and driver') : card.key === 'driver' ? 'Change order choices: driver' : card.label" [disabled]="busy() || resumeRequired() || !projection().canRelease" (click)="editCard(card.edit)">{{ card.label }}</button><p class="gcsp-field-hint">{{ card.hint }}</p></div>
           }
         </section>
+        }
         @if (card.key === 'collection') {
           <gcsp-manual-review-details [onSummary]="true" [showContext]="false" [readback]="readback()" [canDiscard]="canDiscard()" (discard)="discard.emit()" [projection]="projection()"
             [detailsDraft]="detailsDraft()" [detailsDirty]="detailsDirty()" [canSaveDetails]="canSaveDetails()" [busy]="busy()" [resumeRequired]="resumeRequired()"

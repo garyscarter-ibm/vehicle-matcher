@@ -141,7 +141,8 @@ describe('account screen over the Java account goldens', () => {
       expect(text()).toContain('No current car');
       expect(text()).toContain(`Your allowance is ${(value.allowance!['value'] as number).toLocaleString('en-GB')} points a month.`);
     }
-    const historySection = root().querySelector('.gcsp-account-history')!;
+    // An empty history is hidden, so a missing section reads as no rows.
+    const historySection = root().querySelector('.gcsp-account-history') ?? document.createElement('section');
     const historyRows = Array.from(historySection.querySelectorAll('tbody tr'));
     const historyEntries = (value.histories ?? []).flatMap((history) => history.entries.map((row) => ({ model: row.model, scheme: history.label })));
     expect(historyRows).toHaveLength(historyEntries.length);

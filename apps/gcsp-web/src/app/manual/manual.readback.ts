@@ -36,7 +36,7 @@ export function manualContextRows(projection: ManualProjection, source: ManualRe
   return [row('Journey', d.mode === 'replacement' ? 'Replacement' : 'New order'),
     row('Requested collection', [manualDate(d.requestedCollection.date), text(location?.['label'])].filter(Boolean).join(', ') || null),
     row('Contract term', [months === null ? null : `${months} months`, mileage === null ? null : `${mileage.toLocaleString('en-GB')} ${text(contract['mileageUnit']) ?? 'miles a year'}`].filter(Boolean).join(', ') || null),
-    row('Returning car', d.mode === 'replacement' ? [text(old['model']), text(old['registration'])].filter(Boolean).join(', ') || null : 'No car to return')];
+    ...(d.mode === 'replacement' ? [row('Returning car', [text(old['model']), text(old['registration'])].filter(Boolean).join(', ') || null)] : [])];
 }
 export function manualReadbackCards(projection: ManualProjection, source: ManualReadbackSource | null): readonly ManualReadbackCard[] {
   const d = projection.reviewDetails; const account = manualReadbackMatches(projection, source) ? source!.account : null;
@@ -46,6 +46,7 @@ export function manualReadbackCards(projection: ManualProjection, source: Manual
   const locations = account?.choices?.['collectionLocations'];
   const location = Array.isArray(locations) ? locations.filter(manualObject).find((entry) => entry['locationId'] === d?.requestedCollection.locationId) : null;
   const relationships: Record<string, string> = { spouse: 'Spouse', partner: 'Partner', parent: 'Parent', child: 'Child', sibling: 'Sibling' };
+  const earliest = manualDate(old['earliestCollectionDate'] ?? account?.slots?.find((slot) => slot.entitlementSlotId === d?.binding.entitlementSlotId)?.['earliestCollectionDate']);
   const choicesHint = 'Releases this car. Your choices are kept and you choose a car again.';
   return [
     { key: 'order', title: projection.claim?.hold.mode === 'replacement' ? 'Your replacement order' : 'Your new order',
@@ -60,8 +61,7 @@ export function manualReadbackCards(projection: ManualProjection, source: Manual
       row('Contract term', number(contract['months'] ?? contract['termMonths']), 'months'), row('Annual mileage', number(contract['annualMileage']), text(contract['mileageUnit']) ?? undefined)],
       edit: 'choices', label: 'Change order choices', hint: choicesHint },
     { key: 'collection', title: 'Collection', rows: [row('Requested collection date', manualDate(d?.requestedCollection.date)),
-      row('Earliest collection date', manualDate(old['earliestCollectionDate'] ?? account?.slots?.find((slot) => slot.entitlementSlotId === d?.binding.entitlementSlotId)?.['earliestCollectionDate'])),
-      row('Collection location', text(location?.['label']))], edit: 'choices', label: 'Change order choices', hint: `Collection is requested, not a confirmed appointment. ${choicesHint}` },
+      ...(earliest ? [row('Earliest collection date', earliest)] : []), row('Collection location', text(location?.['label']))], edit: 'choices', label: 'Change order choices', hint: `Collection is requested, not a confirmed appointment. ${choicesHint}` },
     { key: 'return', title: 'Car you are returning', rows: projection.claim?.hold.mode === 'replacement' ? [row('Returning car', text(old['model'])), row('Registration', text(old['registration'])),
       row('Contract end date', manualDate(old['contractEndDate'])), row('Recorded odometer', number(record(old['currentOdometer'])['value']), text(record(old['currentOdometer'])['unit']) ?? undefined)]
       : [row('Returning car', 'No car to return')] },

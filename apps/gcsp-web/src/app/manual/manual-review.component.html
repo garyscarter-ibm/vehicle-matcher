@@ -10,7 +10,7 @@
     <div class="manual-layout gcsp-review-layout">
       <section class="manual-row manual-vehicle" aria-labelledby="manual-car-name">
         <gcsp-car-summary size="full" headingId="manual-car-name" [name]="vehicle().name" [points]="vehicle().points" [allowance]="vehicle().allowance">
-          <gcsp-media-gallery carSummaryMedia [name]="vehicle().name" [images]="vehicle().images" placeholder="No image available for this car" />
+          <gcsp-media-gallery carSummaryMedia [name]="vehicle().name" [images]="vehicle().images" presentation="picker" placeholder="No image available for this car" />
           <gcsp-fact-list [rows]="carFacts()" presentation="source" className="gcsp-record-facts" />
           <details><summary>Car facts</summary><gcsp-fact-list [rows]="vehicle().rows" hideMissing="More details not supplied" /></details>
         </gcsp-car-summary>

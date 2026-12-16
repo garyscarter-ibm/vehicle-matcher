@@ -4,6 +4,7 @@ import { ButtonDirective } from '../kit/button.directive';
 import { CarSummaryComponent } from '../kit/car-summary.component';
 import { FactListComponent } from '../kit/fact-list.component';
 import { LabelledFieldComponent } from '../kit/labelled-field.component';
+import { LoadingSkeletonComponent } from '../kit/loading-skeleton.component';
 import { MediaGalleryComponent, MediaGalleryImage } from '../kit/media-gallery.component';
 import { OptionListComponent } from '../kit/option-list.component';
 import { ScreenIntroComponent } from '../kit/screen-intro.component';
@@ -33,7 +34,7 @@ const states: Readonly<Record<string, readonly [string, string]>> = {
 
 @Component({
   selector: 'gcsp-stock',
-  imports: [ButtonDirective, CarSummaryComponent, FactListComponent, LabelledFieldComponent, MediaGalleryComponent, OptionListComponent,
+  imports: [ButtonDirective, CarSummaryComponent, FactListComponent, LabelledFieldComponent, LoadingSkeletonComponent, MediaGalleryComponent, OptionListComponent,
     ScreenIntroComponent, StatusScreenComponent, VehicleCardComponent],
   providers: [StockStore],
   templateUrl: './stock.component.html',
