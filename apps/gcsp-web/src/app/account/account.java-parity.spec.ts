@@ -160,7 +160,7 @@ describe('account screen over the Java account goldens', () => {
     for (const label of ['Choose a replacement', 'Start a new order']) {
       if (label === action) expect(button(label)?.disabled).toBe(false); else expect(button(label)).toBeUndefined();
     }
-    expect(text()).toContain('No orders to track.');
+    expect(text()).not.toContain('No orders to track.');
     expect(requests.every((row) => row.token === `token-${g.context.employeeId}` && !row.path.includes(g.context.employeeId))).toBe(true);
   });
 

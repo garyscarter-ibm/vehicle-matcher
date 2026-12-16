@@ -80,7 +80,7 @@ describe('native portal shell', () => {
     expect(Array.from(root.querySelectorAll('.gcsp-nav-label')).map((el) => el.textContent?.trim())).toEqual(['Your cars', 'Order progress', 'Employee car ordering', 'Show labels']);
     const toggle = root.querySelector<HTMLButtonElement>('.gcsp-menu-toggle')!; toggle.click(); await fixture.whenStable(); expect(toggle.getAttribute('aria-expanded')).toBe('true');
     root.querySelector<HTMLButtonElement>('.gcsp-account-signout')!.click(); await fixture.whenStable(); expect(signOut).toHaveBeenCalledOnce();
-    root.querySelector<HTMLButtonElement>('.gcsp-account-switch')!.click(); await fixture.whenStable(); expect(signOut).toHaveBeenCalledTimes(2); expect(root.querySelector('.gcsp-account-chevron')).not.toBeNull();
+    expect(root.querySelector('.gcsp-account-switch')).toBeNull(); expect(root.querySelector('.gcsp-account-chevron')).not.toBeNull();
     state.set({ status: 'signed-out' }); await fixture.whenStable(); expect(root.textContent).not.toContain('A person'); expect(root.querySelector('nav')).toBeNull();
   });
   it.each(['/greg/overview', '/greg/next-order', '/greg/more', '/greg/plan', '/greg?view=policy', '/greg/cases', '/comparison'])('keeps the common ordering rail selected at %s', async (url) => {

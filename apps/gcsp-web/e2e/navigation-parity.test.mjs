@@ -223,7 +223,7 @@ test('FUCQ-549: live employee and Greg navigation and original off-rail context'
     assert.equal(prepared.initial.buddy.canEngage, true, 'Public choices satisfy the existing Account minimum');
     evidence.journeys.preferencesPreparation = { before: before.initial.buddy, after: prepared.initial.buddy,
       actions: ['Comfort', 'Sportiness'], pairCapturesCompletedBeforePreparation: true };
-    await employee.getByRole('link', { name: 'Edit your preferences', exact: true }).click();
+    await employee.goto(new URL('/gcsp/preferences', employee.url()).href);
     await arrived(employee, '/gcsp/preferences');
     await employee.getByRole('button', { name: 'Refresh and review', exact: true }).click();
     await employee.getByRole('button', { name: 'Replace draft with saved preferences', exact: true }).click();
@@ -236,6 +236,6 @@ test('FUCQ-549: live employee and Greg navigation and original off-rail context'
     await employee.getByRole('link', { name: 'See your buddy at work', exact: true }).click();
     await arrived(employee, '/gcsp/activity');
     await employee.getByRole('heading', { name: 'Your buddy', exact: true, level: 1 }).waitFor();
-    evidence.journeys.angularPreferences = { actions: ['Your cars', 'Comfort', 'Sportiness', 'Edit your preferences', 'Refresh and review', 'Replace draft with saved preferences', 'Engage Buddy', 'Save your preferences', 'See your buddy at work'], destination: locationOf(employee) };
+    evidence.journeys.angularPreferences = { actions: ['Your cars', 'Comfort', 'Sportiness', 'Open preferences', 'Refresh and review', 'Replace draft with saved preferences', 'Engage Buddy', 'Save your preferences', 'See your buddy at work'], destination: locationOf(employee) };
   });
 });

@@ -22,12 +22,12 @@ async function until(check, message) {
 async function ready(page) {
   await page.locator('.gcsp-feature .gcsp-vehicle-title').first().waitFor();
   await page.locator('.gcsp-buddy-tile[data-state="active"]').waitFor();
-  await until(async () => await page.getByText('Reading your offers and orders…', { exact: true }).count() === 0,
+  await until(async () => await page.locator('.account-previews[aria-busy="true"]').count() === 0,
     'The real account preview reads settle');
 }
 async function healthy(page) {
   await ready(page);
-  await page.getByText('No orders to track.', { exact: true }).waitFor();
+  await page.locator('.order-preview').waitFor({ state: 'detached' });
   assert.equal(await page.getByText(warning, { exact: true }).count(), 0);
   assert.equal(await page.getByRole('button', { name: retryName, exact: true }).count(), 0);
   const preferences = page.locator('section.account-preferences');

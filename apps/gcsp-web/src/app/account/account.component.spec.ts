@@ -67,7 +67,7 @@ describe('native employee account screen', () => {
     expect(text()).toContain('Paula Mason'); expect(text()).toContain('Casey Ward'); expect(text()).toContain('WARD9900000CW9XX'); expect(text()).toContain('Car licence valid until 1 January 2030');
     expect(text()).toContain('E749057'); expect(text()).toContain('27 Ashdown Road, Bracknell, RG12 9ZZ'); expect(text()).toContain('BMW Choices');
     expect(text()).not.toContain('demo-bmw-fs-uk'); expect(text()).not.toContain('choices-fs-uk'); expect(text()).not.toContain('Synthetic monthly');
-    expect(root().querySelector<HTMLAnchorElement>('.account-preferences a')?.getAttribute('href')).toBe('/preferences');
+    expect(root().querySelector('.account-preferences a[href="/preferences"]')).toBeNull();
     const classes = Array.from(root().querySelector('.account-screen')!.children).map((node) => node.className);
     expect(classes.findIndex((name) => name === 'gcsp-feature')).toBeLessThan(classes.indexOf('gcsp-account-buddy-preferences'));
     expect(classes.indexOf('gcsp-account-buddy-preferences')).toBeLessThan(classes.indexOf('account-history gcsp-account-history'));
@@ -151,9 +151,9 @@ describe('native employee account screen', () => {
   it('shows preview loading without blocking the working account or treating pending reads as empty', async () => {
     const offers = deferred<AccountResult<import('./account.preview').AccountOffers>>(); const orders = deferred<AccountOrdersReadResult>();
     client.readOffers.mockReturnValueOnce(offers.promise); client.readOrders.mockReturnValueOnce(orders.promise);
-    await mount(); expect(text()).toContain('Reading your offers and orders'); expect(text()).toContain('Paula Mason'); expect(button('Choose a replacement').disabled).toBe(false); expect(text()).not.toContain('No orders to track.');
+    await mount(); expect(root().querySelector('.account-previews')?.getAttribute('aria-busy')).toBe('true'); expect(text()).not.toContain('Reading your offers and orders'); expect(text()).toContain('Paula Mason'); expect(button('Choose a replacement').disabled).toBe(false); expect(text()).not.toContain('No orders to track.');
     offers.resolve({ status: 'ok', value: { offers: [] } }); orders.resolve({ status: 'ok', value: { failed: [], failedCount: 0, nextAfter: null, pageEvidence: [], orders: [] } }); await settle();
-    expect(text()).not.toContain('Reading your offers and orders'); expect(text()).toContain('No orders to track.');
+    expect(root().querySelector('.account-previews')?.getAttribute('aria-busy')).toBeNull(); expect(text()).not.toContain('No orders to track.'); expect(text()).not.toContain('No car offer awaiting your decision.');
   });
   it.each(['not-found', 'unavailable', 'forbidden'] as const)('keeps order-list %s distinct from an absent independent manual selection and provides only truthful recovery', async (status) => {
     client.readOrders.mockResolvedValueOnce({ status }); const component = await mount();
@@ -161,13 +161,13 @@ describe('native employee account screen', () => {
     expect(previews.textContent?.includes('Some offer or order details could not be read.')).toBe(status !== 'not-found');
     expect(component.previewFailed()).toBe(status !== 'not-found'); expect(text()).toContain('Paula Mason'); expect(client.startJourney).not.toHaveBeenCalled();
     if (status === 'not-found') { expect(button('Retry offers and orders')).toBeUndefined(); expect(text()).not.toContain('Your selection could not be read'); }
-    else { button('Retry offers and orders').click(); await settle(); expect(component.previewFailed()).toBe(false); expect(previews.textContent).not.toContain('Some offer or order details'); expect(text()).toContain('No orders to track.'); }
+    else { button('Retry offers and orders').click(); await settle(); expect(component.previewFailed()).toBe(false); expect(previews.textContent).not.toContain('Some offer or order details'); expect(text()).not.toContain('No orders to track.'); }
   });
   it('keeps preview failures isolated, truthful and explicitly retryable while the account stays usable', async () => {
     client.readOffers.mockResolvedValueOnce({ status: 'unavailable' }); client.readOrders.mockResolvedValueOnce({ status: 'forbidden' });
     await mount(); expect(text()).toContain('Some offer or order details could not be read.'); expect(text()).not.toContain('No orders to track.');
     expect(text()).toContain('Paula Mason'); expect(button('Choose a replacement').disabled).toBe(false);
-    button('Retry offers and orders').click(); await settle(); expect(text()).toContain('No orders to track.'); expect(text()).not.toContain('Some offer or order details'); expect(client.readAccount).toHaveBeenCalledTimes(1);
+    button('Retry offers and orders').click(); await settle(); expect(text()).not.toContain('No orders to track.'); expect(text()).not.toContain('Some offer or order details'); expect(client.readAccount).toHaveBeenCalledTimes(1);
   });
   it.each([flatSelection(), null, undefined])('reads an independent pending manual selection with optional value %#', async (value) => {
     client.readOrder.mockResolvedValue({ status: 'pending', operationId: 'private-operation', ...(value === undefined ? {} : { value }) });
@@ -188,7 +188,7 @@ describe('native employee account screen', () => {
     expect(client.readOrder).toHaveBeenCalledOnce(); expect(text()).toContain('Reading your selection');
     expect(text()).not.toContain('No orders to track.'); expect(component.previewLoading()).toBe(true); expect(text()).toContain('Paula Mason');
     manual.resolve({ status: 'not-found' }); await settle();
-    expect(text()).toContain('No orders to track.'); expect(text()).not.toContain('Reading your selection');
+    expect(text()).not.toContain('No orders to track.'); expect(text()).not.toContain('Reading your selection');
     expect(component.previewLoading()).toBe(false); expect(document.activeElement).toBe(action);
   });
   it('renders a completed manual handoff while the acknowledged list is still loading', async () => {

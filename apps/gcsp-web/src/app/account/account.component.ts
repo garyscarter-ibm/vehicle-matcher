@@ -10,6 +10,7 @@ import { ErrorSummaryComponent } from '../kit/error-summary.component';
 import { LabelledFieldComponent } from '../kit/labelled-field.component';
 import { ScreenIntroComponent } from '../kit/screen-intro.component';
 import { StatusScreenComponent } from '../kit/status-screen.component';
+import { LoadingSkeletonComponent } from '../kit/loading-skeleton.component';
 import { AccountPreferencesComponent } from '../preferences/account-preferences.component';
 import { BriefEditorStore } from '../preferences/brief-editor.store';
 import { CurrentCarRatingComponent } from '../preferences/current-car-rating.component';
@@ -42,7 +43,7 @@ const states: Record<string, Notice> = {
 
 @Component({
   selector: 'gcsp-account',
-  imports: [RouterLink, ButtonDirective, CarSummaryComponent, ScreenIntroComponent, StatusScreenComponent, LabelledFieldComponent, ErrorSummaryComponent,
+  imports: [RouterLink, ButtonDirective, LoadingSkeletonComponent, CarSummaryComponent, ScreenIntroComponent, StatusScreenComponent, LabelledFieldComponent, ErrorSummaryComponent,
     AccountChoicesComponent, AccountPreferencesComponent, CurrentCarRatingComponent, AccountBuddyComponent, DataTableComponent],
   templateUrl: './account.component.html', styleUrl: './account.component.css',
 })
@@ -140,7 +141,6 @@ export class AccountComponent implements OnDestroy {
       default: return null;
     }
   });
-  readonly noOrders = computed(() => this.completeOrders()?.orders.length === 0 && this.handoffState() === 'absent');
   readonly previewFailed = computed(() => this.currentScope() && [this.offers(), this.ordersIncomplete() ? null : this.orders()]
     .some((result) => result && result.status !== 'ok' && result.status !== 'not-found'));
   readonly previewRetry = computed(() => this.previewFailed() || this.ordersIncomplete() || !!this.handoffNotice() && this.handoffState() !== 'loading');

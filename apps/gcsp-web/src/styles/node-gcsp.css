@@ -5417,8 +5417,6 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
 .gcsp-account-panel { position: absolute; top: calc(100% + var(--gcsp-space-2)); right: 0; z-index: 35; width: min(320px, calc(100vw - var(--gcsp-space-4))); padding: var(--gcsp-space-4); box-shadow: var(--gcsp-elevation-overlay); border: 1px solid var(--gcsp-divider); border-radius: var(--gcsp-radius); background: var(--gcsp-surface); color: var(--gcsp-text); overflow-wrap: anywhere; }
 .gcsp-account-detail-name { display: block; margin-bottom: var(--gcsp-space-1); font-weight: var(--gcsp-font-strong-weight); }
 .gcsp-account-email { display: block; margin-bottom: var(--gcsp-space-2); color: var(--gcsp-text-muted); overflow-wrap: anywhere; }
-.gcsp-account .gcsp-account-switch { width: 100%; margin-top: var(--gcsp-space-4); }
-.gcsp-account .gcsp-account-switch + .gcsp-account-signout { margin-top: var(--gcsp-space-2); }
 .gcsp-account .gcsp-account-signout { width: 100%; margin-top: var(--gcsp-space-4); }
 .gcsp-account-signout-error { margin: var(--gcsp-space-3) 0 0; color: var(--gcsp-danger); font-size: var(--gcsp-font-size-label); line-height: var(--gcsp-font-line-label); }
 .gcsp-account-context { display: block; color: var(--gcsp-text-muted); font-size: var(--gcsp-font-size-label); line-height: var(--gcsp-font-line-label); }
@@ -6137,9 +6135,9 @@ a.vm-ptile:focus-visible { outline: 2px solid var(--vm-accent); outline-offset: 
 .gcsp .gcsp-prefs-mode { display: flex; align-items: center; justify-content: space-between; gap: var(--gcsp-space-4); padding-block: var(--gcsp-space-4); border-block: 1px solid var(--gcsp-divider); }
 .gcsp .gcsp-prefs .gcsp-check.gcsp-same-switch { flex-direction: row; gap: var(--gcsp-space-1); }
 .gcsp .gcsp-prefs .gcsp-prefs-info.vm-btn { display: grid; place-items: center; flex: none; width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--gcsp-accent-strong); }
-.gcsp .gcsp-prefs-info .gcsp-icon { width: 20px; height: 20px; } .gcsp .gcsp-prefs .gcsp-prefs-info.vm-btn[hidden] { display: none; } .gcsp .gcsp-prefs .gcsp-prefs-info.vm-btn:focus-visible { outline-offset: -8px; }
+.gcsp .gcsp-prefs-info .gcsp-icon { width: 20px; height: 20px; } .gcsp .gcsp-prefs .gcsp-prefs-info.vm-btn[hidden] { display: none; } .gcsp .gcsp-prefs .gcsp-prefs-info.vm-btn:focus-visible { outline-offset: -8px; } .gcsp .gcsp-prefs-info-anchor { position: relative; display: flex; flex: none; } .gcsp .gcsp-prefs-info-anchor[hidden] { display: none; } .gcsp .gcsp-prefs-info-anchor > .gcsp-help-tip { left: auto; right: 0; }
 .gcsp .gcsp-prefs-same-note { flex: 1; min-width: 0; margin: 0; color: var(--gcsp-text-muted); }
-@media (max-width: 600px) { .gcsp .gcsp-prefs-mode { flex-direction: column; align-items: flex-start; gap: var(--gcsp-space-1); } }
+@media (max-width: 600px) { .gcsp .gcsp-prefs-mode { flex-direction: column; align-items: flex-start; gap: var(--gcsp-space-1); } .gcsp .gcsp-prefs-info-anchor > .gcsp-help-tip { left: 0; right: auto; } }
 }
 
 /* SOURCE: blocks/gcsp/kit/star-rating-pill.css | sha256: 542966a4da973104e0be44e1b70e7f56561ceeec245b4eb1985f91f36ec9f4cc */

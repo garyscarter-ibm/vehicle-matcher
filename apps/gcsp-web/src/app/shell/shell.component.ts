@@ -10,7 +10,8 @@ import { ButtonDirective } from '../kit/button.directive';
 import { NotificationBellComponent } from '../kit/notification-bell.component';
 import { NotificationModel, emptyNotifications } from '../kit/notification-bell.types';
 import { NotificationSource, notificationScopeKey } from '../activity/notification.source';
-@Component({ selector: 'gcsp-root', imports: [RouterLink, RouterOutlet, ButtonDirective, StatusScreenComponent, NotificationBellComponent], templateUrl: './shell.component.html', encapsulation: ViewEncapsulation.None })
+@Component({ selector: 'gcsp-root', imports: [RouterLink, RouterOutlet, ButtonDirective, StatusScreenComponent, NotificationBellComponent], templateUrl: './shell.component.html', encapsulation: ViewEncapsulation.None,
+  styles: ['.gcsp-leaving { position: fixed; inset: var(--gcsp-header-height, 56px) 0 0 0; z-index: 60; background: var(--gcsp-surface-page); }'] })
 export class ShellComponent {
   readonly auth = inject(AuthPort); private readonly changeDetector = inject(ChangeDetectorRef); private readonly router = inject(Router); private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly context = computed(() => { const state = this.auth.state(); return state.status === 'ready' ? state.context : null; });
@@ -34,11 +35,13 @@ export class ShellComponent {
   // A retained private route mounts only for a context its roles permit (recovery or restore may change them).
   readonly routeAllowed = computed(() => { const roles = this.routeRoles(); const context = this.context(); return roles === null || (context !== null && permits(context.roles, roles)); });
   expanded = false; menuOpen = false; signOutBusy = false; signOutFailed = false;
+  // Covers the page from Sign out until the browser leaves, so signed-out states never flash.
+  readonly leaving = signal(false);
   constructor() {
     const disconnect = this.notificationSource.connect((model, key) => this.notificationState.set({ key, model }));
     inject(DestroyRef).onDestroy(disconnect);
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => {
-      this.menuOpen = false; this.navigationUrl.set(this.router.url);
+      this.menuOpen = false; this.leaving.set(false); this.navigationUrl.set(this.router.url);
       const roles = this.router.routerState.snapshot.root.firstChild?.data['roles'];
       this.routeRoles.set(Array.isArray(roles) ? roles : null);
       const info = this.router.currentNavigation()?.extras.info;
@@ -58,7 +61,7 @@ export class ShellComponent {
     event.preventDefault(); event.stopPropagation(); this.menuOpen = false;
     this.host.nativeElement.querySelector<HTMLButtonElement>('.gcsp-menu-toggle')?.focus();
   }
-  async signOut(): Promise<void> { if (this.signOutBusy) return; this.signOutBusy = true; this.signOutFailed = false; try { await this.auth.signOut(); } catch { this.signOutFailed = true; } finally { this.signOutBusy = false; } }
+  async signOut(): Promise<void> { if (this.signOutBusy) return; this.signOutBusy = true; this.signOutFailed = false; this.leaving.set(true); setTimeout(() => this.leaving.set(false), 15_000); try { await this.auth.signOut(); } catch { this.signOutFailed = true; this.leaving.set(false); } finally { this.signOutBusy = false; } }
   closeAccount(event: Event): void { const details = (event.target as HTMLElement).closest('details'); if (details) { details.open = false; details.querySelector('summary')?.focus(); } }
   closeAccountForBell(): void { const details = this.host.nativeElement.querySelector<HTMLDetailsElement>('.gcsp-account-details'); if (details) details.open = false; }
   onAccountToggle(event: Event): void { if ((event.target as HTMLDetailsElement).open) this.bell()?.close(false); }

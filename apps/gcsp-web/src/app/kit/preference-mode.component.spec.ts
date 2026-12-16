@@ -13,6 +13,7 @@ describe('source preference mode and help', () => {
     f.componentRef.setInput('description', 'BMW i4'); await f.whenStable();
     expect(f.nativeElement.querySelector('[role=tooltip]').textContent).toContain('BMW i4');
     expect(f.nativeElement.querySelectorAll('[role=tooltip]')).toHaveLength(1);
+    expect(f.nativeElement.querySelector('[role=tooltip]').parentElement.classList.contains('gcsp-prefs-info-anchor')).toBe(true);
   });
   it('presents the alternative radios and emits controlled mode intent while hiding help', async () => {
     const f = await mount(); const root: HTMLElement = f.nativeElement; const changed = vi.fn(); f.componentInstance.toggled.subscribe(changed);
@@ -25,7 +26,7 @@ describe('source preference mode and help', () => {
     info.focus(); await f.whenStable(); expect(tip.hidden).toBe(false);
     info.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await f.whenStable(); expect(tip.hidden).toBe(true);
     info.dispatchEvent(new Event('pointerenter')); await f.whenStable(); expect(tip.hidden).toBe(true);
-    root.querySelector('.gcsp-prefs-mode')!.dispatchEvent(new FocusEvent('focusout', { relatedTarget: document.body, bubbles: true })); info.dispatchEvent(new Event('pointerenter')); await f.whenStable(); expect(tip.hidden).toBe(false);
+    root.querySelector('.gcsp-prefs-info-anchor')!.dispatchEvent(new FocusEvent('focusout', { relatedTarget: document.body, bubbles: true })); info.dispatchEvent(new Event('pointerenter')); await f.whenStable(); expect(tip.hidden).toBe(false);
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })); await f.whenStable(); expect(tip.hidden).toBe(true);
   });
   it('unchecks unavailable Same again, hides help and keeps custom preferences available', async () => {

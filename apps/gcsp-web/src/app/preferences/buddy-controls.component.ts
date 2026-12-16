@@ -1,9 +1,10 @@
-import { Component, ElementRef, input, output, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, input, output, viewChild } from '@angular/core';
 import { ButtonDirective } from '../kit/button.directive';
 import { BriefFailure, BuddyCommandAction, BuddyView } from './brief.types';
 
 let sequence = 0;
-@Component({ selector: 'gcsp-buddy-controls', imports: [ButtonDirective], styleUrl: './buddy-controls.component.css', template: `
+// In the account tile layout a healthy Buddy that is only busy stays hidden: the tile shows the pending state.
+@Component({ selector: 'gcsp-buddy-controls', imports: [ButtonDirective], styleUrl: './buddy-controls.component.css', host: { '[style.display]': "quiet() ? 'none' : null" }, template: `
   <section class="buddy-controls" [attr.aria-labelledby]="id() + '-title'">
     <h3 [id]="id() + '-title'">Buddy</h3>
     @if (buddy(); as view) {
@@ -46,6 +47,8 @@ export class BuddyControlsComponent {
   readonly retryRequest = output<void>();
   readonly reloadStatus = output<void>();
   private readonly status = viewChild<ElementRef<HTMLElement>>('status');
+  readonly quiet = computed(() => { const view = this.buddy();
+    return this.buddyControls() && !!view && !this.failure() && !this.canRetry() && (view.state === 'engaged' || view.reason === 'paused'); });
 
   stateText(view: BuddyView): string {
     if (view.state === 'engaged') return 'Engaged';

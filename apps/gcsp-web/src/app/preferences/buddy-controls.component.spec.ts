@@ -42,6 +42,9 @@ describe('native Buddy controls', () => {
     fixture.componentRef.setInput('disabledReason', 'Save your preference changes before changing Buddy.'); fixture.componentRef.setInput('canRetry', true); await fixture.whenStable();
     expect(labels()).toEqual(['Retry the same request', 'Reload Buddy status']); expect(fixture.nativeElement.textContent).toContain('Save your preference changes');
     fixture.componentRef.setInput('pendingAction', 'pauseSearch'); await fixture.whenStable(); expect(Array.from(fixture.nativeElement.querySelectorAll('button')).every((button) => (button as HTMLButtonElement).disabled)).toBe(true);
+    fixture.componentRef.setInput('disabledReason', ''); fixture.componentRef.setInput('canRetry', false); fixture.componentRef.setInput('buddy', view('engaged')); await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).style.display).toBe('none');
+    fixture.componentRef.setInput('failure', { status: 'unavailable', retryable: true }); await fixture.whenStable(); expect((fixture.nativeElement as HTMLElement).style.display).toBe('');
   });
   it('gives repeated gallery instances distinct accessible headings', async () => {
     const first = TestBed.createComponent(BuddyControlsComponent); const second = TestBed.createComponent(BuddyControlsComponent);

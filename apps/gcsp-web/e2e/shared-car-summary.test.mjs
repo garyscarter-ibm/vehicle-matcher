@@ -337,7 +337,7 @@ test('FUCQ-357: Activity, Account home and Order progress use the shared car sum
     const accountReady = async (buddy) => {
       await employee.locator('.gcsp-feature gcsp-car-summary, .order-preview gcsp-car-summary').first().waitFor();
       await employee.locator(`.gcsp-buddy-tile[data-state="${buddy}"]`).waitFor();
-      await until(async () => await employee.getByText('Reading your offers and orders…', { exact: true }).count() === 0, 'Account preview reads settle');
+      await until(async () => await employee.locator('.account-previews[aria-busy="true"]').count() === 0, 'Account preview reads settle');
     };
     const openActivity = async () => {
       await employee.goto(`${suite.origins.web}/gcsp/activity`, { waitUntil: 'domcontentloaded' });

@@ -6,11 +6,11 @@ import { ButtonDirective } from '../kit/button.directive';
 import { StatusScreenComponent } from '../kit/status-screen.component';
 @Component({ selector: 'gcsp-state-page', imports: [StatusScreenComponent, ButtonDirective], template: `
   @if (kind === 'not-found') { <gcsp-status-screen title="Page not found" message="Check the link or return to your home."><button gcspButton type="button" (click)="home()">Go to your home</button></gcsp-status-screen> }
+  @else if (kind === 'sign-in' && (auth.state().status === 'loading' || !autoTried() || working())) { <span class="gcsp-vh" role="status">Taking you to sign in</span> }
   @else if (auth.state().status === 'loading' || callbackBusy()) { <gcsp-status-screen title="Loading your account" message="Please wait." [busy]="true" /> }
   @else if (kind === 'denied' || auth.state().status === 'denied') { <gcsp-status-screen title="Access not available" message="Your account does not have access to this page."><button gcspButton type="button" (click)="home()">Go to your home</button></gcsp-status-screen> }
   @else if (kind === 'sign-in' && auth.state().status !== 'unavailable') {
-    @if (!autoTried() || working()) { <gcsp-status-screen title="Sign in" message="Taking you to sign in." [busy]="true" /> }
-    @else { <gcsp-status-screen title="Sign in" message="Sign in to your Group Car Schemes account."><button gcspButton type="button" (click)="signIn()">Sign in</button></gcsp-status-screen> }
+    <gcsp-status-screen title="Sign in" message="Sign in to your Group Car Schemes account."><button gcspButton type="button" (click)="signIn()">Sign in</button></gcsp-status-screen>
   }
   @else if (auth.state().status === 'unavailable' || kind === 'unavailable' || kind === 'callback' || callbackFailed()) { <gcsp-status-screen title="Account unavailable" message="We could not load your account. Please try again."><button gcspButton type="button" [disabled]="working()" (click)="retry()">Try again</button></gcsp-status-screen> }
   @else { <gcsp-status-screen [title]="title" message="This page is not available yet." /> }

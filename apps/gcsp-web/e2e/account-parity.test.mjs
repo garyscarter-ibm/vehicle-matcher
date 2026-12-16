@@ -35,7 +35,7 @@ async function readbacks(suite, employee, presenter) {
 async function ready(page) {
   await page.locator('.gcsp-feature .gcsp-vehicle-title').first().waitFor();
   await page.locator('.gcsp-buddy-tile[data-state="active"]').waitFor();
-  await until(async () => await page.getByText('Reading your offers and orders…', { exact: true }).count() === 0,
+  await until(async () => await page.locator('.account-previews[aria-busy="true"]').count() === 0,
     'Account preview reads settle');
 }
 
@@ -135,7 +135,7 @@ test('FUCQ-551: actual held account, frozen pair, commands, truthful failure and
       assert.deepEqual(orders.orders, []); assert.equal(orders.nextAfter, null);
       assert.equal(orders.failedCount, 0); assert.deepEqual(orders.failed, []);
       assert.equal(reads['/manual/order'].status, 404); assert.equal(reads['/manual/order'].body.status, 'not-found');
-      await employee.getByText('No orders to track.', { exact: true }).waitFor();
+      assert.equal(await employee.locator('.order-preview').count(), 0);
       assert.equal(await employee.getByText(warning, { exact: true }).count(), 0);
       assert.equal(await employee.getByRole('button', { name: 'Retry offers and orders', exact: true }).count(), 0);
       assert.equal(await employee.getByRole('button', { name: 'Choose a replacement', exact: true }).count(), 0,
