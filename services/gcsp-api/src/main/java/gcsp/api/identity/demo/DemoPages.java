@@ -9,13 +9,18 @@ import java.util.Set;
 final class DemoPages {
 
     static final String TITLE = "Sign in";
-    static final String CSS_PATH = DemoIssuerSettings.ISSUER_PATH + "/demo-idp.css";
+    // The version query makes browsers drop a cached copy when the page design changes.
+    static final String CSS_PATH = DemoIssuerSettings.ISSUER_PATH + "/demo-idp.css?v=3";
+    static final String LOGO = "/gcsp/assets/brand-logos/bmwgroup-bmw-mini.svg";
 
     private DemoPages() {}
 
     static String signIn(DemoIssuerSettings settings, List<DemoPerson> people, String txn) {
         StringBuilder b = head(TITLE);
-        b.append("<main class=\"card\">")
+        b.append("<header class=\"bar\">");
+        String web = webOrigin(settings);
+        if (web != null) b.append("<img class=\"mark\" src=\"").append(esc(web + LOGO)).append("\" alt=\"BMW GROUP, BMW and MINI\" width=\"139\" height=\"22\">");
+        b.append("<span class=\"title\">Group Car Schemes Portal</span></header><main class=\"picker\">")
                 .append("<form method=\"post\" action=\"").append(esc(settings.endpoint("/authorize"))).append("\">")
                 .append("<input type=\"hidden\" name=\"txn\" value=\"").append(esc(txn)).append("\">")
                 .append("<ul class=\"people\">");
@@ -36,6 +41,15 @@ final class DemoPages {
         if (words.length == 0 || words[0].isEmpty()) return "?";
         String first = words[0].substring(0, 1);
         return (words.length > 1 ? first + words[words.length - 1].substring(0, 1) : first).toUpperCase();
+    }
+
+    /** The portal's origin, from the first registered redirect, so the page can show the portal's logo. */
+    static String webOrigin(DemoIssuerSettings settings) {
+        for (String uri : settings.redirectUris()) {
+            URI u = URI.create(uri);
+            if (u.getScheme() != null && u.getRawAuthority() != null) return u.getScheme() + "://" + u.getRawAuthority();
+        }
+        return null;
     }
 
     static String error(String message) {
@@ -65,7 +79,7 @@ final class DemoPages {
             origins.add(u.getScheme() + "://" + u.getRawAuthority());
         }
         return "default-src 'none'; style-src 'self'; form-action " + String.join(" ", origins)
-                + "; frame-ancestors 'none'; base-uri 'none'";
+                + "; img-src " + String.join(" ", origins) + "; frame-ancestors 'none'; base-uri 'none'";
     }
 
     private static StringBuilder head(String title) {

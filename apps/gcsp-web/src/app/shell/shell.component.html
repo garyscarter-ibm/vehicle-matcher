@@ -10,7 +10,6 @@
         <details class="gcsp-account-details" (keydown.escape)="closeAccount($event)" (toggle)="onAccountToggle($event)">
           <summary class="gcsp-account-summary" aria-label="Account details"><span class="gcsp-avatar" aria-hidden="true">{{ initials() }}</span><span class="gcsp-account-name">{{ account.displayName || 'Account' }}</span><svg class="gcsp-icon gcsp-account-chevron" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" /></svg></summary>
           <div class="gcsp-account-panel"><span class="gcsp-account-detail-name">{{ account.displayName || 'Your account' }}</span>@if (account.email) { <span class="gcsp-account-email">{{ account.email }}</span> }
-            @if (employee()) { <ul class="gcsp-account-links"><li><a routerLink="/help" class="gcsp-account-link" (click)="closeAccount($event)">Renewal help</a></li></ul> }
             <button gcspButton variant="ghost" class="gcsp-account-switch" type="button" [disabled]="signOutBusy" (click)="signOut()">Switch account</button>
             <button gcspButton variant="ghost" class="gcsp-account-signout" type="button" [disabled]="signOutBusy" (click)="signOut()">Sign out</button>
             @if (signOutFailed) { <p role="alert" class="gcsp-account-signout-error">Sign-out could not be completed. Please try again.</p> }
