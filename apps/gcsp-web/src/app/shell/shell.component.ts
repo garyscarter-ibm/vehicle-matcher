@@ -5,12 +5,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthPort, Role } from '../auth/auth.port';
 import { safeReturnTo, navigationFor, permits } from '../auth/route-policy';
 import { StatusScreenComponent } from '../kit/status-screen.component';
+import { LoadingSkeletonComponent } from '../kit/loading-skeleton.component';
 import { breadcrumbsFor, currentDestination } from './shell-navigation';
 import { ButtonDirective } from '../kit/button.directive';
 import { NotificationBellComponent } from '../kit/notification-bell.component';
 import { NotificationModel, emptyNotifications } from '../kit/notification-bell.types';
 import { NotificationSource, notificationScopeKey } from '../activity/notification.source';
-@Component({ selector: 'gcsp-root', imports: [RouterLink, RouterOutlet, ButtonDirective, StatusScreenComponent, NotificationBellComponent], templateUrl: './shell.component.html', encapsulation: ViewEncapsulation.None,
+@Component({ selector: 'gcsp-root', imports: [RouterLink, RouterOutlet, ButtonDirective, StatusScreenComponent, LoadingSkeletonComponent, NotificationBellComponent], templateUrl: './shell.component.html', encapsulation: ViewEncapsulation.None,
   styles: ['.gcsp-leaving { position: fixed; inset: var(--gcsp-header-height, 56px) 0 0 0; z-index: 60; background: var(--gcsp-surface-page); }'] })
 export class ShellComponent {
   readonly auth = inject(AuthPort); private readonly changeDetector = inject(ChangeDetectorRef); private readonly router = inject(Router); private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -20,6 +21,10 @@ export class ShellComponent {
     return words.length ? (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase() : '?';
   });
   private readonly navigationUrl = signal(this.router.url);
+  // While the session restores on a refresh, show the shape of the page being opened.
+  readonly loadingLayout = computed(() => { const url = this.navigationUrl();
+    return /^\/greg\/next-order/.test(url) ? 'plan' : /^\/greg/.test(url) ? 'dashboard' : /^\/presenter/.test(url) ? 'console' : /^\/offers/.test(url) ? 'offer'
+      : /^\/orders/.test(url) ? 'timeline' : /^\/preferences/.test(url) ? 'form' : /^\/(account)?(\?|$)/.test(url) ? 'feature' : 'page'; });
   readonly breadcrumbs = computed(() => this.routeAllowed() ? breadcrumbsFor(this.navigationUrl(), this.context()?.roles ?? []) : []);
   isCurrent(destination: string): boolean { return currentDestination(destination, this.navigationUrl()); }
   readonly navigation = computed(() => navigationFor(this.context()?.roles ?? []));

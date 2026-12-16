@@ -3,7 +3,8 @@
     @if (store.access() === 'ready') { <button gcspButton variant="ghost" type="button" [disabled]="store.planBusy() || store.submitting()" (click)="replan()">Replan with the latest inputs</button> }
   </div>
   <span id="planning-title" class="visually-hidden">Order planning</span>
-  @if (store.access() !== 'ready') {
+  @if (store.access() === 'loading') { <div gcspLoadingSkeleton label="Loading your account" layout="plan"></div> }
+  @else if (store.access() !== 'ready') {
     <gcsp-status-screen [title]="store.access() === 'denied' ? 'Ordering lead access required' : store.access() === 'loading' ? 'Loading your account' : 'Sign in to plan orders'"
       [message]="store.access() === 'denied' ? 'Use your ordering lead account to plan and request vehicles.' : 'Use your own account to continue.'" [level]="2" [busy]="store.access() === 'loading'">
       @if (store.access() === 'signed-out') { <button gcspButton type="button" (click)="store.signIn()">Sign in</button> }

@@ -3,6 +3,7 @@ import { OutboxClient, OutboxMessage } from '../outbox/outbox.client';
 import { basicModel, weekDays } from './basic-model';
 import { PresenterRelease } from './presenter.projections';
 import { ReleaseSectionComponent } from './release-section.component';
+import { LoadingSkeletonComponent } from '../kit/loading-skeleton.component';
 import { SuitabilitySectionComponent } from './suitability-section.component';
 import { HappenedFeedComponent } from './happened-feed.component';
 import { friendlyTime } from '../kit/friendly-time';
@@ -22,7 +23,7 @@ import { PresenterCatalogue, PresenterClientFailure, PresenterCommand, Presenter
 let serial = 0;
 @Component({
   selector: 'gcsp-presenter',
-  imports: [ProductionControlsComponent, ReleaseSectionComponent, SuitabilitySectionComponent, HappenedFeedComponent, RouterLink, ButtonDirective, FactListComponent, LabelledFieldComponent, ScreenIntroComponent, StatusScreenComponent],
+  imports: [LoadingSkeletonComponent, ProductionControlsComponent, ReleaseSectionComponent, SuitabilitySectionComponent, HappenedFeedComponent, RouterLink, ButtonDirective, FactListComponent, LabelledFieldComponent, ScreenIntroComponent, StatusScreenComponent],
   templateUrl: './presenter.component.html', styleUrl: './presenter.component.css',
 })
 export class PresenterComponent implements OnDestroy {

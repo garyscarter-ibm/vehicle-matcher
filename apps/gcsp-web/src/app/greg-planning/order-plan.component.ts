@@ -1,3 +1,4 @@
+import { LoadingSkeletonComponent } from '../kit/loading-skeleton.component';
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, input, output } from '@angular/core';
 import { ButtonDirective } from '../kit/button.directive';
 import { DataTableComponent, DataTableColumn, DataTableRow } from '../kit/data-table.component';
@@ -11,7 +12,7 @@ import { ConstraintEditor } from './planning.types';
 
 @Component({
   selector: 'gcsp-order-plan',
-  imports: [DataTableComponent, RangeSliderComponent, ButtonDirective, FactListComponent, LabelledFieldComponent, ScreenIntroComponent, StatusScreenComponent],
+  imports: [DataTableComponent, RangeSliderComponent, ButtonDirective, FactListComponent, LabelledFieldComponent, ScreenIntroComponent, StatusScreenComponent, LoadingSkeletonComponent],
   templateUrl: './order-plan.component.html', styleUrl: './order-plan.component.css',
 })
 export class OrderPlanComponent {

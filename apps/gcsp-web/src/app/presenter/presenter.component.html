@@ -6,7 +6,7 @@
   <div class="gcsp-console-main">
     @if (!permitted()) {
       @if (auth.state().status === 'signed-out') { <gcsp-status-screen title="Sign in to use presenter controls" [level]="1" [announcement]="null"><button gcspButton type="button" (click)="signIn()">Sign in</button></gcsp-status-screen> }
-      @else if (auth.state().status === 'loading') { <gcsp-status-screen title="Checking presenter access" [level]="1" [busy]="true" [announcement]="null" /> }
+      @else if (auth.state().status === 'loading') { <div gcspLoadingSkeleton label="Checking presenter access" layout="console"></div> }
       @else { <gcsp-status-screen title="Presenter controls unavailable" message="A current presenter login is required." [level]="1" [announcement]="null"><button gcspButton type="button" (click)="retryAuthentication()">Refresh sign-in context</button></gcsp-status-screen> }
     } @else {
       <section class="gcsp-console-stage" [hidden]="advanced()" [attr.aria-labelledby]="control('headline')">

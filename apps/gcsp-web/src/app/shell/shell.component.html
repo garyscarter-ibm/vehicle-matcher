@@ -25,8 +25,8 @@
       </ul><button class="gcsp-nav-toggle" type="button" [attr.aria-expanded]="expanded" (click)="expanded = !expanded"><svg class="gcsp-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"><path d="M9 6l6 6-6 6" /></svg><span class="gcsp-nav-label">{{ expanded ? 'Hide labels' : 'Show labels' }}</span></button></nav>
     }
     <div class="gcsp-content"><div class="gcsp-crumbs-host">@if (breadcrumbs().length > 1) { <nav class="gcsp-crumbs" aria-label="Breadcrumb"><ol class="gcsp-crumb-list">@for (label of breadcrumbs(); track $index; let last = $last) { <li class="gcsp-crumb" [attr.aria-current]="last ? 'page' : null">{{ label }}</li> }</ol></nav> }</div><main id="gcsp-main" class="gcsp-main" tabindex="-1">@if (auth.recovery(); as recovery) { <p role="status" class="gcsp-panel">{{ recovery.message }}</p> }@if (routeAllowed()) { <router-outlet /> } @else { @let state = auth.state(); @switch (state.status) {
-        @case ('ready') { <gcsp-status-screen title="Checking your access" message="Please wait." [busy]="true" /> }
-        @case ('loading') { <gcsp-status-screen title="Loading your account" message="Please wait." [busy]="true" /> }
+        @case ('ready') { <div gcspLoadingSkeleton label="Checking your access" [layout]="loadingLayout()"></div> }
+        @case ('loading') { <div gcspLoadingSkeleton label="Loading your account" [layout]="loadingLayout()"></div> }
         @case ('unavailable') { <gcsp-status-screen title="Account unavailable" [message]="state.message"><button gcspButton type="button" (click)="retryAccount()">Try again</button></gcsp-status-screen> }
         @case ('denied') { <gcsp-status-screen title="Access not available" [message]="state.message"><button gcspButton type="button" (click)="signOut()">Sign out</button></gcsp-status-screen> }
         @default { <gcsp-status-screen title="Sign in" message="Sign in to continue with your saved progress."><button gcspButton type="button" (click)="signIn()">Sign in</button></gcsp-status-screen> }
