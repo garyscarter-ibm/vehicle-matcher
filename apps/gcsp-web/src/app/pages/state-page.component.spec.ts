@@ -23,7 +23,7 @@ describe('route state presentation', () => {
     expect(fixture.nativeElement.textContent).toContain('Account unavailable'); expect(fixture.nativeElement.textContent).not.toContain('subject');
     fixture.nativeElement.querySelector('main button')!.click(); await fixture.whenStable(); expect(retry).toHaveBeenCalledOnce();
   });
-  it('starts real sign-in through its port with the owned email deep link', async () => { state.set({ status: 'signed-out' }); const harness = await RouterTestingHarness.create('/sign-in?returnTo=%2Fgcsp%2Foffers%2Foffer-7'); harness.routeNativeElement!.querySelector('button')!.click(); await harness.fixture.whenStable(); expect(signIn).toHaveBeenCalledWith('/gcsp/offers/offer-7'); });
+  it('starts real sign-in through its port with the owned email deep link', async () => { state.set({ status: 'signed-out' }); const harness = await RouterTestingHarness.create('/sign-in?returnTo=%2Fgcsp%2Foffers%2Foffer-7'); await harness.fixture.whenStable(); expect(signIn).toHaveBeenCalledWith('/gcsp/offers/offer-7'); expect(signIn).toHaveBeenCalledOnce(); });
   it('shows access denial for unauthorized direct entry', async () => { state.set({ status: 'ready', context: { subject: 'greg', roles: ['greg'], environmentId: 'isolated', runId: 'run', policyVersion: 'v1', capabilities: [] } }); const harness = await RouterTestingHarness.create('/offers/offer-7'); expect(harness.routeNativeElement?.textContent).toContain('Access not available'); });
   it('retains the actual lazy account screen instead of the retired account placeholder', async () => {
     const account = routes.find((route) => route.path === 'account');
@@ -47,8 +47,7 @@ describe('route state presentation', () => {
   });
   it('retains a new offer link including its query and fragment when starting sign-in', async () => {
     state.set({ status: 'signed-out' });
-    const harness = await RouterTestingHarness.create('/offers/offer-7?brand=mini#decision');
-    harness.routeNativeElement!.querySelector('button')!.click(); await harness.fixture.whenStable();
+    const harness = await RouterTestingHarness.create('/offers/offer-7?brand=mini#decision'); await harness.fixture.whenStable();
     expect(signIn).toHaveBeenCalledWith('/gcsp/offers/offer-7?brand=mini#decision');
   });
   it('recovers the requested route when an ordinary auth retry returns no callback URL', async () => {
@@ -69,9 +68,13 @@ describe('route state presentation', () => {
     retry.mockImplementation(async () => { state.set({ status: 'signed-out' }); });
     harness.routeNativeElement!.querySelector('button')!.click(); await harness.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/sign-in?returnTo=%2Fgcsp%2Foffers%2Foffer-7%3Fbrand%3Dmini%23decision');
-    expect(signIn).not.toHaveBeenCalled();
-    harness.routeNativeElement!.querySelector('button')!.click(); await harness.fixture.whenStable();
-    expect(signIn).toHaveBeenCalledWith('/gcsp/offers/offer-7?brand=mini#decision');
+    expect(signIn).toHaveBeenCalledWith('/gcsp/offers/offer-7?brand=mini#decision'); expect(signIn).toHaveBeenCalledOnce();
+  });
+  it('shows a manual sign-in button only when the automatic start fails, and does not retry on its own', async () => {
+    state.set({ status: 'signed-out' }); signIn.mockRejectedValueOnce(new Error('down'));
+    const harness = await RouterTestingHarness.create('/sign-in?returnTo=%2Fgcsp%2Foffers%2Foffer-7'); await harness.fixture.whenStable(); harness.detectChanges();
+    expect(signIn).toHaveBeenCalledOnce(); expect(harness.routeNativeElement!.textContent).toContain('We could not complete that request');
+    harness.routeNativeElement!.querySelector('button')!.click(); await harness.fixture.whenStable(); expect(signIn).toHaveBeenCalledTimes(2);
   });
   it('completes sign-in through the safe root and retains launcher context at role landing', async () => {
     completeSignIn.mockImplementation(async () => { state.set({ status: 'ready', context: { ...context, roles: ['greg'] } }); return '/gcsp/?brand=bmw#home'; });

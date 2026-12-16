@@ -187,9 +187,11 @@ class DemoIdpHttpTest {
                 && csp.contains("form-action 'self' http://localhost:4300") && csp.contains("frame-ancestors 'none'")
                 && csp.contains("base-uri 'none'"), csp);
         String html = page.asString();
-        assertTrue(html.contains("<title>Demo sign-in. Fictional people only.</title>"));
-        assertTrue(html.contains("<h1>Demo sign-in. Fictional people only.</h1>"));
-        assertTrue(html.contains("No password is needed."));
+        assertTrue(html.contains("<title>Sign in</title>"));
+        assertFalse(html.contains("<h1"), "no heading");
+        assertFalse(html.toLowerCase().contains("fictional") || html.toLowerCase().contains("demo sign-in"), "no demo wording");
+        assertFalse(html.contains("No password is needed."));
+        assertTrue(html.contains("<span class=\"avatar\" aria-hidden=\"true\">"));
         assertFalse(html.contains("—"), "no em dash");
         assertFalse(html.contains("<script"), "no script");
         int last = -1;
@@ -203,7 +205,7 @@ class DemoIdpHttpTest {
         assertTrue(html.contains(">Presenter<"));
         assertTrue(html.contains("action=\"http://localhost:"));
         given().get(ISSUER_PATH + "/demo-idp.css").then().statusCode(200).contentType(containsString("text/css"))
-                .body(containsString("outline: 3px solid")).body(containsString("--control: 48px"))
+                .body(containsString("outline: 3px solid")).body(containsString("--control: 48px")).body(containsString(".avatar"))
                 .header("X-Content-Type-Options", "nosniff");
     }
 

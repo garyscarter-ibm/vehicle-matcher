@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthPort } from '../auth/auth.port';
 import { safeReturnTo } from '../auth/route-policy';
@@ -8,7 +8,10 @@ import { StatusScreenComponent } from '../kit/status-screen.component';
   @if (kind === 'not-found') { <gcsp-status-screen title="Page not found" message="Check the link or return to your home."><button gcspButton type="button" (click)="home()">Go to your home</button></gcsp-status-screen> }
   @else if (auth.state().status === 'loading' || callbackBusy()) { <gcsp-status-screen title="Loading your account" message="Please wait." [busy]="true" /> }
   @else if (kind === 'denied' || auth.state().status === 'denied') { <gcsp-status-screen title="Access not available" message="Your account does not have access to this page."><button gcspButton type="button" (click)="home()">Go to your home</button></gcsp-status-screen> }
-  @else if (kind === 'sign-in' && auth.state().status !== 'unavailable') { <gcsp-status-screen title="Sign in" message="Sign in to your Group Car Schemes account."><button gcspButton type="button" [disabled]="working()" (click)="signIn()">Sign in</button></gcsp-status-screen> }
+  @else if (kind === 'sign-in' && auth.state().status !== 'unavailable') {
+    @if (!autoTried() || working()) { <gcsp-status-screen title="Sign in" message="Taking you to sign in." [busy]="true" /> }
+    @else { <gcsp-status-screen title="Sign in" message="Sign in to your Group Car Schemes account."><button gcspButton type="button" (click)="signIn()">Sign in</button></gcsp-status-screen> }
+  }
   @else if (auth.state().status === 'unavailable' || kind === 'unavailable' || kind === 'callback' || callbackFailed()) { <gcsp-status-screen title="Account unavailable" message="We could not load your account. Please try again."><button gcspButton type="button" [disabled]="working()" (click)="retry()">Try again</button></gcsp-status-screen> }
   @else { <gcsp-status-screen [title]="title" message="This page is not available yet." /> }
   @if (actionFailed()) { <p role="alert" class="gcsp-field-error">We could not complete that request. Please try again.</p> }
@@ -17,6 +20,9 @@ export class StatePageComponent implements OnInit {
   readonly auth = inject(AuthPort); private readonly route = inject(ActivatedRoute); private readonly router = inject(Router);
   readonly kind: string = this.route.snapshot.data['kind'] ?? 'feature'; readonly title: string = this.route.snapshot.data['title'] ?? 'Group Car Schemes';
   readonly working = signal(false); readonly callbackBusy = signal(false); readonly callbackFailed = signal(false); readonly actionFailed = signal(false);
+  readonly autoTried = signal(false);
+  // Starts sign-in once per page; a failed start or a Back return shows the manual button, so it cannot loop.
+  private readonly autoSignIn = effect(() => { if (this.kind === 'sign-in' && this.auth.state().status === 'signed-out' && !this.autoTried()) untracked(() => { this.autoTried.set(true); void this.signIn(); }); });
   async ngOnInit(): Promise<void> {
     if (this.kind !== 'callback') return;
     this.callbackBusy.set(true);

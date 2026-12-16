@@ -7,3 +7,7 @@
 .gcsp-console-controls form { display: grid; gap: var(--gcsp-space-3); max-width: 48rem; margin-block: var(--gcsp-space-4); }
 .gcsp-console-controls :is(input, select) { box-sizing: border-box; max-width: 100%; width: 100%; }
 .gcsp-console-status:focus-visible, [data-reset-review]:focus-visible { outline: 2px solid var(--gcsp-focus); outline-offset: 3px; }
+/* Release progress reuses the week strip; the step in hand pulses. */
+.gcsp-console-steps li.is-working { animation: gcsp-step-pulse 1.1s ease-in-out infinite alternate; }
+@keyframes gcsp-step-pulse { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .gcsp-console-steps li.is-working { animation: none; } }

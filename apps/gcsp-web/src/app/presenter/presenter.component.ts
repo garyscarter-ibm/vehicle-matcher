@@ -58,6 +58,13 @@ export class PresenterComponent implements OnDestroy {
   readonly faultRetryCommand = signal<PresenterCommand | null>(null);
   readonly resetReview = signal<Extract<PresenterCommand, { kind: 'reset' }> | null>(null);
   readonly selectedScenarioId = signal('');
+  readonly progress = signal<'releasing' | 'checking' | 'held' | null>(null);
+  readonly steps = computed(() => { const step = this.progress(); const r = this.release(); if (!step) return [];
+    const released = r?.release ? `${r.counts.released.toLocaleString('en-GB')} cars released` : 'Releasing the cars'; const held = r?.counts.buddyAllocated ?? 0;
+    return [{ key: 'release', label: step === 'releasing' ? 'Releasing the cars' : released, done: step !== 'releasing', active: step === 'releasing' },
+      { key: 'check', label: step === 'held' ? 'Buddy checked every car' : 'Buddy is checking every car', done: step === 'held', active: step === 'checking' },
+      { key: 'held', label: step === 'held' ? `${held.toLocaleString('en-GB')} ${held === 1 ? 'offer' : 'offers'} held` : 'Offers held', done: step === 'held', active: false }]; });
+  private followTimer: ReturnType<typeof setTimeout> | null = null;
   readonly selectedFault = signal('');
   readonly selectedMode = signal('');
   readonly advanceKind = signal<'seconds' | 'to'>('seconds');
@@ -139,7 +146,12 @@ export class PresenterComponent implements OnDestroy {
   async releaseTomorrow(): Promise<void> {
     const controls = this.controls(); const body = this.basic().release.body;
     if (!controls || !body || !this.clockReady() || this.basic().release.disabled) return;
+    this.stopFollowing(); this.progress.set('releasing');
     await this.sendPrepared(this.client.prepareControlTick({ commandId: this.commandId(), expectedClockVersion: controls.clockVersion, ...body }));
+    if (this.destroyed || this.progress() !== 'releasing') return;
+    if (!this.release()?.release || this.retryCommand()) this.progress.set(null);
+    else if (this.offersIn()) this.progress.set('held');
+    else { this.progress.set('checking'); this.follow(Date.now() + 90_000); }
     if (this.permitted()) this.focus(this.clockReady() && !this.basic().release.disabled ? '[data-basic-release]' : '[data-start-again]');
   }
   reviewReset(): void { const scenario = this.selectedScenario(); if (scenario && this.resetAllowed()) this.prepareReset(scenario, false); }
@@ -194,11 +206,22 @@ export class PresenterComponent implements OnDestroy {
     }
   }
   async signIn(): Promise<void> { await this.auth.signIn('/gcsp/presenter'); }
-  ngOnDestroy(): void { this.stopRefresh(); this.destroyed = true; this.generation++; this.controller.abort(); }
+  // Offers land some seconds after the release, so check quietly every 2.5 s rather than wait for the 30 s refresh.
+  private follow(until: number): void {
+    this.followTimer = setTimeout(async () => {
+      this.followTimer = null; if (this.destroyed || this.progress() !== 'checking') return;
+      if (!this.pending()) await this.readCurrent(true);
+      if (this.destroyed || this.progress() !== 'checking') return;
+      if (this.offersIn()) this.progress.set('held'); else if (Date.now() < until) this.follow(until); else this.progress.set(null);
+    }, 2500);
+  }
+  private offersIn(): boolean { const r = this.release(); return !!r && (r.counts.buddyAllocated > 0 || (r.allocation?.pending ?? 0) > 0); }
+  private stopFollowing(): void { if (this.followTimer !== null) clearTimeout(this.followTimer); this.followTimer = null; this.progress.set(null); }
+  ngOnDestroy(): void { this.stopFollowing(); this.stopRefresh(); this.destroyed = true; this.generation++; this.controller.abort(); }
 
   private changeSession(session: SessionState): void {
     if (this.session === session) return;
-    this.session = session; this.displayedSession.set(session); this.generation++; this.controller.abort(); this.controller = new AbortController();
+    this.stopFollowing(); this.session = session; this.displayedSession.set(session); this.generation++; this.controller.abort(); this.controller = new AbortController();
     this.controls.set(null); this.catalogue.set(null); this.current.set(null); this.faults.set(null); this.release.set(null); this.orderCount.set(null); this.emails.set([]); this.emailsUnavailable.set(false);
     this.pending.set(false); this.reading.set(false); this.retryCommand.set(null); this.faultRetryCommand.set(null); this.resetReview.set(null);
     this.selectedScenarioId.set(''); this.selectedFault.set(''); this.selectedMode.set('');
@@ -217,15 +240,17 @@ export class PresenterComponent implements OnDestroy {
     else if (session.status === 'unavailable' || session.status === 'denied') this.message.set(session.message);
     else this.message.set('A presenter account is required.');
   }
-  private async readCurrent(): Promise<void> {
-    const generation = this.generation; this.reading.set(true); this.resetReview.set(null);
-    this.message.set('Reading current backend state.');
+  private async readCurrent(quiet = false): Promise<void> {
+    const generation = this.generation;
+    if (!quiet) { this.reading.set(true); this.resetReview.set(null); this.message.set('Reading current backend state.'); }
     const options = { signal: this.controller.signal };
     try {
       const [controls, catalogue, current, faults, release, outbox, orders] = await Promise.all([
         this.client.readControls(options), this.client.readCatalogue(options), this.client.readCurrentScenario(options), this.client.readFaults(options), this.client.readLatestRelease(options), this.outbox.read(options), this.client.readOrderCount(options),
       ]);
       if (!this.active(generation)) return;
+      // A quiet check keeps the last good screen unless every core read came back.
+      if (quiet && [controls, current, release].some(result => result.state !== 'ready')) return;
       this.controls.set(controls.state === 'ready' ? controls.value : null);
       this.catalogue.set(catalogue.state === 'ready' ? catalogue.value : null);
       this.current.set(current.state === 'ready' ? current.value : null);
@@ -248,10 +273,10 @@ export class PresenterComponent implements OnDestroy {
       if (!this.selectedScenarioId()) this.selectedScenarioId.set(this.current()?.currentScenario?.scenarioId ?? this.catalogue()?.scenarios[0]?.scenarioId ?? '');
       this.message.set(problems.length ? 'Some current state is unavailable. Review the readback below.' : 'Current backend state loaded.');
     } catch {
-      if (!this.active(generation)) return;
+      if (!this.active(generation) || quiet) return;
       this.controls.set(null); this.catalogue.set(null); this.current.set(null); this.faults.set(null); this.release.set(null); this.orderCount.set(null); this.emails.set([]); this.emailsUnavailable.set(false);
       this.message.set('Current state could not be read. Refresh before preparing a new command.');
-    } finally { if (this.active(generation)) this.reading.set(false); }
+    } finally { if (!quiet && this.active(generation)) this.reading.set(false); }
   }
   private async sendPrepared(command: PresenterCommand | PresenterClientFailure): Promise<void> {
     if ('state' in command) { this.invalid(command.problem); return; }
@@ -260,6 +285,7 @@ export class PresenterComponent implements OnDestroy {
   }
   private async submit(command: PresenterCommand, retainTick = false): Promise<void> {
     const retainedTick = retainTick ? this.retryCommand() : null;
+    if (this.progress() !== 'releasing') this.stopFollowing();
     const generation = this.generation; this.pending.set(true); this.validation.set(''); this.validationField.set(''); this.resetReview.set(null);
     this.commandMessage.set('Submitting command. Its outcome is pending.');
     let result: PresenterResult<PresenterCommandValue>;

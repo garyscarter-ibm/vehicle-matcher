@@ -5,7 +5,8 @@ Presenter, Paula, Alex, Jordan, Greg. Sign-in is a picker of people, no password
 
 ## Before the client joins (10 minutes ahead)
 1. Open the site once to wake Render (the first load after idle can take about 30 seconds).
-2. Presenter: **Start again**, then **Confirm**. It should read "Day 1 ... Waiting for preferences", no cars released.
+2. Warm-up (about 5 minutes ahead): Presenter **Start again**, set Paula's Same again, **Release tomorrow's cars**, wait for the offers. The first release after idle is the slowest, so this makes the real one quicker.
+   Then Presenter: **Start again**, then **Confirm**. It should read "Day 1 ... Waiting for preferences", no cars released.
    The reset clears preferences you set in earlier rehearsals, so do steps 3 to 5 live (or just before, if you'd rather).
 3. Sign Paula, Alex, Jordan and Greg in, in their own windows.
 
@@ -55,7 +56,7 @@ adapters are designed to plug into BMW's own systems; what you saw runs on the s
 
 ## If something goes wrong
 - A screen looks stale: click its **Refresh** button (screens also update on their own every 30 seconds).
-- Release still shows "Unallocated 100" after 30 seconds: click the presenter **Refresh** button; offers usually land within 20 seconds.
+- After **Release tomorrow's cars** the presenter shows three steps (cars released, Buddy checking, offers held) and checks every few seconds by itself. If it still says "Buddy is checking every car" after a minute, click **Refresh**.
 - Release shows no offers: open **Car suitability** and talk through the reasons; that is the transparency story.
 - Anything stuck: Presenter **Start again**, then redo steps 2 to 5 (about 3 minutes).
 - Say "the people and history here are a prepared scenario" if asked; the screens deliberately don't label it.

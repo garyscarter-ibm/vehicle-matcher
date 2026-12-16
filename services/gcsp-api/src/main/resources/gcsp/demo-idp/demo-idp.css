@@ -29,7 +29,7 @@ body {
 }
 .card {
   width: 100%;
-  max-width: 520px;
+  max-width: 760px;
   padding: 32px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -37,24 +37,37 @@ body {
 }
 h1 { margin: 0 0 12px; font-size: 23px; line-height: 28px; font-weight: 500; }
 p { margin: 0 0 24px; color: var(--muted); }
-.people { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.people { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
 .person {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  width: 100%;
+  align-items: center;
+  width: 148px;
   min-height: var(--control);
-  padding: 8px 16px;
-  border: 0;
+  padding: 20px 12px 16px;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--surface);
+  color: var(--text);
   font-family: var(--font);
-  text-align: left;
+  text-align: center;
   cursor: pointer;
 }
-.person:hover { background: var(--accent-hover); }
+.person:hover { border-color: var(--accent); background: #f0f8fa; }
+.person:hover .avatar { background: var(--accent-hover); }
 .person:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 22px;
+  font-weight: 600;
+}
 .name { font-size: 16px; line-height: 24px; font-weight: 600; }
-.role { font-size: 14px; line-height: 20px; }
+.role { margin-top: 2px; color: var(--muted); font-size: 13px; line-height: 18px; }

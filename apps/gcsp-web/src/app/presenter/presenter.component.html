@@ -20,6 +20,7 @@
           </div>
         </div>
         <ol class="gcsp-console-week" aria-label="Scheme week">@for (day of days(); track day.label) { <li [class.is-done]="day.done" [class.is-today]="day.today" [class.is-weekend]="day.weekend" [class.is-before]="day.beforeStart" [attr.aria-current]="day.today ? 'date' : null">{{ day.label }}</li> }</ol>
+        @if (steps().length) { <ol class="gcsp-console-week gcsp-console-steps" aria-label="Release progress" aria-live="polite">@for (row of steps(); track row.key) { <li [class.is-done]="row.done" [class.is-today]="row.active || row.done" [class.is-working]="row.active">{{ row.label }}</li> }</ol> }
         <p class="gcsp-console-reason" [id]="control('basic-release-reason')" [hidden]="!basic().release.disabled">{{ basic().release.reason }}</p>
         <gcsp-presenter-release [value]="release()" [loading]="pending() || (reading() && !release())" [animate]="!!controls()?.lastTick" />
         @if (controls(); as clock) { <gcsp-presenter-suitability [controls]="clock" [busy]="reading() || pending()" /><gcsp-presenter-happened [controls]="clock" [messages]="emails()" [unavailable]="emailsUnavailable()" /> }

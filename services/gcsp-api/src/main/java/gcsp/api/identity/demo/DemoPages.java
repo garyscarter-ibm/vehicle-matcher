@@ -8,21 +8,21 @@ import java.util.Set;
 /** The sign-in page and the plain error page of the demo issuer: server-rendered HTML, no scripts, all text escaped. */
 final class DemoPages {
 
-    static final String TITLE = "Demo sign-in. Fictional people only.";
+    static final String TITLE = "Sign in";
     static final String CSS_PATH = DemoIssuerSettings.ISSUER_PATH + "/demo-idp.css";
 
     private DemoPages() {}
 
     static String signIn(DemoIssuerSettings settings, List<DemoPerson> people, String txn) {
         StringBuilder b = head(TITLE);
-        b.append("<main class=\"card\"><h1>").append(esc(TITLE)).append("</h1>")
-                .append("<p>Choose who to sign in as. No password is needed.</p>")
+        b.append("<main class=\"card\">")
                 .append("<form method=\"post\" action=\"").append(esc(settings.endpoint("/authorize"))).append("\">")
                 .append("<input type=\"hidden\" name=\"txn\" value=\"").append(esc(txn)).append("\">")
                 .append("<ul class=\"people\">");
         for (DemoPerson p : people) {
             b.append("<li><button class=\"person\" type=\"submit\" name=\"subject\" value=\"")
                     .append(esc(p.principalId())).append("\" data-subject=\"").append(esc(p.principalId())).append("\">")
+                    .append("<span class=\"avatar\" aria-hidden=\"true\">").append(esc(initials(p.name()))).append("</span>")
                     .append("<span class=\"name\">").append(esc(p.name())).append("</span>")
                     .append("<span class=\"role\">").append(esc(roleWords(p.roles()))).append("</span>")
                     .append("</button></li>");
@@ -30,10 +30,18 @@ final class DemoPages {
         return b.append("</ul></form></main></body></html>").toString();
     }
 
+    /** First and last initials of a name, ignoring any bracketed note. */
+    static String initials(String name) {
+        String[] words = name.replaceAll("\\(.*?\\)", " ").trim().split("[\\s-]+");
+        if (words.length == 0 || words[0].isEmpty()) return "?";
+        String first = words[0].substring(0, 1);
+        return (words.length > 1 ? first + words[words.length - 1].substring(0, 1) : first).toUpperCase();
+    }
+
     static String error(String message) {
-        StringBuilder b = head("Demo sign-in could not continue");
-        return b.append("<main class=\"card\"><h1>Demo sign-in could not continue</h1><p>").append(esc(message))
-                .append("</p><p>Close this page and start again from the demo.</p></main></body></html>").toString();
+        StringBuilder b = head("Sign-in could not continue");
+        return b.append("<main class=\"card\"><h1>Sign-in could not continue</h1><p>").append(esc(message))
+                .append("</p><p>Close this page and start again.</p></main></body></html>").toString();
     }
 
     /** Plain words for a person's roles, as the page shows them. */
